@@ -1173,6 +1173,12 @@ input[type='number'] {
   .tools {
     flex-direction: row;
   }
+  .toolbar {
+    /* fade the right edge so it's clear the tool strip scrolls */
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+    padding-right: 36px;
+  }
   .tool {
     min-width: 58px;
     min-height: 52px;
