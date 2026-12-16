@@ -917,7 +917,7 @@
     },
     "spreadHabit": {
       "aggressiveness": "high",
-      "mode": "stolon",
+      "mode": "tip-layer",
       "src": "estimate"
     },
     "edible": {

@@ -179,7 +179,9 @@ export const Species = Obj(
     spreadHabit: Obj({
       aggressiveness: Level3,
       mode: Type.Union(
-        ['clump', 'rhizome', 'self-seed', 'suckers', 'stolon'].map((k) => Type.Literal(k)),
+        ['clump', 'rhizome', 'self-seed', 'suckers', 'stolon', 'tip-layer'].map((k) =>
+          Type.Literal(k),
+        ),
       ),
       src: Src,
     }),

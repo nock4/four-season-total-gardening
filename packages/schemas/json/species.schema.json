@@ -786,6 +786,10 @@
             {
               "const": "stolon",
               "type": "string"
+            },
+            {
+              "const": "tip-layer",
+              "type": "string"
             }
           ]
         },
