@@ -32,6 +32,16 @@ pnpm check          # typecheck, lint, test, build
 pnpm --filter @fstg/web dev   # demo page at http://localhost:5173
 ```
 
+Screenshots of the demo page at phone and desktop sizes (fails on any console error):
+
+```sh
+pnpm --filter @fstg/web build
+node apps/web/scripts/shots.mjs shots/   # set CHROMIUM_PATH to reuse an installed Chromium
+```
+
+The demo yard (`apps/web/src/demo-yard.json`) is invented and is itself built through the
+command layer: `pnpm --filter @fstg/web demo:make`.
+
 ## How it works
 
 Every change to a garden is a typed command (`addBed`, `drawDrift`, `placePlant`,

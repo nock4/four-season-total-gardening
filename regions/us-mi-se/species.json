@@ -122,8 +122,7 @@
       "seasons"
     ],
     "render": {
-      "treegenPreset": "Prairie Smoke (Michigan)",
-      "treegenPresetId": 1482,
+      "treegenPreset": "Prairie Smoke",
       "presetScientificName": "Geum triflorum",
       "proxy": true,
       "proxyNote": "proxy for Heuchera richardsonii: basal rosette with wiry flower stalks",
@@ -270,7 +269,6 @@
     ],
     "render": {
       "treegenPreset": "Arrowwood Viburnum",
-      "treegenPresetId": 953,
       "presetScientificName": "Viburnum dentatum",
       "proxy": false,
       "summerColour": "#e9e6cf"
@@ -416,7 +414,6 @@
     ],
     "render": {
       "treegenPreset": "Sky-blue Aster",
-      "treegenPresetId": 1508,
       "presetScientificName": "Symphyotrichum oolentangiense",
       "proxy": false,
       "summerColour": "#7fb0e0"
@@ -561,7 +558,6 @@
     ],
     "render": {
       "treegenPreset": "Wild Bergamot",
-      "treegenPresetId": 299,
       "presetScientificName": "Monarda fistulosa",
       "proxy": false,
       "summerColour": "#e5a3bd"
@@ -705,7 +701,6 @@
     ],
     "render": {
       "treegenPreset": "Big-leaved Aster",
-      "treegenPresetId": 1526,
       "presetScientificName": "Eurybia macrophylla",
       "proxy": false,
       "summerColour": "#d5c9ea"
@@ -851,7 +846,6 @@
     ],
     "render": {
       "treegenPreset": "Red Raspberry",
-      "treegenPresetId": 576,
       "presetScientificName": "Rubus idaeus",
       "proxy": true,
       "proxyNote": "proxy for Rubus occidentalis: same genus, arching canes",
@@ -997,8 +991,7 @@
       "seasons"
     ],
     "render": {
-      "treegenPreset": "Little Bluestem (Michigan)",
-      "treegenPresetId": 1456,
+      "treegenPreset": "Little Bluestem",
       "presetScientificName": "Schizachyrium scoparium",
       "proxy": false,
       "summerColour": "#cda272"
@@ -1142,7 +1135,6 @@
     ],
     "render": {
       "treegenPreset": "Boneset",
-      "treegenPresetId": 1475,
       "presetScientificName": "Eupatorium perfoliatum",
       "proxy": false,
       "summerColour": "#e6e4c4"
@@ -1288,7 +1280,6 @@
     ],
     "render": {
       "treegenPreset": "Bottlebrush Grass",
-      "treegenPresetId": 238,
       "presetScientificName": "Elymus hystrix",
       "proxy": false,
       "summerColour": "#c9a46e"
@@ -1431,7 +1422,6 @@
     ],
     "render": {
       "treegenPreset": "Butterfly Milkweed",
-      "treegenPresetId": 1445,
       "presetScientificName": "Asclepias tuberosa",
       "proxy": false,
       "summerColour": "#ef8a2c"
@@ -1575,7 +1565,6 @@
     ],
     "render": {
       "treegenPreset": "Buttonbush",
-      "treegenPresetId": 137,
       "presetScientificName": "Cephalanthus occidentalis",
       "proxy": false,
       "summerColour": "#8fa36a"
@@ -1720,7 +1709,6 @@
     ],
     "render": {
       "treegenPreset": "Cardinal Flower",
-      "treegenPresetId": 288,
       "presetScientificName": "Lobelia cardinalis",
       "proxy": false,
       "summerColour": "#c8273a"
@@ -1870,7 +1858,6 @@
     ],
     "render": {
       "treegenPreset": "Black Chokeberry",
-      "treegenPresetId": 1463,
       "presetScientificName": "Aronia melanocarpa",
       "proxy": false,
       "summerColour": "#3a2a48"
@@ -2015,7 +2002,6 @@
     ],
     "render": {
       "treegenPreset": "Wild Columbine",
-      "treegenPresetId": 289,
       "presetScientificName": "Aquilegia canadensis",
       "proxy": false,
       "summerColour": "#d9503f"
@@ -2156,11 +2142,11 @@
       "seasons"
     ],
     "render": {
-      "treegenPreset": "Lance-leaved Coreopsis",
-      "treegenPresetId": 1476,
-      "presetScientificName": "Coreopsis lanceolata",
-      "proxy": false,
-      "summerColour": "#f0c419"
+      "treegenPreset": "Prairie Coreopsis",
+      "presetScientificName": "Coreopsis palmata",
+      "proxy": true,
+      "summerColour": "#f0c419",
+      "proxyNote": "proxy: same genus, yellow daisy"
     },
     "seasons": [
       {
@@ -2306,7 +2292,6 @@
     ],
     "render": {
       "treegenPreset": "American Cranberrybush",
-      "treegenPresetId": 1532,
       "presetScientificName": "Viburnum trilobum",
       "proxy": false,
       "summerColour": "#9c3d54"
@@ -2450,7 +2435,6 @@
     ],
     "render": {
       "treegenPreset": "Northern Bush-honeysuckle",
-      "treegenPresetId": 1538,
       "presetScientificName": "Diervilla lonicera",
       "proxy": false,
       "summerColour": "#d8b84a"
@@ -2595,7 +2579,6 @@
     ],
     "render": {
       "treegenPreset": "Prairie Dropseed",
-      "treegenPresetId": 1457,
       "presetScientificName": "Sporobolus heterolepis",
       "proxy": false,
       "summerColour": "#e5d995"
@@ -2746,7 +2729,6 @@
     ],
     "render": {
       "treegenPreset": "American Elderberry",
-      "treegenPresetId": 1461,
       "presetScientificName": "Sambucus canadensis",
       "proxy": false,
       "summerColour": "#ece6c8"
@@ -2890,7 +2872,6 @@
     ],
     "render": {
       "treegenPreset": "Rattlesnake Master",
-      "treegenPresetId": 1480,
       "presetScientificName": "Eryngium yuccifolium",
       "proxy": false,
       "summerColour": "#8fb5ad"
@@ -3034,7 +3015,6 @@
     ],
     "render": {
       "treegenPreset": "Tussock Sedge",
-      "treegenPresetId": 1509,
       "presetScientificName": "Carex stricta",
       "proxy": true,
       "proxyNote": "proxy for Carex vulpinoidea: same genus, clumping sedge",
@@ -3181,7 +3161,6 @@
     ],
     "render": {
       "treegenPreset": "Gray Dogwood",
-      "treegenPresetId": 1537,
       "presetScientificName": "Cornus foemina",
       "proxy": false,
       "summerColour": "#a4b08e"
@@ -3325,7 +3304,6 @@
     ],
     "render": {
       "treegenPreset": "Wild Geranium",
-      "treegenPresetId": 1453,
       "presetScientificName": "Geranium maculatum",
       "proxy": false,
       "summerColour": "#a9a6d9"
@@ -3466,8 +3444,7 @@
       "seasons"
     ],
     "render": {
-      "treegenPreset": "Prairie Smoke (Michigan)",
-      "treegenPresetId": 1482,
+      "treegenPreset": "Prairie Smoke",
       "presetScientificName": "Geum triflorum",
       "proxy": false,
       "summerColour": "#eca181"
@@ -3607,7 +3584,6 @@
     ],
     "render": {
       "treegenPreset": "Wild Ginger",
-      "treegenPresetId": 1493,
       "presetScientificName": "Asarum canadense",
       "proxy": false,
       "summerColour": "#5f7d4c"
@@ -3753,7 +3729,6 @@
     ],
     "render": {
       "treegenPreset": "American Hazelnut",
-      "treegenPresetId": 1534,
       "presetScientificName": "Corylus americana",
       "proxy": false,
       "summerColour": "#7f8f55"
@@ -3897,7 +3872,6 @@
     ],
     "render": {
       "treegenPreset": "Heart-leaved Aster",
-      "treegenPresetId": 1525,
       "presetScientificName": "Symphyotrichum cordifolium",
       "proxy": false,
       "summerColour": "#8fb0ea"
@@ -4040,7 +4014,6 @@
     ],
     "render": {
       "treegenPreset": "American Hophornbeam",
-      "treegenPresetId": 293,
       "presetScientificName": "Ostrya virginiana",
       "proxy": false,
       "summerColour": "#84975b"
@@ -4181,7 +4154,6 @@
     ],
     "render": {
       "treegenPreset": "Hairy Beardtongue",
-      "treegenPresetId": 1507,
       "presetScientificName": "Penstemon hirsutus",
       "proxy": false,
       "summerColour": "#c9a3d9"
@@ -4327,7 +4299,6 @@
     ],
     "render": {
       "treegenPreset": "Blue Flag Iris",
-      "treegenPresetId": 1484,
       "presetScientificName": "Iris versicolor",
       "proxy": false,
       "summerColour": "#818ac6"
@@ -4472,7 +4443,6 @@
     ],
     "render": {
       "treegenPreset": "Spotted Joe Pye Weed",
-      "treegenPresetId": 1450,
       "presetScientificName": "Eutrochium maculatum",
       "proxy": false,
       "summerColour": "#b0607e"
@@ -4611,8 +4581,11 @@
       "seasons"
     ],
     "render": {
-      "proxy": false,
-      "summerColour": "#c8cfa0"
+      "proxy": true,
+      "summerColour": "#c8cfa0",
+      "treegenPreset": "Prairie Dropseed",
+      "presetScientificName": "Sporobolus heterolepis",
+      "proxyNote": "proxy: fine tufted prairie grass"
     },
     "seasons": [
       {
@@ -4753,7 +4726,6 @@
     ],
     "render": {
       "treegenPreset": "Creeping Juniper",
-      "treegenPresetId": 971,
       "presetScientificName": "Juniperus horizontalis",
       "proxy": false,
       "summerColour": "#5f8a74"
@@ -4897,7 +4869,6 @@
     ],
     "render": {
       "treegenPreset": "Great Blue Lobelia",
-      "treegenPresetId": 1455,
       "presetScientificName": "Lobelia siphilitica",
       "proxy": false,
       "summerColour": "#3f74d0"
@@ -5041,7 +5012,6 @@
     ],
     "render": {
       "treegenPreset": "Marsh Blazing Star",
-      "treegenPresetId": 1449,
       "presetScientificName": "Liatris spicata",
       "proxy": false,
       "summerColour": "#9b4fc2"
@@ -5188,7 +5158,6 @@
     ],
     "render": {
       "treegenPreset": "Red Maple",
-      "treegenPresetId": 2,
       "presetScientificName": "Acer rubrum",
       "proxy": false,
       "summerColour": "#526e50"
@@ -5334,7 +5303,6 @@
     ],
     "render": {
       "treegenPreset": "Swamp Milkweed",
-      "treegenPresetId": 1446,
       "presetScientificName": "Asclepias incarnata",
       "proxy": false,
       "summerColour": "#d56b92"
@@ -5478,7 +5446,6 @@
     ],
     "render": {
       "treegenPreset": "Michigan Lily",
-      "treegenPresetId": 1541,
       "presetScientificName": "Lilium michiganense",
       "proxy": false,
       "summerColour": "#f06a1c"
@@ -5624,7 +5591,6 @@
     ],
     "render": {
       "treegenPreset": "Virginia Mountain Mint",
-      "treegenPresetId": 1454,
       "presetScientificName": "Pycnanthemum virginianum",
       "proxy": false,
       "summerColour": "#c4d4cc"
@@ -5769,7 +5735,6 @@
     ],
     "render": {
       "treegenPreset": "Nannyberry",
-      "treegenPresetId": 1533,
       "presetScientificName": "Viburnum lentago",
       "proxy": false,
       "summerColour": "#7e9c70"
@@ -5914,11 +5879,11 @@
       "seasons"
     ],
     "render": {
-      "treegenPreset": "New England Aster (Michigan)",
-      "treegenPresetId": 1447,
-      "presetScientificName": "Symphyotrichum novae-angliae",
-      "proxy": false,
-      "summerColour": "#b04fb0"
+      "treegenPreset": "Sky-blue Aster",
+      "presetScientificName": "Symphyotrichum oolentangiense",
+      "proxy": true,
+      "summerColour": "#b04fb0",
+      "proxyNote": "proxy: same genus, fall aster"
     },
     "seasons": [
       {
@@ -6057,8 +6022,7 @@
       "seasons"
     ],
     "render": {
-      "treegenPreset": "Ninebark",
-      "treegenPresetId": 1460,
+      "treegenPreset": "Common Ninebark",
       "presetScientificName": "Physocarpus opulifolius",
       "proxy": false,
       "summerColour": "#70936a"
@@ -6198,7 +6162,6 @@
     ],
     "render": {
       "treegenPreset": "New Jersey Tea",
-      "treegenPresetId": 957,
       "presetScientificName": "Ceanothus americanus",
       "proxy": false,
       "summerColour": "#ece4cc"
@@ -6341,7 +6304,6 @@
     ],
     "render": {
       "treegenPreset": "Sweet Black-eyed Susan",
-      "treegenPresetId": 1483,
       "presetScientificName": "Rudbeckia subtomentosa",
       "proxy": true,
       "proxyNote": "proxy for Rudbeckia fulgida: same genus, yellow daisy",
@@ -6484,7 +6446,6 @@
     ],
     "render": {
       "treegenPreset": "Nodding Wild Onion",
-      "treegenPresetId": 1503,
       "presetScientificName": "Allium cernuum",
       "proxy": false,
       "summerColour": "#d77fc0"
@@ -6628,7 +6589,6 @@
     ],
     "render": {
       "treegenPreset": "Wild Bergamot",
-      "treegenPresetId": 299,
       "presetScientificName": "Monarda fistulosa",
       "proxy": true,
       "proxyNote": "proxy for Monarda didyma: same genus; flowers lavender not scarlet",
@@ -6775,7 +6735,6 @@
     ],
     "render": {
       "treegenPreset": "Pagoda Dogwood",
-      "treegenPresetId": 1531,
       "presetScientificName": "Cornus alternifolia",
       "proxy": false,
       "summerColour": "#e6dca8"
@@ -6925,7 +6884,6 @@
     ],
     "render": {
       "treegenPreset": "Sweetbay Magnolia",
-      "treegenPresetId": 283,
       "presetScientificName": "Magnolia virginiana",
       "proxy": true,
       "proxyNote": "proxy for Asimina triloba: small tree with large simple leaves",
@@ -7068,7 +7026,6 @@
     ],
     "render": {
       "treegenPreset": "Foxglove Beardtongue",
-      "treegenPresetId": 1479,
       "presetScientificName": "Penstemon digitalis",
       "proxy": false,
       "summerColour": "#e8d2e2"
@@ -7210,7 +7167,6 @@
     ],
     "render": {
       "treegenPreset": "Wild Blue Phlox",
-      "treegenPresetId": 1486,
       "presetScientificName": "Phlox divaricata",
       "proxy": false,
       "summerColour": "#9b7fd6"
@@ -7356,7 +7312,6 @@
     ],
     "render": {
       "treegenPreset": "Chokecherry",
-      "treegenPresetId": 1536,
       "presetScientificName": "Prunus virginiana",
       "proxy": true,
       "proxyNote": "proxy for Prunus americana: same genus, Michigan small Prunus",
@@ -7499,7 +7454,9 @@
     ],
     "render": {
       "proxy": false,
-      "summerColour": "#cf6fa8"
+      "summerColour": "#cf6fa8",
+      "treegenPreset": "Eastern Redbud",
+      "presetScientificName": "Cercis canadensis"
     },
     "seasons": [
       {
@@ -7645,7 +7602,6 @@
     ],
     "render": {
       "treegenPreset": "Red Osier Dogwood",
-      "treegenPresetId": 295,
       "presetScientificName": "Cornus sericea",
       "proxy": false,
       "summerColour": "#b4473f"
@@ -7792,7 +7748,6 @@
     ],
     "render": {
       "treegenPreset": "Culver's Root",
-      "treegenPresetId": 1478,
       "presetScientificName": "Veronicastrum virginicum",
       "proxy": false,
       "summerColour": "#cfc8e8"
@@ -7937,7 +7892,6 @@
     ],
     "render": {
       "treegenPreset": "Dog Rose",
-      "treegenPresetId": 315,
       "presetScientificName": "Rosa canina",
       "proxy": true,
       "proxyNote": "proxy for Rosa blanda: same genus, arching wild rose",
@@ -8082,7 +8036,9 @@
     ],
     "render": {
       "proxy": false,
-      "summerColour": "#6f8a4e"
+      "summerColour": "#6f8a4e",
+      "treegenPreset": "Soft Rush",
+      "presetScientificName": "Juncus effusus"
     },
     "seasons": [
       {
@@ -8220,7 +8176,6 @@
     ],
     "render": {
       "treegenPreset": "Solomon's Seal",
-      "treegenPresetId": 1514,
       "presetScientificName": "Polygonatum pubescens",
       "proxy": false,
       "summerColour": "#cfe0a0"
@@ -8361,7 +8316,6 @@
     ],
     "render": {
       "treegenPreset": "Pennsylvania Sedge",
-      "treegenPresetId": 1458,
       "presetScientificName": "Carex pensylvanica",
       "proxy": false,
       "summerColour": "#a1b994"
@@ -8501,7 +8455,6 @@
     ],
     "render": {
       "treegenPreset": "Sensitive Fern",
-      "treegenPresetId": 1496,
       "presetScientificName": "Onoclea sensibilis",
       "proxy": false,
       "summerColour": "#8aa35a"
@@ -8647,7 +8600,6 @@
     ],
     "render": {
       "treegenPreset": "Smooth Aster",
-      "treegenPresetId": 1471,
       "presetScientificName": "Symphyotrichum laeve",
       "proxy": false,
       "summerColour": "#8a8fe0"
@@ -8787,9 +8739,11 @@
       "seasons"
     ],
     "render": {
-      "treegenPreset": "American smoketree (garden-specimen.js createSmoketree)",
-      "proxy": false,
-      "summerColour": "#98758a"
+      "treegenPreset": "Eastern Redbud",
+      "proxy": true,
+      "summerColour": "#98758a",
+      "presetScientificName": "Cercis canadensis",
+      "proxyNote": "proxy: small multi-stem tree; no smoketree model in TreeGen yet"
     },
     "seasons": [
       {
@@ -8930,7 +8884,6 @@
     ],
     "render": {
       "treegenPreset": "Showy Goldenrod",
-      "treegenPresetId": 1469,
       "presetScientificName": "Solidago speciosa",
       "proxy": false,
       "summerColour": "#d08a2a"
@@ -9072,7 +9025,6 @@
     ],
     "render": {
       "treegenPreset": "Rough Blazing Star",
-      "treegenPresetId": 1472,
       "presetScientificName": "Liatris aspera",
       "proxy": false,
       "summerColour": "#bc76bf"
@@ -9217,7 +9169,6 @@
     ],
     "render": {
       "treegenPreset": "Virginia Wild Strawberry",
-      "treegenPresetId": 1494,
       "presetScientificName": "Fragaria virginiana",
       "proxy": false,
       "summerColour": "#8fbf6a"
@@ -9362,7 +9313,6 @@
     ],
     "render": {
       "treegenPreset": "Black Chokeberry",
-      "treegenPresetId": 1463,
       "presetScientificName": "Aronia melanocarpa",
       "proxy": true,
       "proxyNote": "proxy for Rhus aromatica: low suckering mounded shrub",
@@ -9508,7 +9458,6 @@
     ],
     "render": {
       "treegenPreset": "Serviceberry",
-      "treegenPresetId": 1459,
       "presetScientificName": "Amelanchier laevis",
       "proxy": false,
       "summerColour": "#efe7d6"
@@ -9652,8 +9601,11 @@
       "seasons"
     ],
     "render": {
-      "proxy": false,
-      "summerColour": "#e7a41e"
+      "proxy": true,
+      "summerColour": "#e7a41e",
+      "treegenPreset": "Black-eyed Susan",
+      "presetScientificName": "Rudbeckia hirta",
+      "proxyNote": "proxy: same genus, yellow daisy"
     },
     "seasons": [
       {
@@ -9796,7 +9748,6 @@
     ],
     "render": {
       "treegenPreset": "Switchgrass",
-      "treegenPresetId": 296,
       "presetScientificName": "Panicum virgatum",
       "proxy": false,
       "summerColour": "#b9b37a"
@@ -9940,7 +9891,6 @@
     ],
     "render": {
       "treegenPreset": "Northern White Cedar",
-      "treegenPresetId": 1529,
       "presetScientificName": "Thuja occidentalis",
       "proxy": false,
       "summerColour": "#4f7550"
@@ -10081,7 +10031,6 @@
     ],
     "render": {
       "treegenPreset": "Trout Lily",
-      "treegenPresetId": 1517,
       "presetScientificName": "Erythronium americanum",
       "proxy": false,
       "summerColour": "#f0cc3c"
@@ -10226,7 +10175,6 @@
     ],
     "render": {
       "treegenPreset": "Tussock Sedge",
-      "treegenPresetId": 1509,
       "presetScientificName": "Carex stricta",
       "proxy": false,
       "summerColour": "#749f94"
@@ -10368,7 +10316,6 @@
     ],
     "render": {
       "treegenPreset": "Blue Vervain",
-      "treegenPresetId": 1485,
       "presetScientificName": "Verbena hastata",
       "proxy": false,
       "summerColour": "#6a4fb8"
@@ -10512,7 +10459,6 @@
     ],
     "render": {
       "treegenPreset": "Southern Blue Flag",
-      "treegenPresetId": 1540,
       "presetScientificName": "Iris virginica",
       "proxy": false,
       "summerColour": "#8a9ad8"
@@ -10654,7 +10600,6 @@
     ],
     "render": {
       "treegenPreset": "Wild Ginger",
-      "treegenPresetId": 1493,
       "presetScientificName": "Asarum canadense",
       "proxy": true,
       "proxyNote": "proxy for Viola sororia: low heart-leaved groundcover",
@@ -10804,7 +10749,6 @@
     ],
     "render": {
       "treegenPreset": "Winterberry",
-      "treegenPresetId": 1464,
       "presetScientificName": "Ilex verticillata",
       "proxy": false,
       "summerColour": "#c0392b"
@@ -10946,7 +10890,6 @@
     ],
     "render": {
       "treegenPreset": "American Witch-hazel",
-      "treegenPresetId": 1530,
       "presetScientificName": "Hamamelis virginiana",
       "proxy": false,
       "summerColour": "#e0b93a"
@@ -11090,7 +11033,6 @@
     ],
     "render": {
       "treegenPreset": "Spearmint",
-      "treegenPresetId": 585,
       "presetScientificName": "Mentha spicata",
       "proxy": true,
       "proxyNote": "proxy for Mentha canadensis: same genus, mint",
@@ -11230,7 +11172,6 @@
     ],
     "render": {
       "treegenPreset": "Christmas Fern",
-      "treegenPresetId": 1498,
       "presetScientificName": "Polystichum acrostichoides",
       "proxy": false,
       "summerColour": "#3f6b45"
@@ -11373,7 +11314,6 @@
     ],
     "render": {
       "treegenPreset": "Zigzag Goldenrod",
-      "treegenPresetId": 1523,
       "presetScientificName": "Solidago flexicaulis",
       "proxy": false,
       "summerColour": "#e0b92a"
@@ -11517,7 +11457,6 @@
     ],
     "render": {
       "treegenPreset": "Golden Alexanders",
-      "treegenPresetId": 1451,
       "presetScientificName": "Zizia aurea",
       "proxy": false,
       "summerColour": "#ecd850"
