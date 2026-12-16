@@ -219,3 +219,62 @@ export async function npnMichiganSiteYears(
 export function npnBloomEligible(n: NpnSiteYears, band: MiRegion): boolean {
   return n.flowerSites[band] >= 3 && n.flowerSiteYears[band] >= 6 && n.years.length >= 2;
 }
+
+export interface DatasetCountyFacet {
+  dataset: string;
+  total: number;
+  /** Reader A: JSON facet parse. */
+  byCountyA: Record<string, number>;
+  /** Reader B: raw regex over the response text. */
+  byCountyB: Record<string, number>;
+  url: string;
+  sha256: string;
+}
+
+/**
+ * County facet for ONE cleared voucher dataset (so each claim carries exactly
+ * one dataset's licence). One request; counts only, no records or coordinates.
+ */
+export async function countyFacetForDataset(
+  client: PoliteClient,
+  ledger: RightsLedger,
+  taxonKey: number,
+  datasetId: string,
+): Promise<DatasetCountyFacet> {
+  const r = checkRights(ledger, datasetId, 'distribution.countyVoucherCount', 'api-facet');
+  const key = ledger.datasets.find((d) => d.id === datasetId)?.gbifDatasetKey;
+  if (!r.allowed || !key) throw new Error(`${datasetId}: ${r.reason}`);
+  const url =
+    `${GBIF}/occurrence/search?stateProvince=Michigan&taxonKey=${taxonKey}&datasetKey=${key}` +
+    '&license=CC0_1_0&license=CC_BY_4_0&basisOfRecord=PRESERVED_SPECIMEN&limit=0' +
+    '&facet=gadmLevel2Gid&facet=license&facetLimit=120';
+  const { snap, body } = await client.get(url, `gbif-county-${datasetId}-${taxonKey}.json`, {
+    maxAgeMs: 30 * DAY,
+  });
+  const text = body.toString('utf8');
+  const j = JSON.parse(text) as {
+    count: number;
+    facets: { field: string; counts: { name: string; count: number }[] }[];
+  };
+  for (const l of j.facets.find((x) => x.field === 'LICENSE')?.counts ?? []) {
+    if (l.name !== 'CC0_1_0' && l.name !== 'CC_BY_4_0')
+      throw new Error(`gbif: unexpected licence ${l.name} in cleared facet`);
+  }
+  const byCountyA = Object.fromEntries(
+    (j.facets.find((x) => x.field === 'GADM_LEVEL_2_GID')?.counts ?? []).map((c) => [
+      c.name,
+      c.count,
+    ]),
+  );
+  const byCountyB: Record<string, number> = {};
+  for (const m of text.matchAll(/"name"\s*:\s*"(USA\.23\.\d+_1)"\s*,\s*"count"\s*:\s*(\d+)/g))
+    byCountyB[m[1]!] = Number(m[2]);
+  return {
+    dataset: datasetId,
+    total: j.count,
+    byCountyA,
+    byCountyB,
+    url: url.replace(/&facet=.*$/, ''),
+    sha256: snap.sha256,
+  };
+}

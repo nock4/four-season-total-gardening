@@ -4,7 +4,15 @@
  * change, with before/after values. The CLI renders the app's real plant info
  * card for each (tools/data/src/cli/review-pack.ts).
  */
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -75,7 +83,14 @@ export function diffRecords(a: unknown, b: unknown, prefix = ''): LeafDiff[] {
 /** Proposal files for a date: trait proposals and/or new-species proposals. */
 export function proposalFilesFor(date: string, pack = 'us-mi-se', root = REPO_ROOT): string[] {
   const dir = join(packPaths(pack, root).loopDir, 'proposals');
-  return [`${date}.json`, `${date}-species.json`].map((f) => join(dir, f)).filter(existsSync);
+  if (!existsSync(dir)) return [];
+  // <date>.json, <date>-<label>.json (extra nightly runs) and <date>-species.json.
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.json') && (f === `${date}.json` || f.startsWith(`${date}-`)))
+    .sort(
+      (a, b) => Number(a.includes('species')) - Number(b.includes('species')) || a.localeCompare(b),
+    )
+    .map((f) => join(dir, f));
 }
 
 export async function buildReviewPack(args: {

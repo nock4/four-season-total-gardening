@@ -20,7 +20,7 @@ import {
   DRY_RUN_COUNTIES,
 } from '../sources/occurrence';
 import { writeAtomic } from '../evidence';
-import { joinName } from '../names';
+import { joinName, loadOverrides, resolveOverride } from '../names';
 import {
   baselineSummary,
   detroitDate,
@@ -29,6 +29,7 @@ import {
   loadSources,
   nwplComparison,
   packPaths,
+  REPO_ROOT,
   rollbackRun,
   runNightly,
 } from '../run';
@@ -61,6 +62,7 @@ async function main(): Promise<number> {
     date,
     force: args.force === true,
     replay: args.replay === true,
+    label: str(args.label),
     client,
   });
   if (args.replay) {
@@ -102,7 +104,12 @@ async function firstWeek(client: PoliteClient, date: string, taxa: string[]) {
   );
   if (sources.wcvp && sources.usdaList) {
     const rows = pack.map((s) => {
-      const j = joinName(sources.wcvp!, sources.usdaList!, s.scientificName, s.synonyms ?? []);
+      const j = resolveOverride(
+        joinName(sources.wcvp!, sources.usdaList!, s.scientificName, s.synonyms ?? []),
+        loadOverrides(join(REPO_ROOT, 'tools', 'data', 'name-overrides.json')),
+        sources.wcvp!,
+        sources.usdaList!,
+      );
       return {
         id: s.id,
         name: s.scientificName,

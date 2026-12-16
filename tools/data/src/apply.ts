@@ -190,6 +190,8 @@ export interface SpeciesProposalItem {
   leafClaims: Record<string, string>;
   /** Pack leaf -> note when a source value was mapped onto the pack scale. */
   mapped: Record<string, string>;
+  /** Claims that support the record as a whole (nativity, vouchers). */
+  supportingClaims: string[];
   /** Leaves left as estimates (flagged in record.estimated or by group src). */
   estimates: string[];
   claims: EvidenceClaim[];
@@ -434,6 +436,7 @@ export async function applyProposals(opts: ApplyOptions): Promise<ApplyResult> {
       if (!nativity) problems.push('no nativity claim');
       const used = new Set(Object.values(it.leafClaims));
       if (nativity) used.add(nativity.claimId);
+      for (const id of it.supportingClaims ?? []) used.add(id);
       for (const id of used) {
         const c = claims.get(id);
         if (!c) {

@@ -108,11 +108,19 @@ const fmt = (v: unknown) =>
         ? JSON.stringify(v)
         : String(v);
 
+/** Leaf estimates plus groups whose src is estimate (whole group). */
+function estimateList(r: PackSpecies): string[] {
+  const groups = Object.entries(r)
+    .filter(([, v]) => v && typeof v === 'object' && (v as { src?: string }).src === 'estimate')
+    .map(([k]) => `${k} (all)`);
+  return [...(r.estimated ?? []), ...groups];
+}
+
 function rowHtml(e: ReviewEntry, before: Buffer | null, after: Buffer): string {
   const img = (b: Buffer) => `<img src="data:image/png;base64,${b.toString('base64')}">`;
   const table = e.isNew
     ? `<p class="new">NEW species. Sourced leaves: ${esc(Object.keys(e.after.traitReview ?? {}).join(', '))}</p>
-       <p>Estimates flagged: ${esc((e.after.estimated ?? []).join(', '))}</p>`
+       <p>Estimates flagged: ${esc(estimateList(e.after).join(', '))}</p>`
     : `<table><tr><th>Field</th><th>Now</th><th>After</th><th>Card</th></tr>${e.diffs
         .map(
           (d) =>
