@@ -51,6 +51,8 @@ export interface EvidenceClaim {
   /** What the pack currently says, and its provenance label. */
   packValue: unknown;
   packProvenance: 'estimate' | 'unknown' | 'fstg-kit' | 'sourced' | 'reviewed';
+  /** For a new leaf, the existing pack field it was checked against (context only). */
+  related: { field: string; value: unknown; provenance: string } | null;
   verifier: VerifierOutcome;
   conflicts: Conflict[];
   holdReasons: string[];

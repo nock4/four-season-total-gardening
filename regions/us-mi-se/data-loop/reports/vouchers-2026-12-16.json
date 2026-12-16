@@ -1,0 +1,125 @@
+{
+  "note": "Counts of cleared (CC0 / CC BY) preserved-specimen records only, via GBIF search facets. Records, not unique specimens: duplicate sheets across herbaria are possible and cannot be collapsed from facets. No coordinates were fetched. Zero is not proof of absence. Michigan Flora, MNFI and state orders still need a manual check.",
+  "counties": [
+    { "name": "Marquette", "region": "UP", "gadm": "USA.23.56_1" },
+    { "name": "Cheboygan", "region": "north-LP", "gadm": "USA.23.16_1" },
+    { "name": "Kalamazoo", "region": "south-LP", "gadm": "USA.23.39_1" }
+  ],
+  "taxa": [
+    {
+      "id": "little-bluestem",
+      "name": "Schizachyrium scoparium",
+      "gbifTaxonKey": 2704432,
+      "clearedRecordsStatewide": 16,
+      "managedOrCultivated": 0,
+      "byDataset": {
+        "1984c441-b52a-4ced-ba2f-9a2c4fa1898b": 15,
+        "d415c253-4d61-4459-9d25-4015b9084fb0": 1
+      },
+      "counties": { "Marquette (UP)": 0, "Cheboygan (north-LP)": 0, "Kalamazoo (south-LP)": 0 },
+      "rightsHeld": ["gbif-mich-herbarium: gbif-mich-herbarium is link-only"]
+    },
+    {
+      "id": "butterfly-milkweed",
+      "name": "Asclepias tuberosa",
+      "gbifTaxonKey": 3170305,
+      "clearedRecordsStatewide": 3,
+      "managedOrCultivated": 0,
+      "byDataset": {
+        "1984c441-b52a-4ced-ba2f-9a2c4fa1898b": 2,
+        "d415c253-4d61-4459-9d25-4015b9084fb0": 1
+      },
+      "counties": { "Marquette (UP)": 0, "Cheboygan (north-LP)": 0, "Kalamazoo (south-LP)": 0 },
+      "rightsHeld": ["gbif-mich-herbarium: gbif-mich-herbarium is link-only"]
+    },
+    {
+      "id": "black-chokeberry",
+      "name": "Aronia melanocarpa",
+      "gbifTaxonKey": 5363627,
+      "clearedRecordsStatewide": 2,
+      "managedOrCultivated": 0,
+      "byDataset": { "1984c441-b52a-4ced-ba2f-9a2c4fa1898b": 2 },
+      "counties": { "Marquette (UP)": 0, "Cheboygan (north-LP)": 0, "Kalamazoo (south-LP)": 0 },
+      "rightsHeld": ["gbif-mich-herbarium: gbif-mich-herbarium is link-only"]
+    },
+    {
+      "id": "wild-ginger",
+      "name": "Asarum canadense",
+      "gbifTaxonKey": 2873947,
+      "clearedRecordsStatewide": 27,
+      "managedOrCultivated": 0,
+      "byDataset": { "1984c441-b52a-4ced-ba2f-9a2c4fa1898b": 27 },
+      "counties": { "Marquette (UP)": 0, "Cheboygan (north-LP)": 0, "Kalamazoo (south-LP)": 0 },
+      "rightsHeld": ["gbif-mich-herbarium: gbif-mich-herbarium is link-only"]
+    },
+    {
+      "id": "blue-flag-iris",
+      "name": "Iris versicolor",
+      "gbifTaxonKey": 5298019,
+      "clearedRecordsStatewide": 20,
+      "managedOrCultivated": 0,
+      "byDataset": { "1984c441-b52a-4ced-ba2f-9a2c4fa1898b": 20 },
+      "counties": { "Marquette (UP)": 0, "Cheboygan (north-LP)": 0, "Kalamazoo (south-LP)": 0 },
+      "rightsHeld": ["gbif-mich-herbarium: gbif-mich-herbarium is link-only"]
+    },
+    {
+      "id": "red-maple",
+      "name": "Acer rubrum",
+      "gbifTaxonKey": 3189883,
+      "clearedRecordsStatewide": 101,
+      "managedOrCultivated": 0,
+      "byDataset": {
+        "1984c441-b52a-4ced-ba2f-9a2c4fa1898b": 84,
+        "d415c253-4d61-4459-9d25-4015b9084fb0": 17
+      },
+      "counties": { "Marquette (UP)": 1, "Cheboygan (north-LP)": 0, "Kalamazoo (south-LP)": 0 },
+      "rightsHeld": ["gbif-mich-herbarium: gbif-mich-herbarium is link-only"]
+    },
+    {
+      "id": "pennsylvania-sedge",
+      "name": "Carex pensylvanica",
+      "gbifTaxonKey": 2724855,
+      "clearedRecordsStatewide": 8,
+      "managedOrCultivated": 0,
+      "byDataset": { "1984c441-b52a-4ced-ba2f-9a2c4fa1898b": 8 },
+      "counties": { "Marquette (UP)": 0, "Cheboygan (north-LP)": 0, "Kalamazoo (south-LP)": 0 },
+      "rightsHeld": ["gbif-mich-herbarium: gbif-mich-herbarium is link-only"]
+    },
+    {
+      "id": "sensitive-fern",
+      "name": "Onoclea sensibilis",
+      "gbifTaxonKey": 2650903,
+      "clearedRecordsStatewide": 103,
+      "managedOrCultivated": 0,
+      "byDataset": {
+        "1984c441-b52a-4ced-ba2f-9a2c4fa1898b": 99,
+        "d415c253-4d61-4459-9d25-4015b9084fb0": 4
+      },
+      "counties": { "Marquette (UP)": 0, "Cheboygan (north-LP)": 0, "Kalamazoo (south-LP)": 1 },
+      "rightsHeld": ["gbif-mich-herbarium: gbif-mich-herbarium is link-only"]
+    },
+    {
+      "id": "northern-white-cedar",
+      "name": "Thuja occidentalis",
+      "gbifTaxonKey": 2684178,
+      "clearedRecordsStatewide": 102,
+      "managedOrCultivated": 0,
+      "byDataset": {
+        "1984c441-b52a-4ced-ba2f-9a2c4fa1898b": 82,
+        "d415c253-4d61-4459-9d25-4015b9084fb0": 20
+      },
+      "counties": { "Marquette (UP)": 0, "Cheboygan (north-LP)": 1, "Kalamazoo (south-LP)": 0 },
+      "rightsHeld": ["gbif-mich-herbarium: gbif-mich-herbarium is link-only"]
+    },
+    {
+      "id": "tussock-sedge",
+      "name": "Carex stricta",
+      "gbifTaxonKey": 2722325,
+      "clearedRecordsStatewide": 25,
+      "managedOrCultivated": 0,
+      "byDataset": { "1984c441-b52a-4ced-ba2f-9a2c4fa1898b": 25 },
+      "counties": { "Marquette (UP)": 0, "Cheboygan (north-LP)": 0, "Kalamazoo (south-LP)": 0 },
+      "rightsHeld": ["gbif-mich-herbarium: gbif-mich-herbarium is link-only"]
+    }
+  ]
+}

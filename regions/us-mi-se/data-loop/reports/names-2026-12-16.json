@@ -1,0 +1,820 @@
+{
+  "combined": { "exact": 76, "synonym": 0, "ambiguous": 4, "missing": 0 },
+  "wcvp": { "exact": 78, "synonym": 0, "ambiguous": 2, "missing": 0 },
+  "usda": { "exact": 77, "synonym": 3, "ambiguous": 0, "missing": 0 },
+  "rows": [
+    {
+      "id": "prairie-alumroot",
+      "name": "Heuchera richardsonii",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Heuchera richardsonii",
+      "usda": "exact",
+      "usdaSymbol": "HERI",
+      "notes": []
+    },
+    {
+      "id": "arrowwood-viburnum",
+      "name": "Viburnum dentatum",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Viburnum dentatum",
+      "usda": "exact",
+      "usdaSymbol": "VIDE",
+      "notes": []
+    },
+    {
+      "id": "sky-blue-aster",
+      "name": "Symphyotrichum oolentangiense",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Symphyotrichum oolentangiense",
+      "usda": "exact",
+      "usdaSymbol": "SYOO",
+      "notes": []
+    },
+    {
+      "id": "wild-bergamot",
+      "name": "Monarda fistulosa",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Monarda fistulosa",
+      "usda": "exact",
+      "usdaSymbol": "MOFI",
+      "notes": []
+    },
+    {
+      "id": "big-leaved-aster",
+      "name": "Eurybia macrophylla",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Eurybia macrophylla",
+      "usda": "exact",
+      "usdaSymbol": "EUMA27",
+      "notes": []
+    },
+    {
+      "id": "black-raspberry",
+      "name": "Rubus occidentalis",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Rubus occidentalis",
+      "usda": "exact",
+      "usdaSymbol": "RUOC",
+      "notes": []
+    },
+    {
+      "id": "little-bluestem",
+      "name": "Schizachyrium scoparium",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Schizachyrium scoparium",
+      "usda": "exact",
+      "usdaSymbol": "SCSC",
+      "notes": []
+    },
+    {
+      "id": "boneset",
+      "name": "Eupatorium perfoliatum",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Eupatorium perfoliatum",
+      "usda": "exact",
+      "usdaSymbol": "EUPE3",
+      "notes": []
+    },
+    {
+      "id": "bottlebrush-grass",
+      "name": "Elymus hystrix",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Elymus hystrix",
+      "usda": "exact",
+      "usdaSymbol": "ELHY",
+      "notes": []
+    },
+    {
+      "id": "butterfly-milkweed",
+      "name": "Asclepias tuberosa",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Asclepias tuberosa",
+      "usda": "exact",
+      "usdaSymbol": "ASTU",
+      "notes": []
+    },
+    {
+      "id": "buttonbush",
+      "name": "Cephalanthus occidentalis",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Cephalanthus occidentalis",
+      "usda": "exact",
+      "usdaSymbol": "CEOC2",
+      "notes": []
+    },
+    {
+      "id": "cardinal-flower",
+      "name": "Lobelia cardinalis",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Lobelia cardinalis",
+      "usda": "exact",
+      "usdaSymbol": "LOCA2",
+      "notes": []
+    },
+    {
+      "id": "black-chokeberry",
+      "name": "Aronia melanocarpa",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Aronia melanocarpa",
+      "usda": "exact",
+      "usdaSymbol": "ARME6",
+      "notes": []
+    },
+    {
+      "id": "wild-columbine",
+      "name": "Aquilegia canadensis",
+      "status": "ambiguous",
+      "wcvp": "ambiguous",
+      "wcvpAccepted": null,
+      "usda": "exact",
+      "usdaSymbol": "AQCA",
+      "notes": [
+        "name resolves to 3 accepted taxa (split/lumped concept)",
+        "WCVP: name resolves to 3 accepted taxa (split/lumped concept)"
+      ]
+    },
+    {
+      "id": "lance-leaved-coreopsis",
+      "name": "Coreopsis lanceolata",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Coreopsis lanceolata",
+      "usda": "exact",
+      "usdaSymbol": "COLA5",
+      "notes": []
+    },
+    {
+      "id": "american-highbush-cranberry",
+      "name": "Viburnum trilobum",
+      "status": "ambiguous",
+      "wcvp": "exact",
+      "wcvpAccepted": "Viburnum trilobum",
+      "usda": "synonym",
+      "usdaSymbol": "VIOPA2",
+      "notes": [
+        "Viburnum trilobum is a USDA synonym (VITR8) of VIOPA2",
+        "concept mismatch: USDA accepts Viburnum opulus L. var. americanum Aiton, WCVP accepts Viburnum trilobum"
+      ]
+    },
+    {
+      "id": "northern-bush-honeysuckle",
+      "name": "Diervilla lonicera",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Diervilla lonicera",
+      "usda": "exact",
+      "usdaSymbol": "DILO",
+      "notes": []
+    },
+    {
+      "id": "prairie-dropseed",
+      "name": "Sporobolus heterolepis",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Sporobolus heterolepis",
+      "usda": "exact",
+      "usdaSymbol": "SPHE",
+      "notes": []
+    },
+    {
+      "id": "american-elderberry",
+      "name": "Sambucus canadensis",
+      "status": "ambiguous",
+      "wcvp": "ambiguous",
+      "wcvpAccepted": null,
+      "usda": "synonym",
+      "usdaSymbol": "SANIC4",
+      "notes": [
+        "name resolves to 2 accepted taxa (split/lumped concept)",
+        "Sambucus canadensis is a USDA synonym (SACA12) of SANIC4",
+        "WCVP: name resolves to 2 accepted taxa (split/lumped concept)"
+      ]
+    },
+    {
+      "id": "rattlesnake-master",
+      "name": "Eryngium yuccifolium",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Eryngium yuccifolium",
+      "usda": "exact",
+      "usdaSymbol": "ERYU",
+      "notes": []
+    },
+    {
+      "id": "fox-sedge",
+      "name": "Carex vulpinoidea",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Carex vulpinoidea",
+      "usda": "exact",
+      "usdaSymbol": "CAVU2",
+      "notes": []
+    },
+    {
+      "id": "gray-dogwood",
+      "name": "Cornus foemina",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Cornus foemina",
+      "usda": "exact",
+      "usdaSymbol": "COFO",
+      "notes": []
+    },
+    {
+      "id": "wild-geranium",
+      "name": "Geranium maculatum",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Geranium maculatum",
+      "usda": "exact",
+      "usdaSymbol": "GEMA",
+      "notes": []
+    },
+    {
+      "id": "prairie-smoke",
+      "name": "Geum triflorum",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Geum triflorum",
+      "usda": "exact",
+      "usdaSymbol": "GETR",
+      "notes": []
+    },
+    {
+      "id": "wild-ginger",
+      "name": "Asarum canadense",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Asarum canadense",
+      "usda": "exact",
+      "usdaSymbol": "ASCA",
+      "notes": []
+    },
+    {
+      "id": "american-hazelnut",
+      "name": "Corylus americana",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Corylus americana",
+      "usda": "exact",
+      "usdaSymbol": "COAM3",
+      "notes": []
+    },
+    {
+      "id": "heart-leaved-aster",
+      "name": "Symphyotrichum cordifolium",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Symphyotrichum cordifolium",
+      "usda": "exact",
+      "usdaSymbol": "SYCO4",
+      "notes": []
+    },
+    {
+      "id": "american-hophornbeam",
+      "name": "Ostrya virginiana",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Ostrya virginiana",
+      "usda": "exact",
+      "usdaSymbol": "OSVI",
+      "notes": []
+    },
+    {
+      "id": "hairy-beardtongue",
+      "name": "Penstemon hirsutus",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Penstemon hirsutus",
+      "usda": "exact",
+      "usdaSymbol": "PEHI",
+      "notes": []
+    },
+    {
+      "id": "blue-flag-iris",
+      "name": "Iris versicolor",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Iris versicolor",
+      "usda": "exact",
+      "usdaSymbol": "IRVE2",
+      "notes": []
+    },
+    {
+      "id": "spotted-joe-pye",
+      "name": "Eutrochium maculatum",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Eutrochium maculatum",
+      "usda": "exact",
+      "usdaSymbol": "EUMA9",
+      "notes": []
+    },
+    {
+      "id": "june-grass",
+      "name": "Koeleria macrantha",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Koeleria macrantha",
+      "usda": "exact",
+      "usdaSymbol": "KOMA",
+      "notes": []
+    },
+    {
+      "id": "creeping-juniper",
+      "name": "Juniperus horizontalis",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Juniperus horizontalis",
+      "usda": "exact",
+      "usdaSymbol": "JUHO2",
+      "notes": []
+    },
+    {
+      "id": "great-blue-lobelia",
+      "name": "Lobelia siphilitica",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Lobelia siphilitica",
+      "usda": "exact",
+      "usdaSymbol": "LOSI",
+      "notes": []
+    },
+    {
+      "id": "marsh-blazing-star",
+      "name": "Liatris spicata",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Liatris spicata",
+      "usda": "exact",
+      "usdaSymbol": "LISP",
+      "notes": []
+    },
+    {
+      "id": "red-maple",
+      "name": "Acer rubrum",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Acer rubrum",
+      "usda": "exact",
+      "usdaSymbol": "ACRU",
+      "notes": []
+    },
+    {
+      "id": "swamp-milkweed",
+      "name": "Asclepias incarnata",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Asclepias incarnata",
+      "usda": "exact",
+      "usdaSymbol": "ASIN",
+      "notes": []
+    },
+    {
+      "id": "michigan-lily",
+      "name": "Lilium michiganense",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Lilium michiganense",
+      "usda": "exact",
+      "usdaSymbol": "LIMI9",
+      "notes": []
+    },
+    {
+      "id": "virginia-mountain-mint",
+      "name": "Pycnanthemum virginianum",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Pycnanthemum virginianum",
+      "usda": "exact",
+      "usdaSymbol": "PYVI",
+      "notes": []
+    },
+    {
+      "id": "nannyberry",
+      "name": "Viburnum lentago",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Viburnum lentago",
+      "usda": "exact",
+      "usdaSymbol": "VILE",
+      "notes": []
+    },
+    {
+      "id": "new-england-aster",
+      "name": "Symphyotrichum novae-angliae",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Symphyotrichum novae-angliae",
+      "usda": "exact",
+      "usdaSymbol": "SYNO2",
+      "notes": []
+    },
+    {
+      "id": "ninebark",
+      "name": "Physocarpus opulifolius",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Physocarpus opulifolius",
+      "usda": "exact",
+      "usdaSymbol": "PHOP",
+      "notes": []
+    },
+    {
+      "id": "new-jersey-tea",
+      "name": "Ceanothus americanus",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Ceanothus americanus",
+      "usda": "exact",
+      "usdaSymbol": "CEAM",
+      "notes": []
+    },
+    {
+      "id": "orange-coneflower",
+      "name": "Rudbeckia fulgida",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Rudbeckia fulgida",
+      "usda": "exact",
+      "usdaSymbol": "RUFU2",
+      "notes": []
+    },
+    {
+      "id": "nodding-onion",
+      "name": "Allium cernuum",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Allium cernuum",
+      "usda": "exact",
+      "usdaSymbol": "ALCE2",
+      "notes": []
+    },
+    {
+      "id": "oswego-tea",
+      "name": "Monarda didyma",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Monarda didyma",
+      "usda": "exact",
+      "usdaSymbol": "MODI",
+      "notes": []
+    },
+    {
+      "id": "pagoda-dogwood",
+      "name": "Cornus alternifolia",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Cornus alternifolia",
+      "usda": "exact",
+      "usdaSymbol": "COAL2",
+      "notes": []
+    },
+    {
+      "id": "pawpaw",
+      "name": "Asimina triloba",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Asimina triloba",
+      "usda": "exact",
+      "usdaSymbol": "ASTR",
+      "notes": []
+    },
+    {
+      "id": "foxglove-beardtongue",
+      "name": "Penstemon digitalis",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Penstemon digitalis",
+      "usda": "exact",
+      "usdaSymbol": "PEDI",
+      "notes": []
+    },
+    {
+      "id": "woodland-phlox",
+      "name": "Phlox divaricata",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Phlox divaricata",
+      "usda": "exact",
+      "usdaSymbol": "PHDI5",
+      "notes": []
+    },
+    {
+      "id": "american-plum",
+      "name": "Prunus americana",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Prunus americana",
+      "usda": "exact",
+      "usdaSymbol": "PRAM",
+      "notes": []
+    },
+    {
+      "id": "eastern-redbud",
+      "name": "Cercis canadensis",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Cercis canadensis",
+      "usda": "exact",
+      "usdaSymbol": "CECA4",
+      "notes": []
+    },
+    {
+      "id": "red-osier-dogwood",
+      "name": "Cornus sericea",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Cornus sericea",
+      "usda": "exact",
+      "usdaSymbol": "COSE16",
+      "notes": []
+    },
+    {
+      "id": "culvers-root",
+      "name": "Veronicastrum virginicum",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Veronicastrum virginicum",
+      "usda": "exact",
+      "usdaSymbol": "VEVI4",
+      "notes": []
+    },
+    {
+      "id": "smooth-wild-rose",
+      "name": "Rosa blanda",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Rosa blanda",
+      "usda": "exact",
+      "usdaSymbol": "ROBL",
+      "notes": []
+    },
+    {
+      "id": "soft-rush",
+      "name": "Juncus effusus",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Juncus effusus",
+      "usda": "exact",
+      "usdaSymbol": "JUEF",
+      "notes": []
+    },
+    {
+      "id": "solomons-seal",
+      "name": "Polygonatum pubescens",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Polygonatum pubescens",
+      "usda": "exact",
+      "usdaSymbol": "POPU4",
+      "notes": []
+    },
+    {
+      "id": "pennsylvania-sedge",
+      "name": "Carex pensylvanica",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Carex pensylvanica",
+      "usda": "exact",
+      "usdaSymbol": "CAPE6",
+      "notes": []
+    },
+    {
+      "id": "sensitive-fern",
+      "name": "Onoclea sensibilis",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Onoclea sensibilis",
+      "usda": "exact",
+      "usdaSymbol": "ONSE",
+      "notes": []
+    },
+    {
+      "id": "smooth-aster",
+      "name": "Symphyotrichum laeve",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Symphyotrichum laeve",
+      "usda": "exact",
+      "usdaSymbol": "SYLA3",
+      "notes": []
+    },
+    {
+      "id": "american-smoketree",
+      "name": "Cotinus obovatus",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Cotinus obovatus",
+      "usda": "exact",
+      "usdaSymbol": "COOB2",
+      "notes": []
+    },
+    {
+      "id": "showy-goldenrod",
+      "name": "Solidago speciosa",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Solidago speciosa",
+      "usda": "exact",
+      "usdaSymbol": "SOSP2",
+      "notes": []
+    },
+    {
+      "id": "rough-blazing-star",
+      "name": "Liatris aspera",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Liatris aspera",
+      "usda": "exact",
+      "usdaSymbol": "LIAS",
+      "notes": []
+    },
+    {
+      "id": "wild-strawberry",
+      "name": "Fragaria virginiana",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Fragaria virginiana",
+      "usda": "exact",
+      "usdaSymbol": "FRVI",
+      "notes": []
+    },
+    {
+      "id": "fragrant-sumac",
+      "name": "Rhus aromatica",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Rhus aromatica",
+      "usda": "exact",
+      "usdaSymbol": "RHAR4",
+      "notes": []
+    },
+    {
+      "id": "serviceberry",
+      "name": "Amelanchier laevis",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Amelanchier laevis",
+      "usda": "exact",
+      "usdaSymbol": "AMLA",
+      "notes": []
+    },
+    {
+      "id": "sweet-black-eyed-susan",
+      "name": "Rudbeckia subtomentosa",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Rudbeckia subtomentosa",
+      "usda": "exact",
+      "usdaSymbol": "RUSU",
+      "notes": []
+    },
+    {
+      "id": "switchgrass",
+      "name": "Panicum virgatum",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Panicum virgatum",
+      "usda": "exact",
+      "usdaSymbol": "PAVI2",
+      "notes": []
+    },
+    {
+      "id": "northern-white-cedar",
+      "name": "Thuja occidentalis",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Thuja occidentalis",
+      "usda": "exact",
+      "usdaSymbol": "THOC2",
+      "notes": []
+    },
+    {
+      "id": "trout-lily",
+      "name": "Erythronium americanum",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Erythronium americanum",
+      "usda": "exact",
+      "usdaSymbol": "ERAM5",
+      "notes": []
+    },
+    {
+      "id": "tussock-sedge",
+      "name": "Carex stricta",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Carex stricta",
+      "usda": "exact",
+      "usdaSymbol": "CAST8",
+      "notes": []
+    },
+    {
+      "id": "blue-vervain",
+      "name": "Verbena hastata",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Verbena hastata",
+      "usda": "exact",
+      "usdaSymbol": "VEHA2",
+      "notes": []
+    },
+    {
+      "id": "southern-blue-flag",
+      "name": "Iris virginica",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Iris virginica",
+      "usda": "exact",
+      "usdaSymbol": "IRVI",
+      "notes": []
+    },
+    {
+      "id": "common-blue-violet",
+      "name": "Viola sororia",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Viola sororia",
+      "usda": "exact",
+      "usdaSymbol": "VISO",
+      "notes": []
+    },
+    {
+      "id": "winterberry",
+      "name": "Ilex verticillata",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Ilex verticillata",
+      "usda": "exact",
+      "usdaSymbol": "ILVE",
+      "notes": []
+    },
+    {
+      "id": "american-witch-hazel",
+      "name": "Hamamelis virginiana",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Hamamelis virginiana",
+      "usda": "exact",
+      "usdaSymbol": "HAVI4",
+      "notes": []
+    },
+    {
+      "id": "wild-mint",
+      "name": "Mentha canadensis",
+      "status": "ambiguous",
+      "wcvp": "exact",
+      "wcvpAccepted": "Mentha canadensis",
+      "usda": "synonym",
+      "usdaSymbol": "MEAR4",
+      "notes": [
+        "Mentha canadensis is a USDA synonym (MECA7) of MEAR4",
+        "concept mismatch: USDA accepts Mentha arvensis L., WCVP accepts Mentha canadensis"
+      ]
+    },
+    {
+      "id": "christmas-fern",
+      "name": "Polystichum acrostichoides",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Polystichum acrostichoides",
+      "usda": "exact",
+      "usdaSymbol": "POAC4",
+      "notes": []
+    },
+    {
+      "id": "zigzag-goldenrod",
+      "name": "Solidago flexicaulis",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Solidago flexicaulis",
+      "usda": "exact",
+      "usdaSymbol": "SOFL2",
+      "notes": []
+    },
+    {
+      "id": "golden-alexanders",
+      "name": "Zizia aurea",
+      "status": "exact",
+      "wcvp": "exact",
+      "wcvpAccepted": "Zizia aurea",
+      "usda": "exact",
+      "usdaSymbol": "ZIAU",
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "runId": "2026-12-16-us-mi-se",
+  "date": "2026-12-16",
+  "taxa": [
+    "red-maple",
+    "northern-white-cedar",
+    "black-chokeberry",
+    "tussock-sedge",
+    "pennsylvania-sedge",
+    "sensitive-fern",
+    "blue-flag-iris",
+    "butterfly-milkweed",
+    "little-bluestem",
+    "wild-ginger"
+  ],
+  "joinCounts": { "exact": 10, "synonym": 0, "ambiguous": 0, "missing": 0 },
+  "joins": {
+    "red-maple": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Acer rubrum",
+      "usdaSymbol": "ACRU"
+    },
+    "northern-white-cedar": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Thuja occidentalis",
+      "usdaSymbol": "THOC2"
+    },
+    "black-chokeberry": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Aronia melanocarpa",
+      "usdaSymbol": "ARME6"
+    },
+    "tussock-sedge": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Carex stricta",
+      "usdaSymbol": "CAST8"
+    },
+    "pennsylvania-sedge": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Carex pensylvanica",
+      "usdaSymbol": "CAPE6"
+    },
+    "sensitive-fern": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Onoclea sensibilis",
+      "usdaSymbol": "ONSE"
+    },
+    "blue-flag-iris": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Iris versicolor",
+      "usdaSymbol": "IRVE2"
+    },
+    "butterfly-milkweed": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Asclepias tuberosa",
+      "usdaSymbol": "ASTU"
+    },
+    "little-bluestem": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Schizachyrium scoparium",
+      "usdaSymbol": "SCSC"
+    },
+    "wild-ginger": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Asarum canadense",
+      "usdaSymbol": "ASCA"
+    }
+  },
+  "claimsAdded": 37,
+  "claimsChanged": 0,
+  "sourceFailures": [],
+  "requests": {},
+  "note": "Counts only. No locations are logged."
+}

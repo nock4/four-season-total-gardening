@@ -1,0 +1,212 @@
+{
+  "schema": "fstg.evidence",
+  "version": 1,
+  "speciesId": "black-chokeberry",
+  "scientificName": "Aronia melanocarpa",
+  "conceptId": "wcvp:2942327",
+  "claims": [
+    {
+      "claimId": "74943cfbb3a0deb3",
+      "taxon": "Aronia melanocarpa",
+      "conceptId": "wcvp:2942327",
+      "field": "light.shadeTolerance",
+      "source": "usda-plants-characteristics",
+      "sourceTitle": "USDA PLANTS plant characteristics",
+      "release": "PLANTS API 2026-12-16",
+      "url": "https://plants.usda.gov/plant-profile/ARME6/characteristics",
+      "recordId": "plantId=88782;characteristic=Shade Tolerance",
+      "accessed": "2026-12-16",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.usda.gov/policies-and-links",
+      "contentSha256": "19dd6a51241c6f35020121e343eefa14bfc730cc61d1b87535cae01f7b4624d3",
+      "quotedValue": "Low",
+      "normalizedValue": "low",
+      "unit": null,
+      "scope": "US national species profile; does not imply minimum sun hours",
+      "method": "deterministic read; lower-cased",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": { "field": "light.levels", "value": ["full", "part"], "provenance": "fstg-kit" },
+      "verifier": {
+        "extractorA": "usda-json@1",
+        "extractorB": "usda-regex@1",
+        "agree": true,
+        "valueA": "low",
+        "valueB": "low"
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "pending",
+      "confidence": null,
+      "review": null
+    },
+    {
+      "claimId": "2b0c6070c1ce8db6",
+      "taxon": "Aronia melanocarpa",
+      "conceptId": "wcvp:2942327",
+      "field": "soil.ph",
+      "source": "usda-plants-characteristics",
+      "sourceTitle": "USDA PLANTS plant characteristics",
+      "release": "PLANTS API 2026-12-16",
+      "url": "https://plants.usda.gov/plant-profile/ARME6/characteristics",
+      "recordId": "plantId=88782;characteristic=pH, Minimum+pH, Maximum",
+      "accessed": "2026-12-16",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.usda.gov/policies-and-links",
+      "contentSha256": "19dd6a51241c6f35020121e343eefa14bfc730cc61d1b87535cae01f7b4624d3",
+      "quotedValue": { "min": 4.4, "max": 6.5 },
+      "normalizedValue": [4.4, 6.5],
+      "unit": "pH",
+      "scope": "US national species profile; tolerance range, not optimum",
+      "method": "deterministic read of two characteristic cells",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "usda-json@1",
+        "extractorB": "usda-regex@1",
+        "agree": true,
+        "valueA": [4.4, 6.5],
+        "valueB": [4.4, 6.5]
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "pending",
+      "confidence": null,
+      "review": null
+    },
+    {
+      "claimId": "c756282327ad2cab",
+      "taxon": "Aronia melanocarpa",
+      "conceptId": "wcvp:2942327",
+      "field": "soil.textureClasses",
+      "source": "usda-plants-characteristics",
+      "sourceTitle": "USDA PLANTS plant characteristics",
+      "release": "PLANTS API 2026-12-16",
+      "url": "https://plants.usda.gov/plant-profile/ARME6/characteristics",
+      "recordId": "plantId=88782;characteristic=Adapted to Coarse/Medium/Fine Textured Soils",
+      "accessed": "2026-12-16",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.usda.gov/policies-and-links",
+      "contentSha256": "19dd6a51241c6f35020121e343eefa14bfc730cc61d1b87535cae01f7b4624d3",
+      "quotedValue": { "coarse": "Yes", "medium": "Yes", "fine": "No" },
+      "normalizedValue": ["coarse", "medium"],
+      "unit": null,
+      "scope": "US national species profile; texture CLASSES, kept separate from named textures",
+      "method": "deterministic read of three Yes/No cells",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": { "field": "soil.textures", "value": ["loam", "clay"], "provenance": "estimate" },
+      "verifier": {
+        "extractorA": "usda-json@1",
+        "extractorB": "usda-regex@1",
+        "agree": true,
+        "valueA": ["coarse", "medium"],
+        "valueB": ["coarse", "medium"]
+      },
+      "conflicts": [
+        {
+          "kind": "opposing-category",
+          "detail": "pack estimate lists clay (fine class) but USDA says not adapted to fine-textured soils"
+        }
+      ],
+      "holdReasons": [
+        "opposing-category: pack estimate lists clay (fine class) but USDA says not adapted to fine-textured soils"
+      ],
+      "state": "held",
+      "confidence": null,
+      "review": null
+    },
+    {
+      "claimId": "f0252807d6671823",
+      "taxon": "Aronia melanocarpa",
+      "conceptId": "wcvp:2942327",
+      "field": "water.drought",
+      "source": "usda-plants-characteristics",
+      "sourceTitle": "USDA PLANTS plant characteristics",
+      "release": "PLANTS API 2026-12-16",
+      "url": "https://plants.usda.gov/plant-profile/ARME6/characteristics",
+      "recordId": "plantId=88782;characteristic=Drought Tolerance",
+      "accessed": "2026-12-16",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.usda.gov/policies-and-links",
+      "contentSha256": "19dd6a51241c6f35020121e343eefa14bfc730cc61d1b87535cae01f7b4624d3",
+      "quotedValue": "Medium",
+      "normalizedValue": "medium",
+      "unit": null,
+      "scope": "US national species profile",
+      "method": "deterministic read; lower-cased",
+      "packValue": "medium",
+      "packProvenance": "estimate",
+      "related": null,
+      "verifier": {
+        "extractorA": "usda-json@1",
+        "extractorB": "usda-regex@1",
+        "agree": true,
+        "valueA": "medium",
+        "valueB": "medium"
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "pending",
+      "confidence": null,
+      "review": null
+    },
+    {
+      "claimId": "bf4b9ce018449f3e",
+      "taxon": "Aronia melanocarpa",
+      "conceptId": "wcvp:2942327",
+      "field": "water.wetlandIndicator",
+      "source": "usace-nwpl-2022",
+      "sourceTitle": "National Wetland Plant List 2022 (national workbook)",
+      "release": "2022 (v3.6 national workbook)",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "recordId": "sheet1:row=450;Scientific Name=Aronia melanocarpa;columns=MW,NCNE",
+      "accessed": "2026-12-16",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.law.cornell.edu/uscode/text/17/105",
+      "contentSha256": "8f68fc088889d4742b99d613fdd2b27e5e951fd6cc5b7dc593de53fd88e05ecf",
+      "quotedValue": { "MW": "FACW", "NCNE": "FAC" },
+      "normalizedValue": { "MW": "FACW", "NCNE": "FAC" },
+      "unit": null,
+      "scope": "MW and NCNE national ratings before Great Lakes subregion check",
+      "method": "exact name and column; no conversion",
+      "packValue": "FACW",
+      "packProvenance": "fstg-kit",
+      "related": null,
+      "verifier": {
+        "extractorA": "nwpl-header@1",
+        "extractorB": "nwpl-scan@1",
+        "agree": true,
+        "valueA": { "MW": "FACW", "NCNE": "FAC" },
+        "valueB": { "MW": "FACW", "NCNE": "FAC" }
+      },
+      "conflicts": [
+        {
+          "kind": "regional-ratings-differ",
+          "detail": "MW FACW vs NCNE FAC; Michigan spans both regions; subregion check needed"
+        }
+      ],
+      "holdReasons": [
+        "regional-ratings-differ: MW FACW vs NCNE FAC; Michigan spans both regions; subregion check needed"
+      ],
+      "state": "held",
+      "confidence": null,
+      "review": null
+    }
+  ],
+  "history": [
+    {
+      "runId": "2026-12-16-us-mi-se",
+      "at": "2026-12-16",
+      "added": [
+        "2b0c6070c1ce8db6",
+        "f0252807d6671823",
+        "c756282327ad2cab",
+        "bf4b9ce018449f3e",
+        "74943cfbb3a0deb3"
+      ],
+      "changed": []
+    }
+  ]
+}

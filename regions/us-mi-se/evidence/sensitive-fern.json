@@ -1,0 +1,87 @@
+{
+  "schema": "fstg.evidence",
+  "version": 1,
+  "speciesId": "sensitive-fern",
+  "scientificName": "Onoclea sensibilis",
+  "conceptId": "wcvp:3150552",
+  "claims": [
+    {
+      "claimId": "bd6636da3c13845c",
+      "taxon": "Onoclea sensibilis",
+      "conceptId": "wcvp:3150552",
+      "field": "conservation.miStateRank",
+      "source": "natureserve-explorer",
+      "sourceTitle": "NatureServe Explorer (open CC BY slice)",
+      "release": "Explorer API",
+      "url": "https://explorer.natureserve.org/Taxon/ELEMENT_GLOBAL.2.137058/Onoclea_sensibilis",
+      "recordId": "elementGlobalId=137058;nation=US;subnation=MI",
+      "accessed": "2026-12-16",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://explorer.natureserve.org/AboutTheData/UseGuidelinesCitations",
+      "contentSha256": "131192f0a72e1da5bb550f68a00d1be0bfc6ff1cccc2fe1a14da8e76c16d6f0d",
+      "quotedValue": { "miRank": "SNR", "globalRank": "G5" },
+      "normalizedValue": "SNR",
+      "unit": null,
+      "scope": "Michigan subnation rank; check assessment date before use",
+      "method": "deterministic read of the MI subnation rank",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "natureserve-json@1",
+        "extractorB": "natureserve-regex@1",
+        "agree": true,
+        "valueA": "SNR",
+        "valueB": "SNR"
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "pending",
+      "confidence": null,
+      "review": null
+    },
+    {
+      "claimId": "925c02a718f2244e",
+      "taxon": "Onoclea sensibilis",
+      "conceptId": "wcvp:3150552",
+      "field": "water.wetlandIndicator",
+      "source": "usace-nwpl-2022",
+      "sourceTitle": "National Wetland Plant List 2022 (national workbook)",
+      "release": "2022 (v3.6 national workbook)",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "recordId": "sheet1:row=4979;Scientific Name=Onoclea sensibilis;columns=MW,NCNE",
+      "accessed": "2026-12-16",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.law.cornell.edu/uscode/text/17/105",
+      "contentSha256": "8f68fc088889d4742b99d613fdd2b27e5e951fd6cc5b7dc593de53fd88e05ecf",
+      "quotedValue": { "MW": "FACW", "NCNE": "FACW" },
+      "normalizedValue": "FACW",
+      "unit": null,
+      "scope": "MW and NCNE national ratings before Great Lakes subregion check",
+      "method": "exact name and column; no conversion",
+      "packValue": "FACW",
+      "packProvenance": "fstg-kit",
+      "related": null,
+      "verifier": {
+        "extractorA": "nwpl-header@1",
+        "extractorB": "nwpl-scan@1",
+        "agree": true,
+        "valueA": { "MW": "FACW", "NCNE": "FACW" },
+        "valueB": { "MW": "FACW", "NCNE": "FACW" }
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "pending",
+      "confidence": null,
+      "review": null
+    }
+  ],
+  "history": [
+    {
+      "runId": "2026-12-16-us-mi-se",
+      "at": "2026-12-16",
+      "added": ["925c02a718f2244e", "bd6636da3c13845c"],
+      "changed": []
+    }
+  ]
+}

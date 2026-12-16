@@ -20,6 +20,7 @@ import {
   DRY_RUN_COUNTIES,
 } from '../sources/occurrence';
 import { writeAtomic } from '../evidence';
+import { joinName } from '../names';
 import {
   baselineSummary,
   detroitDate,
@@ -59,8 +60,15 @@ async function main(): Promise<number> {
     ids: str(args.ids)?.split(',').filter(Boolean),
     date,
     force: args.force === true,
+    replay: args.replay === true,
     client,
   });
+  if (args.replay) {
+    console.log(
+      `replay ${res.runId}: would add ${res.added}, change ${res.changed} claims (must be 0 and 0 on unchanged inputs)`,
+    );
+    return res.added === 0 && res.changed === 0 ? 0 : 1;
+  }
   const p = res.proposals.counts;
   console.log(`run ${res.runId}: ${res.taxa.length} taxa (${res.taxa.join(', ')})`);
   console.log(`name joins: ${JSON.stringify(res.joinCounts)}`);
@@ -87,7 +95,45 @@ async function firstWeek(client: PoliteClient, date: string, taxa: string[]) {
     writeAtomic(baselinePath, await formatJson({ frozenOn: date, ...b }));
     console.log(`baseline frozen: ${b.records} records, ${b.estimateLeavesTotal} estimate leaves`);
   }
-  const sources = await loadSources(client, new Set(), date);
+  const sources = await loadSources(
+    client,
+    new Set(pack.flatMap((s) => [s.scientificName, ...(s.synonyms ?? [])])),
+    date,
+  );
+  if (sources.wcvp && sources.usdaList) {
+    const rows = pack.map((s) => {
+      const j = joinName(sources.wcvp!, sources.usdaList!, s.scientificName, s.synonyms ?? []);
+      return {
+        id: s.id,
+        name: s.scientificName,
+        status: j.status,
+        wcvp: j.wcvp.status,
+        wcvpAccepted: j.wcvp.acceptedName ?? null,
+        usda: j.usda.status,
+        usdaSymbol: j.usda.symbol ?? null,
+        notes: [...j.wcvp.reasons, ...j.usda.reasons, ...j.quarantine],
+      };
+    });
+    const count = (k: 'status' | 'wcvp' | 'usda') =>
+      Object.fromEntries(
+        ['exact', 'synonym', 'ambiguous', 'missing'].map((st) => [
+          st,
+          rows.filter((r) => r[k] === st).length,
+        ]),
+      );
+    writeAtomic(
+      join(reports, `names-${date}.json`),
+      await formatJson({
+        combined: count('status'),
+        wcvp: count('wcvp'),
+        usda: count('usda'),
+        rows,
+      }),
+    );
+    console.log(
+      `names (all ${rows.length}): combined ${JSON.stringify(count('status'))}; WCVP ${JSON.stringify(count('wcvp'))}; USDA ${JSON.stringify(count('usda'))}`,
+    );
+  }
   if (sources.nwpl) {
     const cmp = nwplComparison(pack, sources.nwpl);
     writeAtomic(join(reports, `nwpl-comparison-${date}.json`), await formatJson(cmp));

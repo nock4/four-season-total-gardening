@@ -9,7 +9,10 @@ export interface ProposalItem {
   field: string;
   change: ChangeKind;
   from: { value: unknown; provenance: EvidenceClaim['packProvenance'] };
+  checkedAgainst: EvidenceClaim['related'];
   to: { value: unknown; provenance: 'sourced' } | null;
+  /** The value the source gave, also for held items. */
+  found: unknown;
   claimId: string;
   source: string;
   recordId: string;
@@ -74,7 +77,9 @@ export function buildProposals(args: {
       field: c.field,
       change,
       from: { value: c.packValue, provenance: c.packProvenance },
+      checkedAgainst: c.related,
       to: change === 'held' ? null : { value: c.normalizedValue, provenance: 'sourced' },
+      found: c.normalizedValue,
       claimId: c.claimId,
       source: c.source,
       recordId: c.recordId,
@@ -122,6 +127,11 @@ function fmt(v: unknown): string {
   return String(v);
 }
 
+function ctxOf(i: ProposalItem): string {
+  const c = i.checkedAgainst;
+  return c ? `${c.field} ${fmt(c.value)} (${c.provenance})` : '';
+}
+
 export function proposalsMarkdown(p: ProposalFile): string {
   const lines: string[] = [];
   lines.push(`# Data loop proposals, ${p.date} (${p.pack})`, '');
@@ -137,12 +147,12 @@ export function proposalsMarkdown(p: ProposalFile): string {
     lines.push(
       '## Ready for a human yes',
       '',
-      '| Plant | Trait | Now | Proposed | Source |',
-      '|---|---|---|---|---|',
+      '| Plant | Trait | Now | Proposed | Checked against | Source |',
+      '|---|---|---|---|---|---|',
     );
     for (const i of ready) {
       lines.push(
-        `| ${i.taxon} | ${i.field} | ${fmt(i.from.value)} (${i.from.provenance}) | ${fmt(i.to?.value)} | [${i.source}](${i.url}) |`,
+        `| ${i.taxon} | ${i.field} | ${fmt(i.from.value)} (${i.from.provenance}) | ${fmt(i.to?.value)} | ${ctxOf(i)} | [${i.source}](${i.url}) |`,
       );
     }
     lines.push('');
@@ -151,12 +161,12 @@ export function proposalsMarkdown(p: ProposalFile): string {
     lines.push(
       '## Held (not proposed)',
       '',
-      '| Plant | Trait | Now | Why held |',
-      '|---|---|---|---|',
+      '| Plant | Trait | Now | Checked against | Found | Why held |',
+      '|---|---|---|---|---|---|',
     );
     for (const i of held) {
       lines.push(
-        `| ${i.taxon} | ${i.field} | ${fmt(i.from.value)} (${i.from.provenance}) | ${i.holdReasons.join('; ').replace(/\|/g, '/')} |`,
+        `| ${i.taxon} | ${i.field} | ${fmt(i.from.value)} (${i.from.provenance}) | ${ctxOf(i)} | ${fmt(i.found)} | ${i.holdReasons.join('; ').replace(/\|/g, '/')} |`,
       );
     }
     lines.push('');

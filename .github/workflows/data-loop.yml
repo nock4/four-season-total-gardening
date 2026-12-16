@@ -1,0 +1,31 @@
+name: Data loop checks
+
+on:
+  pull_request:
+    paths:
+      - 'tools/data/**'
+      - 'regions/**/evidence/**'
+      - 'regions/**/data-loop/**'
+      - 'docs/data/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit -p tools/data/tsconfig.json
+      # No network: unit tests plus validation of the committed evidence files
+      # (rights, credits, states, no coordinates).
+      - run: pnpm exec vitest run -c tools/data/vitest.config.ts
+      - name: species.json is never changed by data-loop PRs
+        run: |
+          git fetch --depth=1 origin "${{ github.base_ref }}"
+          if git diff --name-only "origin/${{ github.base_ref }}"...HEAD | grep -q 'regions/.*/species.json'; then
+            echo "::warning::species.json changed in this PR; make sure a named human made that edit"
+          fi

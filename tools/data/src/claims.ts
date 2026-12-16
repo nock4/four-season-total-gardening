@@ -108,6 +108,7 @@ export interface ClaimDraft {
         | 'holdReasons'
         | 'packValue'
         | 'packProvenance'
+        | 'related'
         | 'accessed'
         | 'contentSha256'
         | 'release'
@@ -293,16 +294,22 @@ export function draftClaims(ctx: ClaimContext): ClaimDraft[] {
         const b = one(B, 'Shade Tolerance');
         const levels = (get(sp, 'light.levels') as string[] | undefined) ?? [];
         const conflicts: Conflict[] = [];
-        if (/intolerant/i.test(a) && levels.includes('shade')) {
+        // USDA now publishes Low/Medium/High (older rows: Intolerant/Intermediate/Tolerant).
+        const level = /^(low|intolerant)/i.test(a)
+          ? 'low'
+          : /^(high|tolerant)/i.test(a)
+            ? 'high'
+            : 'medium';
+        if (level === 'low' && levels.includes('shade')) {
           conflicts.push({
             kind: 'opposing-category',
-            detail: `USDA shade ${a} but pack light includes full shade`,
+            detail: `USDA shade tolerance ${a} but pack light includes full shade`,
           });
         }
-        if (/^tolerant/i.test(a) && levels.length === 1 && levels[0] === 'full') {
+        if (level === 'high' && levels.length === 1 && levels[0] === 'full') {
           conflicts.push({
-            kind: 'different-category',
-            detail: `USDA shade ${a} but pack light is full sun only`,
+            kind: 'opposing-category',
+            detail: `USDA shade tolerance ${a} but pack light is full sun only`,
           });
         }
         return {
@@ -489,9 +496,8 @@ export function finalizeClaims(
       skipped.push(`${d.field}: no value in ${d.datasetId}`);
       continue;
     }
-    const packField = built.packField ?? d.field;
-    const pack = packProvenance(ctx.sp, packField);
-    const ownPack = packField === d.field ? pack : packProvenance(ctx.sp, d.field);
+    const ownPack = packProvenance(ctx.sp, d.field);
+    const related = built.packField ? packProvenance(ctx.sp, built.packField) : null;
     const holdReasons = [...(built.holdReasons ?? [])];
     if (!built.verifier.agree) holdReasons.push('blind second extractor disagrees');
     if (built.conflicts.length)
@@ -524,11 +530,11 @@ export function finalizeClaims(
       unit: built.unit,
       scope: built.scope,
       method: built.method,
-      packValue: pack.value ?? null,
-      packProvenance:
-        ownPack.provenance === 'unknown' && packField !== d.field
-          ? pack.provenance
-          : ownPack.provenance,
+      packValue: ownPack.value ?? null,
+      packProvenance: ownPack.provenance,
+      related: related
+        ? { field: built.packField!, value: related.value ?? null, provenance: related.provenance }
+        : null,
       verifier: built.verifier,
       conflicts: built.conflicts,
       holdReasons,

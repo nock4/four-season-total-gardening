@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { PackSpecies } from './claims';
 import type { PoliteClient } from './http';
 import { SourceStopped } from './http';
@@ -189,7 +190,7 @@ export async function buildCandidates(args: {
     const role = gardenRole(row.family, row.lifeform);
     const reasons: string[] = [];
     let score = gap(role) * 100;
-    if (gap(role) > 0) reasons.push(`pack is short on ${role}s`);
+    if (gap(role) > 0) reasons.push(`pack is short on ${role} plants`);
     if (u.status === 'exact' || u.status === 'synonym') {
       score += 5;
       reasons.push('USDA PLANTS profile');
@@ -207,8 +208,11 @@ export async function buildCandidates(args: {
       reasons,
     });
   }
-  // Deterministic order: score, then name.
-  pool.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+  // Deterministic order: score, then a weekly-rotating hash (not the alphabet,
+  // which would spend every week's facets on A-names).
+  const week = Math.floor(Date.parse(args.date) / (7 * 86_400_000));
+  const tie = (n: string) => createHash('sha256').update(`${week}:${n}`).digest('hex');
+  pool.sort((a, b) => b.score - a.score || tie(a.name).localeCompare(tie(b.name)));
   // Enrich a role-balanced slice: take the best few of each role so the facets
   // are not all spent on one group.
   const holds: string[] = [];

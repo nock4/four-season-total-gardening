@@ -138,6 +138,8 @@ export interface NightlyOptions {
   root?: string;
   client?: PoliteClient;
   maxClaimsPerTaxon?: number;
+  /** Recompute everything, write nothing, report would-be added/changed counts. */
+  replay?: boolean;
 }
 
 export interface NightlyResult {
@@ -199,21 +201,30 @@ export async function runNightly(opts: NightlyOptions = {}): Promise<NightlyResu
   const runsDir = join(client.cacheDir, 'runs', runId);
   const lock = join(client.cacheDir, 'locks', `${date}.lock`);
   mkdirSync(dirname(lock), { recursive: true });
-  if (existsSync(lock) && !opts.force) {
+  if (!opts.replay && existsSync(lock) && !opts.force) {
     const prev = JSON.parse(readFileSync(lock, 'utf8')) as { state: string; pid: number };
     throw new Error(
       `run lock for ${date} exists (state ${prev.state}); use --force only after checking it`,
     );
   }
-  writeFileSync(
-    lock,
-    JSON.stringify({ state: 'running', pid: process.pid, startedAt: new Date().toISOString() }),
-  );
+  if (!opts.replay) {
+    writeFileSync(
+      lock,
+      JSON.stringify({ state: 'running', pid: process.pid, startedAt: new Date().toISOString() }),
+    );
+  }
   try {
     const speciesBefore = sha(readFileSync(paths.speciesFile));
     const pack = loadPack(paths);
     const existing = listSidecars(paths.evidenceDir);
-    const chosen = selectTaxa(pack, existing, opts.taxa ?? 10, opts.ids);
+    // A replay re-runs the same taxa as that date's run log (rotation would pick others).
+    let ids = opts.ids;
+    const runLogPath = join(paths.loopDir, 'runs', `${date}.json`);
+    if (opts.replay && !ids?.length) {
+      if (!existsSync(runLogPath)) throw new Error(`replay: no run log for ${date}`);
+      ids = (JSON.parse(readFileSync(runLogPath, 'utf8')) as { taxa: string[] }).taxa;
+    }
+    const chosen = selectTaxa(pack, existing, opts.taxa ?? 10, ids);
     const wanted = new Set(chosen.flatMap((s) => [s.scientificName, ...(s.synonyms ?? [])]));
     const sources = await loadSources(client, wanted, date);
     const failures = [...sources.failures];
@@ -304,7 +315,19 @@ export async function runNightly(opts: NightlyOptions = {}): Promise<NightlyResu
         );
       }
       const prior = readSidecar(paths.evidenceDir, sp.id);
-      const skipFields = new Set((prior?.claims ?? []).map((c) => `${c.field}|${c.source}`));
+      // Rotate: fields already claimed by EARLIER runs are skipped so the cap
+      // moves on to the next fields. Claims from this same run id are not
+      // skipped, so a replay re-derives exactly the same set.
+      const earlier = new Set(
+        (prior?.history ?? [])
+          .filter((h) => h.runId !== runId)
+          .flatMap((h) => [...h.added, ...h.changed]),
+      );
+      const skipFields = new Set(
+        (prior?.claims ?? [])
+          .filter((c) => earlier.has(c.claimId))
+          .map((c) => `${c.field}|${c.source}`),
+      );
       const fin = finalizeClaims(ctx, draftClaims(ctx), {
         maxClaims: opts.maxClaimsPerTaxon ?? 5,
         skipFields,
@@ -377,6 +400,22 @@ export async function runNightly(opts: NightlyOptions = {}): Promise<NightlyResu
         `validation failed (${issues.length} issues); nothing written. See ${join(runsDir, 'validation-issues.json')}`,
       );
     }
+    if (opts.replay) {
+      return {
+        runId,
+        date,
+        taxa: chosen.map((s) => s.id),
+        joins,
+        joinCounts,
+        proposals,
+        added,
+        changed,
+        sourceFailures: failures,
+        requests: {},
+        validationIssues: 0,
+        manifest: '(replay: nothing written)',
+      };
+    }
     const propJson = join(paths.loopDir, 'proposals', `${date}.json`);
     const propMd = join(paths.loopDir, 'proposals', `${date}.md`);
     toWrite.push({ path: propJson, text: await formatJson(proposals) });
@@ -437,7 +476,12 @@ export async function runNightly(opts: NightlyOptions = {}): Promise<NightlyResu
       manifest: join(runsDir, 'manifest.json'),
     };
   } catch (err) {
-    writeFileSync(lock, JSON.stringify({ state: 'failed', pid: process.pid, error: String(err) }));
+    if (!opts.replay) {
+      writeFileSync(
+        lock,
+        JSON.stringify({ state: 'failed', pid: process.pid, error: String(err) }),
+      );
+    }
     throw err;
   }
 }

@@ -1,0 +1,131 @@
+{
+  "note": "Synthetic points only (labels, not coordinates, are stored). Site soil is separate from what a plant tolerates and never backfills species traits. Compare against Web Soil Survey by hand before relying on it.",
+  "caveats": [
+    "Soil survey map units describe typical soils over areas of several acres, not your exact spot. A home soil test beats this.",
+    "Urban land, fill, construction and old gardens often differ from the survey. Treat this as a starting guess and confirm or override it.",
+    "pH is shown as the range across the top 30 cm of the main soils, not a single precise number.",
+    "This is not a wetland determination and says nothing about legal wetland status."
+  ],
+  "results": [
+    {
+      "label": "synthetic-UP-forest",
+      "note": "state forest land, central UP",
+      "mukey": "1455291",
+      "mapUnitName": "Ruse-Ensign-Nykanen complex, bedrock terrace, 1 to 20 percent slopes",
+      "surveyArea": "MI003 Alger County, Michigan",
+      "surveyVintage": "8/25/2026 4:36:38 PM",
+      "dominant": {
+        "name": "Ruse",
+        "percent": 40,
+        "majorComponent": true,
+        "drainage": "Poorly drained",
+        "textures": ["Mucky silt loam", "Silt loam"],
+        "phTop30": [7.4, 7.6],
+        "flags": []
+      },
+      "alternatives": [
+        {
+          "name": "Ensign",
+          "percent": 30,
+          "majorComponent": true,
+          "drainage": "Somewhat poorly drained",
+          "textures": ["Very fine sandy loam"],
+          "phTop30": [6.6, 6.7],
+          "flags": []
+        },
+        {
+          "name": "Nykanen",
+          "percent": 20,
+          "majorComponent": true,
+          "drainage": "Moderately well drained",
+          "textures": ["Very fine sandy loam"],
+          "phTop30": [4.8, 5.2],
+          "flags": []
+        }
+      ],
+      "flags": [],
+      "credit": "Soil Survey Staff, Natural Resources Conservation Service, United States Department of Agriculture. Soil Survey Geographic (SSURGO) Database, via Soil Data Access."
+    },
+    {
+      "label": "synthetic-north-LP-sand-plain",
+      "note": "jack pine sand plain, state forest",
+      "mukey": "189685",
+      "mapUnitName": "Typic Udipsamments, banded substratum, rolling",
+      "surveyArea": "MI039 Crawford County, Michigan",
+      "surveyVintage": "8/26/2026 11:09:52 AM",
+      "dominant": {
+        "name": "Typic Udipsamments",
+        "percent": 60,
+        "majorComponent": true,
+        "drainage": "Excessively drained",
+        "textures": ["Moderately decomposed plant material", "Sand"],
+        "phTop30": [4.6, 5.1],
+        "flags": []
+      },
+      "alternatives": [
+        {
+          "name": "Lamellic Udipsamments",
+          "percent": 40,
+          "majorComponent": true,
+          "drainage": "Somewhat excessively drained",
+          "textures": ["Moderately decomposed plant material", "Sand"],
+          "phTop30": [4.5, 5.1],
+          "flags": []
+        }
+      ],
+      "flags": [],
+      "credit": "Soil Survey Staff, Natural Resources Conservation Service, United States Department of Agriculture. Soil Survey Geographic (SSURGO) Database, via Soil Data Access."
+    },
+    {
+      "label": "synthetic-south-LP-till",
+      "note": "farmland till plain, mid-Michigan",
+      "mukey": "187915",
+      "mapUnitName": "Celina loam, 2 to 6 percent slopes",
+      "surveyArea": "MI067 Ionia County, Michigan",
+      "surveyVintage": "8/27/2026 10:15:51 AM",
+      "dominant": {
+        "name": "Celina",
+        "percent": 90,
+        "majorComponent": true,
+        "drainage": "Well drained",
+        "textures": ["Loam", "Clay loam"],
+        "phTop30": [6.5, 6.7],
+        "flags": []
+      },
+      "alternatives": [
+        {
+          "name": "Miami",
+          "percent": 10,
+          "majorComponent": false,
+          "drainage": "Well drained",
+          "textures": ["Loam", "Clay loam"],
+          "phTop30": [6.2, 6.5],
+          "flags": []
+        }
+      ],
+      "flags": [],
+      "credit": "Soil Survey Staff, Natural Resources Conservation Service, United States Department of Agriculture. Soil Survey Geographic (SSURGO) Database, via Soil Data Access."
+    },
+    {
+      "label": "synthetic-urban-core",
+      "note": "city centre (expect urban land / fill)",
+      "mukey": "187202",
+      "mapUnitName": "Urban land",
+      "surveyArea": "MI081 Kent County, Michigan",
+      "surveyVintage": "8/27/2026 10:23:21 AM",
+      "dominant": {
+        "name": "Urban land",
+        "percent": 100,
+        "majorComponent": true,
+        "drainage": null,
+        "textures": [],
+        "phTop30": null,
+        "flags": ["disturbed-or-urban", "drainage-missing", "ph-missing"]
+      },
+      "alternatives": [],
+      "flags": ["urban-fill-or-disturbed-map-unit"],
+      "credit": "Soil Survey Staff, Natural Resources Conservation Service, United States Department of Agriculture. Soil Survey Geographic (SSURGO) Database, via Soil Data Access."
+    },
+    { "label": "synthetic-lakeshore-dunes", "error": "Error: no soil map unit at this point" }
+  ]
+}

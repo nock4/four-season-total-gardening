@@ -85,7 +85,7 @@ export async function soilPreview(
     client,
     `sda-point-lookup.json`,
     `SELECT mukey FROM SDA_Get_Mukey_from_intersection_with_WktWgs84('point(${lon.toFixed(5)} ${lat.toFixed(5)})')`,
-    undefined,
+    0, // never served from cache
   );
   const mukey = mk[0]?.mukey;
   if (!mukey || !/^\d+$/.test(mukey)) throw new Error('no soil map unit at this point');

@@ -1,0 +1,88 @@
+{
+  "note": "USA-NPN Nature's Notebook, Michigan sites, 2015-2025. Site-years only; coordinates were stripped before caching. Bloom months may be proposed only with >=3 flowering sites across >=2 years in a band.",
+  "credit": "Data were provided by the USA National Phenology Network and the many participants who contribute to its Nature's Notebook program. USA-NPN, Tucson, Arizona, USA. https://doi.org/10.5066/F78S4N1V",
+  "taxa": [
+    {
+      "id": "little-bluestem",
+      "name": "Schizachyrium scoparium",
+      "npnSpeciesId": 1641,
+      "speciesId": 1641,
+      "siteYears": { "UP": 0, "north-LP": 1, "south-LP": 2 },
+      "flowerSiteYears": { "UP": 0, "north-LP": 0, "south-LP": 0 },
+      "flowerSites": { "UP": 0, "north-LP": 0, "south-LP": 0 },
+      "years": [2021, 2023, 2025]
+    },
+    {
+      "id": "butterfly-milkweed",
+      "name": "Asclepias tuberosa",
+      "npnSpeciesId": 195,
+      "speciesId": 195,
+      "siteYears": { "UP": 0, "north-LP": 0, "south-LP": 7 },
+      "flowerSiteYears": { "UP": 0, "north-LP": 0, "south-LP": 2 },
+      "flowerSites": { "UP": 0, "north-LP": 0, "south-LP": 2 },
+      "years": [2017, 2019, 2021, 2022, 2024, 2025]
+    },
+    {
+      "id": "black-chokeberry",
+      "name": "Aronia melanocarpa",
+      "npnSpeciesId": 1849,
+      "speciesId": 1849,
+      "siteYears": { "UP": 0, "north-LP": 0, "south-LP": 0 },
+      "flowerSiteYears": { "UP": 0, "north-LP": 0, "south-LP": 0 },
+      "flowerSites": { "UP": 0, "north-LP": 0, "south-LP": 0 },
+      "years": []
+    },
+    {
+      "id": "wild-ginger",
+      "name": "Asarum canadense",
+      "npnSpeciesId": 800,
+      "speciesId": 800,
+      "siteYears": { "UP": 0, "north-LP": 1, "south-LP": 2 },
+      "flowerSiteYears": { "UP": 0, "north-LP": 0, "south-LP": 1 },
+      "flowerSites": { "UP": 0, "north-LP": 0, "south-LP": 1 },
+      "years": [2016, 2017, 2025]
+    },
+    {
+      "id": "blue-flag-iris",
+      "name": "Iris versicolor",
+      "npnSpeciesId": 2357,
+      "speciesId": 2357,
+      "siteYears": { "UP": 0, "north-LP": 0, "south-LP": 0 },
+      "flowerSiteYears": { "UP": 0, "north-LP": 0, "south-LP": 0 },
+      "flowerSites": { "UP": 0, "north-LP": 0, "south-LP": 0 },
+      "years": []
+    },
+    {
+      "id": "red-maple",
+      "name": "Acer rubrum",
+      "npnSpeciesId": 3,
+      "speciesId": 3,
+      "siteYears": { "UP": 8, "north-LP": 10, "south-LP": 63 },
+      "flowerSiteYears": { "UP": 7, "north-LP": 7, "south-LP": 40 },
+      "flowerSites": { "UP": 4, "north-LP": 1, "south-LP": 12 },
+      "years": [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+    },
+    {
+      "id": "pennsylvania-sedge",
+      "name": "Carex pensylvanica",
+      "npnSpeciesId": 821,
+      "speciesId": 821,
+      "siteYears": { "UP": 0, "north-LP": 0, "south-LP": 0 },
+      "flowerSiteYears": { "UP": 0, "north-LP": 0, "south-LP": 0 },
+      "flowerSites": { "UP": 0, "north-LP": 0, "south-LP": 0 },
+      "years": []
+    },
+    { "id": "sensitive-fern", "name": "Onoclea sensibilis", "npnSpeciesId": null },
+    {
+      "id": "northern-white-cedar",
+      "name": "Thuja occidentalis",
+      "npnSpeciesId": 2333,
+      "speciesId": 2333,
+      "siteYears": { "UP": 0, "north-LP": 0, "south-LP": 0 },
+      "flowerSiteYears": { "UP": 0, "north-LP": 0, "south-LP": 0 },
+      "flowerSites": { "UP": 0, "north-LP": 0, "south-LP": 0 },
+      "years": []
+    },
+    { "id": "tussock-sedge", "name": "Carex stricta", "npnSpeciesId": null }
+  ]
+}

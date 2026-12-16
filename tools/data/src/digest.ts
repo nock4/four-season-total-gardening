@@ -61,8 +61,11 @@ export function buildDigest(args: {
   const items = args.week.flatMap((p) => p.items);
   const proposed = items.filter((i) => i.change !== 'held');
   const held = items.filter((i) => i.change === 'held');
+  const estimates = proposed.filter((i) => i.change === 'estimate->sourced');
+  const gaps = proposed.filter((i) => i.change === 'unknown->sourced').length;
+  const kit = proposed.filter((i) => i.change === 'kit->sourced').length;
   const byTrait: Record<string, number> = {};
-  for (const i of proposed) byTrait[i.field] = (byTrait[i.field] ?? 0) + 1;
+  for (const i of estimates) byTrait[i.field] = (byTrait[i.field] ?? 0) + 1;
   const approvals = args.sidecars
     .flatMap((s) => s.claims)
     .filter((c) => c.state === 'reviewed').length;
@@ -92,10 +95,10 @@ export function buildDigest(args: {
     `week ending ${args.weekEnding}`,
     `native ready ${ready}/300`,
     `candidates UP ${bandCount('UP')} / north LP ${bandCount('north-LP')} / south LP ${bandCount('south-LP')}`,
-    `estimates → sourced ${proposed.length}${traitText ? ` (${traitText})` : ''}`,
+    `estimates → sourced ${estimates.length}${traitText ? ` (${traitText})` : ''}; unknowns filled ${gaps}; kit values confirmed ${kit}`,
     `human approvals ${approvals}`,
     `held: conflicts ${conflicts}, rights ${rights}, stale ${args.staleSources?.length ?? 0}`,
-    `three decisions: ${decisions.map((d) => `${d.taxon}, ${d.field} ${fmt(d.from.value)} → ${fmt(d.to?.value)}`).join('; ') || 'none'}`,
+    `three decisions: ${decisions.map((d) => `${d.taxon}, ${d.field} ${fmt(d.from.value)} (${d.from.provenance}) → ${fmt(d.to?.value)} (sourced)`).join('; ') || 'none'}`,
     `source changes and failures: ${failures.length}`,
     `next batch: ${args.nextBatch.join(', ') || 'none'}`,
     `diff and rollback ID: ${rollbacks.join(', ') || 'none'}`,
