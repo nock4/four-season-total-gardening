@@ -1,0 +1,21 @@
+# Four Season Total Gardening
+
+> Free, open-source browser app for designing native gardens (Southeast Michigan first),
+> by hand or by prompting AI. Every edit is a typed JSON command validated by one rules engine.
+
+## Docs
+
+- [README](README.md): what it is and how to run it
+- [AGENTS.md](AGENTS.md): how coding agents work in this repo
+- [Units](docs/units.md): metres internally
+- [Commands](docs/commands.md): the command layer
+- [Region packs](docs/region-packs.md): species, styles, rules as data
+
+## Schemas
+
+- packages/schemas/json/project.schema.json
+- packages/schemas/json/command.schema.json
+- packages/schemas/json/species.schema.json
+- packages/schemas/json/style.schema.json
+- packages/schemas/json/object-type.schema.json
+- packages/schemas/json/region-pack.schema.json

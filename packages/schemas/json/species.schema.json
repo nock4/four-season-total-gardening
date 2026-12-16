@@ -1,0 +1,965 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "$id": "https://fstg.dev/schemas/species.v1.json",
+  "title": "FSTG species v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "id",
+    "scientificName",
+    "commonName",
+    "synonyms",
+    "ids",
+    "nativity",
+    "form",
+    "size",
+    "light",
+    "water",
+    "soil",
+    "bloom",
+    "appearance",
+    "wildlife",
+    "deer",
+    "spreadHabit",
+    "edible",
+    "toxic",
+    "cost",
+    "estimated",
+    "render",
+    "seasons",
+    "review"
+  ],
+  "properties": {
+    "schema": {
+      "const": "fstg.species",
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "type": "number"
+    },
+    "id": {
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+      "type": "string"
+    },
+    "scientificName": {
+      "type": "string"
+    },
+    "commonName": {
+      "type": "string"
+    },
+    "synonyms": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ids": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "ipni": {
+          "description": "IPNI name LSID (also the POWO taxon key)",
+          "type": "string"
+        },
+        "powoUrl": {
+          "format": "uri",
+          "type": "string"
+        },
+        "michiganFlora": {
+          "description": "Michigan Flora record id",
+          "type": "integer"
+        },
+        "usda": {
+          "description": "USDA PLANTS symbol",
+          "type": "string"
+        }
+      }
+    },
+    "nativity": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "status",
+        "regionNative",
+        "label",
+        "evidence"
+      ],
+      "properties": {
+        "status": {
+          "anyOf": [
+            {
+              "const": "region-native",
+              "type": "string"
+            },
+            {
+              "const": "us-native",
+              "type": "string"
+            },
+            {
+              "const": "introduced",
+              "type": "string"
+            },
+            {
+              "const": "uncertain",
+              "type": "string"
+            }
+          ]
+        },
+        "regionNative": {
+          "type": "boolean"
+        },
+        "label": {
+          "description": "Plain-English label shown to users",
+          "type": "string"
+        },
+        "evidence": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "source",
+              "claim"
+            ],
+            "properties": {
+              "source": {
+                "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+                "description": "Source id from the pack manifest, or \"estimate\"",
+                "type": "string"
+              },
+              "claim": {
+                "maxLength": 300,
+                "description": "Our own one-line summary of what the record shows",
+                "type": "string"
+              },
+              "ref": {
+                "description": "Record id in that source",
+                "type": "string"
+              },
+              "url": {
+                "format": "uri",
+                "type": "string"
+              },
+              "accessed": {
+                "format": "date",
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "form": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "kind",
+        "role",
+        "unit",
+        "evergreen",
+        "src"
+      ],
+      "properties": {
+        "kind": {
+          "anyOf": [
+            {
+              "const": "grass",
+              "type": "string"
+            },
+            {
+              "const": "sedge",
+              "type": "string"
+            },
+            {
+              "const": "flower",
+              "type": "string"
+            },
+            {
+              "const": "fern",
+              "type": "string"
+            },
+            {
+              "const": "groundcover",
+              "type": "string"
+            },
+            {
+              "const": "bulb",
+              "type": "string"
+            },
+            {
+              "const": "shrub",
+              "type": "string"
+            },
+            {
+              "const": "tree",
+              "type": "string"
+            },
+            {
+              "const": "vine",
+              "type": "string"
+            },
+            {
+              "const": "berry",
+              "type": "string"
+            }
+          ]
+        },
+        "role": {
+          "description": "Design role, e.g. matrix, drift, scatter, shrub, tree",
+          "type": "string"
+        },
+        "habit": {
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "const": "plug",
+              "type": "string"
+            },
+            {
+              "const": "bulb",
+              "type": "string"
+            },
+            {
+              "const": "shrub",
+              "type": "string"
+            },
+            {
+              "const": "tree",
+              "type": "string"
+            }
+          ]
+        },
+        "evergreen": {
+          "type": "boolean"
+        },
+        "src": {
+          "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+          "description": "Source id from the pack manifest, or \"estimate\"",
+          "type": "string"
+        }
+      }
+    },
+    "size": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "height",
+        "spread",
+        "maxHeight",
+        "heightYr3",
+        "spreadYr3",
+        "spacing",
+        "src",
+        "yr3Src"
+      ],
+      "properties": {
+        "height": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        },
+        "spread": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        },
+        "maxHeight": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        },
+        "heightYr3": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        },
+        "spreadYr3": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        },
+        "spacing": {
+          "exclusiveMinimum": 0,
+          "description": "On-centre spacing, metres",
+          "type": "number"
+        },
+        "src": {
+          "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+          "description": "Source id from the pack manifest, or \"estimate\"",
+          "type": "string"
+        },
+        "yr3Src": {
+          "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+          "description": "Source id from the pack manifest, or \"estimate\"",
+          "type": "string"
+        }
+      }
+    },
+    "light": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "levels",
+        "minSunHours",
+        "src"
+      ],
+      "properties": {
+        "levels": {
+          "minItems": 1,
+          "uniqueItems": true,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "full",
+                "type": "string"
+              },
+              {
+                "const": "part",
+                "type": "string"
+              },
+              {
+                "const": "shade",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "minSunHours": {
+          "minimum": 0,
+          "maximum": 16,
+          "type": "number"
+        },
+        "src": {
+          "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+          "description": "Source id from the pack manifest, or \"estimate\"",
+          "type": "string"
+        }
+      }
+    },
+    "water": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "levels",
+        "drought",
+        "flood",
+        "src"
+      ],
+      "properties": {
+        "levels": {
+          "minItems": 1,
+          "uniqueItems": true,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "dry",
+                "type": "string"
+              },
+              {
+                "const": "medium",
+                "type": "string"
+              },
+              {
+                "const": "wet",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "drought": {
+          "anyOf": [
+            {
+              "const": "low",
+              "type": "string"
+            },
+            {
+              "const": "medium",
+              "type": "string"
+            },
+            {
+              "const": "high",
+              "type": "string"
+            }
+          ]
+        },
+        "flood": {
+          "anyOf": [
+            {
+              "const": "low",
+              "type": "string"
+            },
+            {
+              "const": "medium",
+              "type": "string"
+            },
+            {
+              "const": "high",
+              "type": "string"
+            }
+          ]
+        },
+        "wetlandIndicator": {
+          "anyOf": [
+            {
+              "const": "OBL",
+              "type": "string"
+            },
+            {
+              "const": "FACW",
+              "type": "string"
+            },
+            {
+              "const": "FAC",
+              "type": "string"
+            },
+            {
+              "const": "FACU",
+              "type": "string"
+            },
+            {
+              "const": "UPL",
+              "type": "string"
+            }
+          ]
+        },
+        "src": {
+          "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+          "description": "Source id from the pack manifest, or \"estimate\"",
+          "type": "string"
+        }
+      }
+    },
+    "soil": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "textures",
+        "drainage",
+        "ph",
+        "salt",
+        "src"
+      ],
+      "properties": {
+        "textures": {
+          "minItems": 1,
+          "uniqueItems": true,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "sand",
+                "type": "string"
+              },
+              {
+                "const": "loam",
+                "type": "string"
+              },
+              {
+                "const": "clay",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "drainage": {
+          "minItems": 1,
+          "uniqueItems": true,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "well",
+                "type": "string"
+              },
+              {
+                "const": "moderate",
+                "type": "string"
+              },
+              {
+                "const": "poor",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "ph": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "salt": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "const": "low",
+                  "type": "string"
+                },
+                {
+                  "const": "medium",
+                  "type": "string"
+                },
+                {
+                  "const": "high",
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "src": {
+          "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+          "description": "Source id from the pack manifest, or \"estimate\"",
+          "type": "string"
+        }
+      }
+    },
+    "bloom": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "months",
+        "colour",
+        "src"
+      ],
+      "properties": {
+        "months": {
+          "uniqueItems": true,
+          "type": "array",
+          "items": {
+            "minimum": 1,
+            "maximum": 12,
+            "type": "integer"
+          }
+        },
+        "colour": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "type": "string"
+        },
+        "colourName": {
+          "type": "string"
+        },
+        "src": {
+          "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+          "description": "Source id from the pack manifest, or \"estimate\"",
+          "type": "string"
+        }
+      }
+    },
+    "appearance": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "winterColour",
+        "src"
+      ],
+      "properties": {
+        "winterColour": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "type": "string"
+        },
+        "winterInterest": {
+          "type": "string"
+        },
+        "fruit": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "name",
+            "colour"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "colour": {
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            }
+          }
+        },
+        "src": {
+          "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+          "description": "Source id from the pack manifest, or \"estimate\"",
+          "type": "string"
+        }
+      }
+    },
+    "wildlife": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "pollinators",
+        "birds",
+        "hostPlant",
+        "src"
+      ],
+      "properties": {
+        "pollinators": {
+          "anyOf": [
+            {
+              "const": "low",
+              "type": "string"
+            },
+            {
+              "const": "medium",
+              "type": "string"
+            },
+            {
+              "const": "high",
+              "type": "string"
+            }
+          ]
+        },
+        "birds": {
+          "anyOf": [
+            {
+              "const": "low",
+              "type": "string"
+            },
+            {
+              "const": "medium",
+              "type": "string"
+            },
+            {
+              "const": "high",
+              "type": "string"
+            }
+          ]
+        },
+        "hostPlant": {
+          "description": "Known caterpillar host plant",
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        },
+        "src": {
+          "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+          "description": "Source id from the pack manifest, or \"estimate\"",
+          "type": "string"
+        }
+      }
+    },
+    "deer": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "resistance",
+        "src"
+      ],
+      "properties": {
+        "resistance": {
+          "anyOf": [
+            {
+              "const": "low",
+              "type": "string"
+            },
+            {
+              "const": "medium",
+              "type": "string"
+            },
+            {
+              "const": "high",
+              "type": "string"
+            }
+          ]
+        },
+        "src": {
+          "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+          "description": "Source id from the pack manifest, or \"estimate\"",
+          "type": "string"
+        }
+      }
+    },
+    "spreadHabit": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "aggressiveness",
+        "mode",
+        "src"
+      ],
+      "properties": {
+        "aggressiveness": {
+          "anyOf": [
+            {
+              "const": "low",
+              "type": "string"
+            },
+            {
+              "const": "medium",
+              "type": "string"
+            },
+            {
+              "const": "high",
+              "type": "string"
+            }
+          ]
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "const": "clump",
+              "type": "string"
+            },
+            {
+              "const": "rhizome",
+              "type": "string"
+            },
+            {
+              "const": "self-seed",
+              "type": "string"
+            },
+            {
+              "const": "suckers",
+              "type": "string"
+            },
+            {
+              "const": "stolon",
+              "type": "string"
+            }
+          ]
+        },
+        "src": {
+          "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+          "description": "Source id from the pack manifest, or \"estimate\"",
+          "type": "string"
+        }
+      }
+    },
+    "edible": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "edible",
+        "src"
+      ],
+      "properties": {
+        "edible": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        },
+        "src": {
+          "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+          "description": "Source id from the pack manifest, or \"estimate\"",
+          "type": "string"
+        }
+      }
+    },
+    "toxic": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "toxic",
+        "src"
+      ],
+      "properties": {
+        "toxic": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        },
+        "src": {
+          "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+          "description": "Source id from the pack manifest, or \"estimate\"",
+          "type": "string"
+        }
+      }
+    },
+    "cost": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "low",
+        "high",
+        "currency",
+        "per",
+        "src"
+      ],
+      "properties": {
+        "low": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "high": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "currency": {
+          "const": "USD",
+          "type": "string"
+        },
+        "per": {
+          "anyOf": [
+            {
+              "const": "plug",
+              "type": "string"
+            },
+            {
+              "const": "bulb",
+              "type": "string"
+            },
+            {
+              "const": "shrub",
+              "type": "string"
+            },
+            {
+              "const": "tree",
+              "type": "string"
+            }
+          ]
+        },
+        "src": {
+          "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+          "description": "Source id from the pack manifest, or \"estimate\"",
+          "type": "string"
+        }
+      }
+    },
+    "estimated": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "coefficientOfConservatism": {
+      "minimum": 0,
+      "maximum": 10,
+      "type": "integer"
+    },
+    "render": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "proxy",
+        "summerColour"
+      ],
+      "properties": {
+        "treegenPreset": {
+          "type": "string"
+        },
+        "treegenPresetId": {
+          "type": "integer"
+        },
+        "presetScientificName": {
+          "type": "string"
+        },
+        "proxy": {
+          "description": "True when the preset is a stand-in for a different plant",
+          "type": "boolean"
+        },
+        "proxyNote": {
+          "type": "string"
+        },
+        "summerColour": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "type": "string"
+        }
+      }
+    },
+    "seasons": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "month",
+          "look"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "month": {
+            "minimum": 1,
+            "maximum": 12,
+            "type": "integer"
+          },
+          "look": {
+            "anyOf": [
+              {
+                "const": "leafy",
+                "type": "string"
+              },
+              {
+                "const": "flowering",
+                "type": "string"
+              },
+              {
+                "const": "seedheads",
+                "type": "string"
+              },
+              {
+                "const": "dormant-standing",
+                "type": "string"
+              },
+              {
+                "const": "collapsed",
+                "type": "string"
+              },
+              {
+                "const": "evergreen",
+                "type": "string"
+              },
+              {
+                "const": "bare",
+                "type": "string"
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "review": {
+      "anyOf": [
+        {
+          "const": "unreviewed",
+          "type": "string"
+        },
+        {
+          "const": "reviewed",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

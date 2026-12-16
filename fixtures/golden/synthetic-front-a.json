@@ -1,0 +1,1822 @@
+{
+ "name": "synthetic-front-a",
+ "note": "Invented yard. Expected values produced by the original Python prototype kit; lengths in metres.",
+ "species": {
+  "wild-bergamot": {
+   "spacing": 0.6096,
+   "spread": 0.9144000000000001,
+   "height": 1.2192,
+   "maxHeight": 1.2192,
+   "unit": "plug",
+   "costLow": 2,
+   "costHigh": 5,
+   "wetlandIndicator": "FACU",
+   "light": "sun-part",
+   "regionNative": true,
+   "bloom": [
+    7,
+    8,
+    9
+   ],
+   "commonName": "Wild bergamot"
+  },
+  "little-bluestem": {
+   "spacing": 0.45720000000000005,
+   "spread": 0.6096,
+   "height": 1.2192,
+   "maxHeight": 1.2192,
+   "unit": "plug",
+   "costLow": 2,
+   "costHigh": 5,
+   "wetlandIndicator": "FACU",
+   "light": "sun",
+   "regionNative": true,
+   "bloom": [
+    8,
+    9,
+    10
+   ],
+   "commonName": "Little bluestem"
+  },
+  "black-chokeberry": {
+   "spacing": 1.524,
+   "spread": 1.524,
+   "height": 1.524,
+   "maxHeight": 1.524,
+   "unit": "shrub",
+   "costLow": 25,
+   "costHigh": 60,
+   "wetlandIndicator": "FACW",
+   "light": "sun-part",
+   "regionNative": true,
+   "bloom": [
+    5
+   ],
+   "commonName": "Black chokeberry"
+  },
+  "lance-leaved-coreopsis": {
+   "spacing": 0.381,
+   "spread": 0.45720000000000005,
+   "height": 0.6096,
+   "maxHeight": 0.6096,
+   "unit": "plug",
+   "costLow": 2,
+   "costHigh": 5,
+   "wetlandIndicator": "FACU",
+   "light": "sun",
+   "regionNative": true,
+   "bloom": [
+    5,
+    6,
+    7
+   ],
+   "commonName": "Lance-leaved coreopsis"
+  },
+  "northern-bush-honeysuckle": {
+   "spacing": 1.2192,
+   "spread": 1.2192,
+   "height": 0.9144000000000001,
+   "maxHeight": 0.9144000000000001,
+   "unit": "shrub",
+   "costLow": 20,
+   "costHigh": 45,
+   "wetlandIndicator": "UPL",
+   "light": "sun-part",
+   "regionNative": true,
+   "bloom": [
+    6,
+    7
+   ],
+   "commonName": "Northern bush-honeysuckle"
+  },
+  "prairie-dropseed": {
+   "spacing": 0.6096,
+   "spread": 0.762,
+   "height": 0.9144000000000001,
+   "maxHeight": 0.9144000000000001,
+   "unit": "plug",
+   "costLow": 2,
+   "costHigh": 5,
+   "wetlandIndicator": "FACU",
+   "light": "sun",
+   "regionNative": true,
+   "bloom": [
+    8,
+    9
+   ],
+   "commonName": "Prairie dropseed"
+  },
+  "rattlesnake-master": {
+   "spacing": 0.6096,
+   "spread": 0.6096,
+   "height": 1.2192,
+   "maxHeight": 1.2192,
+   "unit": "plug",
+   "costLow": 2,
+   "costHigh": 5,
+   "wetlandIndicator": "FAC",
+   "light": "sun",
+   "regionNative": true,
+   "bloom": [
+    7,
+    8
+   ],
+   "commonName": "Rattlesnake master"
+  },
+  "prairie-smoke": {
+   "spacing": 0.381,
+   "spread": 0.3048,
+   "height": 0.45720000000000005,
+   "maxHeight": 0.45720000000000005,
+   "unit": "plug",
+   "costLow": 2,
+   "costHigh": 5,
+   "wetlandIndicator": "FACU",
+   "light": "sun",
+   "regionNative": true,
+   "bloom": [
+    4,
+    5,
+    6
+   ],
+   "commonName": "Prairie smoke"
+  },
+  "hairy-beardtongue": {
+   "spacing": 0.381,
+   "spread": 0.3048,
+   "height": 0.45720000000000005,
+   "maxHeight": 0.6096,
+   "unit": "plug",
+   "costLow": 3,
+   "costHigh": 6,
+   "wetlandIndicator": "UPL",
+   "light": "sun-part",
+   "regionNative": true,
+   "bloom": [
+    5,
+    6
+   ],
+   "commonName": "Hairy beardtongue"
+  },
+  "red-maple": {
+   "spacing": 15.24,
+   "spread": 15.24,
+   "height": 21.336000000000002,
+   "maxHeight": 21.336000000000002,
+   "unit": "tree",
+   "costLow": 0,
+   "costHigh": 0,
+   "wetlandIndicator": "FAC",
+   "light": "sun-part",
+   "regionNative": true,
+   "bloom": [
+    3,
+    4
+   ],
+   "commonName": "Red maple"
+  },
+  "virginia-mountain-mint": {
+   "spacing": 0.45720000000000005,
+   "spread": 0.6096,
+   "height": 0.9144000000000001,
+   "maxHeight": 1.0668,
+   "unit": "plug",
+   "costLow": 2,
+   "costHigh": 5,
+   "wetlandIndicator": "FACW",
+   "light": "sun-part",
+   "regionNative": true,
+   "bloom": [
+    7,
+    8,
+    9
+   ],
+   "commonName": "Virginia mountain mint"
+  },
+  "new-england-aster": {
+   "spacing": 0.6096,
+   "spread": 0.6096,
+   "height": 1.524,
+   "maxHeight": 1.524,
+   "unit": "plug",
+   "costLow": 2,
+   "costHigh": 5,
+   "wetlandIndicator": "FACW",
+   "light": "sun",
+   "regionNative": true,
+   "bloom": [
+    9,
+    10
+   ],
+   "commonName": "New England aster"
+  },
+  "nodding-onion": {
+   "spacing": 0.22860000000000003,
+   "spread": 0.1524,
+   "height": 0.45720000000000005,
+   "maxHeight": 0.45720000000000005,
+   "unit": "bulb",
+   "costLow": 0.6,
+   "costHigh": 1.5,
+   "wetlandIndicator": "FACU",
+   "light": "sun",
+   "regionNative": true,
+   "bloom": [
+    7,
+    8
+   ],
+   "commonName": "Nodding onion"
+  },
+  "foxglove-beardtongue": {
+   "spacing": 0.45720000000000005,
+   "spread": 0.45720000000000005,
+   "height": 1.0668,
+   "maxHeight": 1.2192,
+   "unit": "plug",
+   "costLow": 2,
+   "costHigh": 5,
+   "wetlandIndicator": "FAC",
+   "light": "sun-part",
+   "regionNative": true,
+   "bloom": [
+    5,
+    6
+   ],
+   "commonName": "Foxglove beardtongue"
+  },
+  "pennsylvania-sedge": {
+   "spacing": 0.3048,
+   "spread": 0.45720000000000005,
+   "height": 0.3048,
+   "maxHeight": 0.3048,
+   "unit": "plug",
+   "costLow": 2,
+   "costHigh": 5,
+   "wetlandIndicator": null,
+   "light": "part-shade",
+   "regionNative": true,
+   "bloom": [
+    4,
+    5
+   ],
+   "commonName": "Pennsylvania sedge"
+  },
+  "serviceberry": {
+   "spacing": 6.096,
+   "spread": 6.096,
+   "height": 7.62,
+   "maxHeight": 7.62,
+   "unit": "tree",
+   "costLow": 150,
+   "costHigh": 400,
+   "wetlandIndicator": "UPL",
+   "light": "sun-part",
+   "regionNative": true,
+   "bloom": [
+    4
+   ],
+   "commonName": "Serviceberry"
+  },
+  "winterberry": {
+   "spacing": 1.8288000000000002,
+   "spread": 2.1336,
+   "height": 2.1336,
+   "maxHeight": 2.1336,
+   "unit": "shrub",
+   "costLow": 30,
+   "costHigh": 70,
+   "wetlandIndicator": "FACW",
+   "light": "sun-part",
+   "regionNative": true,
+   "bloom": [
+    6
+   ],
+   "commonName": "Winterberry"
+  },
+  "golden-alexanders": {
+   "spacing": 0.45720000000000005,
+   "spread": 0.45720000000000005,
+   "height": 0.6096,
+   "maxHeight": 0.6096,
+   "unit": "plug",
+   "costLow": 2,
+   "costHigh": 5,
+   "wetlandIndicator": "FAC",
+   "light": "sun-part",
+   "regionNative": true,
+   "bloom": [
+    5,
+    6
+   ],
+   "commonName": "Golden Alexanders"
+  }
+ },
+ "rules": [
+  {
+   "id": "road-edge",
+   "kind": "roadEdgeHeight",
+   "label": "Road edge",
+   "checkYourCity": true,
+   "note": "synthetic",
+   "depth": 2.4384,
+   "maxHeight": 1.2192
+  }
+ ],
+ "project": {
+  "schema": "fstg.project",
+  "version": 1,
+  "id": "synthetic-front-a",
+  "name": "Synthetic yard synthetic-front-a",
+  "units": "m",
+  "region": {
+   "packId": "us-mi-se",
+   "packVersion": "0.1.0"
+  },
+  "seed": 1,
+  "options": {
+   "bulbTrios": true
+  },
+  "site": {
+   "lot": [
+    [
+     3.048,
+     0.0
+    ],
+    [
+     27.432,
+     0.0
+    ],
+    [
+     27.432,
+     21.336
+    ],
+    [
+     3.048,
+     21.336
+    ]
+   ],
+   "hardscape": [
+    {
+     "id": "drive",
+     "kind": "drive",
+     "polygon": [
+      [
+       0.0,
+       17.6784
+      ],
+      [
+       17.0688,
+       17.6784
+      ],
+      [
+       17.0688,
+       20.7264
+      ],
+      [
+       0.0,
+       20.7264
+      ]
+     ]
+    },
+    {
+     "id": "walk",
+     "kind": "walk",
+     "polygon": [
+      [
+       9.144,
+       9.7536
+      ],
+      [
+       15.8496,
+       9.7536
+      ],
+      [
+       15.8496,
+       10.9728
+      ],
+      [
+       9.144,
+       10.9728
+      ]
+     ]
+    }
+   ],
+   "existingTrees": [
+    {
+     "id": "tree-0",
+     "speciesId": "red-maple",
+     "at": [
+      6.7056,
+      2.4384
+     ],
+     "crownDiameter": 10.3632
+    }
+   ],
+   "utilities": [],
+   "sightZones": [
+    {
+     "id": "sight-0",
+     "polygon": [
+      [
+       0.0,
+       14.6304
+      ],
+      [
+       4.2672,
+       14.6304
+      ],
+      [
+       4.2672,
+       17.6784
+      ],
+      [
+       0.0,
+       17.6784
+      ]
+     ],
+     "maxHeight": 0.9144000000000001
+    }
+   ],
+   "ground": [],
+   "sun": [],
+   "soil": [],
+   "moisture": [],
+   "defaults": {
+    "sunHours": 8,
+    "texture": "loam",
+    "moisture": "medium"
+   },
+   "rightOfWay": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     3.048,
+     0.0
+    ],
+    [
+     3.048,
+     21.336
+    ],
+    [
+     0.0,
+     21.336
+    ]
+   ],
+   "roadEdge": [
+    [
+     0.0,
+     -6.096
+    ],
+    [
+     0.0,
+     27.432
+    ]
+   ],
+   "house": {
+    "footprint": [
+     [
+      15.8496,
+      3.6576
+     ],
+     [
+      24.9936,
+      3.6576
+     ],
+     [
+      24.9936,
+      17.0688
+     ],
+     [
+      15.8496,
+      17.0688
+     ]
+    ],
+    "doors": [],
+    "windows": []
+   }
+  },
+  "planting": {
+   "beds": [
+    {
+     "id": "bed-0",
+     "polygon": [
+      [
+       0.6096,
+       0.6096
+      ],
+      [
+       14.9352,
+       0.6096
+      ],
+      [
+       14.9352,
+       14.0208
+      ],
+      [
+       0.6096,
+       14.0208
+      ]
+     ]
+    }
+   ],
+   "drifts": [
+    {
+     "id": "drift-0",
+     "speciesId": "prairie-dropseed",
+     "polygon": [
+      [
+       10.954512,
+       0.9144
+      ],
+      [
+       12.097512,
+       1.423416
+      ],
+      [
+       13.216128,
+       1.96596
+      ],
+      [
+       14.121384,
+       2.115312
+      ],
+      [
+       14.426184,
+       2.154936
+      ],
+      [
+       14.602968,
+       1.49352
+      ],
+      [
+       13.54836,
+       0.725424
+      ],
+      [
+       13.255752,
+       0.6096
+      ],
+      [
+       10.506456,
+       0.6096
+      ]
+     ],
+     "count": 9
+    },
+    {
+     "id": "drift-1",
+     "speciesId": "golden-alexanders",
+     "polygon": [
+      [
+       5.596128,
+       1.655064
+      ],
+      [
+       6.52272,
+       2.063496
+      ],
+      [
+       7.60476,
+       2.584704
+      ],
+      [
+       8.223504,
+       1.438656
+      ],
+      [
+       6.096,
+       0.6096
+      ],
+      [
+       5.15112,
+       0.6096
+      ]
+     ],
+     "count": 15
+    },
+    {
+     "id": "drift-2",
+     "speciesId": "golden-alexanders",
+     "polygon": [
+      [
+       7.60476,
+       2.584704
+      ],
+      [
+       8.619744,
+       3.069336
+      ],
+      [
+       9.32688,
+       3.377184
+      ],
+      [
+       9.896856,
+       3.599688
+      ],
+      [
+       10.527792,
+       3.813048
+      ],
+      [
+       10.27176,
+       3.270504
+      ],
+      [
+       10.235184,
+       3.172968
+      ],
+      [
+       10.19556,
+       2.965704
+      ],
+      [
+       10.189464,
+       2.862072
+      ],
+      [
+       10.2108,
+       2.654808
+      ],
+      [
+       10.235184,
+       2.551176
+      ],
+      [
+       10.335768,
+       2.267712
+      ],
+      [
+       8.223504,
+       1.438656
+      ]
+     ],
+     "count": 17
+    },
+    {
+     "id": "drift-3",
+     "speciesId": "golden-alexanders",
+     "polygon": [
+      [
+       11.814048,
+       4.151376
+      ],
+      [
+       12.402312,
+       4.2672
+      ],
+      [
+       13.005816,
+       4.367784
+      ],
+      [
+       13.764768,
+       4.474464
+      ],
+      [
+       14.9352,
+       4.620768
+      ],
+      [
+       14.9352,
+       3.471672
+      ],
+      [
+       14.21892,
+       3.36804
+      ],
+      [
+       13.618464,
+       3.258312
+      ],
+      [
+       13.021056,
+       3.1242
+      ],
+      [
+       12.335256,
+       2.944368
+      ],
+      [
+       12.277344,
+       3.172968
+      ],
+      [
+       12.240768,
+       3.270504
+      ],
+      [
+       12.143232,
+       3.453384
+      ],
+      [
+       12.082272,
+       3.538728
+      ],
+      [
+       12.00912,
+       3.614928
+      ],
+      [
+       11.847576,
+       3.74904
+      ],
+      [
+       11.356848,
+       4.044696
+      ]
+     ],
+     "count": 17
+    },
+    {
+     "id": "drift-4",
+     "speciesId": "lance-leaved-coreopsis",
+     "polygon": [
+      [
+       0.6096,
+       2.328672
+      ],
+      [
+       0.97536,
+       2.599944
+      ],
+      [
+       1.365504,
+       2.904744
+      ],
+      [
+       2.779776,
+       3.5814
+      ],
+      [
+       3.447288,
+       2.380488
+      ],
+      [
+       2.551176,
+       2.014728
+      ],
+      [
+       1.694688,
+       1.682496
+      ],
+      [
+       0.6096,
+       1.566672
+      ]
+     ],
+     "count": 22
+    },
+    {
+     "id": "drift-5",
+     "speciesId": "lance-leaved-coreopsis",
+     "polygon": [
+      [
+       2.779776,
+       3.5814
+      ],
+      [
+       3.892296,
+       4.078224
+      ],
+      [
+       4.584192,
+       4.346448
+      ],
+      [
+       5.879592,
+       3.371088
+      ],
+      [
+       4.96824,
+       3.011424
+      ],
+      [
+       3.447288,
+       2.380488
+      ]
+     ],
+     "count": 22
+    },
+    {
+     "id": "drift-6",
+     "speciesId": "wild-bergamot",
+     "polygon": [
+      [
+       5.041392,
+       4.507992
+      ],
+      [
+       5.62356,
+       4.687824
+      ],
+      [
+       6.361176,
+       4.879848
+      ],
+      [
+       7.104888,
+       5.04444
+      ],
+      [
+       8.007096,
+       5.209032
+      ],
+      [
+       9.293352,
+       5.114544
+      ],
+      [
+       9.445752,
+       4.55676
+      ],
+      [
+       8.872728,
+       4.331208
+      ],
+      [
+       8.308848,
+       4.081272
+      ],
+      [
+       7.714488,
+       3.94716
+      ],
+      [
+       7.126224,
+       3.785616
+      ],
+      [
+       6.544056,
+       3.602736
+      ],
+      [
+       5.88264,
+       3.36804
+      ],
+      [
+       4.584192,
+       4.346448
+      ]
+     ],
+     "count": 13
+    },
+    {
+     "id": "drift-7",
+     "speciesId": "prairie-dropseed",
+     "polygon": [
+      [
+       11.1252,
+       5.352288
+      ],
+      [
+       12.256008,
+       5.843016
+      ],
+      [
+       13.612368,
+       6.077712
+      ],
+      [
+       14.9352,
+       6.348984
+      ],
+      [
+       14.9352,
+       4.925568
+      ],
+      [
+       14.871192,
+       4.90728
+      ],
+      [
+       14.426184,
+       4.806696
+      ],
+      [
+       13.825728,
+       4.69392
+      ],
+      [
+       13.219176,
+       4.605528
+      ],
+      [
+       12.606528,
+       4.538472
+      ],
+      [
+       11.286744,
+       4.745736
+      ]
+     ],
+     "count": 13
+    },
+    {
+     "id": "drift-8",
+     "speciesId": "rattlesnake-master",
+     "polygon": [
+      [
+       0.6096,
+       5.337048
+      ],
+      [
+       1.216152,
+       5.681472
+      ],
+      [
+       2.106168,
+       5.885688
+      ],
+      [
+       3.005328,
+       6.06552
+      ],
+      [
+       3.645408,
+       6.031992
+      ],
+      [
+       4.288536,
+       5.986272
+      ],
+      [
+       4.443984,
+       5.4102
+      ],
+      [
+       3.87096,
+       5.187696
+      ],
+      [
+       3.304032,
+       4.949952
+      ],
+      [
+       2.852928,
+       4.86156
+      ],
+      [
+       2.40792,
+       4.757928
+      ],
+      [
+       1.969008,
+       4.639056
+      ],
+      [
+       1.530096,
+       4.504944
+      ],
+      [
+       0.6096,
+       4.428744
+      ]
+     ],
+     "count": 11
+    },
+    {
+     "id": "drift-9",
+     "speciesId": "little-bluestem",
+     "polygon": [
+      [
+       5.202936,
+       6.11124
+      ],
+      [
+       6.333744,
+       6.592824
+      ],
+      [
+       7.168896,
+       6.714744
+      ],
+      [
+       10.10412,
+       6.5532
+      ],
+      [
+       9.771888,
+       5.772912
+      ],
+      [
+       9.119616,
+       5.617464
+      ],
+      [
+       8.51916,
+       5.504688
+      ],
+      [
+       7.912608,
+       5.413248
+      ],
+      [
+       7.14756,
+       5.327904
+      ],
+      [
+       6.684264,
+       5.291328
+      ],
+      [
+       5.36448,
+       5.504688
+      ]
+     ],
+     "count": 25
+    },
+    {
+     "id": "drift-10",
+     "speciesId": "wild-bergamot",
+     "polygon": [
+      [
+       11.835384,
+       7.720584
+      ],
+      [
+       12.7254,
+       8.06196
+      ],
+      [
+       13.292328,
+       8.302752
+      ],
+      [
+       13.85316,
+       8.561832
+      ],
+      [
+       14.9352,
+       9.079992
+      ],
+      [
+       14.9352,
+       8.714232
+      ],
+      [
+       14.435328,
+       7.534656
+      ],
+      [
+       13.011912,
+       6.943344
+      ],
+      [
+       12.16152,
+       6.989064
+      ],
+      [
+       12.13104,
+       7.199376
+      ],
+      [
+       12.088368,
+       7.342632
+      ],
+      [
+       12.018264,
+       7.473696
+      ]
+     ],
+     "count": 9
+    },
+    {
+     "id": "drift-11",
+     "speciesId": "virginia-mountain-mint",
+     "polygon": [
+      [
+       5.556504,
+       8.174736
+      ],
+      [
+       6.288024,
+       8.391144
+      ],
+      [
+       7.007352,
+       8.650224
+      ],
+      [
+       7.312152,
+       8.692896
+      ],
+      [
+       7.260336,
+       8.33628
+      ],
+      [
+       7.26948,
+       8.156448
+      ],
+      [
+       7.33044,
+       7.988808
+      ],
+      [
+       7.540752,
+       7.693152
+      ],
+      [
+       7.306056,
+       7.534656
+      ],
+      [
+       6.65988,
+       7.290816
+      ],
+      [
+       5.66928,
+       7.34568
+      ],
+      [
+       4.81584,
+       7.988808
+      ]
+     ],
+     "count": 11
+    },
+    {
+     "id": "drift-12",
+     "speciesId": "wild-bergamot",
+     "polygon": [
+      [
+       9.058656,
+       9.232392
+      ],
+      [
+       9.70788,
+       9.7536
+      ],
+      [
+       12.911328,
+       9.7536
+      ],
+      [
+       12.92352,
+       9.689592
+      ],
+      [
+       11.448288,
+       9.156192
+      ],
+      [
+       10.445496,
+       8.775192
+      ],
+      [
+       9.8298,
+       8.708136
+      ],
+      [
+       9.2202,
+       8.628888
+      ]
+     ],
+     "count": 7
+    },
+    {
+     "id": "drift-13",
+     "speciesId": "rattlesnake-master",
+     "polygon": [
+      [
+       0.6096,
+       8.811768
+      ],
+      [
+       1.02108,
+       9.05256
+      ],
+      [
+       1.426464,
+       9.308592
+      ],
+      [
+       1.856232,
+       9.473184
+      ],
+      [
+       2.282952,
+       9.649968
+      ],
+      [
+       3.523488,
+       10.222992
+      ],
+      [
+       2.83464,
+       8.598408
+      ],
+      [
+       1.725168,
+       8.193024
+      ],
+      [
+       1.109472,
+       8.135112
+      ],
+      [
+       0.6096,
+       8.098536
+      ]
+     ],
+     "count": 8
+    },
+    {
+     "id": "drift-14",
+     "speciesId": "new-england-aster",
+     "polygon": [
+      [
+       2.83464,
+       8.598408
+      ],
+      [
+       3.526536,
+       10.229088
+      ],
+      [
+       4.803648,
+       10.841736
+      ],
+      [
+       5.36448,
+       11.09472
+      ],
+      [
+       5.7912,
+       11.271504
+      ],
+      [
+       6.220968,
+       11.436096
+      ],
+      [
+       6.653784,
+       11.588496
+      ],
+      [
+       7.089648,
+       11.725656
+      ],
+      [
+       7.616952,
+       11.87196
+      ],
+      [
+       6.909816,
+       10.204704
+      ],
+      [
+       3.877056,
+       9.000744
+      ]
+     ],
+     "count": 16
+    },
+    {
+     "id": "drift-15",
+     "speciesId": "foxglove-beardtongue",
+     "polygon": [
+      [
+       6.909816,
+       10.207752
+      ],
+      [
+       7.616952,
+       11.87196
+      ],
+      [
+       8.421624,
+       12.05484
+      ],
+      [
+       9.17448,
+       12.195048
+      ],
+      [
+       10.082784,
+       12.332208
+      ],
+      [
+       11.823192,
+       12.560808
+      ],
+      [
+       11.305032,
+       11.341608
+      ],
+      [
+       10.686288,
+       11.256264
+      ],
+      [
+       10.235184,
+       11.180064
+      ],
+      [
+       9.78408,
+       11.088624
+      ],
+      [
+       9.287256,
+       10.9728
+      ],
+      [
+       9.144,
+       10.9728
+      ],
+      [
+       9.144,
+       10.936224
+      ],
+      [
+       8.604504,
+       10.786872
+      ],
+      [
+       8.16864,
+       10.649712
+      ],
+      [
+       7.58952,
+       10.45464
+      ]
+     ],
+     "count": 26
+    },
+    {
+     "id": "drift-16",
+     "speciesId": "hairy-beardtongue",
+     "polygon": [
+      [
+       11.305032,
+       11.344656
+      ],
+      [
+       11.823192,
+       12.560808
+      ],
+      [
+       13.429488,
+       12.795504
+      ],
+      [
+       14.185392,
+       12.92352
+      ],
+      [
+       14.9352,
+       13.06068
+      ],
+      [
+       14.9352,
+       11.90244
+      ],
+      [
+       14.831568,
+       11.6586
+      ],
+      [
+       14.072616,
+       11.579352
+      ],
+      [
+       12.216384,
+       11.433048
+      ]
+     ],
+     "count": 29
+    },
+    {
+     "id": "drift-17",
+     "speciesId": "little-bluestem",
+     "polygon": [
+      [
+       0.6096,
+       11.85672
+      ],
+      [
+       1.2192,
+       12.292584
+      ],
+      [
+       1.655064,
+       12.43584
+      ],
+      [
+       2.090928,
+       12.566904
+      ],
+      [
+       2.977896,
+       12.792456
+      ],
+      [
+       4.25196,
+       12.752832
+      ],
+      [
+       4.401312,
+       12.192
+      ],
+      [
+       3.846576,
+       11.911584
+      ],
+      [
+       3.297936,
+       11.59764
+      ],
+      [
+       2.432304,
+       11.301984
+      ],
+      [
+       1.572768,
+       10.969752
+      ],
+      [
+       0.6096,
+       10.863072
+      ]
+     ],
+     "count": 21
+    },
+    {
+     "id": "drift-18",
+     "speciesId": "foxglove-beardtongue",
+     "polygon": [
+      [
+       6.068568,
+       13.042392
+      ],
+      [
+       7.205472,
+       13.505688
+      ],
+      [
+       8.720328,
+       13.734288
+      ],
+      [
+       9.963912,
+       13.941552
+      ],
+      [
+       11.439144,
+       12.829032
+      ],
+      [
+       11.042904,
+       12.728448
+      ],
+      [
+       10.594848,
+       12.630912
+      ],
+      [
+       10.143744,
+       12.551664
+      ],
+      [
+       9.689592,
+       12.48156
+      ],
+      [
+       8.769096,
+       12.380976
+      ],
+      [
+       7.531608,
+       12.289536
+      ],
+      [
+       6.87324,
+       12.39012
+      ],
+      [
+       6.220968,
+       12.472416
+      ]
+     ],
+     "count": 27
+    },
+    {
+     "id": "drift-19",
+     "speciesId": "golden-alexanders",
+     "polygon": [
+      [
+       14.633448,
+       14.0208
+      ],
+      [
+       13.648944,
+       13.600176
+      ],
+      [
+       12.792456,
+       13.261848
+      ],
+      [
+       12.07008,
+       13.011912
+      ],
+      [
+       11.439144,
+       12.829032
+      ],
+      [
+       9.963912,
+       13.941552
+      ],
+      [
+       10.390632,
+       14.0208
+      ]
+     ],
+     "count": 14
+    },
+    {
+     "id": "drift-20",
+     "speciesId": "prairie-dropseed",
+     "polygon": [
+      [
+       4.303776,
+       14.0208
+      ],
+      [
+       3.974592,
+       13.24356
+      ],
+      [
+       3.15468,
+       13.164312
+      ],
+      [
+       1.609344,
+       13.048488
+      ],
+      [
+       0.6096,
+       13.1826
+      ],
+      [
+       0.6096,
+       13.972032
+      ],
+      [
+       0.722376,
+       14.0208
+      ]
+     ],
+     "count": 8
+    }
+   ],
+   "matrix": [
+    {
+     "id": "matrix-0",
+     "speciesId": "prairie-smoke",
+     "polygon": [
+      [
+       0.6096,
+       0.6096
+      ],
+      [
+       4.2672,
+       0.6096
+      ],
+      [
+       4.2672,
+       3.6576
+      ],
+      [
+       0.6096,
+       3.6576
+      ]
+     ],
+     "density": 3.2291731250129163
+    },
+    {
+     "id": "matrix-1",
+     "speciesId": "pennsylvania-sedge",
+     "polygon": [
+      [
+       0.6096,
+       0.6096
+      ],
+      [
+       14.9352,
+       0.6096
+      ],
+      [
+       14.9352,
+       14.0208
+      ],
+      [
+       0.6096,
+       14.0208
+      ]
+     ]
+    }
+   ],
+   "scatter": [
+    {
+     "id": "scatter-0",
+     "speciesId": "nodding-onion",
+     "points": [
+      [
+       3.950208,
+       7.656576
+      ],
+      [
+       4.895088,
+       10.244328
+      ],
+      [
+       9.6774,
+       7.607808
+      ],
+      [
+       12.484608,
+       8.083296
+      ],
+      [
+       5.190744,
+       5.794248
+      ],
+      [
+       12.508992,
+       12.441936
+      ],
+      [
+       3.770376,
+       11.804904
+      ],
+      [
+       14.197584,
+       7.626096
+      ]
+     ]
+    },
+    {
+     "id": "scatter-1",
+     "speciesId": "rattlesnake-master",
+     "points": [
+      [
+       8.772144,
+       3.486912
+      ],
+      [
+       8.266176,
+       7.354824
+      ],
+      [
+       9.217152,
+       1.271016
+      ],
+      [
+       14.209776,
+       7.519416
+      ],
+      [
+       6.409944,
+       11.167872
+      ],
+      [
+       8.634984,
+       7.199376
+      ]
+     ]
+    }
+   ],
+   "plants": [],
+   "woody": [
+    {
+     "id": "woody-0",
+     "speciesId": "northern-bush-honeysuckle",
+     "at": [
+      7.866888,
+      8.27532
+     ]
+    },
+    {
+     "id": "woody-1",
+     "speciesId": "black-chokeberry",
+     "at": [
+      11.38428,
+      7.050024
+     ]
+    },
+    {
+     "id": "woody-2",
+     "speciesId": "winterberry",
+     "at": [
+      11.256264,
+      2.862072
+     ]
+    },
+    {
+     "id": "tree-new-0",
+     "speciesId": "serviceberry",
+     "at": [
+      9.348216,
+      7.214616
+     ],
+     "crownDiameter": 6.096
+    }
+   ],
+   "lawn": [
+    {
+     "id": "lawn-0",
+     "polygon": [
+      [
+       3.6576,
+       14.3256
+      ],
+      [
+       14.9352,
+       14.3256
+      ],
+      [
+       14.9352,
+       17.3736
+      ],
+      [
+       3.6576,
+       17.3736
+      ]
+     ]
+    }
+   ],
+   "rainGardens": [],
+   "paths": [
+    {
+     "id": "path-0",
+     "kind": "stones",
+     "line": [
+      [
+       1.2192,
+       7.3152
+      ],
+      [
+       14.3256,
+       6.59612
+      ]
+     ],
+     "width": 0.42672,
+     "step": 0.67056
+    }
+   ]
+  },
+  "objects": [],
+  "notes": []
+ },
+ "expected": {
+  "qty": {
+   "prairie-dropseed": 30,
+   "golden-alexanders": 63,
+   "lance-leaved-coreopsis": 44,
+   "wild-bergamot": 29,
+   "rattlesnake-master": 25,
+   "little-bluestem": 46,
+   "virginia-mountain-mint": 11,
+   "new-england-aster": 16,
+   "foxglove-beardtongue": 53,
+   "hairy-beardtongue": 29,
+   "prairie-smoke": 21,
+   "pennsylvania-sedge": 928,
+   "nodding-onion": 8,
+   "northern-bush-honeysuckle": 1,
+   "black-chokeberry": 1,
+   "winterberry": 1,
+   "serviceberry": 1
+  },
+  "units": {
+   "plug": 1295,
+   "bulb": 24,
+   "shrub": 3,
+   "tree": 1
+  },
+  "cost": {
+   "low": 2858.4,
+   "high": 7115.0
+  },
+  "beds": 192.12348672000002,
+  "lawn": 34.374124800000004,
+  "stones": 20,
+  "matrixCounts": [
+   21,
+   928
+  ],
+  "errors": [],
+  "warnings": [
+   "W_MF",
+   "W_PILL",
+   "W_REMAINDER",
+   "W_SHADE",
+   "W_THIN"
+  ]
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "apps/*/src",
+    "apps/*/test",
+    "apps/*/*.ts",
+    "packages/*/src",
+    "packages/*/test",
+    "packages/*/scripts",
+    "regions/*/test",
+    "regions/*/scripts",
+    "scripts",
+    "vitest.config.ts",
+    "regions/*/index.ts"
+  ]
+}

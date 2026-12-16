@@ -1,0 +1,791 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fstg.dev/schemas/command.v1.json",
+  "title": "FSTG command v1",
+  "anyOf": [
+    {
+      "additionalProperties": false,
+      "description": "Add a planting bed outline.",
+      "type": "object",
+      "required": [
+        "type",
+        "bed"
+      ],
+      "properties": {
+        "type": {
+          "const": "addBed",
+          "type": "string"
+        },
+        "bed": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id",
+            "polygon"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+              "type": "string"
+            },
+            "polygon": {
+              "minItems": 3,
+              "description": "Closed ring (first point not repeated), metres",
+              "type": "array",
+              "items": {
+                "description": "[x, y] in metres; x east, y south",
+                "type": "array",
+                "items": [
+                  {
+                    "description": "Length in metres",
+                    "type": "number"
+                  },
+                  {
+                    "description": "Length in metres",
+                    "type": "number"
+                  }
+                ],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "label": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Draw a drift of one species. Count defaults to area / spacing^2.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "speciesId",
+        "polygon"
+      ],
+      "properties": {
+        "type": {
+          "const": "drawDrift",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "speciesId": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "polygon": {
+          "minItems": 3,
+          "description": "Closed ring (first point not repeated), metres",
+          "type": "array",
+          "items": {
+            "description": "[x, y] in metres; x east, y south",
+            "type": "array",
+            "items": [
+              {
+                "description": "Length in metres",
+                "type": "number"
+              },
+              {
+                "description": "Length in metres",
+                "type": "number"
+              }
+            ],
+            "additionalItems": false,
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "label": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Add a matrix fill mask. Earlier masks win where they overlap.",
+      "type": "object",
+      "required": [
+        "type",
+        "fill"
+      ],
+      "properties": {
+        "type": {
+          "const": "fillMatrix",
+          "type": "string"
+        },
+        "fill": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id",
+            "speciesId",
+            "polygon"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+              "type": "string"
+            },
+            "speciesId": {
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+              "type": "string"
+            },
+            "polygon": {
+              "minItems": 3,
+              "description": "Closed ring (first point not repeated), metres",
+              "type": "array",
+              "items": {
+                "description": "[x, y] in metres; x east, y south",
+                "type": "array",
+                "items": [
+                  {
+                    "description": "Length in metres",
+                    "type": "number"
+                  },
+                  {
+                    "description": "Length in metres",
+                    "type": "number"
+                  }
+                ],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "density": {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "label": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Scatter single plants: explicit points, or `count` seeded points inside `within`.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "speciesId"
+      ],
+      "properties": {
+        "type": {
+          "const": "scatter",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "speciesId": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "description": "[x, y] in metres; x east, y south",
+            "type": "array",
+            "items": [
+              {
+                "description": "Length in metres",
+                "type": "number"
+              },
+              {
+                "description": "Length in metres",
+                "type": "number"
+              }
+            ],
+            "additionalItems": false,
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "within": {
+          "minItems": 3,
+          "description": "Closed ring (first point not repeated), metres",
+          "type": "array",
+          "items": {
+            "description": "[x, y] in metres; x east, y south",
+            "type": "array",
+            "items": [
+              {
+                "description": "Length in metres",
+                "type": "number"
+              },
+              {
+                "description": "Length in metres",
+                "type": "number"
+              }
+            ],
+            "additionalItems": false,
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "count": {
+          "minimum": 1,
+          "maximum": 2000,
+          "type": "integer"
+        },
+        "minDistance": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Place one plant. Shrubs and trees go to the woody layer automatically.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "speciesId",
+        "at"
+      ],
+      "properties": {
+        "type": {
+          "const": "placePlant",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "speciesId": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "at": {
+          "description": "[x, y] in metres; x east, y south",
+          "type": "array",
+          "items": [
+            {
+              "description": "Length in metres",
+              "type": "number"
+            },
+            {
+              "description": "Length in metres",
+              "type": "number"
+            }
+          ],
+          "additionalItems": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "crownDiameter": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Place a bench, path, etc.",
+      "type": "object",
+      "required": [
+        "type",
+        "object"
+      ],
+      "properties": {
+        "type": {
+          "const": "placeObject",
+          "type": "string"
+        },
+        "object": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id",
+            "typeId",
+            "at",
+            "rotation"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+              "type": "string"
+            },
+            "typeId": {
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+              "type": "string"
+            },
+            "at": {
+              "description": "[x, y] in metres; x east, y south",
+              "type": "array",
+              "items": [
+                {
+                  "description": "Length in metres",
+                  "type": "number"
+                },
+                {
+                  "description": "Length in metres",
+                  "type": "number"
+                }
+              ],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "rotation": {
+              "description": "Radians, counter-clockwise on the plan",
+              "type": "number"
+            },
+            "params": {
+              "type": "object",
+              "patternProperties": {
+                "^(.*)$": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            "label": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Move an item by an offset or to a point (its first vertex / anchor goes to `to`).",
+      "type": "object",
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "const": "moveItem",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "by": {
+          "description": "[x, y] in metres; x east, y south",
+          "type": "array",
+          "items": [
+            {
+              "description": "Length in metres",
+              "type": "number"
+            },
+            {
+              "description": "Length in metres",
+              "type": "number"
+            }
+          ],
+          "additionalItems": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "to": {
+          "description": "[x, y] in metres; x east, y south",
+          "type": "array",
+          "items": [
+            {
+              "description": "Length in metres",
+              "type": "number"
+            },
+            {
+              "description": "Length in metres",
+              "type": "number"
+            }
+          ],
+          "additionalItems": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Rotate an item about its centre.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "angle"
+      ],
+      "properties": {
+        "type": {
+          "const": "rotateItem",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "angle": {
+          "description": "Radians, counter-clockwise",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Remove an item by id.",
+      "type": "object",
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "const": "removeItem",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Insert an item at an index (used by undo).",
+      "type": "object",
+      "required": [
+        "type",
+        "collection",
+        "index",
+        "item"
+      ],
+      "properties": {
+        "type": {
+          "const": "restoreItem",
+          "type": "string"
+        },
+        "collection": {
+          "anyOf": [
+            {
+              "const": "planting.beds",
+              "type": "string"
+            },
+            {
+              "const": "planting.drifts",
+              "type": "string"
+            },
+            {
+              "const": "planting.matrix",
+              "type": "string"
+            },
+            {
+              "const": "planting.scatter",
+              "type": "string"
+            },
+            {
+              "const": "planting.plants",
+              "type": "string"
+            },
+            {
+              "const": "planting.woody",
+              "type": "string"
+            },
+            {
+              "const": "planting.lawn",
+              "type": "string"
+            },
+            {
+              "const": "planting.rainGardens",
+              "type": "string"
+            },
+            {
+              "const": "planting.paths",
+              "type": "string"
+            },
+            {
+              "const": "objects",
+              "type": "string"
+            },
+            {
+              "const": "notes",
+              "type": "string"
+            }
+          ]
+        },
+        "index": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "item": {}
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Swap species on the given items, or everywhere `from` is used.",
+      "type": "object",
+      "required": [
+        "type",
+        "to"
+      ],
+      "properties": {
+        "type": {
+          "const": "swapSpecies",
+          "type": "string"
+        },
+        "to": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "ids": {
+          "type": "array",
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "type": "string"
+          }
+        },
+        "from": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "keepCount": {
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Replace one site fact (lot, house, utilities, sun zones, ...).",
+      "type": "object",
+      "required": [
+        "type",
+        "fact",
+        "value"
+      ],
+      "properties": {
+        "type": {
+          "const": "setSiteFact",
+          "type": "string"
+        },
+        "fact": {
+          "anyOf": [
+            {
+              "const": "lot",
+              "type": "string"
+            },
+            {
+              "const": "rightOfWay",
+              "type": "string"
+            },
+            {
+              "const": "roadEdge",
+              "type": "string"
+            },
+            {
+              "const": "house",
+              "type": "string"
+            },
+            {
+              "const": "hardscape",
+              "type": "string"
+            },
+            {
+              "const": "existingTrees",
+              "type": "string"
+            },
+            {
+              "const": "utilities",
+              "type": "string"
+            },
+            {
+              "const": "sightZones",
+              "type": "string"
+            },
+            {
+              "const": "ground",
+              "type": "string"
+            },
+            {
+              "const": "sun",
+              "type": "string"
+            },
+            {
+              "const": "soil",
+              "type": "string"
+            },
+            {
+              "const": "moisture",
+              "type": "string"
+            },
+            {
+              "const": "defaults",
+              "type": "string"
+            }
+          ]
+        },
+        "value": {}
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Set the project style (generation from a style arrives in phase 1).",
+      "type": "object",
+      "required": [
+        "type",
+        "styleId"
+      ],
+      "properties": {
+        "type": {
+          "const": "applyStyle",
+          "type": "string"
+        },
+        "styleId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Add a note.",
+      "type": "object",
+      "required": [
+        "type",
+        "note"
+      ],
+      "properties": {
+        "type": {
+          "const": "addNote",
+          "type": "string"
+        },
+        "note": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id",
+            "text"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+              "type": "string"
+            },
+            "text": {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "at": {
+              "description": "[x, y] in metres; x east, y south",
+              "type": "array",
+              "items": [
+                {
+                  "description": "Length in metres",
+                  "type": "number"
+                },
+                {
+                  "description": "Length in metres",
+                  "type": "number"
+                }
+              ],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "targetId": {
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Read-only question; the project is unchanged.",
+      "type": "object",
+      "required": [
+        "type",
+        "what"
+      ],
+      "properties": {
+        "type": {
+          "const": "query",
+          "type": "string"
+        },
+        "what": {
+          "anyOf": [
+            {
+              "const": "totals",
+              "type": "string"
+            },
+            {
+              "const": "validate",
+              "type": "string"
+            },
+            {
+              "const": "item",
+              "type": "string"
+            },
+            {
+              "const": "fit",
+              "type": "string"
+            },
+            {
+              "const": "species",
+              "type": "string"
+            }
+          ]
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

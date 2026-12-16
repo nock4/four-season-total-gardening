@@ -1,0 +1,370 @@
+[
+  {
+    "id": "oudolf-meadow",
+    "name": "Oudolf meadow",
+    "promise": "Long interlocking ribbons of flowers through a fine prairie-grass matrix, with seed heads left standing all winter.",
+    "eligible": {
+      "light": ["full", "part"],
+      "moisture": ["dry", "medium"]
+    },
+    "fractions": {
+      "matrix": 0.45,
+      "drifts": 0.5,
+      "woody": 0.05,
+      "basis": "bed-area"
+    },
+    "matrixSpecies": ["prairie-dropseed", "little-bluestem"],
+    "pools": [
+      {
+        "role": "structure",
+        "weight": 2,
+        "species": ["rattlesnake-master", "culvers-root", "rough-blazing-star"]
+      },
+      {
+        "role": "colour",
+        "weight": 4,
+        "species": [
+          "wild-bergamot",
+          "sky-blue-aster",
+          "new-england-aster",
+          "showy-goldenrod",
+          "butterfly-milkweed",
+          "virginia-mountain-mint"
+        ]
+      },
+      {
+        "role": "front edge",
+        "weight": 2,
+        "species": ["prairie-smoke", "lance-leaved-coreopsis", "hairy-beardtongue"]
+      }
+    ],
+    "scatterSpecies": ["nodding-onion"],
+    "drifts": {
+      "minPlants": 6,
+      "maxPlants": 30,
+      "rowSpacing": 2.1336,
+      "rowWidth": 1.2802,
+      "shape": "ribbons"
+    },
+    "pathWidth": 0.9144,
+    "maintenance": "medium",
+    "keyPlants": [
+      {
+        "id": "prairie-dropseed",
+        "reason": "fine, fragrant matrix that holds everything together"
+      },
+      {
+        "id": "culvers-root",
+        "reason": "white candelabra spires in July"
+      },
+      {
+        "id": "showy-goldenrod",
+        "reason": "September gold"
+      }
+    ],
+    "watchOut": "Cut back once in late winter, not in fall; the winter seed heads are the point.",
+    "exclusions": [],
+    "schema": "fstg.style",
+    "version": 1
+  },
+  {
+    "id": "woodland-edge",
+    "name": "Woodland edge",
+    "promise": "Layered native shrubs and small trees stepping down to shade-loving flowers, sedges and ferns.",
+    "eligible": {
+      "light": ["part", "shade"],
+      "moisture": ["medium", "dry"]
+    },
+    "fractions": {
+      "matrix": 0.4,
+      "drifts": 0.4,
+      "woody": 0.2,
+      "basis": "bed-area"
+    },
+    "matrixSpecies": ["pennsylvania-sedge", "bottlebrush-grass"],
+    "pools": [
+      {
+        "role": "understory",
+        "weight": 4,
+        "species": [
+          "wild-geranium",
+          "zigzag-goldenrod",
+          "heart-leaved-aster",
+          "big-leaved-aster",
+          "woodland-phlox",
+          "wild-columbine"
+        ]
+      },
+      {
+        "role": "ferns",
+        "weight": 1,
+        "species": ["christmas-fern", "sensitive-fern"]
+      },
+      {
+        "role": "shrub layer",
+        "weight": 2,
+        "species": [
+          "arrowwood-viburnum",
+          "nannyberry",
+          "northern-bush-honeysuckle",
+          "american-witch-hazel",
+          "pagoda-dogwood",
+          "serviceberry"
+        ]
+      }
+    ],
+    "scatterSpecies": ["trout-lily"],
+    "drifts": {
+      "minPlants": 6,
+      "maxPlants": 30,
+      "rowSpacing": 2.4384,
+      "rowWidth": 1.524,
+      "shape": "bands"
+    },
+    "pathWidth": 0.9144,
+    "maintenance": "low",
+    "keyPlants": [
+      {
+        "id": "pagoda-dogwood",
+        "reason": "layered branches, good under big trees"
+      },
+      {
+        "id": "wild-geranium",
+        "reason": "May flowers in dappled shade"
+      },
+      {
+        "id": "christmas-fern",
+        "reason": "green all winter"
+      }
+    ],
+    "exclusions": [],
+    "schema": "fstg.style",
+    "version": 1
+  },
+  {
+    "id": "rain-wet-prairie",
+    "name": "Rain garden and wet prairie",
+    "promise": "Basins that catch roof water, planted with wet-ground natives and ringed by moist-prairie flowers.",
+    "eligible": {
+      "light": ["full", "part"],
+      "moisture": ["wet", "medium"]
+    },
+    "fractions": {
+      "matrix": 0.4,
+      "drifts": 0.5,
+      "woody": 0.1,
+      "basis": "bed-area"
+    },
+    "matrixSpecies": ["fox-sedge", "switchgrass"],
+    "pools": [
+      {
+        "role": "basin",
+        "weight": 4,
+        "species": [
+          "blue-flag-iris",
+          "southern-blue-flag",
+          "swamp-milkweed",
+          "spotted-joe-pye",
+          "boneset",
+          "great-blue-lobelia",
+          "cardinal-flower",
+          "blue-vervain",
+          "tussock-sedge",
+          "soft-rush"
+        ]
+      },
+      {
+        "role": "rim",
+        "weight": 3,
+        "species": [
+          "new-england-aster",
+          "marsh-blazing-star",
+          "virginia-mountain-mint",
+          "sweet-black-eyed-susan"
+        ]
+      },
+      {
+        "role": "shrubs",
+        "weight": 1,
+        "species": [
+          "buttonbush",
+          "red-osier-dogwood",
+          "winterberry",
+          "black-chokeberry",
+          "american-elderberry"
+        ]
+      }
+    ],
+    "scatterSpecies": ["michigan-lily"],
+    "drifts": {
+      "minPlants": 6,
+      "maxPlants": 30,
+      "rowSpacing": 1.8288,
+      "rowWidth": 1.2192,
+      "shape": "bands"
+    },
+    "pathWidth": 0.9144,
+    "maintenance": "medium",
+    "keyPlants": [
+      {
+        "id": "blue-flag-iris",
+        "reason": "June flowers in the wettest spot"
+      },
+      {
+        "id": "spotted-joe-pye",
+        "reason": "tall late-summer pink for butterflies"
+      },
+      {
+        "id": "winterberry",
+        "reason": "red berries in winter"
+      }
+    ],
+    "watchOut": "Keep dry-ground plants (UPL/FACU) out of the basin; call 811 before digging.",
+    "exclusions": ["dry-ground plants inside basins"],
+    "schema": "fstg.style",
+    "version": 1
+  },
+  {
+    "id": "tidy-neighbour",
+    "name": "Tidy neighbour-friendly",
+    "promise": "Low, clean-edged native beds with clear paths and lawn, easy to read from the street.",
+    "eligible": {
+      "light": ["full", "part"],
+      "moisture": ["dry", "medium"]
+    },
+    "fractions": {
+      "matrix": 0.5,
+      "drifts": 0.4,
+      "woody": 0.1,
+      "basis": "bed-area"
+    },
+    "matrixSpecies": ["prairie-dropseed", "pennsylvania-sedge"],
+    "pools": [
+      {
+        "role": "low colour",
+        "weight": 4,
+        "species": [
+          "lance-leaved-coreopsis",
+          "butterfly-milkweed",
+          "foxglove-beardtongue",
+          "golden-alexanders",
+          "orange-coneflower",
+          "prairie-smoke",
+          "prairie-alumroot",
+          "smooth-aster"
+        ]
+      },
+      {
+        "role": "low shrubs",
+        "weight": 1,
+        "species": [
+          "new-jersey-tea",
+          "northern-bush-honeysuckle",
+          "creeping-juniper",
+          "fragrant-sumac",
+          "ninebark"
+        ]
+      }
+    ],
+    "scatterSpecies": ["nodding-onion"],
+    "drifts": {
+      "minPlants": 6,
+      "maxPlants": 30,
+      "rowSpacing": 1.8288,
+      "rowWidth": 1.2192,
+      "shape": "clusters"
+    },
+    "pathWidth": 1.0668,
+    "maintenance": "low",
+    "keyPlants": [
+      {
+        "id": "prairie-dropseed",
+        "reason": "neat fountain shape"
+      },
+      {
+        "id": "lance-leaved-coreopsis",
+        "reason": "long June colour"
+      },
+      {
+        "id": "new-jersey-tea",
+        "reason": "compact white-flowered shrub"
+      }
+    ],
+    "watchOut": "Steel edging and a mown strip keep it looking intentional.",
+    "exclusions": ["plants over 3 ft along the street edge"],
+    "schema": "fstg.style",
+    "version": 1
+  },
+  {
+    "id": "edible-bird",
+    "name": "Edible and bird garden",
+    "promise": "Native fruit, nuts and tea herbs for people, with berries and cover for birds.",
+    "eligible": {
+      "light": ["full", "part"],
+      "moisture": ["medium", "dry", "wet"]
+    },
+    "fractions": {
+      "matrix": 0.35,
+      "drifts": 0.4,
+      "woody": 0.25,
+      "basis": "bed-area"
+    },
+    "matrixSpecies": ["wild-strawberry", "prairie-dropseed"],
+    "pools": [
+      {
+        "role": "fruit and nuts",
+        "weight": 3,
+        "species": [
+          "black-raspberry",
+          "smooth-wild-rose",
+          "black-chokeberry",
+          "american-hazelnut",
+          "american-elderberry",
+          "american-highbush-cranberry",
+          "serviceberry",
+          "american-plum",
+          "pawpaw"
+        ]
+      },
+      {
+        "role": "tea herbs",
+        "weight": 2,
+        "species": [
+          "wild-bergamot",
+          "oswego-tea",
+          "wild-mint",
+          "virginia-mountain-mint",
+          "common-blue-violet"
+        ]
+      }
+    ],
+    "scatterSpecies": ["nodding-onion"],
+    "drifts": {
+      "minPlants": 6,
+      "maxPlants": 30,
+      "rowSpacing": 2.1336,
+      "rowWidth": 1.2192,
+      "shape": "clusters"
+    },
+    "pathWidth": 0.9144,
+    "maintenance": "medium",
+    "keyPlants": [
+      {
+        "id": "serviceberry",
+        "reason": "June berries for people and birds"
+      },
+      {
+        "id": "american-hazelnut",
+        "reason": "native nuts"
+      },
+      {
+        "id": "american-elderberry",
+        "reason": "flowers and cooked berries"
+      }
+    ],
+    "watchOut": "Some fruit is only edible cooked or ripe; check each plant card.",
+    "exclusions": [],
+    "schema": "fstg.style",
+    "version": 1
+  }
+]

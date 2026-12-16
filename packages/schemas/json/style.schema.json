@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "$id": "https://fstg.dev/schemas/style.v1.json",
+  "title": "FSTG style v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "id",
+    "name",
+    "promise",
+    "eligible",
+    "fractions",
+    "matrixSpecies",
+    "pools",
+    "scatterSpecies",
+    "drifts",
+    "pathWidth",
+    "maintenance",
+    "keyPlants",
+    "exclusions"
+  ],
+  "properties": {
+    "schema": {
+      "const": "fstg.style",
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "type": "number"
+    },
+    "id": {
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "promise": {
+      "description": "One plain sentence: what this style gives you",
+      "type": "string"
+    },
+    "eligible": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "light",
+        "moisture"
+      ],
+      "properties": {
+        "light": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "full",
+                "type": "string"
+              },
+              {
+                "const": "part",
+                "type": "string"
+              },
+              {
+                "const": "shade",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "moisture": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "dry",
+                "type": "string"
+              },
+              {
+                "const": "medium",
+                "type": "string"
+              },
+              {
+                "const": "wet",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "textures": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "sand",
+                "type": "string"
+              },
+              {
+                "const": "loam",
+                "type": "string"
+              },
+              {
+                "const": "clay",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "fractions": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "matrix",
+        "drifts",
+        "woody",
+        "basis"
+      ],
+      "properties": {
+        "matrix": {
+          "minimum": 0,
+          "maximum": 1,
+          "type": "number"
+        },
+        "drifts": {
+          "minimum": 0,
+          "maximum": 1,
+          "type": "number"
+        },
+        "woody": {
+          "minimum": 0,
+          "maximum": 1,
+          "type": "number"
+        },
+        "basis": {
+          "const": "bed-area",
+          "type": "string"
+        }
+      }
+    },
+    "matrixSpecies": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+        "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+        "type": "string"
+      }
+    },
+    "pools": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "weight",
+          "species"
+        ],
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "weight": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "species": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "scatterSpecies": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+        "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+        "type": "string"
+      }
+    },
+    "drifts": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "minPlants",
+        "maxPlants",
+        "rowSpacing",
+        "rowWidth",
+        "shape"
+      ],
+      "properties": {
+        "minPlants": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "maxPlants": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "rowSpacing": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        },
+        "rowWidth": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        },
+        "shape": {
+          "anyOf": [
+            {
+              "const": "ribbons",
+              "type": "string"
+            },
+            {
+              "const": "bands",
+              "type": "string"
+            },
+            {
+              "const": "clusters",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    "pathWidth": {
+      "minimum": 0,
+      "description": "Length in metres, >= 0",
+      "type": "number"
+    },
+    "maintenance": {
+      "anyOf": [
+        {
+          "const": "low",
+          "type": "string"
+        },
+        {
+          "const": "medium",
+          "type": "string"
+        },
+        {
+          "const": "high",
+          "type": "string"
+        }
+      ]
+    },
+    "keyPlants": {
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "watchOut": {
+      "type": "string"
+    },
+    "exclusions": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

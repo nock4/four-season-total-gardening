@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+dist/
+coverage/
+node_modules/
+packages/schemas/json/
+fixtures/golden/
+regions/us-mi-se/species.json

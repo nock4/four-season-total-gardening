@@ -1,0 +1,18 @@
+{
+  "name": "@fstg/engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic planting math, validation rules and the command executor.",
+  "license": "MIT",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@fstg/schemas": "workspace:*",
+    "@sinclair/typebox": "^0.34.52",
+    "clipper-lib": "6.4.2"
+  }
+}

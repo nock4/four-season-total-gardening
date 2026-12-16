@@ -1,0 +1,259 @@
+{
+  "schema": "fstg.project",
+  "version": 1,
+  "id": "demo-yard",
+  "name": "Demo yard (invented)",
+  "units": "m",
+  "region": {
+    "packId": "us-mi-se",
+    "packVersion": "0.1.0"
+  },
+  "seed": 2026,
+  "options": {
+    "bulbTrios": true
+  },
+  "site": {
+    "lot": [
+      [0, 0],
+      [24, 0],
+      [24, 18],
+      [0, 18]
+    ],
+    "house": {
+      "footprint": [
+        [14, 2],
+        [22, 2],
+        [22, 9],
+        [14, 9]
+      ],
+      "height": 6,
+      "doors": [
+        {
+          "id": "front-door",
+          "at": [16, 9]
+        }
+      ],
+      "windows": []
+    },
+    "hardscape": [
+      {
+        "id": "drive",
+        "kind": "drive",
+        "polygon": [
+          [19.5, 9],
+          [23, 9],
+          [23, 18],
+          [19.5, 18]
+        ]
+      },
+      {
+        "id": "walk",
+        "kind": "walk",
+        "polygon": [
+          [15.4, 9],
+          [16.6, 9],
+          [16.6, 18],
+          [15.4, 18]
+        ]
+      }
+    ],
+    "existingTrees": [
+      {
+        "id": "maple",
+        "speciesId": "red-maple",
+        "at": [4, 3.5],
+        "crownDiameter": 9,
+        "height": 12
+      }
+    ],
+    "utilities": [],
+    "sightZones": [
+      {
+        "id": "drive-sight",
+        "polygon": [
+          [17, 15.5],
+          [19.5, 15.5],
+          [19.5, 18],
+          [17, 18]
+        ],
+        "maxHeight": 0.9144
+      }
+    ],
+    "ground": [],
+    "sun": [
+      {
+        "id": "maple-shade",
+        "polygon": [
+          [0, 0],
+          [9, 0],
+          [9, 8],
+          [0, 8]
+        ],
+        "sunHours": 4
+      }
+    ],
+    "soil": [],
+    "moisture": [],
+    "defaults": {
+      "sunHours": 8,
+      "texture": "loam",
+      "moisture": "medium"
+    }
+  },
+  "planting": {
+    "beds": [
+      {
+        "id": "front-bed",
+        "polygon": [
+          [1, 9.5],
+          [14, 9.5],
+          [14, 17],
+          [1, 17]
+        ],
+        "label": "Front meadow"
+      }
+    ],
+    "drifts": [
+      {
+        "id": "drift-bergamot",
+        "speciesId": "wild-bergamot",
+        "polygon": [
+          [1.5, 10],
+          [5.7, 10],
+          [6.3, 11.3],
+          [2.1, 11.3]
+        ],
+        "count": 15
+      },
+      {
+        "id": "drift-milkweed",
+        "speciesId": "butterfly-milkweed",
+        "polygon": [
+          [6.4, 10],
+          [10, 10],
+          [10.6, 11.3],
+          [7, 11.3]
+        ],
+        "count": 22
+      },
+      {
+        "id": "drift-aster",
+        "speciesId": "sky-blue-aster",
+        "polygon": [
+          [2.2, 12.2],
+          [6.7, 12.2],
+          [7.3, 13.5],
+          [2.8000000000000003, 13.5]
+        ],
+        "count": 28
+      },
+      {
+        "id": "drift-culvers",
+        "speciesId": "culvers-root",
+        "polygon": [
+          [7.4, 12.2],
+          [12, 12.2],
+          [12.6, 13.5],
+          [8, 13.5]
+        ],
+        "count": 16
+      },
+      {
+        "id": "drift-goldenrod",
+        "speciesId": "showy-goldenrod",
+        "polygon": [
+          [1.6, 14.4],
+          [6, 14.4],
+          [6.6, 15.700000000000001],
+          [2.2, 15.700000000000001]
+        ],
+        "count": 27
+      },
+      {
+        "id": "drift-rattlesnake",
+        "speciesId": "rattlesnake-master",
+        "polygon": [
+          [6.8, 14.4],
+          [11.2, 14.4],
+          [11.799999999999999, 15.700000000000001],
+          [7.3999999999999995, 15.700000000000001]
+        ],
+        "count": 15
+      }
+    ],
+    "matrix": [
+      {
+        "id": "matrix-dropseed",
+        "speciesId": "prairie-dropseed",
+        "polygon": [
+          [1, 9.5],
+          [14, 9.5],
+          [14, 17],
+          [1, 17]
+        ]
+      },
+      {
+        "id": "lawn-sedge",
+        "speciesId": "pennsylvania-sedge",
+        "polygon": [
+          [1, 1],
+          [9, 1],
+          [9, 8],
+          [1, 8]
+        ],
+        "label": "sedge lawn under the maple"
+      }
+    ],
+    "scatter": [
+      {
+        "id": "scatter-onion",
+        "speciesId": "nodding-onion",
+        "points": [
+          [6.078, 11.577],
+          [12.084, 13.29],
+          [7.95, 13.536],
+          [7.191, 10.428],
+          [5.792, 13.896],
+          [6.962, 14.178],
+          [7.389, 15.636],
+          [10.56, 10.496],
+          [10.118, 12.448],
+          [13.289, 12.765],
+          [8.906, 10.696],
+          [6.127, 16.677]
+        ]
+      }
+    ],
+    "plants": [],
+    "woody": [
+      {
+        "id": "ninebark-1",
+        "speciesId": "ninebark",
+        "at": [12.6, 4.5]
+      },
+      {
+        "id": "serviceberry-1",
+        "speciesId": "serviceberry",
+        "at": [10.5, 6.5]
+      }
+    ],
+    "lawn": [],
+    "rainGardens": [],
+    "paths": []
+  },
+  "objects": [
+    {
+      "id": "bench-1",
+      "typeId": "bench",
+      "at": [11, 8.6],
+      "rotation": 0
+    },
+    {
+      "id": "birdbath-1",
+      "typeId": "birdbath",
+      "at": [8.2, 13.2],
+      "rotation": 0
+    }
+  ],
+  "notes": []
+}

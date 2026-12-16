@@ -1,0 +1,24 @@
+{
+  "name": "@fstg/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "demo:make": "tsx scripts/make-demo.ts",
+    "shots": "node scripts/shots.mjs"
+  },
+  "devDependencies": {
+    "@types/three": "~0.187.0",
+    "vite": "^8.4.4"
+  },
+  "dependencies": {
+    "@fstg/engine": "workspace:*",
+    "@fstg/region-us-mi-se": "workspace:*",
+    "@fstg/render3d": "workspace:*",
+    "@fstg/schemas": "workspace:*",
+    "three": "0.187.0"
+  }
+}

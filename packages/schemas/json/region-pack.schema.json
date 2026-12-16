@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "$id": "https://fstg.dev/schemas/region-pack.v1.json",
+  "title": "FSTG region pack manifest v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "packId",
+    "name",
+    "packVersion",
+    "revised",
+    "coverage",
+    "climate",
+    "units",
+    "currency",
+    "maintainers",
+    "license",
+    "sources",
+    "files"
+  ],
+  "properties": {
+    "schema": {
+      "const": "fstg.region-pack",
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "type": "number"
+    },
+    "packId": {
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "packVersion": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "revised": {
+      "format": "date",
+      "type": "string"
+    },
+    "coverage": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "country",
+        "state",
+        "counties",
+        "scope"
+      ],
+      "properties": {
+        "country": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "counties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scope": {
+          "type": "string"
+        }
+      }
+    },
+    "climate": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "hardinessZones",
+        "calendarBasis"
+      ],
+      "properties": {
+        "hardinessZones": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "calendarBasis": {
+          "type": "string"
+        }
+      }
+    },
+    "units": {
+      "const": "m",
+      "type": "string"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "maintainers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "license": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "code",
+        "data"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "data": {
+          "type": "string"
+        }
+      }
+    },
+    "sources": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "license"
+        ],
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "files": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "species",
+        "styles",
+        "rules"
+      ],
+      "properties": {
+        "species": {
+          "type": "string"
+        },
+        "styles": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "string"
+        },
+        "objects": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
