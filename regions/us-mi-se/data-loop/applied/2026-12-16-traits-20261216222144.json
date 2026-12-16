@@ -1,0 +1,360 @@
+{
+  "schema": "fstg.data-loop.apply-log",
+  "version": 1,
+  "file": "regions/us-mi-se/data-loop/proposals/2026-12-16.json",
+  "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+  "auto": true,
+  "at": "2026-12-16T22:21:44.803Z",
+  "counts": { "applied": 31, "alreadyApplied": 0, "skipped": 6 },
+  "outcomes": [
+    {
+      "kind": "trait",
+      "speciesId": "red-maple",
+      "field": "soil.ph",
+      "claimId": "052a219b986261a8",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [4.7, 7.3]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "red-maple",
+      "field": "water.drought",
+      "claimId": "74d6f0d5c64a0e58",
+      "result": "applied",
+      "reason": "water.drought",
+      "before": "medium",
+      "after": "medium"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "red-maple",
+      "field": "soil.salt",
+      "claimId": "67768d3f119fcd76",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "red-maple",
+      "field": "soil.textureClasses",
+      "claimId": "346f60e10da464c4",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["coarse", "medium", "fine"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "red-maple",
+      "field": "water.wetlandIndicator",
+      "claimId": "9a7872e421bf96e1",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FAC",
+      "after": "FAC"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "northern-white-cedar",
+      "field": "soil.ph",
+      "claimId": "c311c45d5b3b28c5",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [5.2, 7]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "northern-white-cedar",
+      "field": "water.drought",
+      "claimId": "3b729252a1976073",
+      "result": "skipped",
+      "reason": "held: different-category: drought tolerance medium vs Low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "northern-white-cedar",
+      "field": "soil.salt",
+      "claimId": "5e0e13534d179767",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "medium"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "northern-white-cedar",
+      "field": "soil.textureClasses",
+      "claimId": "21d42bc646649291",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["coarse", "medium", "fine"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "northern-white-cedar",
+      "field": "water.wetlandIndicator",
+      "claimId": "e97a4022a2084fe5",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACW",
+      "after": "FACW"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "black-chokeberry",
+      "field": "soil.ph",
+      "claimId": "2b0c6070c1ce8db6",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [4.4, 6.5]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "black-chokeberry",
+      "field": "water.drought",
+      "claimId": "f0252807d6671823",
+      "result": "applied",
+      "reason": "water.drought",
+      "before": "medium",
+      "after": "medium"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "black-chokeberry",
+      "field": "soil.textureClasses",
+      "claimId": "c756282327ad2cab",
+      "result": "skipped",
+      "reason": "held: opposing-category: pack estimate lists clay (fine class) but USDA says not adapted to fine-textured soils"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "black-chokeberry",
+      "field": "water.wetlandIndicator",
+      "claimId": "bf4b9ce018449f3e",
+      "result": "skipped",
+      "reason": "held: regional-ratings-differ: MW FACW vs NCNE FAC; Michigan spans both regions; subregion check needed"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "black-chokeberry",
+      "field": "light.shadeTolerance",
+      "claimId": "74943cfbb3a0deb3",
+      "result": "applied",
+      "reason": "light.shadeTolerance",
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "tussock-sedge",
+      "field": "soil.ph",
+      "claimId": "4b2c165607d69558",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [3.5, 7]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "tussock-sedge",
+      "field": "water.drought",
+      "claimId": "c7f55d945073872c",
+      "result": "applied",
+      "reason": "water.drought",
+      "before": "low",
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "tussock-sedge",
+      "field": "soil.salt",
+      "claimId": "34e3954bfe8345c7",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "tussock-sedge",
+      "field": "soil.textureClasses",
+      "claimId": "fd62aebc6d2ce6fa",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["coarse", "medium", "fine"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "tussock-sedge",
+      "field": "water.wetlandIndicator",
+      "claimId": "8ee15f4b451b389a",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "OBL",
+      "after": "OBL"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "pennsylvania-sedge",
+      "field": "conservation.miStateRank",
+      "claimId": "c2c8764880cd8813",
+      "result": "skipped",
+      "reason": "held: blind second extractor disagrees"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "sensitive-fern",
+      "field": "water.wetlandIndicator",
+      "claimId": "925c02a718f2244e",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACW",
+      "after": "FACW"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "sensitive-fern",
+      "field": "conservation.miStateRank",
+      "claimId": "bd6636da3c13845c",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "blue-flag-iris",
+      "field": "water.wetlandIndicator",
+      "claimId": "47b9ce0245953014",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "OBL",
+      "after": "OBL"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "blue-flag-iris",
+      "field": "conservation.miStateRank",
+      "claimId": "f4091f77d7966547",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "butterfly-milkweed",
+      "field": "soil.ph",
+      "claimId": "2c22cfa363f1d0d1",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [4.8, 6.8]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "butterfly-milkweed",
+      "field": "water.drought",
+      "claimId": "e7786a97ada70fec",
+      "result": "applied",
+      "reason": "water.drought",
+      "before": "high",
+      "after": "high"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "butterfly-milkweed",
+      "field": "soil.salt",
+      "claimId": "5b52dae25dd7300b",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "butterfly-milkweed",
+      "field": "soil.textureClasses",
+      "claimId": "f19e2b66cfa5e511",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["coarse", "medium"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "butterfly-milkweed",
+      "field": "light.shadeTolerance",
+      "claimId": "8aee28da1f7cf6f3",
+      "result": "skipped",
+      "reason": "held: opposing-category: USDA shade tolerance High but pack light is full sun only"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "little-bluestem",
+      "field": "soil.ph",
+      "claimId": "2984581fdb8ee70e",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [5, 8.4]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "little-bluestem",
+      "field": "water.drought",
+      "claimId": "fcd80cbedaec912c",
+      "result": "applied",
+      "reason": "water.drought",
+      "before": "high",
+      "after": "high"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "little-bluestem",
+      "field": "soil.salt",
+      "claimId": "a323b8882cdf0238",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "little-bluestem",
+      "field": "soil.textureClasses",
+      "claimId": "2e41ee6d84f11bd6",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["coarse", "medium", "fine"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "little-bluestem",
+      "field": "water.wetlandIndicator",
+      "claimId": "b38962ed0948de4d",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACU",
+      "after": "FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "wild-ginger",
+      "field": "water.wetlandIndicator",
+      "claimId": "d15bbc625236214c",
+      "result": "skipped",
+      "reason": "held: regional-ratings-differ: MW FACU vs NCNE UPL; Michigan spans both regions; subregion check needed; different-category: wetland indicator UPL vs FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "wild-ginger",
+      "field": "conservation.miStateRank",
+      "claimId": "5f27436c568b4ca5",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    }
+  ]
+}

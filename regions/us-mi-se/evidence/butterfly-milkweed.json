@@ -78,9 +78,15 @@
       },
       "conflicts": [],
       "holdReasons": [],
-      "state": "pending",
+      "state": "reviewed",
       "confidence": null,
-      "review": null
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:44.803Z",
+        "decision": "approved",
+        "note": "applied to species.json soil.ph",
+        "auto": true
+      }
     },
     {
       "claimId": "5b52dae25dd7300b",
@@ -113,9 +119,15 @@
       },
       "conflicts": [],
       "holdReasons": [],
-      "state": "pending",
+      "state": "reviewed",
       "confidence": null,
-      "review": null
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:44.803Z",
+        "decision": "approved",
+        "note": "applied to species.json soil.salt; source says \"None\"; pack scale low/medium/high has no none, so low",
+        "auto": true
+      }
     },
     {
       "claimId": "f19e2b66cfa5e511",
@@ -148,9 +160,15 @@
       },
       "conflicts": [],
       "holdReasons": [],
-      "state": "pending",
+      "state": "reviewed",
       "confidence": null,
-      "review": null
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:44.803Z",
+        "decision": "approved",
+        "note": "applied to species.json soil.textureClasses",
+        "auto": true
+      }
     },
     {
       "claimId": "e7786a97ada70fec",
@@ -183,9 +201,15 @@
       },
       "conflicts": [],
       "holdReasons": [],
-      "state": "pending",
+      "state": "reviewed",
       "confidence": null,
-      "review": null
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:44.803Z",
+        "decision": "approved",
+        "note": "applied to species.json water.drought",
+        "auto": true
+      }
     }
   ],
   "history": [

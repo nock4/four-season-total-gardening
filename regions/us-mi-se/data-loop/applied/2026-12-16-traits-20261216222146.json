@@ -1,0 +1,316 @@
+{
+  "schema": "fstg.data-loop.apply-log",
+  "version": 1,
+  "file": "regions/us-mi-se/data-loop/proposals/2026-12-16-b.json",
+  "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+  "auto": true,
+  "at": "2026-12-16T22:21:46.415Z",
+  "counts": { "applied": 24, "alreadyApplied": 0, "skipped": 9 },
+  "outcomes": [
+    {
+      "kind": "trait",
+      "speciesId": "prairie-alumroot",
+      "field": "water.wetlandIndicator",
+      "claimId": "c4903cbd535ba29b",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACU",
+      "after": "FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "prairie-alumroot",
+      "field": "conservation.miStateRank",
+      "claimId": "7af11bf3b6ba1a68",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "arrowwood-viburnum",
+      "field": "water.wetlandIndicator",
+      "claimId": "5d7dc24d6a2c9bb9",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FAC",
+      "after": "FAC"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "sky-blue-aster",
+      "field": "conservation.miStateRank",
+      "claimId": "e9b8eff5938087ca",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "wild-bergamot",
+      "field": "soil.ph",
+      "claimId": "abb96756d287539c",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [6, 8]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "wild-bergamot",
+      "field": "water.drought",
+      "claimId": "27fc4d146d137a8f",
+      "result": "skipped",
+      "reason": "held: opposing-category: drought tolerance high vs None"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "wild-bergamot",
+      "field": "soil.salt",
+      "claimId": "1af2acd518c5ee0e",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "wild-bergamot",
+      "field": "soil.textureClasses",
+      "claimId": "2278387c89918f01",
+      "result": "skipped",
+      "reason": "held: opposing-category: pack estimate lists sand (coarse class) but USDA says not adapted to coarse-textured soils"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "wild-bergamot",
+      "field": "water.wetlandIndicator",
+      "claimId": "da28cbe291d92a2e",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACU",
+      "after": "FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "big-leaved-aster",
+      "field": "soil.ph",
+      "claimId": "226304268b10715e",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [4.9, 6.9]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "big-leaved-aster",
+      "field": "water.drought",
+      "claimId": "2ca5a9e4610dcf63",
+      "result": "skipped",
+      "reason": "held: opposing-category: drought tolerance high vs Low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "big-leaved-aster",
+      "field": "soil.salt",
+      "claimId": "b6319b2f9f834a23",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "big-leaved-aster",
+      "field": "soil.textureClasses",
+      "claimId": "611eb209586716fb",
+      "result": "skipped",
+      "reason": "held: opposing-category: pack estimate lists sand (coarse class) but USDA says not adapted to coarse-textured soils"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "big-leaved-aster",
+      "field": "water.wetlandIndicator",
+      "claimId": "84dd410f19b5bdbb",
+      "result": "skipped",
+      "reason": "held: regional-ratings-differ: MW FACU vs NCNE UPL; Michigan spans both regions; subregion check needed; different-category: wetland indicator UPL vs FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "black-raspberry",
+      "field": "soil.ph",
+      "claimId": "9788e87a9f7d3b54",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [5.2, 7.5]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "black-raspberry",
+      "field": "water.drought",
+      "claimId": "49bd2f7c2642b56c",
+      "result": "applied",
+      "reason": "water.drought",
+      "before": "medium",
+      "after": "medium"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "black-raspberry",
+      "field": "soil.salt",
+      "claimId": "2cc3560b11939609",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "black-raspberry",
+      "field": "soil.textureClasses",
+      "claimId": "ff5ee8e7c116d59a",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["medium", "fine"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "black-raspberry",
+      "field": "light.shadeTolerance",
+      "claimId": "2e3462fa65b4986b",
+      "result": "applied",
+      "reason": "light.shadeTolerance",
+      "after": "medium"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "boneset",
+      "field": "water.wetlandIndicator",
+      "claimId": "17e366efad809b74",
+      "result": "skipped",
+      "reason": "held: regional-ratings-differ: MW OBL vs NCNE FACW; Michigan spans both regions; subregion check needed; different-category: wetland indicator FACW vs OBL"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "boneset",
+      "field": "conservation.miStateRank",
+      "claimId": "1d721068200eea06",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "bottlebrush-grass",
+      "field": "water.wetlandIndicator",
+      "claimId": "93127b453f2343e7",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACU",
+      "after": "FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "bottlebrush-grass",
+      "field": "conservation.miStateRank",
+      "claimId": "0b44c246dc1c891f",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "buttonbush",
+      "field": "soil.ph",
+      "claimId": "9bc3b59cc0d78849",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [4.7, 8.6]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "buttonbush",
+      "field": "water.drought",
+      "claimId": "33555fb27174198d",
+      "result": "skipped",
+      "reason": "held: different-category: drought tolerance low vs Medium"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "buttonbush",
+      "field": "soil.salt",
+      "claimId": "d0d43b90b250ebdc",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "buttonbush",
+      "field": "soil.textureClasses",
+      "claimId": "4f04eef4aaf56fd1",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["coarse", "medium", "fine"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "buttonbush",
+      "field": "water.wetlandIndicator",
+      "claimId": "f457f02cc055f419",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "OBL",
+      "after": "OBL"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "cardinal-flower",
+      "field": "soil.ph",
+      "claimId": "06d481002c91656a",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [5.8, 7.8]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "cardinal-flower",
+      "field": "water.drought",
+      "claimId": "a37fdacf79c608a7",
+      "result": "skipped",
+      "reason": "held: different-category: drought tolerance low vs Medium"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "cardinal-flower",
+      "field": "soil.salt",
+      "claimId": "46cca4411a0837b1",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "cardinal-flower",
+      "field": "soil.textureClasses",
+      "claimId": "09d3fceb8e2c8519",
+      "result": "skipped",
+      "reason": "held: opposing-category: pack estimate lists clay (fine class) but USDA says not adapted to fine-textured soils"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "cardinal-flower",
+      "field": "water.wetlandIndicator",
+      "claimId": "9539301e2562d0d6",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "OBL",
+      "after": "OBL"
+    }
+  ]
+}
