@@ -12,7 +12,7 @@
       "url": "https://explorer.natureserve.org/api/data/speciesSearch",
       "releases": ["Explorer API"],
       "accessed": ["2026-12-16"],
-      "claims": 4,
+      "claims": 8,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     },
     {
@@ -24,7 +24,7 @@
       "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
       "releases": ["2022 (v3.6 national workbook)"],
       "accessed": ["2026-12-16"],
-      "claims": 8,
+      "claims": 16,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     },
     {
@@ -36,7 +36,7 @@
       "url": "https://plantsservices.sc.egov.usda.gov/api/PlantCharacteristics",
       "releases": ["PLANTS API 2026-12-16"],
       "accessed": ["2026-12-16"],
-      "claims": 25,
+      "claims": 46,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     }
   ]
