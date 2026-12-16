@@ -85,8 +85,11 @@ export async function fetchSilvicsShade(
     ({ body } = await client.get(archived, `silvics-${name.replace(/\s+/g, '-')}.html`, {
       maxAgeMs: 365 * DAY,
     }));
-  } catch {
-    return null; // no account for this species (or archive miss)
+  } catch (err) {
+    // 404 = no Silvics account for this species; anything else (429, network) is a source
+    // failure the caller reports, never "no account".
+    if (/HTTP 404/.test(err instanceof Error ? err.message : String(err))) return null;
+    throw err;
   }
   const html = body.toString('utf8');
   if (!/Silvics|Reaction to Competition/i.test(html)) return null;

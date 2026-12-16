@@ -20,6 +20,7 @@
     "data:apply": "tsx tools/data/src/cli/apply.ts",
     "data:review-pack": "tsx tools/data/src/cli/review-pack.ts",
     "data:add-species": "tsx tools/data/src/cli/add-species.ts",
+    "data:weekly": "tsx tools/data/src/cli/weekly.ts",
     "e2e": "pnpm --filter @fstg/web build && pnpm --filter @fstg/web e2e"
   },
   "engines": {

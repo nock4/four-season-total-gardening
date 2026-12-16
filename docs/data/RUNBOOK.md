@@ -131,13 +131,46 @@ left half-written. `2` refused: lock exists for that date, or bad arguments.
 ## Weekly (Sunday, after the nightly sequence, same branch and PR flow)
 
 ```bash
-pnpm data:queue --enrich 30                                   # refresh statewide candidates (<= 90 GBIF requests)
-pnpm data:add-species --limit 10                              # -> proposals/<date>-species.json
-pnpm data:review-pack "$D"                                    # includes the new plants
-# visual check as above, then:
+pnpm data:weekly                                              # queue -> add-species (10, dossier-first) -> review-pack
+# same as, step by step:
+#   pnpm data:queue --enrich 30                               # refresh statewide candidates
+#   pnpm data:add-species --limit 10 --dossier-first          # -> proposals/<date>-species.json
+#   pnpm data:review-pack "$D"                                # summary.md + contact sheets
+# visual check of EVERY sheet (new species fail more often than trait updates), then:
 pnpm data:apply regions/us-mi-se/data-loop/proposals/"$D"-species.json --reviewer vivi-auto
 pnpm data:digest
 ```
+
+`data:weekly` never applies. Candidates without a garden dossier are skipped (dossier-first) and
+listed under "Source failures" in `proposals/<date>-species.md`. When the skipped list grows, run
+the research step in `docs/data/DOSSIER-PROMPT.md` (a research worker writes dossiers for the
+next candidates), add the entries to `regions/us-mi-se/dossiers/dossiers.json`, run the tests, and
+the next weekly run picks them up. The weekly run uses up to 200 requests per host (GBIF record
+pages); `--max-per-host` on `data:add-species` changes it.
+
+### Garden dossiers (source `fstg-garden-dossier-2026-12`)
+
+Project-authored research in `regions/us-mi-se/dossiers/` (CC0 like the pack's compiled facts;
+each fact cites 1-3 sources). `tools/data/src/dossier.ts` reads it:
+
+- high confidence: may set the leaf as sourced (claim `pending`, eligible for vivi-auto apply);
+- medium: sets the leaf as an estimate (listed in `estimated` or a group `src: "estimate"`) with
+  its citations in `record.fieldCitations`; the claim is `held` so it is never applied as sourced;
+- low or `unknown`: left unknown (listed in the item's `notes`).
+- Where a dossier (high or medium) and USDA / NWPL disagree on light, bloom, height in flower,
+  soil pH or texture (acid-lovers, calcicoles), the dossier wins and the item's `conflicts` list
+  logs both values.
+- Safety: a documented hazard is `toxic: true` with the hazard text even at medium (caution wins);
+  "not toxic" needs high confidence; edible is true only at high confidence with the part, the
+  preparation and a do-not-forage note. Unknown stays `null` "Not checked yet".
+  `validateSafety` (apply, add-species and the pack test) rejects `toxic: false` without a
+  high-confidence source.
+- A form check rejects a dossier that describes another kind of plant (tree heights on a sedge);
+  `dossiers/errata.json` records corrections applied on read (2026-12-16: yellow birch and Gray's
+  sedge values had been written under each other's names). High-confidence dossier claims for
+  toxic/edible are source-matched again at apply time by re-reading the dossier file.
+- Existing pack species: no dossier overlaps the 80 pack plants today (dossiers cover picks not
+  yet in the pack), so trait updates from dossiers are not wired into the nightly run yet.
 
 ### Which candidates come first
 
@@ -159,8 +192,13 @@ USDA PLANTS traits (pH, salt, drought, texture classes, shade tolerance, mature 
 season is kept as evidence only); NWPL wetland rating; NatureServe Michigan rank; "documented in"
 counties and peninsula flags (UP, northern LP, southern LP) from one GBIF facet per cleared voucher
 dataset, under the accepted name plus up to five unique WCVP synonyms (counts only); the nearest
-existing TreeGen preset by habit and height, marked as a proxy (vines: an explicit shrub
-placeholder); nursery `listed` when a pick is on a checked list, else `unknown`.
+existing TreeGen preset by habit, form and height, marked as a proxy (a conifer gets a conifer
+preset, a broadleaf never does; vines: an explicit shrub placeholder; no conifer preset of the kind
+-> the note says so); nursery `listed` when a pick is on a checked list, else `unknown`. Trees
+also read the Silvics of North America shade class (USDA Forest Service, federal PD; archived web
+edition). Counties combine the GADM county facet with the county written on each specimen
+(record-level reads of `stateProvince` + `county` only, for the cleared herbaria including
+Harvard; coordinates and all other fields are stripped before anything is stored).
 
 Every other leaf is an explicit estimate (`estimated` or a group `src: "estimate"`), built so it
 never contradicts a sourced leaf: light from the sourced shade tolerance (else a habit default),
@@ -168,10 +206,15 @@ water levels, drainage and flood from the NWPL rating (a split MW/NCNE rating us
 size from the pick's growth class (`size.yr3Note` says how, or that only the planting size is
 shown), bloom months from the pick's window or a broad habit default (never USDA season words),
 `[]` for wind-pollinated plants and ferns. Vines use the climbing height, not USDA's unsupported
-sprawl. Unchecked safety leaves: toxic is `null` ("Not checked yet"), edible is no (not checked).
+sprawl. Spacing for trees and large shrubs is a garden planting distance (0.6 x spread, capped at
+9 m for trees and 3 m for shrubs), not the crown width. `form.lifespan` comes from the dossier,
+else woody for trees and shrubs. Unchecked safety leaves are `null` ("Not checked yet").
 `cautions` lists invasive look-alikes (e.g. Oriental bittersweet), poisonous groups and
 separate-sex plants (editorial, `src: "estimate"`). Synonyms must be unique across the pack, the
-batch and WCVP accepted names; collisions are dropped and listed in the item's holds.
+batch and WCVP accepted names, and are checked against the whole WCVP names file: a name that is
+accepted elsewhere (Carex alba Scop.), points at two accepted taxa (Asclepias obtusifolia) or is
+only illegitimate/invalid is quarantined and listed in the item's holds. Infraspecific synonyms keep
+their rank ("X y var. z"), never a bare binomial.
 
 A candidate is held (never applied) when WCVP does not record it as Michigan native, the two readers
 disagree, no cleared Michigan voucher exists, or its name is quarantined.
@@ -260,11 +303,10 @@ item. To reject, set the sidecar claim to `rejected` with a `review` record and 
   (balsam fir, black maple, boxelder) "Low" contradicts the USDA Forest Service Silvics classes
   ("very tolerant"/"tolerant"). Medium still applies. A second source is needed before Low/High
   values apply; earlier applied ones are on the recheck list.
-- County coverage is thin: only CMU, NYBG and Prairie Fen vouchers are cleared for reuse, and only
-  georeferenced records carry a county facet. The big Michigan herbaria (University of Michigan,
-  Michigan State) publish under CC BY-NC, which the allowlist excludes. Harvard University
-  Herbaria (CC BY 4.0) would add records but needs a human-approved `rights.yaml` entry. Reading
-  the verbatim county field would need record-level access (`access: api`), also a rights change.
+- County coverage: CMU, NYBG, Prairie Fen and (since 2026-12-16) Harvard University Herbaria are
+  cleared, with the county facet plus record-level county fields. The big Michigan herbaria
+  (University of Michigan, Michigan State) publish under CC BY-NC, which the allowlist excludes, so
+  counts stay low for many plants: "documented in", never absence.
 
 - LepTot genus totals (Dryad, CC0): no token-free download (API 401, web stream 403, no mirror).
   Held until a person adds a Dryad API token to the loop's environment or commits a hand-downloaded
