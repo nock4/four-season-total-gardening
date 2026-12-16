@@ -1,0 +1,13 @@
+{
+  "schema": "fstg.dossier-errata",
+  "version": 1,
+  "note": "Corrections applied when dossiers.json is read. dossiers.json itself is kept exactly as researched.",
+  "swapValues": [
+    {
+      "names": ["Betula alleghaniensis", "Carex grayi"],
+      "found": "2026-12-16",
+      "why": "The researched values were written under each other's names: the yellow birch entry describes a sedge (spiky globe fruits, 2-3 ft) and the Gray's sedge entry describes a 70-80 ft tree with catkins. The citation URLs under each name do name the right plant, so values (with their confidence and notes) are swapped back and citations stay with their names.",
+      "maxConfidence": "medium"
+    }
+  ]
+}

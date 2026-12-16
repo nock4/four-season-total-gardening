@@ -57,7 +57,10 @@ export interface EvidenceClaim {
   conflicts: Conflict[];
   holdReasons: string[];
   state: ClaimState;
-  confidence: null;
+  /** Research confidence for cited research sources (garden dossiers); null for datasets. */
+  confidence: null | 'high' | 'medium' | 'low';
+  /** Citations behind a research claim (URL + accessed date), at most 3. */
+  citations?: { url: string; accessed: string }[];
   review: {
     reviewer: string;
     at: string;

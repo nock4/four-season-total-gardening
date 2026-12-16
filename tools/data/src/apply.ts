@@ -15,7 +15,15 @@
  */
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs';
+import { DOSSIER_SOURCE, dossierSourceMatch } from './dossier';
 import { join, relative } from 'node:path';
 import { Species as SpeciesSchema, check } from '../../../packages/schemas/src/index';
 import type { PackSpecies } from './claims';
@@ -72,9 +80,14 @@ export type SourceMatcher = (c: EvidenceClaim) => { ok: boolean; reason: string 
  * confirm its checksum, and re-derive the value with a different reader.
  * Fails closed for any gated field without a checker.
  */
-export function defaultSourceMatcher(cacheDir: string): SourceMatcher {
+export function defaultSourceMatcher(cacheDir: string, root: string = REPO_ROOT): SourceMatcher {
   let wcvp: Buffer | null = null;
   return (c) => {
+    if (c.source === DOSSIER_SOURCE) {
+      const regions = join(root, 'regions');
+      const dirs = existsSync(regions) ? readdirSync(regions).map((d) => join(regions, d)) : [];
+      return dossierSourceMatch(c, dirs);
+    }
     if (c.source === 'wcvp' && c.field === 'distribution.tdwgL3') {
       const p = join(cacheDir, 'snapshots', 'wcvp.zip');
       if (!existsSync(p)) return { ok: false, reason: 'WCVP snapshot not in cache' };
@@ -204,6 +217,16 @@ export interface SpeciesProposalItem {
   estimates: string[];
   claims: EvidenceClaim[];
   holds: string[];
+  /** Where a garden dossier and a dataset disagreed, and which value the record uses. */
+  conflicts?: {
+    field: string;
+    dossier: unknown;
+    other: unknown;
+    otherSource: string;
+    chosen: string;
+  }[];
+  /** Non-blocking notes (low-confidence dossier fields, county coverage, ...). */
+  notes?: string[];
   /** Ready = every referenced claim passed; held items are listed but never applied. */
   status: 'ready' | 'held';
 }
@@ -308,7 +331,7 @@ export async function applyProposals(opts: ApplyOptions): Promise<ApplyResult> {
     join(process.env.HOME ?? '.', '.cache', 'fstg-data');
   const at = opts.at ?? new Date().toISOString();
   const ledger = opts.ledger ?? loadRights();
-  const match = opts.sourceMatch ?? defaultSourceMatcher(cacheDir);
+  const match = opts.sourceMatch ?? defaultSourceMatcher(cacheDir, root);
   const file = JSON.parse(readFileSync(opts.proposalsFile, 'utf8')) as AnyProposalFile;
   if (file.pack !== paths.pack)
     throw new Error(`proposals are for ${file.pack}, not ${paths.pack}`);

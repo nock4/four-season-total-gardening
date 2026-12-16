@@ -26,6 +26,15 @@ import {
   type GardenPick,
   type GardenPicksFile,
 } from './garden';
+import {
+  DOSSIER_SOURCE,
+  dossierClaims,
+  fieldCitation,
+  minSunFor,
+  type DossierSet,
+  type DossierValue,
+  type DossierValues,
+} from './dossier';
 import { claimId, type EvidenceClaim } from './evidence';
 import type { PoliteClient } from './http';
 import { SourceStopped } from './http';
@@ -34,12 +43,22 @@ import { countyBand, type Candidate, type GardenRole } from './queue';
 import { checkRights, type RightsLedger } from './rights';
 import { natureServeRanks } from './sources/natureserve';
 import type { NwplTable } from './sources/nwpl';
-import { countyFacetForDataset, gbifBackboneKey } from './sources/occurrence';
+import { countyFacetForDataset, countyRecords, gbifBackboneKey } from './sources/occurrence';
+import { fetchSilvicsShade } from './sources/silvics';
 import { fetchUsdaCharacteristics, fetchUsdaProfile, type UsdaList } from './sources/usda';
-import { wcvpMichiganStatus, type WcvpIndex } from './sources/wcvp';
+import { synonymProblem, wcvpMichiganStatus, wcvpRowsByName, type WcvpIndex } from './sources/wcvp';
+import { validateSafety } from './validate';
 import { createHash } from 'node:crypto';
 
-const VOUCHER_DATASETS = ['gbif-cmu-herbarium', 'gbif-nybg-herbarium', 'gbif-prairie-fen'];
+const VOUCHER_DATASETS = [
+  'gbif-cmu-herbarium',
+  'gbif-nybg-herbarium',
+  'gbif-prairie-fen',
+  'gbif-harvard-herbaria',
+];
+/** The facet-only datasets of data loop 3, kept to report county coverage before/after. */
+const LOOP3_DATASETS = new Set(['gbif-cmu-herbarium', 'gbif-nybg-herbarium', 'gbif-prairie-fen']);
+const SYNONYM_SHAPE = /^\S+ \S+( (var\.|subsp\.|f\.) \S+)?$/;
 
 export function slug(s: string): string {
   return s
@@ -94,22 +113,50 @@ export interface PresetChoice {
   presetScientificName?: string;
   summerColour: string;
   from: string;
+  /** True when the preset is a conifer (needles/scales). */
+  conifer: boolean;
 }
 
-/** Nearest existing TreeGen preset by kind (vines borrow shrubs) and height (log ratio). */
+/** Conifer genera (needles or scales) among the pack's presets and candidates. */
+const CONIFER_GENERA = new Set([
+  'Abies',
+  'Juniperus',
+  'Larix',
+  'Picea',
+  'Pinus',
+  'Taxus',
+  'Thuja',
+  'Tsuga',
+]);
+export const isConiferName = (name: string) => CONIFER_GENERA.has(name.split(' ')[0]!);
+
+/**
+ * Nearest existing TreeGen preset by kind (vines borrow shrubs), form and height (log ratio).
+ * Form rule: a conifer gets a conifer preset (any kind if its own kind has none); a broadleaf
+ * never gets a conifer (no juniper for a deciduous shrub). Returns null when nothing fits.
+ */
 export function nearestPreset(
   pack: PackSpecies[],
   kind: string,
   height: number,
+  opts: { conifer?: boolean } = {},
 ): PresetChoice | null {
+  const conifer = opts.conifer ?? false;
   const want =
     kind === 'vine' ? ['vine', 'shrub'] : kind === 'flower' ? ['flower', 'bulb'] : [kind];
-  const pool = pack
+  const withPreset = pack
     .map((s) => s as unknown as Species)
-    .filter((s) => s.render.treegenPreset && want.includes(s.form.kind));
+    .filter(
+      (s) =>
+        s.render.treegenPreset &&
+        isConiferName(s.render.presetScientificName ?? s.scientificName) === conifer,
+    );
+  const pool = withPreset.filter((s) => want.includes(s.form.kind));
   const all = pool.length
     ? pool
-    : pack.map((s) => s as unknown as Species).filter((s) => s.render.treegenPreset);
+    : conifer
+      ? withPreset.filter((s) => s.form.kind === 'tree' || s.form.kind === 'shrub')
+      : withPreset;
   let best: Species | null = null;
   let bestD = Infinity;
   for (const s of all) {
@@ -126,6 +173,7 @@ export function nearestPreset(
     presetScientificName: best.render.presetScientificName ?? best.scientificName,
     summerColour: best.render.summerColour,
     from: best.id,
+    conifer,
   };
 }
 
@@ -136,7 +184,14 @@ export interface BuildInputs {
   pack: PackSpecies[];
   date: string;
   commonName: string;
-  wcvp: { id: string; name: string; ipni: string; family: string; synonyms: string[] };
+  wcvp: {
+    id: string;
+    name: string;
+    ipni: string;
+    family: string;
+    synonyms: string[];
+    lifeform?: string;
+  };
   claims: EvidenceClaim[];
   usdaSymbol?: string;
   counties: string[];
@@ -144,6 +199,16 @@ export interface BuildInputs {
   /** Editorial garden pick (growth class, bloom window, wildlife tags, nursery yes/no). */
   pick?: GardenPick;
   nurseryLists?: GardenPicksFile['nurseryLists'];
+  /** Parsed garden-dossier values (high/medium only; low is never passed). */
+  dossier?: DossierValues;
+}
+
+export interface DossierConflict {
+  field: string;
+  dossier: unknown;
+  other: unknown;
+  otherSource: string;
+  chosen: 'dossier' | 'other';
 }
 
 /** NWPL ratings from the wetland claim, pending or held (a split gives two). */
@@ -159,6 +224,15 @@ function wetlandRatings(claims: EvidenceClaim[]): string[] {
   return [];
 }
 
+/** Does a published shade-tolerance class agree with a light-level list? */
+function shadeConsistent(lvl: string, levels: string[]): boolean {
+  if (lvl === 'low') return levels.includes('full') && !levels.includes('shade');
+  if (lvl === 'high') return levels.includes('part') || levels.includes('shade');
+  return levels.includes('part');
+}
+
+const DO_NOT_FORAGE = 'Do not forage or eat wild plants without expert identification.';
+
 /** Assemble a schema-valid record from pending claims; every unsourced leaf is flagged. */
 export function buildRecord(inp: BuildInputs): {
   record: Species;
@@ -166,70 +240,155 @@ export function buildRecord(inp: BuildInputs): {
   mapped: Record<string, string>;
   estimates: string[];
   supporting: string[];
+  conflicts: DossierConflict[];
 } {
   const ok = (field: string) =>
     inp.claims.find((c) => c.field === field && c.state === 'pending') ?? null;
   const leafClaims: Record<string, string> = {};
   const mapped: Record<string, string> = {};
   const estimated = new Set<string>();
+  const conflicts: DossierConflict[] = [];
+  const cites: NonNullable<Species['fieldCitations']> = {};
+  const dv = inp.dossier ?? {};
   const use = (leaf: string, c: EvidenceClaim, note?: string) => {
     leafClaims[leaf] = c.claimId;
     if (note) mapped[leaf] = note;
   };
+  /** A dossier value: high -> sourced leaf; medium -> estimate leaf. Citations kept either way. */
+  const useDossier = (leaf: string, v: DossierValue<unknown>) => {
+    cites[leaf] = fieldCitation(v);
+    if (v.confidence === 'high') leafClaims[leaf] = v.claimId;
+    else estimated.add(leaf);
+  };
   const kind = KIND[inp.candidate.role];
   const unit: Species['form']['unit'] =
     kind === 'tree' ? 'tree' : kind === 'shrub' ? 'shrub' : 'plug';
+  const conifer =
+    /^(Pinaceae|Cupressaceae|Taxaceae)$/.test(inp.wcvp.family) ||
+    isConiferName(inp.wcvp.name) ||
+    dv.look?.value.conifer === true;
+  const mid = (r: [number, number]) => r3((r[0] + r[1]) / 2);
 
-  // Size
-  // A vine's USDA height is its sprawl when unsupported (Virginia creeper "1 ft"), not how high
-  // it climbs, so vines keep the claim as evidence only and use the climbing estimate.
-  const hC = kind === 'vine' ? null : ok('size.matureHeight');
-  const height = hC
-    ? Number(hC.normalizedValue)
-    : (PICK_HEIGHT[inp.wcvp.name] ?? DEFAULT_HEIGHT[kind]!);
-  if (hC) {
-    use('size.height', hC, 'USDA wild mature height used as garden height');
-    use('size.maxHeight', hC, 'USDA wild mature height');
+  // Size. Dossier garden heights win (in leaf / in flower); USDA wild heights are evidence.
+  // A vine's USDA height is its unsupported sprawl, so vines never use it.
+  const hUsda = kind === 'vine' ? null : ok('size.matureHeight');
+  const dH = dv.heightLeaf ?? dv.heightFlower;
+  const dMax = dv.heightFlower ?? dv.heightLeaf;
+  let height: number;
+  let maxHeight: number;
+  let sizeSrc: string = 'estimate';
+  if (dH && dMax) {
+    height = mid(dH.value);
+    maxHeight = r3(Math.max(height, dMax.value[1]));
+    useDossier('size.height', dH);
+    useDossier('size.maxHeight', dMax);
+    if (dH.confidence === 'high' && dMax.confidence === 'high') sizeSrc = DOSSIER_SOURCE;
+    if (hUsda) {
+      const u = Number(hUsda.normalizedValue);
+      if (u < dMax.value[0] * 0.75 || u > dMax.value[1] * 1.25)
+        conflicts.push({
+          field: 'size.maxHeight',
+          dossier: dMax.value,
+          other: u,
+          otherSource: hUsda.source,
+          chosen: 'dossier',
+        });
+    }
+  } else if (hUsda) {
+    height = Number(hUsda.normalizedValue);
+    maxHeight = height;
+    use('size.height', hUsda, 'USDA wild mature height used as garden height');
+    use('size.maxHeight', hUsda, 'USDA wild mature height');
+    sizeSrc = hUsda.source;
+  } else {
+    height = PICK_HEIGHT[inp.wcvp.name] ?? DEFAULT_HEIGHT[kind]!;
+    maxHeight = height;
   }
-  const spread = r3(Math.max(0.3, height * SPREAD_RATIO[kind]!));
-  // Matrix plants (grasses, sedges) are set close so they knit together: 30-45 cm.
+  height = r3(height);
+  const ratio = conifer && kind === 'tree' ? 0.4 : SPREAD_RATIO[kind]!;
+  const spread = dv.width ? mid(dv.width.value) : r3(Math.max(0.3, height * ratio));
+  if (dv.width) cites['size.spread'] = fieldCitation(dv.width);
+  // Garden planting distance, not crown spread: trees and large shrubs at 0.6x spread
+  // (capped); matrix grasses/sedges knit at 30-45 cm.
   const spacing = r3(
     kind === 'tree'
-      ? Math.max(3, spread)
-      : kind === 'grass' || kind === 'sedge'
-        ? Math.min(0.45, Math.max(0.3, spread * 0.6))
-        : Math.max(0.3, Math.min(spread, 3)),
+      ? Math.min(9, Math.max(3, spread * 0.6))
+      : kind === 'shrub' && spread > 2
+        ? Math.min(3, spread * 0.6)
+        : kind === 'grass' || kind === 'sedge'
+          ? Math.min(0.45, Math.max(0.3, spread * 0.6))
+          : Math.max(0.3, Math.min(spread, 3)),
   );
+  mapped['size.spacing'] =
+    kind === 'tree' || (kind === 'shrub' && spread > 2)
+      ? 'garden planting distance: 0.6 x spread, capped (estimate), not the crown width'
+      : 'typical on-centre spacing for the habit (estimate)';
   estimated.add('size.spread').add('size.spacing');
   // Year three from planting: from the growth class (editorial pick), never a shared default.
   const y3 = yearThree(kind, height, spread, inp.pick?.growth);
 
-  // Light: a sourced shade tolerance drives the levels; otherwise a habit default.
-  const shC = ok('light.shadeTolerance');
+  // Light: dossier garden range > Silvics (trees) > USDA shade tolerance > habit default.
+  const shC =
+    inp.claims.find(
+      (c) =>
+        c.field === 'light.shadeTolerance' && c.source === 'usfs-silvics' && c.state === 'pending',
+    ) ?? ok('light.shadeTolerance');
   const shade = shC ? String(shC.normalizedValue) : null;
-  const lvl = shade
-    ? /^(low|intolerant)/.test(shade)
+  let lvl = shade
+    ? /^(low|intolerant|very intolerant)/.test(shade)
       ? 'low'
-      : /^(high|tolerant)/.test(shade)
+      : /^(high|tolerant|very tolerant)/.test(shade)
         ? 'high'
         : 'medium'
     : null;
-  if (shC && lvl)
-    use(
-      'light.shadeTolerance',
-      shC,
-      lvl !== shade ? `source "${shade}" read as ${lvl}` : undefined,
-    );
-  const lt = lvl ? lightFromShade(lvl) : lightFromHabit(kind);
-  const levels = lt.levels;
-  const minSun = lt.minSunHours;
-  if (lvl) {
-    mapped['light.levels'] = `derived from the sourced shade tolerance (${lvl})`;
-    mapped['light.minSunHours'] = `derived from the sourced shade tolerance (${lvl})`;
+  let levels: Species['light']['levels'];
+  let minSun: number;
+  let lightSrc: string = 'estimate';
+  if (dv.light) {
+    levels = dv.light.value;
+    minSun = minSunFor(levels);
+    useDossier('light.levels', dv.light);
+    cites['light.minSunHours'] = fieldCitation(dv.light);
+    if (dv.light.confidence === 'high') {
+      lightSrc = DOSSIER_SOURCE;
+      leafClaims['light.minSunHours'] = dv.light.claimId;
+      mapped['light.minSunHours'] = 'derived from the dossier light range';
+    } else estimated.add('light.minSunHours');
+    if (shC && lvl && !shadeConsistent(lvl, levels)) {
+      conflicts.push({
+        field: 'light',
+        dossier: levels,
+        other: shade,
+        otherSource: shC.source,
+        chosen: 'dossier',
+      });
+      lvl = null;
+    }
+    if (shC && lvl)
+      use(
+        'light.shadeTolerance',
+        shC,
+        lvl !== shade ? `source "${shade}" read as ${lvl}` : undefined,
+      );
+  } else {
+    if (shC && lvl)
+      use(
+        'light.shadeTolerance',
+        shC,
+        lvl !== shade ? `source "${shade}" read as ${lvl}` : undefined,
+      );
+    const lt = lvl ? lightFromShade(lvl as 'low' | 'medium' | 'high') : lightFromHabit(kind);
+    levels = lt.levels;
+    minSun = lt.minSunHours;
+    if (lvl) {
+      mapped['light.levels'] = `derived from the sourced shade tolerance (${lvl}, ${shC!.source})`;
+      mapped['light.minSunHours'] = `derived from the sourced shade tolerance (${lvl})`;
+      lightSrc = shC!.source;
+    }
+    estimated.add('light.levels').add('light.minSunHours');
   }
-  estimated.add('light.levels').add('light.minSunHours');
 
-  // Water: NWPL rating drives levels, drainage and flood (a split rating uses both).
+  // Water: dossier moisture range > NWPL-derived levels; NWPL still drives drainage and flood.
   const wC = ok('water.wetlandIndicator');
   const wet = typeof wC?.normalizedValue === 'string' ? (wC.normalizedValue as string) : null;
   if (wC && wet) use('water.wetlandIndicator', wC);
@@ -237,11 +396,11 @@ export function buildRecord(inp: BuildInputs): {
   const wf = waterFromWetland(ratings);
   if (wf) {
     const how = `derived from NWPL ${ratings.join(' / ')}`;
-    mapped['water.levels'] = how;
     mapped['water.flood'] = how;
     mapped['soil.drainage'] = how;
+    if (!dv.moisture) mapped['water.levels'] = how;
   }
-  estimated.add('water.levels').add('water.flood');
+  estimated.add('water.flood');
   const dC = ok('water.drought');
   const drought =
     dC && ['low', 'medium', 'high'].includes(String(dC.normalizedValue))
@@ -249,17 +408,46 @@ export function buildRecord(inp: BuildInputs): {
       : null;
   if (dC && drought) use('water.drought', dC);
   else estimated.add('water.drought');
-  let wLevels: Species['water']['levels'] =
-    wf?.levels ?? (kind === 'fern' ? ['medium', 'wet'] : ['dry', 'medium']);
-  // A sourced low drought tolerance rules out "dry" (estimates never contradict sources).
-  if (drought === 'low' && wLevels.length > 1) wLevels = wLevels.filter((l) => l !== 'dry');
+  let wLevels: Species['water']['levels'];
+  if (dv.moisture) {
+    wLevels = dv.moisture.value;
+    useDossier('water.levels', dv.moisture);
+    if (wf && JSON.stringify(wf.levels) !== JSON.stringify(wLevels))
+      conflicts.push({
+        field: 'water.levels',
+        dossier: wLevels,
+        other: wf.levels,
+        otherSource: 'usace-nwpl-2022 (derived)',
+        chosen: 'dossier',
+      });
+  } else {
+    wLevels = wf?.levels ?? (kind === 'fern' ? ['medium', 'wet'] : ['dry', 'medium']);
+    // A sourced low drought tolerance rules out "dry" (estimates never contradict sources).
+    if (drought === 'low' && wLevels.length > 1) wLevels = wLevels.filter((l) => l !== 'dry');
+    estimated.add('water.levels');
+  }
   const flood: Species['water']['flood'] = wf?.flood ?? 'low';
 
-  // Soil
+  // Soil: dossier pH / textures / affinity win over USDA (acid-lovers, calcicoles).
   const phC = ok('soil.ph');
-  const ph =
+  const phUsda =
     phC && Array.isArray(phC.normalizedValue) ? (phC.normalizedValue as [number, number]) : null;
-  if (phC && ph) use('soil.ph', phC);
+  let ph: [number, number] | null = null;
+  if (dv.ph) {
+    ph = dv.ph.value;
+    useDossier('soil.ph', dv.ph);
+    if (phUsda && JSON.stringify(phUsda) !== JSON.stringify(ph))
+      conflicts.push({
+        field: 'soil.ph',
+        dossier: ph,
+        other: phUsda,
+        otherSource: phC!.source,
+        chosen: 'dossier',
+      });
+  } else if (phUsda) {
+    ph = phUsda;
+    use('soil.ph', phC!);
+  }
   const saC = ok('soil.salt');
   let salt: Species['soil']['salt'] = null;
   if (saC) {
@@ -275,6 +463,9 @@ export function buildRecord(inp: BuildInputs): {
           ? 'source says "None"; pack scale low/medium/high has no none, so low'
           : undefined,
       );
+  } else if (dv.salt) {
+    salt = dv.salt.value;
+    useDossier('soil.salt', dv.salt);
   }
   const tcC = ok('soil.textureClasses');
   const classes =
@@ -282,30 +473,58 @@ export function buildRecord(inp: BuildInputs): {
       ? (tcC.normalizedValue as ('coarse' | 'medium' | 'fine')[])
       : null;
   if (tcC && classes?.length) use('soil.textureClasses', tcC);
-  const textures: Species['soil']['textures'] = classes?.length
+  const fromClasses: Species['soil']['textures'] = classes?.length
     ? classes.map((c) => (c === 'coarse' ? 'sand' : c === 'medium' ? 'loam' : 'clay'))
     : ['loam'];
-  estimated.add('soil.textures').add('soil.drainage');
+  let textures: Species['soil']['textures'] = fromClasses;
+  if (dv.textures) {
+    const t = dv.textures.value;
+    textures = t.partial
+      ? (['sand', 'loam', 'clay'] as const).filter(
+          (x) => t.textures.includes(x) || fromClasses.includes(x),
+        )
+      : t.textures;
+    useDossier('soil.textures', dv.textures);
+    if (classes?.length && JSON.stringify(textures) !== JSON.stringify(fromClasses))
+      conflicts.push({
+        field: 'soil.textures',
+        dossier: textures,
+        other: fromClasses,
+        otherSource: tcC!.source,
+        chosen: 'dossier',
+      });
+  } else estimated.add('soil.textures');
+  estimated.add('soil.drainage');
   const drainage: Species['soil']['drainage'] = wf?.drainage ?? ['well', 'moderate'];
+  if (dv.affinity) useDossier('soil.affinity', dv.affinity);
 
-  // Bloom: never promoted from USDA season words (they read a month early and too narrow).
-  // Wind-pollinated groups and ferns are "not grown for flowers"; others get the pick's window
-  // or a broad habit default, always as an estimate.
+  // Bloom: dossier window (or "none") > pick window > habit default; never USDA season words.
   const showy = grownForFlowers(inp.wcvp.family, inp.wcvp.name, kind);
-  const months = !showy
-    ? []
-    : inp.pick?.bloomMonths.length
-      ? inp.pick.bloomMonths
-      : (DEFAULT_BLOOM[kind] ?? []);
-  // Vines have no TreeGen preset yet: use a low shrub as an explicit placeholder.
-  const preset = nearestPreset(inp.pack, kind, kind === 'vine' ? Math.min(height, 1.2) : height);
+  let months: number[];
+  let bloomSrc: string = 'estimate';
+  if (dv.bloom) {
+    months = dv.bloom.value;
+    useDossier('bloom.months', dv.bloom);
+    if (dv.bloom.confidence === 'high') bloomSrc = DOSSIER_SOURCE;
+  } else
+    months = !showy
+      ? []
+      : inp.pick?.bloomMonths.length
+        ? inp.pick.bloomMonths
+        : (DEFAULT_BLOOM[kind] ?? []);
+
+  // 3D: form-aware proxy. Vines have no climbing preset yet: low shrub placeholder.
+  const preset = nearestPreset(inp.pack, kind, kind === 'vine' ? Math.min(height, 1.2) : height, {
+    conifer,
+  });
   const presetIsVine =
     preset &&
     (inp.pack.find((s) => s.id === preset.from) as unknown as Species | undefined)?.form.kind ===
       'vine';
-  const groupSrc = (leaves: string[]) => {
+  const deciduousConifer = conifer && inp.wcvp.name.split(' ')[0] === 'Larix';
+  const groupSrc = (leaves: string[], fallback = 'estimate') => {
     const c = leaves.map((l) => leafClaims[l]).find(Boolean);
-    return c ? inp.claims.find((x) => x.claimId === c)!.source : 'estimate';
+    return c ? (inp.claims.find((x) => x.claimId === c)?.source ?? fallback) : fallback;
   };
 
   // Conservation
@@ -321,16 +540,110 @@ export function buildRecord(inp: BuildInputs): {
       'distribution.counties',
       vouchers[0]!,
       vouchers.length > 1
-        ? `union of ${vouchers.length} cleared voucher datasets: ${vouchers.map((v) => v.source).join(', ')}`
+        ? `union of ${vouchers.length} cleared voucher claims: ${[...new Set(vouchers.map((v) => v.source))].join(', ')}`
         : undefined,
     );
   const bands = new Set(inp.counties.map(countyBand));
-  const evergreen =
-    /^(Pinaceae|Cupressaceae|Taxaceae)$/.test(inp.wcvp.family) &&
-    inp.wcvp.name.split(' ')[0] !== 'Larix';
+  const evergreen = /^(Pinaceae|Cupressaceae|Taxaceae)$/.test(inp.wcvp.family) && !deciduousConifer;
   const wl = new Set(inp.pick?.wildlife ?? []);
   const listedOn = (inp.nurseryLists ?? []).filter((l) => inp.pick?.nursery[l.id] === true);
-  const cautions = cautionsFor(inp.wcvp.name);
+
+  // Safety: hazards win at medium; "not toxic" only at high; edible true only at high.
+  let toxic: Species['toxic'] = { toxic: null, note: 'Not checked yet.', src: 'estimate' };
+  if (dv.toxic) {
+    useDossier('toxic.toxic', dv.toxic);
+    toxic = {
+      toxic: dv.toxic.value,
+      note: dv.toxic.value
+        ? `${dv.toxic.text}${dv.toxic.confidence === 'high' ? '' : ' (medium-confidence research; treat as poisonous)'}`
+        : dv.toxic.text,
+      src: dv.toxic.confidence === 'high' ? DOSSIER_SOURCE : 'estimate',
+    };
+    if (dv.toxic.value === false && dv.toxic.confidence !== 'high')
+      toxic = { toxic: null, note: 'Not checked yet.', src: 'estimate' };
+  }
+  let edible: Species['edible'] = { edible: null, note: 'Not checked yet.', src: 'estimate' };
+  if (dv.edible) {
+    cites['edible.edible'] = fieldCitation(dv.edible);
+    if (dv.edible.value === true && dv.edible.confidence === 'high') {
+      leafClaims['edible.edible'] = dv.edible.claimId;
+      edible = { edible: true, note: `${dv.edible.text}. ${DO_NOT_FORAGE}`, src: DOSSIER_SOURCE };
+    } else if (dv.edible.value === false) {
+      if (dv.edible.confidence === 'high') leafClaims['edible.edible'] = dv.edible.claimId;
+      edible = {
+        edible: false,
+        note: dv.edible.text,
+        src: dv.edible.confidence === 'high' ? DOSSIER_SOURCE : 'estimate',
+      };
+    } else
+      edible = {
+        edible: null,
+        note: `Not checked yet. Research (medium confidence, not enough to say yes): ${dv.edible.text}. ${DO_NOT_FORAGE}`,
+        src: 'estimate',
+      };
+  }
+  if (toxic.toxic === true && edible.edible === null)
+    edible = {
+      ...edible,
+      note: `Not checked yet. Poisonous parts are recorded under Toxic. ${DO_NOT_FORAGE}`,
+    };
+
+  // Cautions: dossier text + editorial look-alikes / separate sexes; the dossier hazard
+  // replaces the editorial toxicity caution.
+  const cautions = cautionsFor(inp.wcvp.name).filter(
+    (c) => !(dv.toxic?.value && c.kind === 'toxicity'),
+  );
+  if (dv.toxic?.value)
+    cautions.unshift({
+      kind: 'toxicity',
+      text: dv.toxic.text,
+      src: dv.toxic.confidence === 'high' ? DOSSIER_SOURCE : 'estimate',
+    });
+  if (dv.cautions) {
+    const t = dv.cautions.value as string;
+    cautions.push({
+      kind: /confus|look-?alike/i.test(t)
+        ? 'look-alike'
+        : /aggressive|coloni[sz]|spread/i.test(t)
+          ? 'spread'
+          : 'other',
+      text: t,
+      src: dv.cautions.confidence === 'high' ? DOSSIER_SOURCE : 'estimate',
+    });
+    cites['cautions'] = fieldCitation(dv.cautions);
+  }
+
+  // Lifespan: dossier > woody kinds > WCVP annual/biennial life form.
+  const lifespan: Species['form']['lifespan'] | undefined =
+    dv.lifespan?.value ??
+    (kind === 'tree' || kind === 'shrub'
+      ? 'woody'
+      : /\bannual\b/i.test(inp.wcvp.lifeform ?? '') && !/perennial/i.test(inp.wcvp.lifeform ?? '')
+        ? 'annual'
+        : /biennial/i.test(inp.wcvp.lifeform ?? '')
+          ? 'biennial'
+          : undefined);
+  if (dv.lifespan) useDossier('form.lifespan', dv.lifespan);
+
+  if (dv.deer) useDossier('deer.resistance', dv.deer);
+  if (dv.spreadMode) useDossier('spreadHabit.mode', dv.spreadMode);
+  if (dv.wildlife) useDossier('wildlife.note', dv.wildlife);
+  const spreadMode =
+    dv.spreadMode?.value ??
+    SPREAD[inp.wcvp.name]?.mode ??
+    (kind === 'vine' ? 'self-seed' : 'clump');
+  const aggr =
+    SPREAD[inp.wcvp.name]?.aggressiveness ??
+    (dv.aggressive ? 'high' : kind === 'vine' ? 'medium' : 'low');
+
+  const proxyNote =
+    kind === 'vine' && !presetIsVine
+      ? `no vine preset yet: ${inp.wcvp.name} is drawn as a low shrub placeholder${preset ? ` (from ${preset.from})` : ''} and will not climb in 3D`
+      : conifer && !preset
+        ? `no conifer preset yet for ${inp.wcvp.name}`
+        : preset
+          ? `proxy for ${inp.wcvp.name}: nearest existing ${conifer ? 'conifer' : 'broadleaf'} preset by habit and height (from ${preset.from})${deciduousConifer ? '; this conifer drops its needles in autumn, the 3D model stays green' : ''}`
+          : `no preset yet for ${inp.wcvp.name}`;
 
   const record: Species = {
     schema: 'fstg.species',
@@ -365,7 +678,7 @@ export function buildRecord(inp: BuildInputs): {
         },
         {
           source: 'gbif-vouchers',
-          claim: `${inp.voucherTotal} reusable Michigan herbarium vouchers; documented in ${inp.counties.length} counties by georeferenced ones (counts only, not a range map).`,
+          claim: `${inp.voucherTotal} reusable Michigan herbarium vouchers; documented in ${inp.counties.length} counties (county facet or the specimen's county field; counts only, not a range map).`,
           url: 'https://www.gbif.org/occurrence/search?state_province=Michigan&basis_of_record=PRESERVED_SPECIMEN',
           accessed: inp.date,
         },
@@ -381,34 +694,38 @@ export function buildRecord(inp: BuildInputs): {
             : kind === 'vine'
               ? 'climber'
               : kind,
+      ...(dv.look ? { habit: dv.look.value.text } : {}),
+      ...(lifespan ? { lifespan } : {}),
       unit,
       evergreen,
       src: 'estimate',
     },
     size: {
-      height: r3(height),
+      height,
       spread,
-      maxHeight: r3(height),
+      maxHeight,
       // Unknown growth: year 3 shows the planting size and says so (yr3Note).
       heightYr3: y3 ? y3.heightYr3 : r3(Math.min(height, kind === 'tree' ? 1.5 : 0.5)),
       spreadYr3: y3 ? y3.spreadYr3 : r3(Math.min(spread, kind === 'tree' ? 0.6 : 0.4)),
       spacing,
-      src: hC ? hC.source : 'estimate',
+      src: sizeSrc,
       yr3Src: 'estimate',
       yr3Note: y3 ? y3.note : 'growth rate not known yet: planting size shown, not a forecast',
     },
     light: {
       levels,
       minSunHours: minSun,
-      ...(lvl && shC ? { shadeTolerance: lvl as Species['water']['drought'] } : {}),
-      src: groupSrc(['light.shadeTolerance']),
+      ...(lvl && shC && leafClaims['light.shadeTolerance']
+        ? { shadeTolerance: lvl as Species['water']['drought'] }
+        : {}),
+      src: lightSrc !== 'estimate' ? lightSrc : groupSrc(['light.shadeTolerance']),
     },
     water: {
       levels: wLevels,
       drought: drought ?? (wet === 'OBL' ? 'low' : 'medium'),
       flood,
       ...(wet && wC ? { wetlandIndicator: wet as 'OBL' } : {}),
-      src: groupSrc(['water.drought', 'water.wetlandIndicator']),
+      src: groupSrc(['water.drought', 'water.wetlandIndicator', 'water.levels']),
     },
     soil: {
       textures,
@@ -416,12 +733,13 @@ export function buildRecord(inp: BuildInputs): {
       ph: ph ? [ph[0], ph[1]] : null,
       salt,
       ...(classes?.length && tcC ? { textureClasses: classes } : {}),
-      src: groupSrc(['soil.ph', 'soil.salt', 'soil.textureClasses']),
+      ...(dv.affinity ? { affinity: dv.affinity.value } : {}),
+      src: groupSrc(['soil.ph', 'soil.salt', 'soil.textureClasses', 'soil.textures']),
     },
     bloom: {
       months,
       colour: preset?.summerColour ?? '#8fa86b',
-      src: 'estimate',
+      src: bloomSrc,
     },
     appearance: {
       winterColour: evergreen ? '#3f5a3a' : '#8a7a62',
@@ -441,26 +759,26 @@ export function buildRecord(inp: BuildInputs): {
             ? 'medium'
             : 'low',
       hostPlant: wl.has('host'),
-      note: inp.pick?.wildlife.length
-        ? `Editorial estimate: ${inp.pick.wildlife.join(', ')}. Not yet checked against a published source (LepTot genus totals are held).`
-        : 'Not checked yet (LepTot genus totals are held).',
+      note: dv.wildlife
+        ? `${dv.wildlife.value as string} (research, ${dv.wildlife.confidence} confidence).${inp.pick?.wildlife.length ? ` Editorial tags: ${inp.pick.wildlife.join(', ')}.` : ''}`
+        : inp.pick?.wildlife.length
+          ? `Editorial estimate: ${inp.pick.wildlife.join(', ')}. Not yet checked against a published source (LepTot genus totals are held).`
+          : 'Not checked yet (LepTot genus totals are held).',
       src: 'estimate',
     },
     deer: {
-      resistance: kind === 'grass' || kind === 'sedge' || kind === 'fern' ? 'high' : 'medium',
-      src: 'estimate',
+      resistance:
+        dv.deer?.value ??
+        (kind === 'grass' || kind === 'sedge' || kind === 'fern' ? 'high' : 'medium'),
+      src: dv.deer?.confidence === 'high' ? DOSSIER_SOURCE : 'estimate',
     },
     spreadHabit: {
-      aggressiveness: SPREAD[inp.wcvp.name]?.aggressiveness ?? (kind === 'vine' ? 'medium' : 'low'),
-      mode: SPREAD[inp.wcvp.name]?.mode ?? (kind === 'vine' ? 'self-seed' : 'clump'),
-      src: 'estimate',
+      aggressiveness: aggr,
+      mode: spreadMode,
+      src: dv.spreadMode?.confidence === 'high' ? DOSSIER_SOURCE : 'estimate',
     },
-    edible: {
-      edible: false,
-      note: 'Not checked. Do not eat on the basis of this record.',
-      src: 'estimate',
-    },
-    toxic: { toxic: null, note: 'Not checked yet.', src: 'estimate' },
+    edible,
+    toxic,
     cost: {
       low: unit === 'tree' ? 60 : unit === 'shrub' ? 25 : 4,
       high: unit === 'tree' ? 150 : unit === 'shrub' ? 45 : 8,
@@ -478,12 +796,7 @@ export function buildRecord(inp: BuildInputs): {
           }
         : {}),
       proxy: true,
-      proxyNote:
-        kind === 'vine' && !presetIsVine
-          ? `no vine preset yet: ${inp.wcvp.name} is drawn as a low shrub placeholder${preset ? ` (from ${preset.from})` : ''} and will not climb in 3D`
-          : preset
-            ? `proxy for ${inp.wcvp.name}: nearest existing preset by habit and height (from ${preset.from})`
-            : `no preset yet for ${inp.wcvp.name}`,
+      proxyNote,
       summerColour: preset?.summerColour ?? '#6f8f4e',
     },
     seasons: [],
@@ -497,7 +810,7 @@ export function buildRecord(inp: BuildInputs): {
         southernLP: bands.has('south-LP'),
       },
       src: 'gbif-vouchers',
-      note: 'Documented in these counties by georeferenced specimens in the herbaria we may reuse (CMU, NYBG, Prairie Fen via GBIF), under the accepted name and its synonyms. Most Michigan specimens are in herbaria we cannot reuse yet, so this list is short: it is not a range map, and a county not listed is not proof of absence.',
+      note: 'Documented in these counties by specimens in the herbaria we may reuse (CMU, NYBG, Prairie Fen, Harvard via GBIF): the county facet of georeferenced specimens plus the county written on each specimen label, under the accepted name and its synonyms. Not a range map: a county not listed is not proof of absence.',
     },
     availability: listedOn.length
       ? {
@@ -506,11 +819,26 @@ export function buildRecord(inp: BuildInputs): {
         }
       : { nursery: 'unknown', note: 'Not on the nursery lists checked so far.' },
     ...(cautions.length ? { cautions } : {}),
+    ...(Object.keys(cites).length ? { fieldCitations: cites } : {}),
   };
   // Groups that are not wholly estimates list their estimated leaves explicitly.
   for (const g of ['size', 'light', 'water', 'soil'] as const)
     if ((record[g] as { src: string }).src === 'estimate')
       for (const e of [...estimated]) if (e.startsWith(`${g}.`)) estimated.delete(e);
+  // Leaves of whole-estimate groups (bloom, deer, ...) are covered by the group src.
+  for (const e of [...estimated]) {
+    const g = e.split('.')[0] as keyof Species;
+    const grp = record[g] as { src?: string } | undefined;
+    if (
+      grp &&
+      typeof grp === 'object' &&
+      'src' in grp &&
+      grp.src === 'estimate' &&
+      !['size', 'light', 'water', 'soil'].includes(g)
+    )
+      estimated.delete(e);
+    if (e === 'cautions') estimated.delete(e);
+  }
   record.estimated = [...estimated, 'seasons'].sort();
   const estimates = [
     ...record.estimated,
@@ -525,9 +853,12 @@ export function buildRecord(inp: BuildInputs): {
         'edible',
         'toxic',
         'cost',
+        'size',
+        'light',
+        'water',
+        'soil',
       ] as const
-    ).map((g) => `${g} (whole group)`),
-    ...(['size', 'light', 'water', 'soil'] as const)
+    )
       .filter((g) => (record[g] as { src: string }).src === 'estimate')
       .map((g) => `${g} (whole group)`),
   ];
@@ -537,6 +868,7 @@ export function buildRecord(inp: BuildInputs): {
     mapped,
     estimates,
     supporting: [native.claimId, ...vouchers.map((v) => v.claimId)],
+    conflicts,
   };
 }
 
@@ -616,6 +948,14 @@ export interface AddSpeciesDeps {
   countyNames: Map<string, string>;
   /** Editorial garden picks (growth, bloom window, wildlife tags, nursery yes/no). */
   picks?: GardenPicksFile;
+  /** Garden dossiers (cited research); see dossier.ts. */
+  dossiers?: DossierSet;
+  /** Dossier-first: skip candidates that have no dossier (the weekly run). */
+  requireDossier?: boolean;
+  /** Read Silvics of North America shade tolerance for trees (default true). */
+  silvics?: boolean;
+  /** Read the county field of each specimen record (api-records datasets; default true). */
+  countyRecords?: boolean;
 }
 
 /** Build proposals for the first `limit` candidates not already in the pack. */
@@ -645,10 +985,26 @@ export async function buildSpeciesProposals(args: {
     args.pack as unknown as { id: string; scientificName: string; synonyms?: string[] }[],
     accepted,
   );
+  // Second check against the WHOLE checklist (the index holds Michigan names only): a name
+  // that is accepted elsewhere, points at two accepted taxa, or is only illegitimate/invalid
+  // is quarantined (e.g. Carex alba Dewey vs Carex alba Scop.; Asclepias obtusifolia).
+  const allSyn = new Set(args.candidates.slice(0, args.limit * 3).flatMap((c) => synOf(c)));
+  const fullRows = wcvpRowsByName(deps.wcvpZip, allSyn);
+  const countySet = new Set(
+    [...deps.countyNames.values()].map((n) => normCounty(n)).filter((n): n is string => !!n),
+  );
   for (const cand of args.candidates) {
     if (items.length >= args.limit) break;
     if (inPack.has(cand.name)) continue;
     const holds: string[] = [];
+    const notes: string[] = [];
+    const hasDossier = deps.dossiers?.byName.has(cand.name) ?? false;
+    if (deps.requireDossier && !hasDossier) {
+      failures.push(
+        `${cand.name}: no garden dossier yet; skipped (dossier-first; see docs/data/DOSSIER-PROMPT.md)`,
+      );
+      continue;
+    }
     const row = deps.wcvp.byId.get(cand.wcvpId);
     if (!row || row.status !== 'Accepted' || row.name !== cand.name) {
       failures.push(
@@ -729,17 +1085,95 @@ export async function buildSpeciesProposals(args: {
       meta: deps.wcvpMeta,
     });
     claims.push(nat);
+    const kindHere = KIND[cand.role];
+    // Garden dossier (cited research): high -> sourced, medium -> estimate, low -> unknown.
+    const dres = deps.dossiers
+      ? dossierClaims({
+          set: deps.dossiers,
+          name: cand.name,
+          speciesId: id,
+          conceptId: `wcvp:${cand.wcvpId}`,
+          kind: kindHere,
+          ledger: deps.ledger,
+        })
+      : null;
+    if (dres) {
+      claims.push(...dres.claims);
+      for (const n of dres.notes) notes.push(`dossier: ${n}`);
+      if (dres.quarantined) holds.push(`dossier quarantined: ${dres.notes.join('; ')}`);
+    } else notes.push('no garden dossier: values are dataset/habit estimates only');
+    // Trees: Silvics of North America shade-tolerance class (federal PD).
+    if (kindHere === 'tree' && deps.silvics !== false) {
+      try {
+        const s = await fetchSilvicsShade(deps.client, cand.name, row.family);
+        const r = checkRights(deps.ledger, 'usfs-silvics', 'light.shadeTolerance');
+        if (s && s.level && r.allowed && r.dataset) {
+          claims.push({
+            claimId: claimId({
+              speciesId: id,
+              field: 'light.shadeTolerance',
+              source: 'usfs-silvics',
+              release: 'AH-654 (1990)',
+              normalizedValue: s.level,
+            }),
+            taxon: cand.name,
+            conceptId: `wcvp:${cand.wcvpId}`,
+            field: 'light.shadeTolerance',
+            source: 'usfs-silvics',
+            sourceTitle: r.dataset.title,
+            release: 'AH-654 (1990)',
+            url: s.archived,
+            recordId: s.url,
+            accessed: date,
+            license: r.dataset.license,
+            licenseUrl: r.dataset.licenseUrl,
+            contentSha256: s.sha256,
+            quotedValue: { phraseA: s.phraseA, phraseB: s.phraseB },
+            normalizedValue: s.level,
+            unit: null,
+            scope: 'Shade tolerance class of the species (forest trees), Reaction to Competition',
+            method:
+              'A: class word next to "shade" in Reaction to Competition; B: first shade sentence in the account',
+            packValue: null,
+            packProvenance: 'unknown',
+            related: null,
+            verifier: {
+              extractorA: 'silvics-competition@1',
+              extractorB: 'silvics-sentence@1',
+              agree: s.agree,
+              valueA: s.phraseA,
+              valueB: s.phraseB,
+            },
+            conflicts: [],
+            holdReasons: s.agree ? [] : ['blind second extractor disagrees'],
+            state: s.agree ? 'pending' : 'held',
+            confidence: null,
+            review: null,
+          });
+        } else if (!s) notes.push('Silvics: no species account found');
+      } catch (err) {
+        failures.push(
+          `Silvics ${cand.name}: ${err instanceof SourceStopped ? err.reason : String(err)}`,
+        );
+      }
+    }
     // Vouchers: one facet request per cleared dataset (rights checked per dataset).
     const counties = new Set<string>();
     let total = 0;
     const syn = synCheck.get(cand.name) ?? { kept: [], quarantined: [] };
     for (const q of syn.quarantined) holds.push(`synonym quarantined: ${q.name} (${q.why})`);
+    const safeSyn = syn.kept.filter((n) => {
+      const p = synonymProblem(n, cand.wcvpId, fullRows.get(n));
+      if (p) holds.push(`synonym quarantined: ${n} (${p})`);
+      return !p;
+    });
+    const loop3Counties = new Set<string>();
     try {
       const main = await gbifBackboneKey(deps.client, cand.name);
       // Vouchers filed under the accepted name or any unique synonym (incl. infraspecific).
       const keys = main ? [main] : [];
       if (main)
-        for (const n of syn.kept.slice(0, 5)) {
+        for (const n of safeSyn.slice(0, 5)) {
           const k = await gbifBackboneKey(deps.client, n);
           if (k && !keys.includes(k)) keys.push(k);
         }
@@ -773,7 +1207,10 @@ export async function buildSpeciesProposals(args: {
             Object.entries(namedB).sort(([a], [b]) => a.localeCompare(b)),
           );
           const agree = JSON.stringify(sorted) === JSON.stringify(sortedB);
-          for (const c of Object.keys(sorted)) counties.add(c);
+          for (const c of Object.keys(sorted)) {
+            counties.add(c);
+            if (LOOP3_DATASETS.has(ds)) loop3Counties.add(c);
+          }
           total += f.total;
           claims.push({
             claimId: claimId({
@@ -826,9 +1263,95 @@ export async function buildSpeciesProposals(args: {
       holds.push('voucher facets unavailable this run');
     }
     if (nat.state !== 'pending') holds.push(`nativity: ${nat.holdReasons.join('; ')}`);
+    // Record-level county fields (approved 2026-12-16): the county written on each specimen,
+    // which most old Michigan specimens have even without coordinates.
+    if (deps.countyRecords !== false && total >= 0) {
+      try {
+        const main = await gbifBackboneKey(deps.client, cand.name);
+        const keys: number[] = main ? [main] : [];
+        if (main)
+          for (const n of safeSyn.slice(0, 5)) {
+            const k = await gbifBackboneKey(deps.client, n);
+            if (k && !keys.includes(k)) keys.push(k);
+          }
+        const rr = await countyRecords(deps.client, deps.ledger, keys, VOUCHER_DATASETS, countySet);
+        for (const ds of rr.datasets) {
+          const a = rr.byDatasetA[ds] ?? {};
+          const b = rr.byDatasetB[ds] ?? {};
+          if (!Object.keys(a).length && !Object.keys(b).length) continue;
+          const sorted = Object.fromEntries(
+            Object.entries(a).sort(([x], [y]) => x.localeCompare(y)),
+          );
+          const sortedB = Object.fromEntries(
+            Object.entries(b).sort(([x], [y]) => x.localeCompare(y)),
+          );
+          const agree = JSON.stringify(sorted) === JSON.stringify(sortedB);
+          const r = checkRights(deps.ledger, ds, 'distribution.countyVoucherCount', 'api-records');
+          if (!r.allowed || !r.dataset) continue;
+          if (agree) for (const c of Object.keys(sorted)) counties.add(c);
+          total += Object.values(sorted).reduce((s, n) => s + n, 0);
+          claims.push({
+            claimId: claimId({
+              speciesId: id,
+              field: 'distribution.countyVoucherCount',
+              source: ds,
+              release: `GBIF API records ${date}`,
+              normalizedValue: sorted,
+            }),
+            taxon: cand.name,
+            conceptId: `wcvp:${cand.wcvpId}`,
+            field: 'distribution.countyVoucherCount',
+            source: ds,
+            sourceTitle: r.dataset.title,
+            release: `GBIF API records ${date}`,
+            url: rr.urls[0]!,
+            recordId: `gbifTaxonKey=${keys.join('|')};datasetKey=${r.dataset.gbifDatasetKey};records=county-field`,
+            accessed: date,
+            license: r.dataset.license,
+            licenseUrl: r.dataset.licenseUrl,
+            contentSha256: rr.sha256.join(','),
+            quotedValue: {
+              recordsRead: rr.read,
+              recordsTotal: rr.total,
+              counties: Object.keys(sorted).length,
+            },
+            normalizedValue: sorted,
+            unit: 'specimen records per county (county field)',
+            scope:
+              'Michigan preserved specimens: the verbatim stateProvince + county fields only (coordinates and all other fields stripped before storage); documented-in counts, never absence',
+            method:
+              'A: county text tidied and matched to the 83 county names; B: letters-only match',
+            packValue: null,
+            packProvenance: 'unknown',
+            related: null,
+            verifier: {
+              extractorA: 'gbif-county-field@1',
+              extractorB: 'gbif-county-letters@1',
+              agree,
+              valueA: sorted,
+              valueB: sortedB,
+            },
+            conflicts: [],
+            holdReasons: agree ? [] : ['blind second extractor disagrees'],
+            state: agree ? 'pending' : 'held',
+            confidence: null,
+            review: null,
+          });
+        }
+        if (rr.total > rr.read)
+          notes.push(`county records: read ${rr.read} of ${rr.total} (page cap)`);
+      } catch (err) {
+        failures.push(
+          `GBIF records ${cand.name}: ${err instanceof SourceStopped ? err.reason : String(err)}`,
+        );
+      }
+    }
+    notes.push(
+      `counties: ${loop3Counties.size} with loop-3 sources (CMU/NYBG/Prairie Fen facets) -> ${counties.size} with Harvard + specimen county fields`,
+    );
     if (!total)
       holds.push('no cleared Michigan vouchers found (needs a person to confirm Michigan status)');
-    const synonyms = syn.kept.filter((n) => n.split(' ').length === 2).slice(0, 6);
+    const synonyms = safeSyn.filter((n) => SYNONYM_SHAPE.test(n)).slice(0, 6);
     const pick = picks?.picks.find((p) => p.name === cand.name);
     const built = buildRecord({
       pick,
@@ -837,7 +1360,15 @@ export async function buildSpeciesProposals(args: {
       pack: args.pack,
       date,
       commonName: common,
-      wcvp: { id: cand.wcvpId, name: cand.name, ipni: row.ipni, family: row.family, synonyms },
+      wcvp: {
+        id: cand.wcvpId,
+        name: cand.name,
+        ipni: row.ipni,
+        family: row.family,
+        synonyms,
+        lifeform: row.lifeform,
+      },
+      dossier: dres && !dres.quarantined ? dres.values : undefined,
       claims,
       usdaSymbol: usdaOk ? join.usda.symbol : undefined,
       counties: [...counties],
@@ -847,8 +1378,17 @@ export async function buildSpeciesProposals(args: {
     const errs = check(SpeciesSchema, built.record);
     if (errs.length) holds.push(`schema: ${errs.map((e) => `${e.path} ${e.message}`).join('; ')}`);
     // Ready needs: nativity pending, vouchers > 0, schema valid. Data gaps (no USDA) do not block.
+    for (const s of validateSafety(
+      [built.record as unknown as Parameters<typeof validateSafety>[0][number]],
+      {
+        checkEdible: true,
+      },
+    ))
+      holds.push(`safety: ${s.problem}`);
     const blocking = holds.filter((h) =>
-      /^nativity|^no cleared|^schema|^name quarantined|voucher facets unavailable/.test(h),
+      /^nativity|^no cleared|^schema|^name quarantined|voucher facets unavailable|^safety|^dossier quarantined/.test(
+        h,
+      ),
     );
     ids.add(id);
     items.push({
@@ -862,6 +1402,8 @@ export async function buildSpeciesProposals(args: {
       supportingClaims: built.supporting,
       claims,
       holds,
+      ...(built.conflicts.length ? { conflicts: built.conflicts } : {}),
+      ...(notes.length ? { notes } : {}),
       status: blocking.length ? 'held' : 'ready',
     });
   }

@@ -280,3 +280,134 @@ export async function countyFacetForDataset(
     sha256: snap.sha256,
   };
 }
+
+export interface CountyRecordRead {
+  /** Datasets actually queried (rights-cleared for api-records). */
+  datasets: string[];
+  /** Records read (all pages), and records with a Michigan county field. */
+  read: number;
+  total: number;
+  /** Reader A / B per dataset id: county -> record count. */
+  byDatasetA: Record<string, Record<string, number>>;
+  byDatasetB: Record<string, Record<string, number>>;
+  urls: string[];
+  sha256: string[];
+}
+
+/** Snapshot redaction: keep only the allowlisted record fields (+ datasetKey); drop the rest. */
+export function redactRecords(keep: string[]) {
+  return (raw: Buffer): Buffer => {
+    const j = JSON.parse(raw.toString('utf8')) as {
+      count: number;
+      endOfRecords: boolean;
+      results: Record<string, unknown>[];
+    };
+    return Buffer.from(
+      JSON.stringify({
+        count: j.count,
+        endOfRecords: j.endOfRecords,
+        results: (j.results ?? []).map((r) =>
+          Object.fromEntries(['datasetKey', ...keep].filter((k) => k in r).map((k) => [k, r[k]])),
+        ),
+      }),
+    );
+  };
+}
+
+/** Reader A: tidy the verbatim county text ("Washtenaw Co.", "SAINT JOSEPH COUNTY"). */
+export function countyA(raw: string, names: Set<string>): string | null {
+  const t = raw
+    .trim()
+    .replace(/\s*\(.*\)$/, '')
+    .replace(/[.,;:]+$/, '')
+    .replace(/\s+(county|co\.?|cty\.?)$/i, '')
+    .replace(/^saint\s+/i, 'St. ')
+    .replace(/^st\.?\s+/i, 'St. ')
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .replace(/^St\. /, 'St. ');
+  const fixed = t === 'Grand Traverse' || t === 'Grand traverse' ? 'Grand Traverse' : t;
+  return names.has(fixed) ? fixed : null;
+}
+
+/** Reader B: letters-only comparison against the county list (independent of reader A). */
+export function countyB(raw: string, names: Set<string>): string | null {
+  const key = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/\bsaint\b/g, 'st')
+      .replace(/\b(county|co|cty)\b/g, '')
+      .replace(/[^a-z]/g, '');
+  const k = key(raw);
+  if (!k) return null;
+  for (const n of names) if (key(n) === k) return n;
+  return null;
+}
+
+/**
+ * County names from record-level reads (stateProvince + county fields only) for the
+ * rights-cleared datasets that allow api-records. Up to `maxPages` pages of 300.
+ * Coordinates and every other field are stripped before the snapshot is written.
+ */
+export async function countyRecords(
+  client: PoliteClient,
+  ledger: RightsLedger,
+  taxonKeys: number[],
+  datasetIds: string[],
+  countyNames: Set<string>,
+  maxPages = 4,
+): Promise<CountyRecordRead> {
+  const allowed: { id: string; key: string; fields: string[] }[] = [];
+  for (const id of datasetIds) {
+    const r = checkRights(ledger, id, 'distribution.countyVoucherCount', 'api-records');
+    const d = ledger.datasets.find((x) => x.id === id);
+    if (r.allowed && d?.gbifDatasetKey && d.recordFields?.length)
+      allowed.push({ id, key: d.gbifDatasetKey, fields: d.recordFields });
+  }
+  const out: CountyRecordRead = {
+    datasets: allowed.map((a) => a.id),
+    read: 0,
+    total: 0,
+    byDatasetA: {},
+    byDatasetB: {},
+    urls: [],
+    sha256: [],
+  };
+  if (!allowed.length || !taxonKeys.length) return out;
+  const keep = [...new Set(allowed.flatMap((a) => a.fields))];
+  const idByKey = new Map(allowed.map((a) => [a.key, a.id]));
+  const base =
+    `${GBIF}/occurrence/search?stateProvince=Michigan${taxonKeys.map((k) => `&taxonKey=${k}`).join('')}` +
+    allowed.map((a) => `&datasetKey=${a.key}`).join('') +
+    '&license=CC0_1_0&license=CC_BY_4_0&basisOfRecord=PRESERVED_SPECIMEN&limit=300';
+  for (let page = 0; page < maxPages; page++) {
+    const url = `${base}&offset=${page * 300}`;
+    const { snap, body } = await client.get(
+      url,
+      `gbif-county-records-${taxonKeys.join('-')}-${allowed.map((a) => a.id.replace('gbif-', '')).join('-')}-p${page}.json`,
+      { maxAgeMs: 30 * DAY, redact: redactRecords(keep) },
+    );
+    const j = JSON.parse(body.toString('utf8')) as {
+      count: number;
+      endOfRecords: boolean;
+      results: { datasetKey?: string; stateProvince?: string; county?: string; license?: string }[];
+    };
+    out.total = j.count;
+    out.urls.push(url);
+    out.sha256.push(snap.sha256);
+    for (const r of j.results) {
+      out.read++;
+      const ds = r.datasetKey ? idByKey.get(r.datasetKey) : undefined;
+      if (!ds || !r.county || !/^michigan$/i.test(r.stateProvince ?? '')) continue;
+      const lic = (r.license ?? '').toLowerCase();
+      if (!/publicdomain\/zero|licenses\/by\/4\.0|cc0_1_0|cc_by_4_0/.test(lic) || /by-nc/.test(lic))
+        continue; // record-level licence must also be CC0/CC BY
+      const a = countyA(r.county, countyNames);
+      const b = countyB(r.county, countyNames);
+      if (a) (out.byDatasetA[ds] ??= {})[a] = (out.byDatasetA[ds]?.[a] ?? 0) + 1;
+      if (b) (out.byDatasetB[ds] ??= {})[b] = (out.byDatasetB[ds]?.[b] ?? 0) + 1;
+    }
+    if (j.endOfRecords) break;
+  }
+  return out;
+}
