@@ -69,7 +69,7 @@ export interface UnderlayView {
   visible: boolean;
 }
 
-export type Panel = 'plants' | 'details' | 'totals';
+export type Panel = 'plants' | 'details' | 'totals' | 'checks';
 
 export interface State {
   screen: 'start' | 'editor' | 'wizard';

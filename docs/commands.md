@@ -12,6 +12,7 @@ command, ctx)` returns:
 | Command                                  | What it does                                                   |
 | ---------------------------------------- | -------------------------------------------------------------- |
 | `addBed`                                 | add a bed outline                                              |
+| `addLawn`                                | add a mown lawn area                                           |
 | `drawDrift`                              | a drift of one species; count defaults to area / spacing²      |
 | `fillMatrix`                             | a matrix fill mask; earlier masks win where they overlap       |
 | `scatter`                                | single plants at points, or `count` seeded points in a polygon |

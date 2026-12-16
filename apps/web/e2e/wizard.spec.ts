@@ -62,7 +62,7 @@ const YARDS = {
 } as const;
 
 const STYLES = [
-  ['oudolf-meadow', 'Oudolf meadow'],
+  ['oudolf-meadow', 'Naturalistic meadow'],
   ['woodland-edge', 'Woodland edge'],
   ['rain-wet-prairie', 'Rain garden and wet prairie'],
   ['tidy-neighbour', 'Tidy neighbour-friendly'],
@@ -83,7 +83,13 @@ async function runWizard(page: Page, yard: keyof typeof YARDS, styleName: string
   await page.getByRole('radio', { name: /^Some/ }).click();
   await page.getByRole('radio', { name: /^Middle/ }).click();
   await expect(page.getByRole('heading', { name: 'Pick a style' })).toBeVisible();
-  if (shots) await shot(page, 'wizard-3-style');
+  if (shots) {
+    await shot(page, 'wizard-3-style');
+    await page.getByRole('button', { name: 'Make my plan' }).scrollIntoViewIfNeeded();
+    await page.evaluate(() => document.querySelector('.wizard')?.scrollTo(0, 1e6));
+    await shot(page, 'wizard-3-style-bottom');
+    await page.evaluate(() => document.querySelector('.wizard')?.scrollTo(0, 0));
+  }
   await page.getByRole('radio', { name: new RegExp(`^${styleName}`) }).click();
   await page.getByRole('button', { name: 'Make my plan' }).click();
   await expect(page.getByRole('heading', { name: `Synthetic ${yard}` })).toBeVisible();
@@ -133,7 +139,7 @@ for (const yard of Object.keys(YARDS) as (keyof typeof YARDS)[])
 
 test('place objects from the library and resize one', async ({ page }) => {
   const errors = watchErrors(page);
-  await runWizard(page, 'sunny-clay', 'Oudolf meadow');
+  await runWizard(page, 'sunny-clay', 'Naturalistic meadow');
   await page.getByRole('radio', { name: 'Plant' }).click();
   await page.getByRole('button', { name: /Things/ }).click();
   const lot = (await state(page)).session!.project.site.lot;
@@ -169,7 +175,7 @@ test('place objects from the library and resize one', async ({ page }) => {
 
 test('plan sheet: drawing, plant list with costs, bloom chart, install sheet', async ({ page }) => {
   const errors = watchErrors(page);
-  await runWizard(page, 'sunny-clay', 'Oudolf meadow');
+  await runWizard(page, 'sunny-clay', 'Naturalistic meadow');
   await page.getByRole('button', { name: 'Project menu' }).click();
   await page.getByRole('menuitem', { name: /Plan sheet/ }).click();
   await expect(page.getByRole('heading', { name: 'Legend and plant list' })).toBeVisible();
@@ -179,7 +185,8 @@ test('plan sheet: drawing, plant list with costs, bloom chart, install sheet', a
   expect(await page.locator('table.plist tbody tr').count()).toBeGreaterThan(4);
   await expect(page.locator('table.plist tfoot')).toContainText('$');
   expect(await page.locator('table.stake tbody tr').count()).toBeGreaterThan(10);
-  await expect(page.locator('table.stake')).toContainText(/house corner/);
+  await expect(page.locator('.bed-install h3').first()).toContainText(/house corner/);
+  await expect(page.locator('.bed-install .steps').first()).toContainText(/Fill the rest of/);
   await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeVisible();
   await shot(page, 'print-sheet');
   if (SHOTS) {

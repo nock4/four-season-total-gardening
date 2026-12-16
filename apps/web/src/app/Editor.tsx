@@ -9,7 +9,7 @@ import { parseLen, toDisplay } from '../core/units';
 import { LIGHT_DEFAULT_HOURS, LIGHT_LABEL } from '../core/plants';
 import { PlanCanvas } from './PlanCanvas';
 import { InfoCard, Palette } from './Plants';
-import { Details, Totals } from './Panels';
+import { Checks, Details, Totals } from './Panels';
 import {
   addRectangle,
   deleteSelected,
@@ -396,6 +396,7 @@ export function Editor() {
               ['plants', 'Plants'],
               ['details', 'Details'],
               ['totals', 'Totals'],
+              ['checks', 'Checks'],
             ] as [Panel, string][]
           ).map(([k, label]) => (
             <button
@@ -405,7 +406,7 @@ export function Editor() {
               onClick={() => setState({ panel: k, sheetOpen: true })}
             >
               {label}
-              {k === 'totals' && countIssues(st) > 0 && (
+              {k === 'checks' && countIssues(st) > 0 && (
                 <span class="count" aria-label={`, ${countIssues(st)} things to check`}>
                   {countIssues(st)}
                 </span>
@@ -417,6 +418,7 @@ export function Editor() {
           {st.panel === 'plants' && <Palette />}
           {st.panel === 'details' && <Details />}
           {st.panel === 'totals' && <Totals />}
+          {st.panel === 'checks' && <Checks />}
         </div>
       </aside>
 

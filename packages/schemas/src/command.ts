@@ -1,6 +1,6 @@
 import { Type, type Static } from '@sinclair/typebox';
 import { Id, NonNegMetres, Obj, Polygon, Vec2 } from './common';
-import { Bed, MatrixFill, Note, PlacedObject } from './project';
+import { Bed, Lawn, MatrixFill, Note, PlacedObject } from './project';
 import { Polyline } from './common';
 
 const Cmd = <T extends string, P extends Parameters<typeof Obj>[0]>(
@@ -42,6 +42,7 @@ export const COLLECTIONS = [
 export type Collection = (typeof COLLECTIONS)[number];
 
 export const AddBed = Cmd('addBed', { bed: Bed }, 'Add a planting bed outline.');
+export const AddLawn = Cmd('addLawn', { lawn: Lawn }, 'Add a mown lawn area.');
 export const DrawDrift = Cmd(
   'drawDrift',
   {
@@ -149,6 +150,7 @@ export const Query = Cmd(
 export const Command = Type.Union(
   [
     AddBed,
+    AddLawn,
     DrawDrift,
     FillMatrix,
     ScatterCmd,

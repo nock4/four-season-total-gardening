@@ -128,6 +128,10 @@ export function execute(project: Project, cmd: Command, ctx: EngineContext): Com
       if (exists(cmd.bed.id)) return fail(project, ctx, `id "${cmd.bed.id}" already used`);
       inverse = push('planting.beds', cmd.bed as AnyItem);
       break;
+    case 'addLawn':
+      if (exists(cmd.lawn.id)) return fail(project, ctx, `id "${cmd.lawn.id}" already used`);
+      inverse = push('planting.lawn', cmd.lawn as AnyItem);
+      break;
     case 'drawDrift': {
       if (exists(cmd.id)) return fail(project, ctx, `id "${cmd.id}" already used`);
       const bad = needSpecies(cmd.speciesId);

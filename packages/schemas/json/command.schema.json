@@ -60,6 +60,58 @@
     },
     {
       "additionalProperties": false,
+      "description": "Add a mown lawn area.",
+      "type": "object",
+      "required": [
+        "type",
+        "lawn"
+      ],
+      "properties": {
+        "type": {
+          "const": "addLawn",
+          "type": "string"
+        },
+        "lawn": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id",
+            "polygon"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+              "type": "string"
+            },
+            "polygon": {
+              "minItems": 3,
+              "description": "Closed ring (first point not repeated), metres",
+              "type": "array",
+              "items": {
+                "description": "[x, y] in metres; x east, y south",
+                "type": "array",
+                "items": [
+                  {
+                    "description": "Length in metres",
+                    "type": "number"
+                  },
+                  {
+                    "description": "Length in metres",
+                    "type": "number"
+                  }
+                ],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
       "description": "Draw a drift of one species. Count defaults to area / spacing^2.",
       "type": "object",
       "required": [

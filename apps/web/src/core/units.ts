@@ -54,3 +54,32 @@ export function toDisplay(m: number, u: UnitSystem): number {
 
 /** Grid / snap step in metres for the current unit (1 ft or 0.25 m). */
 export const snapStep = (u: UnitSystem): number => (u === 'm' ? 0.25 : M_PER_FT);
+
+/**
+ * Engine messages are written in metres. Show them in the chosen units, and swap the
+ * item ids in brackets for the bed name: "Fox sedge 13 (front.d2)" -> "... in Front bed".
+ */
+export function localizeMessage(
+  msg: string,
+  u: UnitSystem,
+  bedLabel: (id: string) => string | undefined = () => undefined,
+): string {
+  return msg
+    .replace(/(\d+(?:\.\d+)?) m²/g, (_, n: string) => fmtArea(Number(n), u))
+    .replace(/(\d+(?:\.\d+)?) m\b/g, (_, n: string) => fmtLen(Number(n), u))
+    .replace(/ \(([A-Za-z0-9_-]+)\.[A-Za-z]+\d*\)/g, (_, bed: string) => {
+      const l = bedLabel(bed);
+      return l ? ` in ${l}` : '';
+    });
+}
+
+/** Install-sheet lengths: "12 ft 3 in", "12 ft", "8 in" (never decimal feet), or "3.7 m". */
+export function fmtFtIn(m: number, u: UnitSystem): string {
+  if (u === 'm') return `${num(m, Math.abs(m) < 10 ? 1 : 0)} m`;
+  const total = Math.round(Math.abs(mToFt(m)) * 12);
+  const ft = Math.floor(total / 12);
+  const inch = total % 12;
+  const sign = m < 0 ? '-' : '';
+  if (!ft) return inch ? `${sign}${inch} in` : '0 ft';
+  return inch ? `${sign}${ft} ft ${inch} in` : `${sign}${ft} ft`;
+}

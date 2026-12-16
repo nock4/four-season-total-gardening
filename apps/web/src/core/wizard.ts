@@ -3,7 +3,17 @@
  * planting step (addBed + applyStyle commands) the editor runs as one undoable step.
  */
 import type { Command, Moisture, Project, SoilTexture, Style, Vec2 } from '@fstg/schemas';
-import { executeAll, type EngineContext, type Level } from '@fstg/engine';
+import {
+  area,
+  difference,
+  executeAll,
+  intersection,
+  outerRings,
+  shapeOf,
+  union,
+  type EngineContext,
+  type Level,
+} from '@fstg/engine';
 import { newProject, rectPoly } from './projectFile';
 import { LIGHT_DEFAULT_HOURS } from './plants';
 
@@ -11,6 +21,8 @@ export type SunAnswer = 'full' | 'part' | 'shade';
 export type SoilAnswer = 'sandy' | 'loam' | 'clay' | 'wet';
 export type LookAnswer = 'flowing' | 'tidy' | 'woodland' | 'edible' | 'rain';
 export type WhereAnswer = 'front' | 'back' | 'both';
+/** What to do with yard that is not a bed, paving or house. */
+export type RestAnswer = 'meadow' | 'lawn' | 'leave';
 
 export interface WizardAnswers {
   name: string;
@@ -29,8 +41,13 @@ export interface WizardAnswers {
   look: LookAnswer;
   upkeep: Level;
   budget: Level;
+  /** The rest of the yard; when unset, a meadow for the flowing and rain looks, else lawn. */
+  rest?: RestAnswer;
   seed?: number;
 }
+
+export const restDefault = (a: Pick<WizardAnswers, 'look' | 'rest'>): RestAnswer =>
+  a.rest ?? (a.look === 'flowing' || a.look === 'rain' ? 'meadow' : 'lawn');
 
 export const DEFAULT_ANSWERS: WizardAnswers = {
   name: '',
@@ -145,7 +162,7 @@ export function bedCommands(p: Project, a: WizardAnswers): Command[] {
   const wx0 = walk ? Math.min(...walk.polygon.map((v) => v[0])) : (hx0 + hx1) / 2;
   const wx1 = walk ? Math.max(...walk.polygon.map((v) => v[0])) : (hx0 + hx1) / 2;
   const dx0 = drive ? Math.min(...drive.polygon.map((v) => v[0])) : W;
-  const depth = a.budget === 'low' ? 2.1 : a.budget === 'high' ? 3.6 : 2.7;
+  const depth = a.budget === 'low' ? 2.7 : a.budget === 'high' ? 4.5 : 3.6; // 9, 15, 12 ft
   const g = 0.3; // gap to paving and the lot line
   const r2 = (v: number) => Math.round(v * 100) / 100;
   const rect = (x0: number, y0: number, x1: number, y1: number): Vec2[] =>
@@ -165,8 +182,12 @@ export function bedCommands(p: Project, a: WizardAnswers): Command[] {
   if (a.where !== 'front') {
     const by1 = Math.min(hy0 - 1.5, g + depth);
     add('back-border', 'Back border', g, g, W - g, by1);
-    if (a.budget === 'high')
+    if (a.budget === 'high' && restDefault(a) !== 'meadow')
       add('side-border', 'Side border', g, by1 + 1.5, g + Math.min(depth, 3), hy0 - g);
+    // turn the open back yard into meadow, with a 4 ft mown strip along the back border
+    // and 5 ft kept clear behind the house
+    if (restDefault(a) === 'meadow')
+      add('back-meadow', 'Back meadow', g, by1 + 1.2, W - g, hy0 - 1.5);
   }
   return beds.map((b) => ({ type: 'addBed', bed: b }));
 }
@@ -188,6 +209,63 @@ export function wizardSite(a: WizardAnswers, ctx: EngineContext, id?: string): P
 /** The planting step: beds + applyStyle over them. */
 export function wizardPlanting(p: Project, a: WizardAnswers, styleId: string): Command[] {
   const beds = bedCommands(p, a);
-  const ids = beds.map((c) => (c as Extract<Command, { type: 'addBed' }>).bed.id);
-  return [...beds, { type: 'applyStyle', styleId, beds: ids, upkeep: a.upkeep, budget: a.budget }];
+  const polys = beds.map((c) => (c as Extract<Command, { type: 'addBed' }>).bed);
+  const ids = polys.map((b) => b.id);
+  const lawn =
+    restDefault(a) === 'leave'
+      ? []
+      : lawnCommands(
+          p,
+          polys.map((b) => b.polygon),
+        );
+  return [
+    ...beds,
+    ...lawn,
+    { type: 'applyStyle', styleId, beds: ids, upkeep: a.upkeep, budget: a.budget },
+  ];
+}
+
+/** Yard left over once house, paving and the given beds are placed (square metres). */
+export function openYardArea(p: Project, a: WizardAnswers): number {
+  const beds = bedCommands(p, { ...a, rest: 'leave' }).map(
+    (c) => (c as Extract<Command, { type: 'addBed' }>).bed.polygon,
+  );
+  return area(leftover(p, beds));
+}
+
+function leftover(p: Project, beds: Vec2[][]): ReturnType<typeof shapeOf> {
+  const taken = union([
+    shapeOf(p.site.house?.footprint),
+    ...p.site.hardscape.map((h) => shapeOf(h.polygon)),
+    ...beds.map((b) => shapeOf(b)),
+  ]);
+  return difference(shapeOf(p.site.lot), taken);
+}
+
+/**
+ * Lawn over whatever the beds leave, cut into hole-free pieces at the house's front and
+ * back walls so a lawn never covers the house.
+ */
+export function lawnCommands(p: Project, beds: Vec2[][]): Command[] {
+  const rest = leftover(p, beds);
+  const h = p.site.house?.footprint;
+  const lot = p.site.lot;
+  const xs = lot.map((v) => v[0]);
+  const ys = lot.map((v) => v[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const cuts = h ? [Math.min(...h.map((v) => v[1])), Math.max(...h.map((v) => v[1]))] : [];
+  const bands = [y0, ...cuts, y1];
+  const out: Command[] = [];
+  const r2 = (v: number) => Math.round(v * 1000) / 1000;
+  for (let i = 0; i + 1 < bands.length; i++) {
+    const band = shapeOf(rectPoly(x0, bands[i]!, x1 - x0, bands[i + 1]! - bands[i]!));
+    for (const ring of outerRings(intersection(rest, band))) {
+      if (area(shapeOf(ring)) < 2) continue; // slivers stay as they are
+      out.push({
+        type: 'addLawn',
+        lawn: { id: `lawn-${out.length + 1}`, polygon: ring.map((q) => [r2(q[0]), r2(q[1])]) },
+      });
+    }
+  }
+  return out;
 }

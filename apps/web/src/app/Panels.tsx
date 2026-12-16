@@ -12,7 +12,8 @@ import {
   spotConditions,
   WATER_LABEL,
 } from '../core/plants';
-import { fmtArea, fmtLen, parseLen, toDisplay } from '../core/units';
+import { fmtArea, fmtLen, localizeMessage, parseLen, toDisplay } from '../core/units';
+import { plantKey } from '../core/key';
 import { deleteSelected, moveSelected, rotateSelected, updateSelectedSite } from './actions';
 import { allSpecies, objectTypeById, run, setState, speciesById, useStore } from './store';
 import { FitBadge, BloomStrip } from './Plants';
@@ -502,17 +503,12 @@ export function Totals() {
   const r = st.session!.report;
   const t = r.totals;
   const u = st.units;
-  const errors = r.issues.filter((i) => i.severity === 'error');
-  const warns = r.issues.filter((i) => i.severity === 'warning');
-  const infos = r.issues.filter((i) => i.severity === 'info');
-  const qty = t
-    ? Object.entries(t.quantities)
-        .filter(([, n]) => n > 0)
-        .sort((a, b) => b[1] - a[1])
-    : [];
+  const p = st.session!.project;
+  const key = plantKey(p, t, speciesById).filter((e) => e.count > 0);
+  const buyTotal = key.reduce((a, e) => a + e.buy, 0);
   const maxBloom = t ? Math.max(1, ...t.bloomMonths) : 1;
   return (
-    <section class="totals" aria-label="Totals and checks">
+    <section class="totals" aria-label="Totals">
       {t && (
         <>
           <div class="stat-grid">
@@ -540,6 +536,12 @@ export function Totals() {
               <span class="stat-l">lawn</span>
             </div>
           </div>
+          {t.areas.remainder > 1 && (
+            <p class="muted small">
+              {fmtArea(t.areas.remainder, u)} of the yard is not planned yet (not bed, lawn or
+              paving).
+            </p>
+          )}
           <p class="muted small">
             {t.units.plug} plugs, {t.units.bulb} bulbs, {t.units.shrub} shrubs, {t.units.tree}{' '}
             trees.
@@ -557,27 +559,57 @@ export function Totals() {
               </div>
             ))}
           </div>
-          {qty.length > 0 && (
+          {key.length > 0 && (
             <>
               <h3>Plant list</h3>
               <ul class="qty">
-                {qty.map(([sid, n]) => (
-                  <li key={sid}>
+                {key.map((e) => (
+                  <li key={e.id}>
                     <span
-                      class="swatch"
-                      style={{ background: speciesById.get(sid)?.bloom.colour }}
-                    />
-                    <button class="link" onClick={() => setState({ infoId: sid })}>
-                      {speciesById.get(sid)?.commonName ?? sid}
+                      class="keyno"
+                      style={{ background: e.colour, borderColor: e.edge, color: e.edge }}
+                    >
+                      {e.n}
+                    </span>
+                    <button class="link" onClick={() => setState({ infoId: e.id })}>
+                      {e.name}
                     </button>
-                    <span class="n">{n}</span>
+                    <span class="n">
+                      {e.bulb ? `${e.count} spots × 3 = ${e.buy}` : e.buy.toLocaleString('en-US')}
+                    </span>
                   </li>
                 ))}
+                <li class="qty-total">
+                  <span />
+                  <strong>Total to buy</strong>
+                  <strong class="n">{buyTotal.toLocaleString('en-US')}</strong>
+                </li>
               </ul>
+              {key.some((e) => e.layer === 'matrix') && (
+                <p class="muted small">
+                  The ground layer (matrix) goes in as plugs about 12 in apart, roughly one per sq
+                  ft; drifts use each plant's own spacing.
+                </p>
+              )}
             </>
           )}
         </>
       )}
+    </section>
+  );
+}
+
+export function Checks() {
+  const st = useStore();
+  const r = st.session!.report;
+  const u = st.units;
+  const p = st.session!.project;
+  const bedLabel = (id: string) => p.planting.beds.find((b) => b.id === id)?.label;
+  const errors = r.issues.filter((i) => i.severity === 'error');
+  const warns = r.issues.filter((i) => i.severity === 'warning');
+  const infos = r.issues.filter((i) => i.severity === 'info');
+  return (
+    <section class="totals" aria-label="Checks">
       <h3>Checks</h3>
       {!r.issues.length && <p class="ok">No problems found.</p>}
       {(
@@ -595,7 +627,7 @@ export function Totals() {
             <ul class="issues">
               {groupByCode(list).map(([code, items]) =>
                 items.length === 1 ? (
-                  <IssueItem key={code} i={items[0]!} />
+                  <IssueItem key={code} i={items[0]!} u={u} bedLabel={bedLabel} />
                 ) : (
                   <li key={code} class={`issue ${sev}`}>
                     <details>
@@ -604,7 +636,7 @@ export function Totals() {
                       </summary>
                       <ul>
                         {items.map((i, n) => (
-                          <IssueItem key={n} i={i} />
+                          <IssueItem key={n} i={i} u={u} bedLabel={bedLabel} />
                         ))}
                       </ul>
                     </details>
@@ -658,7 +690,16 @@ function groupByCode(list: readonly IssueT[]): [string, IssueT[]][] {
   return [...m.entries()];
 }
 
-function IssueItem({ i }: { i: IssueT }) {
+function IssueItem({
+  i,
+  u,
+  bedLabel,
+}: {
+  i: IssueT;
+  u: 'ft' | 'm';
+  bedLabel: (id: string) => string | undefined;
+}) {
+  const msg = localizeMessage(i.message, u, bedLabel);
   return (
     <li class={`issue ${i.severity}`}>
       {i.itemId ? (
@@ -668,10 +709,10 @@ function IssueItem({ i }: { i: IssueT }) {
             setState({ selected: i.itemId!, panel: 'details', mode: modeFor(i.itemId!) })
           }
         >
-          {i.message}
+          {msg}
         </button>
       ) : (
-        <span>{i.message}</span>
+        <span>{msg}</span>
       )}
     </li>
   );

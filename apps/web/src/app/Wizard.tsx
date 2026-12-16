@@ -2,10 +2,12 @@
 import { useState } from 'preact/hooks';
 import type { Style } from '@fstg/schemas';
 import { saveProject } from '../core/storage';
-import { parseLen, toDisplay, type UnitSystem } from '../core/units';
+import { fmtArea, parseLen, toDisplay, type UnitSystem } from '../core/units';
 import {
   DEFAULT_ANSWERS,
+  openYardArea,
   rankStyles,
+  restDefault,
   styleSuit,
   wizardPlanting,
   wizardSite,
@@ -36,6 +38,9 @@ function Cards<T extends string>(props: {
           class="choice"
           onClick={() => props.onPick(c.value)}
         >
+          <span class="pick-mark" aria-hidden="true">
+            {props.value === c.value ? '✓' : ''}
+          </span>
           <strong>{c.title}</strong>
           <span>{c.text}</span>
         </button>
@@ -66,7 +71,7 @@ export function Wizard() {
     setState({ mode: 'plant', panel: 'totals' });
     if (ok)
       toast(
-        `Planted your beds in the ${style.name} style. Tap anything to change it; Undo takes the planting away.`,
+        `Planted your beds: ${style.name}. Tap anything to change it; Undo takes the planting away.`,
       );
   };
 
@@ -75,7 +80,7 @@ export function Wizard() {
       <div class="start-inner">
         <header class="wiz-head">
           <button
-            class="ghost"
+            class="ghost wiz-back"
             onClick={() => (step ? setStep(step - 1) : setState({ screen: 'start' }))}
           >
             ← {step ? 'Back' : 'Cancel'}
@@ -189,16 +194,18 @@ export function Wizard() {
               you can change anything afterwards.
             </p>
             <div class="cards styles" role="radiogroup" aria-label="Style">
-              {ranked.map((s) => (
+              {ranked.map((s, i) => (
                 <StyleCard
                   key={s.id}
                   s={s}
+                  best={i === 0}
                   suit={styleSuit(s, a)}
                   on={chosen === s.id}
                   onPick={() => setStyleId(s.id)}
                 />
               ))}
             </div>
+            <RestOfYard a={a} set={set} units={st.units} />
             <div class="row end sticky-go">
               <button class="primary big" onClick={() => void finish()}>
                 Make my plan
@@ -222,7 +229,13 @@ function Question(props: { title: string; children: preact.ComponentChildren }) 
 
 const SUIT = ['Not a natural fit here', 'Workable here', 'Suits your yard'];
 
-function StyleCard(props: { s: Style; suit: 0 | 1 | 2; on: boolean; onPick: () => void }) {
+function StyleCard(props: {
+  s: Style;
+  suit: 0 | 1 | 2;
+  best: boolean;
+  on: boolean;
+  onPick: () => void;
+}) {
   const { s } = props;
   return (
     <button
@@ -233,9 +246,16 @@ function StyleCard(props: { s: Style; suit: 0 | 1 | 2; on: boolean; onPick: () =
       onClick={props.onPick}
       data-style={s.id}
     >
+      <span class="pick-mark" aria-hidden="true">
+        {props.on ? '✓' : ''}
+      </span>
       <strong>{s.name}</strong>
+      {props.best ? (
+        <span class="suit suit-best">Best match</span>
+      ) : props.suit < 2 ? (
+        <span class={`suit suit-${props.suit}`}>{SUIT[props.suit]}</span>
+      ) : null}
       <span>{s.promise}</span>
-      <span class={`suit suit-${props.suit}`}>{SUIT[props.suit]}</span>
       <span class="muted small">
         Key plants: {s.keyPlants.map((k) => speciesById.get(k.id)?.commonName ?? k.id).join(', ')}
       </span>
@@ -449,5 +469,44 @@ export function RestyleDialog() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** The yard that is not a bed yet: make it meadow, lawn, or leave it for later. */
+function RestOfYard(props: {
+  a: WizardAnswers;
+  set: (p: Partial<WizardAnswers>) => void;
+  units: UnitSystem;
+}) {
+  const { a, set, units } = props;
+  const open = openYardArea(wizardSite(a, ctx), a);
+  if (open < 20) return null;
+  const v = restDefault(a);
+  const opts: Choice<'meadow' | 'lawn' | 'leave'>[] = [
+    ...(a.where !== 'front'
+      ? [
+          {
+            value: 'meadow' as const,
+            title: 'Back yard meadow',
+            text: 'Plant the open back yard in the same style, with a mown strip to walk',
+          },
+        ]
+      : []),
+    { value: 'lawn', title: 'Keep it lawn', text: 'Mown grass around the beds' },
+    { value: 'leave', title: 'Leave it for now', text: 'Draw it yourself later' },
+  ];
+  return (
+    <section class="rest-of-yard" aria-labelledby="rest-h">
+      <h3 id="rest-h">The rest of the yard</h3>
+      <p class="muted small">
+        About {fmtArea(open, units)} isn't a bed, house or paving yet. Turn it into meadow or lawn?
+      </p>
+      <Cards
+        label="The rest of the yard"
+        value={v}
+        onPick={(r) => set({ rest: r })}
+        choices={opts}
+      />
+    </section>
   );
 }

@@ -561,8 +561,11 @@ input[type='number'] {
   stroke: #8a6f4d;
 }
 .drift {
-  fill-opacity: 0.5;
-  stroke-opacity: 0.95;
+  fill-opacity: 0.8;
+  stroke-opacity: 0.9;
+}
+.matrix-ground {
+  fill-opacity: 0.9;
 }
 .dot {
   stroke: #2d2a22;
@@ -1680,4 +1683,150 @@ button:disabled {
 .issues details ul {
   padding-left: 14px;
   list-style: disc;
+}
+
+/* plant key numbers on the plan */
+.num-ring {
+  fill: rgba(255, 253, 248, 0.95);
+  stroke-width: 1.4;
+}
+.lbl.lbl-num {
+  font-family: var(--sans);
+  font-weight: 700;
+}
+.lbl-num-ground .num-ring {
+  stroke-dasharray: 2 2;
+}
+.plankey .scale-bg {
+  fill: rgba(255, 253, 248, 0.94);
+}
+.plankey-toggle {
+  cursor: pointer;
+}
+.plankey-title {
+  font: 600 13px var(--sans);
+  fill: #2f3a28;
+}
+.plankey-n {
+  font: 700 11.5px var(--sans);
+}
+.plankey-name {
+  font: 12px var(--sans);
+  fill: #23301f;
+}
+.plankey-note {
+  font-style: italic;
+  fill: #6b6a60;
+  font-size: 11px;
+}
+.plankey-count {
+  font: 11.5px var(--sans);
+  fill: #4b4a42;
+}
+
+/* wizard: explicit selected mark, one best-match badge, room above the sticky footer */
+.choice {
+  position: relative;
+  padding-right: 46px;
+}
+.choice .pick-mark {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #8d917f;
+  background: var(--paper);
+  color: #fff !important;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+.choice[aria-checked='true'] .pick-mark {
+  background: var(--moss);
+  border-color: var(--moss);
+}
+.suit-best {
+  background: var(--moss);
+  color: #fff !important;
+}
+.wizard .start-inner {
+  padding-bottom: 104px;
+}
+.wiz-back {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+}
+.rest-of-yard h3 {
+  margin: 18px 0 4px;
+}
+.lawn {
+  fill: #d3e6bd;
+  stroke: #a9c48a;
+  stroke-width: 0;
+}
+.key-swatch.lawn-sw {
+  fill: #d3e6bd;
+}
+.plan-page .plan-print {
+  max-height: none;
+}
+.plan-print .lawn {
+  fill: #e4ecd3;
+}
+.plan-print .pgrid line {
+  stroke: #8f9aa6;
+  stroke-opacity: 0.55;
+}
+.plan-print .gl.start {
+  text-anchor: start;
+}
+.plan-print .bedname {
+  text-anchor: start;
+  font-weight: 700;
+  fill: #6b5536;
+  letter-spacing: 0.04em;
+}
+.print-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 4px 12px;
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+}
+.print-key li,
+.plist td:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bloom-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid #0003;
+  vertical-align: middle;
+}
+.bed-install h3 {
+  margin: 16px 0 4px;
+}
+.steps {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+.notes {
+  padding-left: 18px;
+}
+.qty-total {
+  border-bottom: 0 !important;
+}
+@media print {
+  .plan-page .plan-print {
+    max-height: 8.6in;
+  }
 }

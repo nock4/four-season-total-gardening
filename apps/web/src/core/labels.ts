@@ -21,6 +21,14 @@ export interface LabelSpec {
   leader?: boolean;
   /** Text anchor: centred labels by default, 'start' for corner tags. */
   align?: 'middle' | 'start';
+  /** Only accept spots fully inside `inside` (no leader, never outside the item). */
+  strict?: boolean;
+  /** Text / ring colour for key numbers. */
+  colour?: string | undefined;
+  /** May sit on a wall box (the house label itself). */
+  onWalls?: boolean;
+  /** Extra test for strict labels: is this screen point inside the item (not just its box)? */
+  test?: ((x: number, y: number) => boolean) | undefined;
 }
 
 export interface PlacedLabel extends LabelSpec {
@@ -44,14 +52,17 @@ const within = (a: Box, b: Box) => a[0] >= b[0] && a[1] >= b[1] && a[2] <= b[2] 
 
 export function layoutLabels(
   specs: readonly LabelSpec[],
-  opts: { viewport: Box; bounds?: Box; obstacles?: readonly Box[] },
+  opts: { viewport: Box; bounds?: Box; obstacles?: readonly Box[]; walls?: readonly Box[] },
 ): PlacedLabel[] {
   const placed: PlacedLabel[] = [];
   const taken: Box[] = [...(opts.obstacles ?? [])];
   const sorted = [...specs].sort((a, b) => a.priority - b.priority);
   for (const s of sorted) {
-    const w = textWidth(s.text, s.fs, s.cls);
-    const h = Math.ceil(s.fs * 1.35);
+    const num = s.cls.includes('lbl-num');
+    const h = Math.ceil(s.fs * (num ? 1.7 : 1.35));
+    const w = num
+      ? Math.max(h, textWidth(s.text, s.fs, s.cls) - 2)
+      : textWidth(s.text, s.fs, s.cls);
     const start = s.align === 'start';
     const cands: [number, number][] = [
       [0, 0],
@@ -74,13 +85,38 @@ export function layoutLabels(
     const free = (b: Box) =>
       within(b, opts.viewport) &&
       (!opts.bounds || within(b, opts.bounds)) &&
-      !taken.some((t) => overlaps(b, t));
+      !taken.some((t) => overlaps(b, t)) &&
+      (s.onWalls || !(opts.walls ?? []).some((t) => overlaps(b, t)));
     let pick: [number, number] | null = null;
     // first try spots inside the item's own outline, then anywhere near (with a leader)
+    const fitsIn = (b: Box) => {
+      if (!s.inside || !within(b, s.inside)) return false;
+      if (!s.test) return true;
+      const cx = (b[0] + b[2]) / 2;
+      const cy = (b[1] + b[3]) / 2;
+      const rx = (b[2] - b[0]) * 0.42;
+      const ry = (b[3] - b[1]) * 0.42;
+      return [
+        [cx, cy],
+        [cx - rx, cy - ry],
+        [cx + rx, cy - ry],
+        [cx - rx, cy + ry],
+        [cx + rx, cy + ry],
+      ].every(([x, y]) => s.test!(x!, y!));
+    };
     if (s.inside)
-      pick =
-        cands.find(([dx, dy]) => within(boxAt(dx, dy), s.inside!) && free(boxAt(dx, dy))) ?? null;
-    if (!pick) {
+      pick = cands.find(([dx, dy]) => fitsIn(boxAt(dx, dy)) && free(boxAt(dx, dy))) ?? null;
+    if (!pick && s.strict && s.inside) {
+      // scan a small grid inside the item for a free spot
+      const [x0, y0, x1, y1] = s.inside;
+      for (let gy = 0; gy <= 10 && !pick; gy++)
+        for (let gx = 0; gx <= 10 && !pick; gx++) {
+          const dx = x0 + ((x1 - x0) * gx) / 10 - s.at[0];
+          const dy = y0 + ((y1 - y0) * gy) / 10 - s.at[1];
+          if (fitsIn(boxAt(dx, dy)) && free(boxAt(dx, dy))) pick = [dx, dy];
+        }
+    }
+    if (!pick && !s.strict) {
       const near = s.leader === false ? cands.slice(0, 3) : cands;
       pick = near.find(([dx, dy]) => free(boxAt(dx, dy))) ?? null;
     }
@@ -94,7 +130,7 @@ export function layoutLabels(
       y: (b[1] + b[3]) / 2,
       w,
       h,
-      ...(moved && s.leader !== false ? { leaderFrom: s.at } : {}),
+      ...(moved && s.leader !== false && !s.strict ? { leaderFrom: s.at } : {}),
     });
   }
   return placed;

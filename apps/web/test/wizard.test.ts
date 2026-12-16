@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { contextFromPack, executeAll } from '@fstg/engine';
+import { compute, contextFromPack, executeAll } from '@fstg/engine';
 import { objects, rules, species, styles } from '@fstg/region-us-mi-se';
 import {
   DEFAULT_ANSWERS,
+  openYardArea,
   rankStyles,
   wizardPlanting,
   wizardSite,
   type WizardAnswers,
 } from '../src/core/wizard';
 import { layoutLabels, type LabelSpec } from '../src/core/labels';
-import { offsetText, plantList, references, stakeOut } from '../src/core/install';
+import { installPlan, offsetText, plantList, references, stakeOut } from '../src/core/install';
+import { colourDistance, plantKey } from '../src/core/key';
+import { fmtFtIn, localizeMessage } from '../src/core/units';
 
 const ctx = contextFromPack(species, rules, styles, objects);
 
@@ -119,11 +122,8 @@ describe('install sheet', () => {
   it('stake-out offsets lead back to each point from a house or lot corner', () => {
     const refs = references(r.project);
     expect(refs.filter((x) => x.name.includes('house')).length).toBe(4);
-    const rows = stakeOut(
-      r.project,
-      (sid) => byId.get(sid)!.commonName,
-      (t) => t,
-    );
+    const key = plantKey(r.project, r.report.totals, byId);
+    const rows = stakeOut(r.project, compute(r.project, ctx), key, 'ft', (t) => t);
     expect(rows.length).toBeGreaterThan(r.project.planting.drifts.length);
     for (const row of rows) {
       const ref = refs.find((x) => x.name === row.ref)!;
@@ -136,11 +136,93 @@ describe('install sheet', () => {
   });
 
   it('plant list counts bulbs in threes and adds up costs', () => {
-    const rows = plantList(r.report.totals!, byId, true);
+    const key = plantKey(r.project, r.report.totals, byId);
+    const rows = plantList(r.project, r.report.totals!, compute(r.project, ctx), byId, key);
     const total = rows.reduce((acc, x) => acc + x.buy, 0);
     const t = r.report.totals!;
     expect(total).toBe(t.units.plug + t.units.bulb + t.units.shrub + t.units.tree);
     expect(rows.reduce((acc, x) => acc + x.low, 0)).toBeCloseTo(t.cost.low, 6);
     expect(rows[0]!.key).toBe(1);
+  });
+});
+
+describe('plan key, install steps and units', () => {
+  const a = {
+    ...DEFAULT_ANSWERS,
+    name: 'Synthetic key',
+    sun: 'full' as const,
+    soil: 'clay' as const,
+  };
+  const site = wizardSite(a, ctx);
+  const r = executeAll(site, wizardPlanting(site, a, 'oudolf-meadow'), ctx);
+  const byId = new Map(species.map((s) => [s.id, s]));
+  const key = plantKey(r.project, r.report.totals, byId);
+
+  it('numbers every plant once, ground layer first, and the list sums to the total', () => {
+    expect(key[0]!.layer).toBe('matrix');
+    expect(new Set(key.map((e) => e.n)).size).toBe(key.length);
+    const t = r.report.totals!;
+    for (const id of Object.keys(t.quantities)) expect(key.some((e) => e.id === id)).toBe(true);
+    const buy = key.reduce((acc, e) => acc + e.buy, 0);
+    expect(buy).toBe(t.units.plug + t.units.bulb + t.units.shrub + t.units.tree);
+    // bulbs: spots x 3
+    for (const e of key.filter((x) => x.bulb)) expect(e.buy).toBe(e.count * 3);
+  });
+
+  it('keeps plant colours on the plan apart', () => {
+    const shown = key.filter((e) => e.layer !== 'matrix' && e.layer !== 'woody');
+    for (let i = 0; i < shown.length; i++)
+      for (let j = i + 1; j < shown.length; j++)
+        expect(colourDistance(shown[i]!.colour, shown[j]!.colour)).toBeGreaterThan(40);
+  });
+
+  it('a meadow plan has a real palette: 12+ kinds, a spring layer, matrix as plugs', () => {
+    const t = r.report.totals!;
+    expect(Object.keys(t.quantities).length).toBeGreaterThanOrEqual(12);
+    expect(t.bloomMonths[4]).toBeGreaterThan(0); // May
+    const plants = Object.values(t.quantities).reduce((x, y) => x + y, 0);
+    const perSqft = plants / (t.areas.beds / 0.09290304);
+    expect(perSqft).toBeGreaterThan(0.6);
+    expect(perSqft).toBeLessThan(1.1);
+    // soil fit: only a couple of spring plants may be off-soil on clay
+    const soil = r.report.issues.filter((i) => i.code === 'W_SOIL');
+    const pl = r.project.planting;
+    const items = [...pl.drifts, ...pl.scatter, ...pl.matrix.map((m) => ({ ...m }))];
+    const off = new Set(soil.map((i) => items.find((x) => x.id === i.itemId)?.speciesId));
+    expect(off.size).toBeLessThanOrEqual(3);
+  });
+
+  it('the rest of the yard becomes meadow or lawn, never left undefined', () => {
+    expect(openYardArea(site, a)).toBeGreaterThan(100);
+    const t = r.report.totals!;
+    expect(t.areas.remainder).toBeLessThan(20);
+    expect(r.project.planting.beds.some((b) => b.id === 'back-meadow')).toBe(true);
+    const lawnA = { ...a, rest: 'lawn' as const };
+    const r2 = executeAll(site, wizardPlanting(site, lawnA, 'oudolf-meadow'), ctx);
+    expect(r2.report.totals!.areas.lawn).toBeGreaterThan(100);
+    expect(r2.report.totals!.areas.remainder).toBeLessThan(20);
+  });
+
+  it('install plan: one reference per bed, rows for the ground layer and dotted plants', () => {
+    const plan = installPlan(r.project, compute(r.project, ctx), key, 'ft', (t) => t);
+    for (const b of plan.filter((x) => x.id)) {
+      expect(new Set(b.stakes.map((s) => s.ref)).size).toBe(1);
+      expect(b.steps.some((s) => s.startsWith('Fill the rest of'))).toBe(true);
+    }
+    expect(plan.some((b) => b.steps.some((s) => /clusters of 3/.test(s)))).toBe(true);
+  });
+
+  it('formats feet and inches and localizes engine messages', () => {
+    expect(fmtFtIn(3.429, 'ft')).toBe('11 ft 3 in');
+    expect(fmtFtIn(0.2794, 'ft')).toBe('11 in');
+    expect(fmtFtIn(3.048, 'ft')).toBe('10 ft');
+    expect(localizeMessage('340.7 m² of the yard is not bed', 'ft')).toBe(
+      '3,667 sq ft of the yard is not bed',
+    );
+    expect(
+      localizeMessage('Fox sedge 13 (front.d1) is isolated', 'ft', (id) =>
+        id === 'front' ? 'Front bed' : undefined,
+      ),
+    ).toBe('Fox sedge 13 in Front bed is isolated');
   });
 });

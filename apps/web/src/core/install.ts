@@ -1,22 +1,26 @@
 /**
- * Install sheet logic: plant list with costs and bloom months, and stake-out offsets that
- * locate every bed corner, drift, shrub and object from the nearest house or lot corner.
+ * Install sheet logic: plant list with costs and bloom months, per-bed planting steps
+ * (drifts, ground layer, dotted plants) and stake-out offsets. Every bed is measured from
+ * one corner (a house corner when the house is near, otherwise a lot corner) so you never
+ * switch reference halfway through a bed.
  */
 import type { Project, Species, Totals, Vec2 } from '@fstg/schemas';
-import { pointOnSurface, shapeOf } from '@fstg/engine';
+import { area, intersection, pointOnSurface, shapeOf, type Computed } from '@fstg/engine';
 import { bounds } from './geo';
-import { fmtLen, type UnitSystem } from './units';
+import type { KeyEntry } from './key';
+import { fmtFtIn, type UnitSystem } from './units';
 
 export interface Reference {
   id: string;
   name: string;
   at: Vec2;
+  house: boolean;
 }
 
 /** Corners you can measure from: the house corners first, then the lot corners. */
 export function references(p: Project): Reference[] {
   const out: Reference[] = [];
-  const corner = (poly: Vec2[], what: string) => {
+  const corner = (poly: Vec2[], what: 'house' | 'lot') => {
     const b = bounds(poly);
     const pick = (cx: number, cy: number, name: string) => {
       // the real vertex nearest to that bounding-box corner
@@ -29,7 +33,12 @@ export function references(p: Project): Reference[] {
           best = v;
         }
       }
-      out.push({ id: `${what}-${name}`, name: `${name} ${what} corner`, at: best });
+      out.push({
+        id: `${what}-${name}`,
+        name: `${name} ${what} corner`,
+        at: best,
+        house: what === 'house',
+      });
     };
     pick(b.x, b.y, 'NW');
     pick(b.x + b.w, b.y, 'NE');
@@ -41,8 +50,27 @@ export function references(p: Project): Reference[] {
   return out;
 }
 
+/** The corner to measure a whole area from: a house corner unless the house is far off. */
+export function referenceFor(refs: Reference[], at: Vec2): Reference | undefined {
+  let best: Reference | undefined;
+  let bd = Infinity;
+  for (const r of refs) {
+    // the house is the easiest thing to measure from; lot corners need the survey pins
+    const d = Math.hypot(at[0] - r.at[0], at[1] - r.at[1]) * (r.house ? 0.6 : 1);
+    if (d < bd) {
+      bd = d;
+      best = r;
+    }
+  }
+  return best;
+}
+
 export interface StakeRow {
   item: string;
+  /** Key number of the plant, when the row is a planting. */
+  n?: number | undefined;
+  /** Plants in this drift. */
+  plants?: number | undefined;
   point: string;
   ref: string;
   east: number;
@@ -51,42 +79,158 @@ export interface StakeRow {
 }
 
 /** Offsets in plain words: "12 ft 3 in east, 4 ft south". */
-export function offsetText(r: StakeRow, units: UnitSystem): string {
+export function offsetText(r: Pick<StakeRow, 'east' | 'south'>, units: UnitSystem): string {
   const ew = r.east >= 0 ? 'east' : 'west';
   const ns = r.south >= 0 ? 'south' : 'north';
-  return `${fmtLen(Math.abs(r.east), units)} ${ew}, ${fmtLen(Math.abs(r.south), units)} ${ns}`;
+  return `${fmtFtIn(Math.abs(r.east), units)} ${ew}, ${fmtFtIn(Math.abs(r.south), units)} ${ns}`;
 }
 
+export interface BedPlan {
+  id: string;
+  name: string;
+  ref: Reference | undefined;
+  stakes: StakeRow[];
+  /** Plain steps: ground layer and dotted plants. */
+  steps: string[];
+}
+
+const centreOf = (poly: Vec2[]): Vec2 => pointOnSurface(shapeOf(poly));
+
+/** Per-bed install plan: stake rows plus the matrix and scatter steps. */
+export function installPlan(
+  p: Project,
+  c: Computed,
+  key: KeyEntry[],
+  units: UnitSystem,
+  objName: (t: string) => string,
+): BedPlan[] {
+  const refs = references(p);
+  const keyOf = new Map(key.map((e) => [e.id, e]));
+  const name = (sid: string) => keyOf.get(sid)?.name ?? sid;
+  const num = (sid: string) => keyOf.get(sid)?.n;
+  const mk = (ref: Reference | undefined, row: Omit<StakeRow, 'ref' | 'east' | 'south'>) =>
+    ({
+      ...row,
+      ref: ref?.name ?? '',
+      east: ref ? row.at[0] - ref.at[0] : row.at[0],
+      south: ref ? row.at[1] - ref.at[1] : row.at[1],
+    }) as StakeRow;
+  const inBed = (bedId: string, id: string) => id.startsWith(`${bedId}.`);
+  const out: BedPlan[] = [];
+  const bedShapes = p.planting.beds.map((b) => ({ b, s: shapeOf(b.polygon) }));
+  const bedOfPoint = (at: Vec2) =>
+    bedShapes.find(({ s }) => area(intersection(s, shapeOf(square(at, 0.05)))) > 0)?.b.id;
+  const claimed = new Set<string>();
+  for (const b of p.planting.beds) {
+    const label = b.label ?? b.id;
+    const ref = referenceFor(refs, centreOf(b.polygon));
+    const stakes: StakeRow[] = [];
+    b.polygon.forEach((v, i) =>
+      stakes.push(mk(ref, { item: label, point: `corner ${i + 1}`, at: v })),
+    );
+    const mine = <T extends { id: string }>(xs: T[], at: (x: T) => Vec2) =>
+      xs.filter((x) => {
+        const ok = !claimed.has(x.id) && (inBed(b.id, x.id) || bedOfPoint(at(x)) === b.id);
+        if (ok) claimed.add(x.id);
+        return ok;
+      });
+    for (const w of mine(p.planting.woody, (w) => w.at))
+      stakes.push(
+        mk(ref, { item: name(w.speciesId), n: num(w.speciesId), point: 'trunk', at: w.at }),
+      );
+    for (const d of mine(p.planting.drifts, (d) => centreOf(d.polygon)))
+      stakes.push(
+        mk(ref, {
+          item: name(d.speciesId),
+          n: num(d.speciesId),
+          plants: d.count,
+          point: 'drift centre',
+          at: centreOf(d.polygon),
+        }),
+      );
+    for (const x of mine(p.planting.plants, (x) => x.at))
+      stakes.push(
+        mk(ref, { item: name(x.speciesId), n: num(x.speciesId), point: 'plant', at: x.at }),
+      );
+    const steps: string[] = [];
+    if (stakes.some((s) => s.plants))
+      steps.push(
+        'Mark each drift outline with flour or a hose around its centre (shapes are on the plan), then plant it at the spacing in the plant list.',
+      );
+    for (const m of c.matrix.filter((m) => inBed(b.id, m.id) || claimOnce(claimed, m.id))) {
+      if (m.count <= 0) continue;
+      const e = keyOf.get(m.speciesId);
+      const sp = Math.sqrt(1 / m.density);
+      steps.push(
+        `Fill the rest of ${label} with #${e?.n ?? '?'} ${name(m.speciesId)}, plugs ${fmtFtIn(sp, units)} apart (about ${m.count.toLocaleString('en-US')} plants).`,
+      );
+    }
+    for (const s of mine(p.planting.scatter, (s) => s.points[0] ?? [0, 0])) {
+      const e = keyOf.get(s.speciesId);
+      steps.push(
+        e?.bulb
+          ? `Dot ${s.points.length} clusters of 3 #${e.n} ${name(s.speciesId)} through ${label}, in the ground layer, never inside a drift (${s.points.length * 3} bulbs).`
+          : `Dot ${s.points.length} single #${e?.n ?? '?'} ${name(s.speciesId)} through ${label}, in the ground layer, never inside a drift.`,
+      );
+    }
+    out.push({ id: b.id, name: label, ref, stakes, steps });
+  }
+  // things outside every bed
+  const loose: StakeRow[] = [];
+  for (const w of p.planting.woody.filter((x) => !claimed.has(x.id))) {
+    loose.push(
+      mk(referenceFor(refs, w.at), {
+        item: name(w.speciesId),
+        n: num(w.speciesId),
+        point: 'trunk',
+        at: w.at,
+      }),
+    );
+  }
+  for (const d of p.planting.drifts.filter((x) => !claimed.has(x.id))) {
+    const at = centreOf(d.polygon);
+    loose.push(
+      mk(referenceFor(refs, at), {
+        item: name(d.speciesId),
+        n: num(d.speciesId),
+        plants: d.count,
+        point: 'drift centre',
+        at,
+      }),
+    );
+  }
+  for (const o of p.objects)
+    loose.push(
+      mk(referenceFor(refs, o.at), { item: objName(o.typeId), point: 'centre', at: o.at }),
+    );
+  if (loose.length)
+    out.push({ id: '', name: 'Outside the beds', ref: undefined, stakes: loose, steps: [] });
+  return out;
+}
+
+function claimOnce(claimed: Set<string>, id: string): boolean {
+  // matrix fills without a bed prefix are listed once, under the first bed
+  if (claimed.has(id) || id.includes('.')) return false;
+  claimed.add(id);
+  return true;
+}
+
+const square = (c: Vec2, r: number): Vec2[] => [
+  [c[0] - r, c[1] - r],
+  [c[0] + r, c[1] - r],
+  [c[0] + r, c[1] + r],
+  [c[0] - r, c[1] + r],
+];
+
+/** Kept for callers that want a flat list: every stake row, bed by bed. */
 export function stakeOut(
   p: Project,
-  names: (sid: string) => string,
+  c: Computed,
+  key: KeyEntry[],
+  units: UnitSystem,
   objName: (t: string) => string,
 ): StakeRow[] {
-  const refs = references(p);
-  if (!refs.length) return [];
-  const row = (item: string, point: string, at: Vec2): StakeRow => {
-    let best = refs[0]!;
-    let bd = Infinity;
-    for (const r of refs) {
-      // prefer the house: it is the easiest thing to measure from
-      const d = Math.hypot(at[0] - r.at[0], at[1] - r.at[1]) * (r.id.startsWith('house') ? 0.8 : 1);
-      if (d < bd) {
-        bd = d;
-        best = r;
-      }
-    }
-    return { item, point, ref: best.name, east: at[0] - best.at[0], south: at[1] - best.at[1], at };
-  };
-  const rows: StakeRow[] = [];
-  for (const b of p.planting.beds)
-    b.polygon.forEach((v, i) => rows.push(row(b.label ?? b.id, `corner ${i + 1}`, v)));
-  for (const w of p.planting.woody) rows.push(row(names(w.speciesId), 'trunk', w.at));
-  for (const d of p.planting.drifts)
-    rows.push(
-      row(`${names(d.speciesId)} (${d.count})`, 'drift centre', pointOnSurface(shapeOf(d.polygon))),
-    );
-  for (const o of p.objects) rows.push(row(objName(o.typeId), 'centre', o.at));
-  return rows;
+  return installPlan(p, c, key, units, objName).flatMap((b) => b.stakes);
 }
 
 export interface ListRow {
@@ -94,36 +238,60 @@ export interface ListRow {
   id: string;
   name: string;
   latin: string;
+  layer: KeyEntry['layer'];
+  /** Plants (or bulb spots) on the plan. */
   count: number;
   /** Plants to buy (bulbs planted in threes count three each). */
   buy: number;
+  bulb: boolean;
   per: string;
   low: number;
   high: number;
   months: number[];
   colour: string;
+  edge: string;
+  /** Flower colour, for the legend. */
+  bloomColour: string;
+  /** Planting distance in metres (the matrix uses its plug spacing). */
+  spacing: number;
+  height: number;
+  /** True when size facts are still estimates. */
+  estimate: boolean;
 }
 
-/** Plant list, biggest counts first, with a key number used on the plan drawing. */
-export function plantList(t: Totals, species: Map<string, Species>, bulbTrios: boolean): ListRow[] {
-  return Object.entries(t.quantities)
-    .filter(([, n]) => n > 0)
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([id, n], i) => {
-      const s = species.get(id)!;
-      const buy = s.form.unit === 'bulb' && bulbTrios ? n * 3 : n;
+/** Plant list in plan-key order, with a row for every plant, ground layer included. */
+export function plantList(
+  p: Project,
+  t: Totals,
+  c: Computed,
+  species: Map<string, Species>,
+  key: KeyEntry[],
+): ListRow[] {
+  return key
+    .filter((e) => (t.quantities[e.id] ?? 0) > 0)
+    .map((e) => {
+      const s = species.get(e.id)!;
+      const m = c.matrix.find((x) => x.speciesId === e.id);
+      const spacing = e.layer === 'matrix' && m ? Math.sqrt(1 / m.density) : s.size.spacing;
       return {
-        key: i + 1,
-        id,
+        key: e.n,
+        id: e.id,
         name: s.commonName,
         latin: s.scientificName,
-        count: n,
-        buy,
+        layer: e.layer,
+        count: e.count,
+        buy: e.buy,
+        bulb: e.bulb,
         per: s.cost.per,
-        low: buy * s.cost.low,
-        high: buy * s.cost.high,
+        low: e.buy * s.cost.low,
+        high: e.buy * s.cost.high,
         months: s.bloom.months,
-        colour: s.bloom.colour,
+        colour: e.colour,
+        edge: e.edge,
+        bloomColour: s.bloom.colour,
+        spacing,
+        height: s.size.height,
+        estimate: s.size.src === 'estimate' || s.bloom.src === 'estimate',
       };
     });
 }

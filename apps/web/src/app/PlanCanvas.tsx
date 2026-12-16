@@ -1,9 +1,18 @@
 /** The 2D plan: SVG drawing of the site and planting, with pan/zoom and the drawing tools. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Project, Vec2 } from '@fstg/schemas';
-import { compute, objectFootprint, objectSize, pointOnSurface, shapeOf } from '@fstg/engine';
+import {
+  compute,
+  contains,
+  objectFootprint,
+  objectSize,
+  pointOnSurface,
+  shapeOf,
+  type Shape,
+} from '@fstg/engine';
 import type { PlacedObject } from '@fstg/schemas';
 import { bounds, dist, simplify, snapPoint } from '../core/geo';
+import { plantKey, baseColour, type KeyEntry } from '../core/key';
 import { layoutLabels, type Box, type LabelSpec, type PlacedLabel } from '../core/labels';
 import { HOUSE_ID, itemPoints, locate } from '../core/edit';
 import { blobPath, crownPath, polyPath, sketchPath } from '../core/sketch';
@@ -25,21 +34,9 @@ function labelFor(id: string): string {
   return speciesById.get(id)?.commonName ?? id;
 }
 
-const colourOf = (sid: string) => speciesById.get(sid)?.bloom.colour ?? '#7a8f5a';
-const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 /** Drift fill: the flower colour, pulled toward the leaf colour when it is too pale to see. */
 export function driftColour(sid: string): string {
-  const b = hex(colourOf(sid));
-  const l = hex(leafOf(sid));
-  const lum = (0.299 * b[0]! + 0.587 * b[1]! + 0.114 * b[2]!) / 255;
-  const t = lum > 0.72 ? 0.55 : lum > 0.6 ? 0.3 : 0;
-  return `#${b
-    .map((v, i) =>
-      Math.round(v * (1 - t) + l[i]! * t)
-        .toString(16)
-        .padStart(2, '0'),
-    )
-    .join('')}`;
+  return baseColour(speciesById.get(sid));
 }
 const leafOf = (sid: string) => speciesById.get(sid)?.render.summerColour ?? '#6f8f4e';
 
@@ -64,6 +61,14 @@ export function PlanCanvas() {
   const pinch = useRef<{ d: number; mid: { x: number; y: number }; view: View } | null>(null);
 
   const computed = useMemo(() => compute(project, ctx), [project]);
+  const report = st.session!.report;
+  const key = useMemo(() => plantKey(project, report.totals, speciesById), [project, report]);
+  const keyOf = useMemo(() => new Map(key.map((e) => [e.id, e])), [key]);
+  const kc = (sid: string) => keyOf.get(sid)?.colour ?? driftColour(sid);
+  const ke = (sid: string) => keyOf.get(sid)?.edge ?? '#555';
+  const [keyPref, setKeyPref] = useState<boolean | null>(null);
+  const keyShown = key.length > 0 && st.tool === 'select';
+  const keyOpen = keyShown && (keyPref ?? size.w >= 700);
 
   // size tracking
   const lastFit = useRef(0);
@@ -346,6 +351,7 @@ export function PlanCanvas() {
   const pavingKinds = [
     ...new Set([
       ...site.hardscape.map((h) => h.kind),
+      ...(pl.lawn.length ? ['lawn'] : []),
       ...(project.objects.some((o) => objectTypeById.get(o.typeId)?.category === 'path')
         ? ['path']
         : []),
@@ -353,6 +359,8 @@ export function PlanCanvas() {
   ];
   const placed = useMemo(() => {
     const L: LabelSpec[] = [];
+    const W = (x: number, y: number): Vec2 => [(x - view.tx) / k, (y - view.ty) / k];
+    const inShape = (sh: Shape) => (x: number, y: number) => contains(sh, W(x, y));
     if (site.house)
       L.push({
         key: 'house',
@@ -363,6 +371,7 @@ export function PlanCanvas() {
         priority: 0,
         inside: sbox(site.house.footprint),
         leader: false,
+        onWalls: true,
       });
     for (const b of pl.beds)
       if (b.label) {
@@ -376,6 +385,7 @@ export function PlanCanvas() {
           priority: 1,
           inside: bb,
           leader: false,
+          strict: true,
         });
       }
     for (const w of pl.woody)
@@ -401,43 +411,56 @@ export function PlanCanvas() {
     const drifts = computed.drifts
       .map((d) => ({ d, it: pl.drifts.find((x) => x.id === d.id)! }))
       .sort((a, b) => b.d.area - a.d.area);
-    drifts.forEach(({ d, it }, i) =>
+    // every drift gets its key number in a circle, kept inside the drift itself
+    drifts.forEach(({ d, it }, i) => {
+      const e = keyOf.get(d.speciesId);
       L.push({
         key: d.id,
-        text: `${labelFor(d.speciesId)} · ${it.count}`,
-        cls: 'lbl-plant',
-        fs: 11,
+        text: `${e?.n ?? '?'}`,
+        cls: 'lbl-num',
+        fs: 10.5,
         at: shift(d.id, S(pointOnSurface(shapeOf(it.polygon)))),
         priority: 3 + i / 1000,
         inside: sbox(it.polygon),
-        leader: true,
-      }),
-    );
+        strict: true,
+        test: drag ? undefined : inShape(d.shape),
+        colour: e?.edge,
+      });
+    });
     for (const m of computed.matrix) {
       const it = pl.matrix.find((x) => x.id === m.id)!;
-      const bb = sbox(it.polygon);
+      const e = keyOf.get(m.speciesId);
+      if (!m.shape.length) continue;
       L.push({
         key: m.id,
-        text: `${labelFor(m.speciesId)} matrix · ${m.count}`,
-        cls: 'lbl-matrix',
+        text: `${e?.n ?? '?'}`,
+        cls: 'lbl-num lbl-num-ground',
         fs: 10.5,
-        at: shift(m.id, [(bb[0] + bb[2]) / 2, bb[3] - 10]),
+        at: shift(m.id, S(pointOnSurface(m.shape))),
         priority: 4,
-        inside: bb,
-        leader: false,
+        inside: sbox(it.polygon),
+        strict: true,
+        test: drag ? undefined : inShape(m.shape),
+        colour: e?.edge,
       });
     }
     for (const sc of pl.scatter)
       if (sc.points.length) {
-        const bb = sbox(sc.points);
+        const e = keyOf.get(sc.speciesId);
+        const q = sc.points[Math.floor(sc.points.length / 2)]!;
+        const bed = pl.beds.find((b) => sc.id.startsWith(`${b.id}.`));
+        const ground = bed ? computed.matrix.find((m) => m.id === `${bed.id}.m`) : undefined;
         L.push({
           key: sc.id,
-          text: `${labelFor(sc.speciesId)} · ${sc.points.length} scattered`,
-          cls: 'lbl-tiny',
+          text: `${e?.n ?? '?'}`,
+          cls: 'lbl-num lbl-num-dot',
           fs: 10,
-          at: shift(sc.id, [(bb[0] + bb[2]) / 2, bb[1] - 8]),
+          at: shift(sc.id, S([q[0], q[1]])),
           priority: 5,
-          leader: false,
+          inside: bed ? sbox(bed.polygon) : sbox(sc.points),
+          strict: !!bed,
+          test: ground && !drag ? inShape(ground.shape) : undefined,
+          colour: e?.edge,
         });
       }
     for (const o of project.objects) {
@@ -503,13 +526,28 @@ export function PlanCanvas() {
       const q = shift(w.id, S(w.at));
       obstacles.push([q[0] - 5, q[1] - 5, q[0] + 5, q[1] + 5]);
     }
+    if (keyShown) obstacles.push([0, 0, keyOpen ? 262 : 120, keyOpen ? 48 + key.length * 19 : 42]); // plant key
     const lot = sbox(site.lot);
     return layoutLabels(L, {
       viewport: [4, 4, size.w - 4, size.h - 4],
       bounds: [lot[0] - 2, lot[1] - 2, lot[2] + 2, lot[3] + 2],
       obstacles,
+      // plant labels never sit on the house walls
+      walls: site.house ? [sbox(site.house.footprint)] : [],
     });
-  }, [project, computed, view, size, drag, st.showZones, st.tool, st.units]);
+  }, [
+    project,
+    computed,
+    view,
+    size,
+    drag,
+    st.showZones,
+    st.tool,
+    st.units,
+    key,
+    keyOpen,
+    keyShown,
+  ]);
   const grid = snapStep(st.units) * (k < 8 ? 10 : k < 25 ? 5 : 1);
 
   return (
@@ -557,6 +595,22 @@ export function PlanCanvas() {
         <pattern id="stipple" width={px(6)} height={px(6)} patternUnits="userSpaceOnUse">
           <circle cx={px(1.5)} cy={px(1.5)} r={px(0.7)} fill="#b8ad99" />
           <circle cx={px(4.5)} cy={px(4)} r={px(0.5)} fill="#c7bda9" />
+        </pattern>
+        <pattern id="lawnp" width={px(9)} height={px(9)} patternUnits="userSpaceOnUse">
+          <path
+            d={`M${px(2)} ${px(3)}h${px(2)}M${px(6)} ${px(7.5)}h${px(2)}`}
+            stroke="#8fae6e"
+            stroke-width={px(0.8)}
+          />
+        </pattern>
+        <pattern
+          id="dhatch"
+          width={px(6)}
+          height={px(6)}
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <line x1="0" y1="0" x2="0" y2={px(6)} stroke="#2a2a2a" stroke-width={px(0.7)} />
         </pattern>
         <pattern id="tufts" width={px(10)} height={px(10)} patternUnits="userSpaceOnUse">
           <path
@@ -708,6 +762,11 @@ export function PlanCanvas() {
 
         {/* planting */}
         <g class="planting" opacity={st.mode === 'site' ? 0.6 : 1} style={hit(plantSel)}>
+          {pl.lawn.map((l) => (
+            <g key={l.id} transform={off(l.id)} {...a11y(l.id, 'Lawn', plantSel)}>
+              <path class="lawn" d={polyPath(l.polygon)} />
+            </g>
+          ))}
           {pl.beds.map((b) => (
             <g key={b.id} transform={off(b.id)} {...a11y(b.id, b.label ?? 'Bed', plantSel)}>
               <path class="bed" d={sketchPath(b.polygon, b.id, 0.04)} stroke-width={px(1.4)} />
@@ -721,8 +780,13 @@ export function PlanCanvas() {
                 transform={off(m.id)}
                 {...a11y(m.id, `${labelFor(m.speciesId)} matrix`, plantSel)}
               >
-                <path d={polyPath(it.polygon)} fill={leafOf(m.speciesId)} opacity="0.3" />
-                <path d={polyPath(it.polygon)} fill="url(#tufts)" opacity="0.8" />
+                <path d={polyPath(it.polygon)} fill={kc(m.speciesId)} class="matrix-ground" />
+                <path
+                  d={polyPath(it.polygon)}
+                  fill="url(#tufts)"
+                  opacity="0.45"
+                  pointer-events="none"
+                />
               </g>
             );
           })}
@@ -730,43 +794,79 @@ export function PlanCanvas() {
             <g
               key={d.id}
               transform={off(d.id)}
-              {...a11y(d.id, `${labelFor(d.speciesId)} drift`, plantSel)}
+              {...a11y(
+                d.id,
+                `${keyOf.get(d.speciesId)?.n ?? ''} ${labelFor(d.speciesId)} drift, ${d.count} plants`,
+                plantSel,
+              )}
             >
               <path
                 class="drift"
-                d={blobPath(d.polygon, 0.22)}
-                fill={driftColour(d.speciesId)}
-                stroke={driftColour(d.speciesId)}
-                stroke-width={px(1.3)}
+                d={polyPath(d.polygon)}
+                fill={kc(d.speciesId)}
+                stroke={ke(d.speciesId)}
+                stroke-width={px(1.2)}
+              />
+              <path
+                d={polyPath(d.polygon)}
+                fill="url(#dhatch)"
+                opacity="0.35"
+                pointer-events="none"
               />
             </g>
           ))}
-          {pl.scatter.map((s) => (
-            <g
-              key={s.id}
-              transform={off(s.id)}
-              {...a11y(s.id, `${labelFor(s.speciesId)} scatter`, plantSel)}
-            >
-              {s.points.map((q, i) => (
-                <circle
-                  key={i}
-                  cx={q[0]}
-                  cy={q[1]}
-                  r={Math.max(0.12, px(3))}
-                  fill={colourOf(s.speciesId)}
-                  class="dot"
-                  stroke-width={px(0.8)}
-                />
-              ))}
-            </g>
-          ))}
+          {pl.scatter.map((s) => {
+            const bulb = speciesById.get(s.speciesId)?.form.unit === 'bulb';
+            const r = Math.max(0.07, px(2.3));
+            return (
+              <g
+                key={s.id}
+                transform={off(s.id)}
+                {...a11y(
+                  s.id,
+                  `${keyOf.get(s.speciesId)?.n ?? ''} ${labelFor(s.speciesId)}, ${s.points.length} ${bulb ? 'clusters of 3' : 'dotted through'}`,
+                  plantSel,
+                )}
+              >
+                {s.points.map((q, i) =>
+                  bulb ? (
+                    <g key={i} class="dot" fill={kc(s.speciesId)} stroke={ke(s.speciesId)}>
+                      <circle cx={q[0]} cy={q[1] - r * 1.1} r={r} stroke-width={px(0.7)} />
+                      <circle
+                        cx={q[0] - r * 1.05}
+                        cy={q[1] + r * 0.65}
+                        r={r}
+                        stroke-width={px(0.7)}
+                      />
+                      <circle
+                        cx={q[0] + r * 1.05}
+                        cy={q[1] + r * 0.65}
+                        r={r}
+                        stroke-width={px(0.7)}
+                      />
+                    </g>
+                  ) : (
+                    <g key={i}>
+                      <circle cx={q[0]} cy={q[1]} r={r * 2.2} fill="transparent" />
+                      <path
+                        d={`M${q[0] - r * 1.6} ${q[1] - r * 1.6}L${q[0] + r * 1.6} ${q[1] + r * 1.6}M${q[0] - r * 1.6} ${q[1] + r * 1.6}L${q[0] + r * 1.6} ${q[1] - r * 1.6}`}
+                        stroke={ke(s.speciesId)}
+                        stroke-width={px(2)}
+                        stroke-linecap="round"
+                      />
+                    </g>
+                  ),
+                )}
+              </g>
+            );
+          })}
           {pl.plants.map((x) => (
             <g key={x.id} transform={off(x.id)} {...a11y(x.id, labelFor(x.speciesId), plantSel)}>
               <circle
                 cx={x.at[0]}
                 cy={x.at[1]}
                 r={Math.max((speciesById.get(x.speciesId)?.size.spread ?? 0.5) / 2, px(4))}
-                fill={colourOf(x.speciesId)}
+                fill={kc(x.speciesId)}
                 class="single"
                 stroke-width={px(1)}
               />
@@ -882,6 +982,14 @@ export function PlanCanvas() {
         ))}
       </g>
       <MapKey k={k} units={st.units} h={size.h} kinds={pavingKinds} />
+      {keyShown && (
+        <PlanKey
+          entries={key}
+          open={keyOpen}
+          maxRows={Math.max(3, Math.floor((size.h - 140) / 19))}
+          onToggle={() => setKeyPref(!keyOpen)}
+        />
+      )}
       <NorthArrow w={size.w} />
     </svg>
   );
@@ -1049,6 +1157,7 @@ const PAVING: Record<string, [string, string]> = {
   gravel: ['Gravel', 'hard-gravel'],
   deck: ['Deck', 'hard-deck'],
   path: ['Path', 'obj-path'],
+  lawn: ['Lawn', 'lawn-sw'],
 };
 
 /** Scale bar plus a paving key, in one box at the bottom left (kept clear of the plan). */
@@ -1117,6 +1226,23 @@ function Leader({ l }: { l: PlacedLabel }) {
 }
 
 function ScreenLabel({ l }: { l: PlacedLabel }) {
+  if (l.cls.includes('lbl-num'))
+    return (
+      <g class={`lblg ${l.cls}`}>
+        <rect
+          x={l.x - l.w / 2}
+          y={l.y - l.h / 2}
+          width={l.w}
+          height={l.h}
+          rx={l.h / 2}
+          class="num-ring"
+          stroke={l.colour}
+        />
+        <text x={l.x} y={l.y + l.fs * 0.36} font-size={l.fs} class="lbl lbl-num" fill={l.colour}>
+          {l.text}
+        </text>
+      </g>
+    );
   return (
     <g class={`lblg ${l.cls}`}>
       <rect
@@ -1142,6 +1268,90 @@ function NorthArrow({ w }: { w: number }) {
       <text y="-17" text-anchor="middle">
         N
       </text>
+    </g>
+  );
+}
+
+/** The plant key drawn on the plan: number, colour and name for every plant. */
+function PlanKey({
+  entries,
+  open,
+  maxRows,
+  onToggle,
+}: {
+  entries: KeyEntry[];
+  open: boolean;
+  maxRows: number;
+  onToggle: () => void;
+}) {
+  const rows = entries.slice(0, maxRows);
+  const W = 254;
+  const note = (e: KeyEntry) =>
+    e.layer === 'matrix'
+      ? 'ground'
+      : e.layer === 'scatter'
+        ? e.bulb
+          ? 'dots of 3'
+          : 'dotted'
+        : e.layer === 'single'
+          ? 'single'
+          : e.layer === 'woody'
+            ? 'shrub/tree'
+            : '';
+  return (
+    <g class="plankey" transform="translate(8 8)">
+      <g
+        class="plankey-toggle"
+        role="button"
+        tabindex={0}
+        aria-expanded={open}
+        aria-label={open ? 'Hide plant key' : 'Show plant key'}
+        onPointerDown={(e) => e.stopPropagation()}
+        onPointerUp={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggle();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onToggle();
+          }
+        }}
+      >
+        <rect width={open ? W : 112} height="34" rx="9" class="scale-bg" />
+        <text x="12" y="22" class="plankey-title">
+          Plant key {open ? '▴' : `(${entries.length}) ▾`}
+        </text>
+      </g>
+      {open && (
+        <g transform="translate(0 38)" aria-label="Plant key" role="list">
+          <rect width={W} height={rows.length * 19 + 10} rx="9" class="scale-bg" />
+          {rows.map((e, i) => (
+            <g key={e.id} transform={`translate(0 ${14 + i * 19})`} role="listitem">
+              <rect
+                x="8"
+                y="-7"
+                width="14"
+                height="14"
+                rx={e.layer === 'drift' ? 3 : 7}
+                fill={e.colour}
+                stroke={e.edge}
+              />
+              <text x="34" y="4" text-anchor="middle" class="plankey-n" fill={e.edge}>
+                {e.n}
+              </text>
+              <text x="46" y="4" class="plankey-name">
+                {e.name.length > 22 ? `${e.name.slice(0, 21)}…` : e.name}
+                {note(e) && <tspan class="plankey-note"> {note(e)}</tspan>}
+              </text>
+              <text x={W - 8} y="4" text-anchor="end" class="plankey-count">
+                {e.count}
+              </text>
+            </g>
+          ))}
+        </g>
+      )}
     </g>
   );
 }
