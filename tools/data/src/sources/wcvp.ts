@@ -149,3 +149,43 @@ export function indexWcvp(
     michiganNative,
   };
 }
+
+export type WcvpMiStatus = 'native' | 'introduced' | 'doubtful' | 'extinct' | 'absent';
+
+/**
+ * Second, independent reader for Michigan status: scans the raw distribution
+ * file for rows of one plant_name_id in TDWG MIC (no index, no shared parser).
+ */
+export function wcvpMichiganStatus(zip: Buffer, plantNameId: string): WcvpMiStatus {
+  const entry = listZip(zip).find((e) => /wcvp_distribution\.csv$/.test(e.name));
+  if (!entry) throw new Error('wcvp: distribution file missing');
+  const text = readZipEntry(zip, entry).toString('utf8');
+  const header = text.slice(0, text.indexOf('\n')).replace(/\r$/, '').split('|');
+  const at = (n: string) => header.indexOf(n);
+  const [iId, iArea, iIntro, iExt, iDoubt] = [
+    'plant_name_id',
+    'area_code_l3',
+    'introduced',
+    'extinct',
+    'location_doubtful',
+  ].map(at) as [number, number, number, number, number];
+  let status: WcvpMiStatus = 'absent';
+  let from = 0;
+  for (;;) {
+    const hit = text.indexOf('|MIC|', from);
+    if (hit < 0) break;
+    const s = text.lastIndexOf('\n', hit) + 1;
+    const e = text.indexOf('\n', hit);
+    from = e < 0 ? text.length : e;
+    const c = text
+      .slice(s, e < 0 ? undefined : e)
+      .replace(/\r$/, '')
+      .split('|');
+    if (c[iId] !== plantNameId || c[iArea] !== 'MIC') continue;
+    if (iExt >= 0 && c[iExt] === '1') return 'extinct';
+    if (iDoubt >= 0 && c[iDoubt] === '1') status = 'doubtful';
+    else if (c[iIntro] === '1') status = 'introduced';
+    else return 'native';
+  }
+  return status;
+}

@@ -52,6 +52,11 @@ export function validateEvidence(
             file,
             problem: `claim ${c.claimId} is ${c.state} without a named reviewer and timestamp`,
           });
+        } else if (Boolean(c.review.auto) !== /^vivi-auto\b/.test(c.review.reviewer)) {
+          issues.push({
+            file,
+            problem: `claim ${c.claimId}: automatic reviews must name vivi-auto and set auto=true (and only those)`,
+          });
         }
       } else if (!LOOP_WRITABLE_STATES.includes(c.state)) {
         issues.push({ file, problem: `claim ${c.claimId} has unknown state ${String(c.state)}` });

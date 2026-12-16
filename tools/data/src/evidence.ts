@@ -58,7 +58,14 @@ export interface EvidenceClaim {
   holdReasons: string[];
   state: ClaimState;
   confidence: null;
-  review: { reviewer: string; at: string; decision: 'approved' | 'rejected'; note?: string } | null;
+  review: {
+    reviewer: string;
+    at: string;
+    decision: 'approved' | 'rejected';
+    note?: string;
+    /** True for an agent review under a standing approval (data:apply --reviewer vivi-auto). */
+    auto?: boolean;
+  } | null;
 }
 
 export interface EvidenceSidecar {
