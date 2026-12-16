@@ -37,6 +37,15 @@ export class SourceStopped extends Error {
   }
 }
 
+export interface GetOptions {
+  maxAgeMs?: number;
+  method?: 'GET' | 'POST';
+  body?: string;
+  contentType?: string;
+  /** Transform applied before the snapshot is written; the checksum is of the redacted body. */
+  redact?: (raw: Buffer) => Buffer;
+}
+
 export interface PoliteOptions {
   cacheDir?: string;
   fetchImpl?: FetchLike;
@@ -110,7 +119,7 @@ export class PoliteClient {
   async get(
     url: string,
     key: string,
-    opts: { maxAgeMs?: number; method?: 'GET' | 'POST'; body?: string; contentType?: string } = {},
+    opts: GetOptions = {},
   ): Promise<{ snap: Snapshot; body: Buffer }> {
     const host = new URL(url).host;
     const cached = this.readSnapshot(key);
@@ -150,7 +159,7 @@ export class PoliteClient {
     key: string,
     host: string,
     cached: { snap: Snapshot; body: Buffer } | null,
-    opts: { method?: 'GET' | 'POST'; body?: string; contentType?: string },
+    opts: GetOptions,
   ): Promise<{ snap: Snapshot; body: Buffer }> {
     for (let attempt = 0; ; attempt++) {
       await this.throttle(host);
@@ -191,7 +200,9 @@ export class PoliteClient {
         continue;
       }
       if (!res.ok) throw new SourceStopped(host, `HTTP ${res.status} for ${key}`);
-      const body = Buffer.from(await res.arrayBuffer());
+      const raw = Buffer.from(await res.arrayBuffer());
+      // Redaction runs before anything touches disk (e.g. strip coordinates).
+      const body = opts.redact ? opts.redact(raw) : raw;
       const snap: Snapshot = {
         url,
         key,
