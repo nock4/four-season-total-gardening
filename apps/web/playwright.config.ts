@@ -1,0 +1,40 @@
+import { defineConfig, devices } from '@playwright/test';
+
+// End-to-end tests against the built app (`pnpm --filter @fstg/web build` first).
+// CHROMIUM_PATH can point at an already-installed Chromium.
+const executablePath = process.env.CHROMIUM_PATH || undefined;
+
+export default defineConfig({
+  testDir: './e2e',
+  outputDir: '../../test-results',
+  timeout: 90_000,
+  fullyParallel: false,
+  workers: 1,
+  reporter: [['list']],
+  use: {
+    baseURL: 'http://127.0.0.1:4318/',
+    launchOptions: { executablePath },
+    trace: 'off',
+  },
+  webServer: {
+    command: 'pnpm exec vite preview --port 4318 --strictPort --host 127.0.0.1',
+    url: 'http://127.0.0.1:4318/',
+    reuseExistingServer: false,
+    timeout: 60_000,
+  },
+  projects: [
+    {
+      name: 'phone',
+      use: {
+        ...devices['Pixel 7'],
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 2,
+        launchOptions: { executablePath },
+      },
+    },
+    {
+      name: 'desktop',
+      use: { viewport: { width: 1440, height: 900 }, launchOptions: { executablePath } },
+    },
+  ],
+});

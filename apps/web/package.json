@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "demo:make": "tsx scripts/make-demo.ts",
-    "shots": "node scripts/shots.mjs"
+    "shots": "node scripts/shots.mjs",
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "@types/three": "~0.187.0",
@@ -19,6 +20,7 @@
     "@fstg/region-us-mi-se": "workspace:*",
     "@fstg/render3d": "workspace:*",
     "@fstg/schemas": "workspace:*",
+    "preact": "^10.29.8",
     "three": "0.187.0"
   }
 }
