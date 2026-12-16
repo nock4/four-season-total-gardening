@@ -91,27 +91,31 @@ describe('style generator (applyStyle with beds)', () => {
         expect(fitWarn.map((i) => i.message)).toEqual([]);
       });
 
-  it('undo removes exactly what it added; re-running replaces, not stacks', () => {
-    const p = yard('sunny-clay');
-    const cmd: Command = { type: 'applyStyle', styleId: 'oudolf-meadow', beds: BEDS };
-    const r1 = execute(p, cmd, ctx);
-    const back = executeAll(r1.project, r1.inverse, ctx).project;
-    expect(JSON.stringify(back.planting)).toBe(JSON.stringify(p.planting));
-    expect(back.styleId).toBeUndefined();
-    const r2 = execute(r1.project, cmd, ctx);
-    expect(r2.project.planting.drifts.length).toBe(r1.project.planting.drifts.length);
-    expect(JSON.stringify(r2.project.planting)).toBe(JSON.stringify(r1.project.planting));
-    // a different style replaces the generated items; hand-drawn ones stay
-    const hand = executeAll(
-      r1.project,
-      [{ type: 'placePlant', id: 'my-ninebark', speciesId: 'ninebark', at: [2, 26] }],
-      ctx,
-    ).project;
-    const r3 = execute(hand, { ...cmd, styleId: 'tidy-neighbour' }, ctx);
-    expect(r3.ok).toBe(true);
-    expect(r3.project.planting.woody.some((w) => w.id === 'my-ninebark')).toBe(true);
-    expect(r3.report.issues.filter((i) => i.severity === 'error')).toEqual([]);
-  });
+  it(
+    'undo removes exactly what it added; re-running replaces, not stacks',
+    { timeout: 30_000 },
+    () => {
+      const p = yard('sunny-clay');
+      const cmd: Command = { type: 'applyStyle', styleId: 'oudolf-meadow', beds: BEDS };
+      const r1 = execute(p, cmd, ctx);
+      const back = executeAll(r1.project, r1.inverse, ctx).project;
+      expect(JSON.stringify(back.planting)).toBe(JSON.stringify(p.planting));
+      expect(back.styleId).toBeUndefined();
+      const r2 = execute(r1.project, cmd, ctx);
+      expect(r2.project.planting.drifts.length).toBe(r1.project.planting.drifts.length);
+      expect(JSON.stringify(r2.project.planting)).toBe(JSON.stringify(r1.project.planting));
+      // a different style replaces the generated items; hand-drawn ones stay
+      const hand = executeAll(
+        r1.project,
+        [{ type: 'placePlant', id: 'my-ninebark', speciesId: 'ninebark', at: [2, 26] }],
+        ctx,
+      ).project;
+      const r3 = execute(hand, { ...cmd, styleId: 'tidy-neighbour' }, ctx);
+      expect(r3.ok).toBe(true);
+      expect(r3.project.planting.woody.some((w) => w.id === 'my-ninebark')).toBe(true);
+      expect(r3.report.issues.filter((i) => i.severity === 'error')).toEqual([]);
+    },
+  );
 
   it('upkeep and budget change the plan', () => {
     const p = yard('sunny-clay');

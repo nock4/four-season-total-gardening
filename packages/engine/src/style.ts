@@ -209,6 +209,31 @@ export function planStyle(
       const shuffled = [...driftPool].sort(() => rng.next() - 0.5);
       driftPool = shuffled.slice(0, maxKinds).sort((a, b) => a.id.localeCompare(b.id));
     }
+    // fill bloom gaps (April to October) with a fitting native that flowers then
+    const months = new Set<number>();
+    for (const x of driftPool) for (const m of ctx.species[x.id]!.bloomMonths) months.add(m);
+    for (const m of K.BLOOM_SEASON) {
+      if (months.has(m)) continue;
+      const add = Object.values(ctx.species)
+        .filter(
+          (s) =>
+            s.unit === 'plug' &&
+            s.regionNative &&
+            s.role !== 'matrix' &&
+            s.bloomMonths.includes(m) &&
+            fitsHere(s, cond) &&
+            !driftPool.some((x) => x.id === s.id),
+        )
+        .sort(
+          (a, b) =>
+            Number(soilOk(b, cond)) - Number(soilOk(a, cond)) ||
+            b.bloomMonths.length - a.bloomMonths.length ||
+            a.id.localeCompare(b.id),
+        )[0];
+      if (!add) continue;
+      driftPool.push({ id: add.id, weight: 0.6 });
+      for (const mm of add.bloomMonths) months.add(mm);
+    }
     if (woodyPool.length > 3) woodyPool = woodyPool.slice(0, 3 + (upkeep === 'high' ? 1 : 0));
 
     // ---- shrubs / small trees first (they shape the bed), kept off walls and wires
@@ -256,10 +281,13 @@ export function planStyle(
     const [bx0, by0, bx1, by1] = bbox(bed.polygon);
     const longIsX = bx1 - bx0 >= by1 - by0;
     const slant =
-      (sh.shape === 'ribbons' ? 0.5 : sh.shape === 'bands' ? 0.22 : 0.85) *
+      (sh.shape === 'ribbons' ? 0.95 : sh.shape === 'bands' ? 0.6 : 0.8) *
       (rng.next() < 0.5 ? -1 : 1) *
       (0.85 + rng.next() * 0.3);
-    const theta = (longIsX ? 0 : Math.PI / 2) + slant;
+    // ribbons cross the bed's short side on a slant, stepping along its length, so a
+    // border reads as a run of long diagonal sweeps rather than a stack of patches
+    const deep = Math.min(bx1 - bx0, by1 - by0) > 7;
+    const theta = (longIsX === deep ? 0 : Math.PI / 2) + slant;
     const cos = Math.cos(theta);
     const sin = Math.sin(theta);
     const toUV = (q: Vec2): Vec2 => [q[0] * cos + q[1] * sin, -q[0] * sin + q[1] * cos];
@@ -272,65 +300,87 @@ export function planStyle(
     const maxT = upkeep === 'low' ? 26 : 22;
     let prevBand: { a: number; b: number; sid: string }[] = [];
     let n = 0;
-    for (let v = v0 - rowWidth * 0.35 + rng.next() * 0.3; v < v1; v += rowSpacing) {
-      const f1 = 0.6 + rng.next() * 0.5;
-      const f2 = 0.6 + rng.next() * 0.5;
-      const ph1 = rng.next() * 6.28;
-      const ph2 = rng.next() * 6.28;
+    // ribbons come in touching pairs (so neighbours interlock), with a matrix gap between pairs
+    const gap = Math.max(0.5, rowSpacing - rowWidth);
+    const edge = () => {
+      const f = 0.6 + rng.next() * 0.5;
+      const ph = rng.next() * 6.28;
+      return (u: number) => amp * Math.sin(u * f + ph);
+    };
+    let lower = edge();
+    let bandNo = 0;
+    for (let v = v0 - rowWidth * 0.35 + rng.next() * 0.3; driftPool.length && v < v1; bandNo++) {
+      const upper = edge();
+      const bw = rowWidth * (0.8 + rng.next() * 0.45); // ribbons vary in width
       const bottom: Vec2[] = [];
       const top: Vec2[] = [];
       for (let u = u0 - 2; u <= u1 + 2.01; u += 0.4) {
-        bottom.push(toXY(u, v + amp * Math.sin(u * f1 + ph1)));
-        top.push(toXY(u, v + rowWidth + amp * Math.sin(u * f2 + ph2)));
+        bottom.push(toXY(u, v + lower(u)));
+        top.push(toXY(u, v + bw + upper(u)));
       }
+      const paired = bandNo % 2 === 0;
+      const vNext = paired ? v + bw : v + bw + gap;
+      lower = paired ? upper : edge();
+      const vHere = v;
+      v = vNext;
       const band = intersection(shapeOf([...bottom, ...top.reverse()]), open);
       if (area(band) < 0.5) continue;
-      const bandUV = outerRings(band).flat().map(toUV);
-      const [bu0, , bu1] = bbox(bandUV);
-      const shear = rowWidth * 0.45 * (rng.next() < 0.5 ? -1 : 1);
+      const shear = rowWidth * 0.35 * (rng.next() < 0.5 ? -1 : 1);
       const cur: { a: number; b: number; sid: string }[] = [];
-      let u = bu0 - Math.abs(shear) - 0.05;
       let last = '';
-      let guard = 0;
-      while (u < bu1 + Math.abs(shear) && guard++ < 200) {
-        const overlapping = prevBand.filter((x) => x.b > u - 0.5 && x.a < u + 3).map((x) => x.sid);
-        const sid = weightedPick(rng, driftPool, new Set([last, ...overlapping]));
-        if (!sid) break;
-        const s = ctx.species[sid]!;
-        const sp2 = s.spacing * s.spacing;
-        let len = ((minT + rng.next() * (maxT - minT)) * sp2) / rowWidth;
-        let piece: Shape = [];
-        for (let attempt = 0; attempt < 3; attempt++) {
+      for (const ringXY of outerRings(band)) {
+        const [ru0, , ru1] = bbox(ringXY.map(toUV));
+        const ringShape = shapeOf(ringXY);
+        const ringArea = area(ringShape);
+        // how many drifts this crossing holds: about 10-22 plants each (14-26 for low upkeep)
+        const meanSp2 =
+          driftPool.reduce((acc, x) => acc + ctx.species[x.id]!.spacing ** 2, 0) /
+          Math.max(1, driftPool.length);
+        let parts = Math.min(40, Math.max(1, Math.round(ringArea / meanSp2 / ((minT + maxT) / 2))));
+        if (ringArea / meanSp2 / parts > maxT + 4) parts++;
+        const step = (ru1 - ru0 + Math.abs(shear)) / parts;
+        for (let i = 0; i < parts; i++) {
+          const ua = ru0 - Math.abs(shear) + i * step - (i === 0 ? 0.05 : 0);
+          const ub = ua + step + (i === parts - 1 ? 0.1 : 0);
+          const overlapping = prevBand.filter((x) => x.b > ua && x.a < ub).map((x) => x.sid);
           const cut = shapeOf([
-            toXY(u, v - 1),
-            toXY(u + len, v - 1),
-            toXY(u + len + shear, v + rowWidth + 1),
-            toXY(u + shear, v + rowWidth + 1),
+            toXY(i === 0 ? ua - 5 : ua, vHere - 2),
+            toXY(i === parts - 1 ? ub + 5 : ub, vHere - 2),
+            toXY((i === parts - 1 ? ub + 5 : ub) + shear, vHere + bw + 2),
+            toXY((i === 0 ? ua - 5 : ua) + shear, vHere + bw + 2),
           ]);
-          piece = intersection(band, cut);
-          const count = Math.round(area(piece) / sp2);
-          if (count > K.DRIFT_MAX - 2) len *= (K.DRIFT_MAX - 4) / count;
-          else break;
-        }
-        const startU = u;
-        u += len;
-        for (const ring of outerRings(piece)) {
-          const g = shapeOf(ring);
-          const c = Math.round(area(g) / sp2);
-          if (c < K.DRIFT_MIN || c > K.DRIFT_MAX) continue;
-          if (!wideEnough(g) || !sightOk(p, s, g)) continue;
-          const [long, short] = minRotatedRect(g);
-          if (long / Math.max(short, 0.03) < 1.25) continue; // round blobs read badly
-          n++;
-          used.add(sid);
-          cmds.push({
-            type: 'drawDrift',
-            id: `${pre}d${n}`,
-            speciesId: sid,
-            polygon: ring.map(pt3),
-          });
-          cur.push({ a: startU, b: u, sid });
-          last = sid;
+          const piece = intersection(ringShape, cut);
+          const pa = area(piece);
+          // pick a species whose spacing gives a sensible count for this piece
+          let sid: string | null = null;
+          const avoid = new Set([last, ...overlapping]);
+          for (let tries = 0; tries < 4 && !sid; tries++) {
+            const cand = weightedPick(rng, driftPool, avoid);
+            if (!cand) break;
+            const c = Math.round(pa / ctx.species[cand]!.spacing ** 2);
+            if (c >= K.DRIFT_MIN && c <= K.DRIFT_MAX) sid = cand;
+            else avoid.add(cand);
+          }
+          if (!sid) continue;
+          const s = ctx.species[sid]!;
+          for (const ring of outerRings(piece)) {
+            const g = shapeOf(ring);
+            const c = Math.round(area(g) / (s.spacing * s.spacing));
+            if (c < K.DRIFT_MIN || c > K.DRIFT_MAX) continue;
+            if (!wideEnough(g) || !sightOk(p, s, g)) continue;
+            const [long, short] = minRotatedRect(g);
+            if (long / Math.max(short, 0.03) < 1.25) continue; // round blobs read badly
+            n++;
+            used.add(sid);
+            cmds.push({
+              type: 'drawDrift',
+              id: `${pre}d${n}`,
+              speciesId: sid,
+              polygon: ring.map(pt3),
+            });
+            cur.push({ a: ua, b: ub, sid });
+            last = sid;
+          }
         }
       }
       prevBand = cur;

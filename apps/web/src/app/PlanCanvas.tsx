@@ -1,15 +1,17 @@
 /** The 2D plan: SVG drawing of the site and planting, with pan/zoom and the drawing tools. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Project, Vec2 } from '@fstg/schemas';
-import { compute, pointOnSurface, shapeOf } from '@fstg/engine';
+import { compute, objectFootprint, objectSize, pointOnSurface, shapeOf } from '@fstg/engine';
+import type { PlacedObject } from '@fstg/schemas';
 import { bounds, dist, simplify, snapPoint } from '../core/geo';
+import { layoutLabels, type Box, type LabelSpec, type PlacedLabel } from '../core/labels';
 import { HOUSE_ID, itemPoints, locate } from '../core/edit';
 import { blobPath, crownPath, polyPath, sketchPath } from '../core/sketch';
 import { fmtLen, snapStep } from '../core/units';
 import { lightLevelOf, LIGHT_LABEL, SOIL_LABEL, WATER_LABEL } from '../core/plants';
 import { finishDraft, LINE_TOOLS, POLY_TOOLS, tapPoint, addPolygon } from './actions';
 import { moveCommands } from '../core/edit';
-import { ctx, getState, run, setState, speciesById, useStore } from './store';
+import { ctx, getState, objectTypeById, run, setState, speciesById, useStore } from './store';
 
 interface View {
   tx: number;
@@ -24,6 +26,21 @@ function labelFor(id: string): string {
 }
 
 const colourOf = (sid: string) => speciesById.get(sid)?.bloom.colour ?? '#7a8f5a';
+const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+/** Drift fill: the flower colour, pulled toward the leaf colour when it is too pale to see. */
+export function driftColour(sid: string): string {
+  const b = hex(colourOf(sid));
+  const l = hex(leafOf(sid));
+  const lum = (0.299 * b[0]! + 0.587 * b[1]! + 0.114 * b[2]!) / 255;
+  const t = lum > 0.72 ? 0.55 : lum > 0.6 ? 0.3 : 0;
+  return `#${b
+    .map((v, i) =>
+      Math.round(v * (1 - t) + l[i]! * t)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
+}
 const leafOf = (sid: string) => speciesById.get(sid)?.render.summerColour ?? '#6f8f4e';
 
 export function PlanCanvas() {
@@ -49,40 +66,78 @@ export function PlanCanvas() {
   const computed = useMemo(() => compute(project, ctx), [project]);
 
   // size tracking
+  const lastFit = useRef(0);
+  const lotRef = useRef(project.site.lot);
+  lotRef.current = project.site.lot;
+  /** Fit the whole lot in view (on open, after the lot is redrawn, and from the Fit button). */
+  const fitNow = () => {
+    const el = svgRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 50 || r.height < 50) return;
+    const b = bounds(lotRef.current);
+    // leave room for the tool hint (top), zoom buttons (right) and scale bar (bottom)
+    const phone = r.width < 700;
+    // top: room for the tool hint card, so the lot corners stay tappable while drawing
+    // right: keep clear of the zoom buttons (touch taps snap to nearby buttons)
+    const pad = { l: phone ? 16 : 28, r: 70, t: phone ? 172 : 116, b: 48 };
+    const aw = r.width - pad.l - pad.r;
+    const ah = r.height - pad.t - pad.b;
+    const k = Math.max(2, Math.min(aw / (b.w || 1), ah / (b.h || 1), 200));
+    lastFit.current = performance.now();
+    setView({
+      k,
+      tx: pad.l + aw / 2 - (b.x + b.w / 2) * k,
+      ty: pad.t + ah / 2 - (b.y + b.h / 2) * k,
+    });
+  };
   useEffect(() => {
     const el = svgRef.current!;
     let last = el.getBoundingClientRect();
     const ro = new ResizeObserver(() => {
       const r = el.getBoundingClientRect();
+      setSize({ w: r.width, h: r.height });
       // keep the middle of the plan in the middle when the panel opens or closes
       const dx = (r.width - last.width) / 2;
       const dy = (r.height - last.height) / 2;
       last = r;
-      if (dx || dy) setView((v) => ({ ...v, tx: v.tx + dx, ty: v.ty + dy }));
-      setSize({ w: r.width, h: r.height });
+      if (!dx && !dy) return;
+      setView((v) => {
+        const next = { ...v, tx: v.tx + dx, ty: v.ty + dy };
+        // if the shift would push the lot out of view, fit it again instead
+        const b = bounds(lotRef.current);
+        const x0 = next.tx + b.x * next.k;
+        const y0 = next.ty + b.y * next.k;
+        const x1 = x0 + b.w * next.k;
+        const y1 = y0 + b.h * next.k;
+        const wasIn = viewRef.current.inView;
+        if (wasIn && (x0 < 0 || y0 < 0 || x1 > r.width || y1 > r.height)) {
+          queueMicrotask(fitNow);
+          return v;
+        }
+        return next;
+      });
     });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
   // fit lot in view when asked (project opened, lot redrawn, Fit button)
-  useEffect(() => {
-    const el = svgRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const b = bounds(project.site.lot);
-    // leave room for the tool hint (top) and the zoom buttons (right)
-    const pad = { l: 24, r: 68, t: r.width < 700 ? 132 : 112, b: 36 };
-    const aw = r.width - pad.l - pad.r;
-    const ah = r.height - pad.t - pad.b;
-    const k = Math.max(2, Math.min(aw / (b.w || 1), ah / (b.h || 1), 200));
-    setView({
-      k,
-      tx: pad.l + aw / 2 - (b.x + b.w / 2) * k,
-      ty: pad.t + ah / 2 - (b.y + b.h / 2) * k,
-    });
+  useLayoutEffect(() => {
+    fitNow();
+    const t = requestAnimationFrame(() => requestAnimationFrame(fitNow));
+    return () => cancelAnimationFrame(t);
   }, [st.fitRev, project.id]);
 
+  // remember whether the whole lot is on screen (used when the stage resizes)
+  const viewRef = useRef({ inView: true });
+  {
+    const b = bounds(project.site.lot);
+    const x0 = view.tx + b.x * view.k;
+    const y0 = view.ty + b.y * view.k;
+    viewRef.current.inView =
+      x0 >= -1 && y0 >= -1 && x0 + b.w * view.k <= size.w + 1 && y0 + b.h * view.k <= size.h + 1;
+  }
   const toWorld = (sx: number, sy: number, v = view): Vec2 => [
     (sx - v.tx) / v.k,
     (sy - v.ty) / v.k,
@@ -242,41 +297,6 @@ export function PlanCanvas() {
     return () => el.removeEventListener('wheel', onWheel);
   });
 
-  // Hide labels that would collide with a more important one (keeps the plan readable).
-  useLayoutEffect(() => {
-    const svg = svgRef.current;
-    if (!svg) return;
-    const order = [
-      'lbl-site',
-      'lbl-bed',
-      'lbl-plant',
-      'lbl-woody',
-      'lbl-matrix',
-      'lbl-tiny',
-      'lbl-zone',
-    ];
-    const els = [...svg.querySelectorAll<SVGTextElement>('text.lbl')];
-    const rank = (e: Element) => {
-      const i = order.findIndex((c) => e.classList.contains(c));
-      return i < 0 ? order.length : i;
-    };
-    els.sort((a, b) => rank(a) - rank(b));
-    const placed: DOMRect[] = [];
-    for (const e of els) {
-      e.style.visibility = '';
-      const r = e.getBoundingClientRect();
-      const hit = placed.some(
-        (q) =>
-          r.left < q.right - 1 &&
-          r.right > q.left + 1 &&
-          r.top < q.bottom - 1 &&
-          r.bottom > q.top + 1,
-      );
-      if (hit) e.style.visibility = 'hidden';
-      else placed.push(r);
-    }
-  });
-
   // test/automation hook: plan metres -> page pixels
   (window as unknown as { __fstgPlan: unknown }).__fstgPlan = {
     toPage: (w: Vec2) => {
@@ -311,6 +331,185 @@ export function PlanCanvas() {
 
   const site = project.site;
   const pl = project.planting;
+  const S = (w: Vec2): [number, number] => [view.tx + w[0] * k, view.ty + w[1] * k];
+  const sbox = (pts: readonly Vec2[]): Box => {
+    const b = bounds(pts);
+    return [
+      view.tx + b.x * k,
+      view.ty + b.y * k,
+      view.tx + (b.x + b.w) * k,
+      view.ty + (b.y + b.h) * k,
+    ];
+  };
+  const shift = (id: string, q: [number, number]): [number, number] =>
+    drag && drag.id === id ? [q[0] + drag.by[0] * k, q[1] + drag.by[1] * k] : q;
+  const pavingKinds = [
+    ...new Set([
+      ...site.hardscape.map((h) => h.kind),
+      ...(project.objects.some((o) => objectTypeById.get(o.typeId)?.category === 'path')
+        ? ['path']
+        : []),
+    ]),
+  ];
+  const placed = useMemo(() => {
+    const L: LabelSpec[] = [];
+    if (site.house)
+      L.push({
+        key: 'house',
+        text: 'House',
+        cls: 'lbl-site',
+        fs: 12,
+        at: shift(HOUSE_ID, S(centroidOf(site.house.footprint))),
+        priority: 0,
+        inside: sbox(site.house.footprint),
+        leader: false,
+      });
+    for (const b of pl.beds)
+      if (b.label) {
+        const bb = sbox(b.polygon);
+        L.push({
+          key: b.id,
+          text: b.label,
+          cls: 'lbl-bed',
+          fs: 11.5,
+          at: shift(b.id, [(bb[0] + bb[2]) / 2, bb[1] + 11]),
+          priority: 1,
+          inside: bb,
+          leader: false,
+        });
+      }
+    for (const w of pl.woody)
+      L.push({
+        key: w.id,
+        text: labelFor(w.speciesId),
+        cls: 'lbl-woody',
+        fs: 11,
+        at: shift(w.id, S([w.at[0], w.at[1]])),
+        priority: 2,
+        leader: true,
+      });
+    for (const t of site.existingTrees)
+      L.push({
+        key: t.id,
+        text: `existing ${t.speciesId ? labelFor(t.speciesId).toLowerCase() : 'tree'}${t.remove ? ' (remove)' : ''}`,
+        cls: 'lbl-woody',
+        fs: 11,
+        at: shift(t.id, S(t.at)),
+        priority: 2,
+        leader: true,
+      });
+    const drifts = computed.drifts
+      .map((d) => ({ d, it: pl.drifts.find((x) => x.id === d.id)! }))
+      .sort((a, b) => b.d.area - a.d.area);
+    drifts.forEach(({ d, it }, i) =>
+      L.push({
+        key: d.id,
+        text: `${labelFor(d.speciesId)} · ${it.count}`,
+        cls: 'lbl-plant',
+        fs: 11,
+        at: shift(d.id, S(pointOnSurface(shapeOf(it.polygon)))),
+        priority: 3 + i / 1000,
+        inside: sbox(it.polygon),
+        leader: true,
+      }),
+    );
+    for (const m of computed.matrix) {
+      const it = pl.matrix.find((x) => x.id === m.id)!;
+      const bb = sbox(it.polygon);
+      L.push({
+        key: m.id,
+        text: `${labelFor(m.speciesId)} matrix · ${m.count}`,
+        cls: 'lbl-matrix',
+        fs: 10.5,
+        at: shift(m.id, [(bb[0] + bb[2]) / 2, bb[3] - 10]),
+        priority: 4,
+        inside: bb,
+        leader: false,
+      });
+    }
+    for (const sc of pl.scatter)
+      if (sc.points.length) {
+        const bb = sbox(sc.points);
+        L.push({
+          key: sc.id,
+          text: `${labelFor(sc.speciesId)} · ${sc.points.length} scattered`,
+          cls: 'lbl-tiny',
+          fs: 10,
+          at: shift(sc.id, [(bb[0] + bb[2]) / 2, bb[1] - 8]),
+          priority: 5,
+          leader: false,
+        });
+      }
+    for (const o of project.objects) {
+      const t = objectTypeById.get(o.typeId);
+      if (!t) continue;
+      L.push({
+        key: o.id,
+        text: t.name.toLowerCase(),
+        cls: 'lbl-tiny',
+        fs: 10,
+        at: shift(o.id, S(o.at)),
+        priority: 5.5,
+        leader: true,
+      });
+    }
+    for (const u of site.utilities)
+      if (u.line)
+        L.push({
+          key: u.id,
+          text: `overhead wire${u.height ? ' · ' + fmtLen(u.height, st.units) : ''}`,
+          cls: 'lbl-tiny',
+          fs: 10,
+          at: shift(u.id, S(u.line[0]!)),
+          priority: 6,
+          leader: false,
+          align: 'start',
+        });
+    if (st.showZones) {
+      const tag = (id: string, poly: Vec2[], text: string, row: number) => {
+        const bb = sbox(poly);
+        L.push({
+          key: `tag-${id}`,
+          text,
+          cls: 'lbl-zone',
+          fs: 10,
+          at: shift(id, [bb[0] + 6, bb[1] + 10 + row * 15]),
+          priority: 7,
+          inside: bb,
+          leader: false,
+          align: 'start',
+        });
+      };
+      site.sun.forEach((z) =>
+        tag(z.id, z.polygon, `${LIGHT_LABEL[lightLevelOf(z.sunHours)]} · ${z.sunHours} h`, 0),
+      );
+      site.soil.forEach((z) => tag(z.id, z.polygon, `${SOIL_LABEL[z.texture]} soil`, 1));
+      site.moisture.forEach((z) =>
+        tag(
+          z.id,
+          z.polygon,
+          z.moisture === 'medium' ? 'Average moisture' : `${WATER_LABEL[z.moisture]} spot`,
+          2,
+        ),
+      );
+    }
+    const obstacles: Box[] = [
+      [size.w - 52, 10, size.w - 8, 56], // north arrow
+      [size.w - 62, size.h - 170, size.w, size.h], // zoom buttons
+      [0, size.h - 46, 360, size.h], // map key
+    ];
+    if (st.tool !== 'select') obstacles.push([0, 0, size.w, 118]); // tool hint
+    for (const w of pl.woody) {
+      const q = shift(w.id, S(w.at));
+      obstacles.push([q[0] - 5, q[1] - 5, q[0] + 5, q[1] + 5]);
+    }
+    const lot = sbox(site.lot);
+    return layoutLabels(L, {
+      viewport: [4, 4, size.w - 4, size.h - 4],
+      bounds: [lot[0] - 2, lot[1] - 2, lot[2] + 2, lot[3] + 2],
+      obstacles,
+    });
+  }, [project, computed, view, size, drag, st.showZones, st.tool, st.units]);
   const grid = snapStep(st.units) * (k < 8 ? 10 : k < 25 ? 5 : 1);
 
   return (
@@ -419,12 +618,6 @@ export function PlanCanvas() {
                 >
                   <path class={`zone sun-${lvl}`} d={polyPath(z.polygon)} stroke-width={px(1)} />
                   {lvl === 'shade' && <path d={polyPath(z.polygon)} fill="url(#shade)" />}
-                  <ZoneLabel
-                    poly={z.polygon}
-                    k={k}
-                    text={`${LIGHT_LABEL[lvl]} · ${z.sunHours} h`}
-                    cls="zl-sun"
-                  />
                 </g>
               );
             })}
@@ -437,13 +630,6 @@ export function PlanCanvas() {
               >
                 <path class="zone soil" d={polyPath(z.polygon)} stroke-width={px(1)} />
                 <path d={polyPath(z.polygon)} fill="url(#stipple)" opacity="0.6" />
-                <ZoneLabel
-                  poly={z.polygon}
-                  k={k}
-                  text={`${SOIL_LABEL[z.texture]} soil`}
-                  cls="zl-soil"
-                  dy={14}
-                />
               </g>
             ))}
             {site.moisture.map((z) => (
@@ -457,15 +643,6 @@ export function PlanCanvas() {
                   class={`zone water-${z.moisture}`}
                   d={blobPath(z.polygon, 0.3)}
                   stroke-width={px(1)}
-                />
-                <ZoneLabel
-                  poly={z.polygon}
-                  k={k}
-                  text={
-                    z.moisture === 'medium' ? 'Average moisture' : `${WATER_LABEL[z.moisture]} spot`
-                  }
-                  cls="zl-water"
-                  dy={-14}
                 />
               </g>
             ))}
@@ -502,7 +679,6 @@ export function PlanCanvas() {
                 opacity="0.55"
                 pointer-events="none"
               />
-              <Label at={centroidOf(site.house.footprint)} k={k} text="House" cls="lbl-site" />
             </g>
           )}
           {site.house?.doors.map((d) => (
@@ -514,7 +690,6 @@ export function PlanCanvas() {
                 class="door"
                 stroke-width={px(1.2)}
               />
-              <Label at={[d.at[0], d.at[1] + px(16)]} k={k} text="door" cls="lbl-tiny" />
             </g>
           ))}
           {site.house?.windows.map((w) => (
@@ -546,7 +721,7 @@ export function PlanCanvas() {
                 transform={off(m.id)}
                 {...a11y(m.id, `${labelFor(m.speciesId)} matrix`, plantSel)}
               >
-                <path d={polyPath(it.polygon)} fill={leafOf(m.speciesId)} opacity="0.18" />
+                <path d={polyPath(it.polygon)} fill={leafOf(m.speciesId)} opacity="0.3" />
                 <path d={polyPath(it.polygon)} fill="url(#tufts)" opacity="0.8" />
               </g>
             );
@@ -559,9 +734,9 @@ export function PlanCanvas() {
             >
               <path
                 class="drift"
-                d={blobPath(d.polygon, 0.45)}
-                fill={colourOf(d.speciesId)}
-                stroke={colourOf(d.speciesId)}
+                d={blobPath(d.polygon, 0.22)}
+                fill={driftColour(d.speciesId)}
+                stroke={driftColour(d.speciesId)}
                 stroke-width={px(1.3)}
               />
             </g>
@@ -643,6 +818,19 @@ export function PlanCanvas() {
           })}
         </g>
 
+        {/* placed objects: benches, paths, fences, patios... */}
+        <g class="objects" style={hit(plantSel)}>
+          {project.objects.map((o) => (
+            <g
+              key={o.id}
+              transform={off(o.id)}
+              {...a11y(o.id, objectTypeById.get(o.typeId)?.name ?? o.typeId, plantSel)}
+            >
+              <ObjectShape o={o} k={k} />
+            </g>
+          ))}
+        </g>
+
         {/* utilities */}
         <g style={hit(siteSel)}>
           {site.utilities.map((u) =>
@@ -655,93 +843,9 @@ export function PlanCanvas() {
                   stroke-width={px(1.4)}
                   stroke-dasharray={`${px(8)} ${px(4)} ${px(2)} ${px(4)}`}
                 />
-                <Label
-                  at={[u.line[0]![0] + px(40), u.line[0]![1] - px(8)]}
-                  k={k}
-                  text={`overhead wire${u.height ? ' · ' + fmtLen(u.height, st.units) : ''}`}
-                  cls="lbl-tiny"
-                />
               </g>
             ) : null,
           )}
-        </g>
-
-        {/* labels: common names with counts, Oudolf-plan style */}
-        <g class="labels" pointer-events="none">
-          {[
-            ...pl.beds
-              .filter((b) => b.label)
-              .map((b) => (
-                <Label
-                  key={b.id}
-                  at={[bounds(b.polygon).x + bounds(b.polygon).w / 2, bounds(b.polygon).y]}
-                  k={k}
-                  text={b.label!}
-                  cls="lbl-bed"
-                  dy={14}
-                />
-              )),
-            ...computed.drifts.map((d) => {
-              const it = pl.drifts.find((x) => x.id === d.id)!;
-              return (
-                <Label
-                  key={d.id}
-                  at={pointOnSurface(shapeOf(it.polygon))}
-                  k={k}
-                  text={`${labelFor(d.speciesId)} · ${it.count}`}
-                  cls="lbl-plant"
-                  offset={off(d.id)}
-                />
-              );
-            }),
-            ...computed.matrix.map((m) => {
-              const it = pl.matrix.find((x) => x.id === m.id)!;
-              const b = bounds(it.polygon);
-              return (
-                <Label
-                  key={m.id}
-                  at={[b.x + b.w / 2, b.y + b.h - px(10)]}
-                  k={k}
-                  text={`${labelFor(m.speciesId)} matrix · ${m.count}`}
-                  cls="lbl-matrix"
-                  offset={off(m.id)}
-                />
-              );
-            }),
-            ...pl.scatter.map((s) => {
-              const b = bounds(s.points);
-              return s.points.length ? (
-                <Label
-                  key={s.id}
-                  at={[b.x + b.w / 2, b.y - px(6)]}
-                  k={k}
-                  text={`${labelFor(s.speciesId)} · ${s.points.length} scattered`}
-                  cls="lbl-tiny"
-                  offset={off(s.id)}
-                />
-              ) : null;
-            }),
-            ...pl.woody.map((w) => (
-              <Label
-                key={w.id}
-                at={[w.at[0], w.at[1] + px(14)]}
-                k={k}
-                text={labelFor(w.speciesId)}
-                cls="lbl-woody"
-                offset={off(w.id)}
-              />
-            )),
-            ...site.existingTrees.map((t) => (
-              <Label
-                key={t.id}
-                at={[t.at[0], t.at[1] + px(14)]}
-                k={k}
-                text={`existing ${t.speciesId ? labelFor(t.speciesId).toLowerCase() : 'tree'}${t.remove ? ' (remove)' : ''}`}
-                cls="lbl-woody"
-                offset={off(t.id)}
-              />
-            )),
-          ]}
         </g>
 
         {/* selection */}
@@ -771,54 +875,123 @@ export function PlanCanvas() {
           <circle cx={hover[0]} cy={hover[1]} r={px(4)} class="hover-pt" pointer-events="none" />
         )}
       </g>
-      <ScaleBar k={k} units={st.units} h={size.h} />
+      <g class="labels" pointer-events="none" aria-hidden="true">
+        {placed.map((l) => (l.leaderFrom ? <Leader key={`ld-${l.key}`} l={l} /> : null))}
+        {placed.map((l) => (
+          <ScreenLabel key={l.key} l={l} />
+        ))}
+      </g>
+      <MapKey k={k} units={st.units} h={size.h} kinds={pavingKinds} />
       <NorthArrow w={size.w} />
     </svg>
   );
 }
 
+export function ObjectShape({ o, k }: { o: PlacedObject; k: number }) {
+  const t = objectTypeById.get(o.typeId);
+  const poly = objectFootprint(o, t);
+  const px = (n: number) => n / k;
+  const cat = t?.category ?? 'other';
+  const colour = t?.render.colour ?? '#8a8172';
+  const { w } = objectSize(o, t);
+  const ax: Vec2 = [Math.cos(o.rotation), -Math.sin(o.rotation)];
+  const along = (f: number): Vec2 => [o.at[0] + ax[0] * f * w, o.at[1] + ax[1] * f * w];
+  if (cat === 'fence' || cat === 'edging') {
+    const a = along(-0.5);
+    const b = along(0.5);
+    const posts: Vec2[] = [];
+    if (cat === 'fence') for (let f = 0; f <= w + 1e-6; f += 2.4) posts.push(along(f / w - 0.5));
+    return (
+      <g class={`obj obj-${cat}`}>
+        <path d={`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`} class="obj-hit" stroke-width={px(14)} />
+        <path
+          d={`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`}
+          stroke={colour}
+          stroke-width={Math.max(px(cat === 'fence' ? 3 : 2), 0.06)}
+          stroke-linecap="round"
+          fill="none"
+        />
+        {posts.map((q, i) => (
+          <rect
+            key={i}
+            x={q[0] - px(2.5)}
+            y={q[1] - px(2.5)}
+            width={px(5)}
+            height={px(5)}
+            fill={colour}
+          />
+        ))}
+      </g>
+    );
+  }
+  if (o.typeId === 'stepping-stones') {
+    const n = Math.max(2, Math.round(w / 0.6));
+    return (
+      <g class="obj obj-stones">
+        <path d={polyPath(poly)} class="obj-hit" />
+        {Array.from({ length: n }, (_, i) => {
+          const q = along((i + 0.5) / n - 0.5);
+          return (
+            <ellipse
+              key={i}
+              cx={q[0]}
+              cy={q[1]}
+              rx={0.24}
+              ry={0.19}
+              fill={colour}
+              stroke="#6e675c"
+              stroke-width={px(0.8)}
+              transform={`rotate(${(-o.rotation * 180) / Math.PI + (i % 2 ? 12 : -8)} ${q[0]} ${q[1]})`}
+            />
+          );
+        })}
+      </g>
+    );
+  }
+  const circle = t?.footprint.shape === 'circle';
+  return (
+    <g class={`obj obj-${cat}`}>
+      <path
+        d={circle && cat === 'boulder' ? blobPath(poly, 0.35) : polyPath(poly)}
+        fill={colour}
+        fill-opacity={cat === 'path' || cat === 'patio' ? 0.55 : 0.85}
+        stroke="#4b463d"
+        stroke-width={px(1.1)}
+      />
+      {(cat === 'path' || cat === 'patio') && (
+        <path d={polyPath(poly)} fill={cat === 'patio' ? 'url(#hatch)' : 'url(#stipple)'} />
+      )}
+      {cat === 'birdbath' && (
+        <circle
+          cx={o.at[0]}
+          cy={o.at[1]}
+          r={0.16}
+          fill="#bcd3df"
+          stroke="#4b463d"
+          stroke-width={px(0.8)}
+        />
+      )}
+      {cat === 'raisedbed' && (
+        <path d={polyPath(insetRect(o, t))} fill="#7a5a3a" fill-opacity="0.5" />
+      )}
+    </g>
+  );
+}
+
+function insetRect(o: PlacedObject, t: ReturnType<typeof objectTypeById.get>): Vec2[] {
+  const { w, d } = objectSize(o, t);
+  const m = 0.12;
+  return objectFootprint(
+    {
+      ...o,
+      params: { ...o.params, length: Math.max(0.1, w - 2 * m), depth: Math.max(0.1, d - 2 * m) },
+    },
+    t,
+  );
+}
+
 function centroidOf(poly: Vec2[]): Vec2 {
   return pointOnSurface(shapeOf(poly));
-}
-
-function Label(props: {
-  at: Vec2;
-  k: number;
-  text: string;
-  cls: string;
-  dy?: number;
-  offset?: string | undefined;
-}) {
-  const fs = (props.cls === 'lbl-tiny' ? 10 : props.cls === 'lbl-bed' ? 13 : 12) / props.k;
-  return (
-    <text
-      x={props.at[0]}
-      y={props.at[1] + (props.dy ?? 0) / props.k}
-      font-size={fs}
-      class={`lbl ${props.cls}`}
-      text-anchor="middle"
-      dominant-baseline="middle"
-      stroke-width={3 / props.k}
-      transform={props.offset}
-    >
-      {props.text}
-    </text>
-  );
-}
-
-function ZoneLabel(props: { poly: Vec2[]; k: number; text: string; cls: string; dy?: number }) {
-  const b = bounds(props.poly);
-  return (
-    <Label
-      at={[
-        b.x + 6 / props.k,
-        b.y + 10 / props.k + (props.dy && props.dy > 0 ? props.dy / props.k : 0),
-      ]}
-      k={props.k}
-      text={props.text}
-      cls={`lbl-zone ${props.cls}`}
-    />
-  );
 }
 
 function Selection(props: {
@@ -832,11 +1005,15 @@ function Selection(props: {
   let pts: Vec2[];
   if (loc.where === 'house') pts = props.project.site.house!.footprint;
   else if (loc.where === 'lot') pts = props.project.site.lot;
-  else pts = itemPoints(loc.item);
+  else if (loc.where === 'planting' && loc.collection === 'objects') {
+    const o = loc.item as unknown as PlacedObject;
+    pts = objectFootprint(o, objectTypeById.get(o.typeId));
+  } else pts = itemPoints(loc.item);
+  const isObject = loc.where === 'planting' && loc.collection === 'objects';
   if (!pts.length) return null;
   const b = bounds(pts);
   let pad = 6 / props.k;
-  if (loc.where !== 'house' && loc.where !== 'lot') {
+  if (loc.where !== 'house' && loc.where !== 'lot' && !isObject) {
     const item = loc.item as { crownDiameter?: number; speciesId?: string; at?: Vec2 };
     if (item.at && !('polygon' in loc.item)) {
       const r =
@@ -864,18 +1041,94 @@ function Selection(props: {
   );
 }
 
-function ScaleBar({ k, units, h }: { k: number; units: 'ft' | 'm'; h: number }) {
+const PAVING: Record<string, [string, string]> = {
+  drive: ['Driveway', 'hard-drive'],
+  walk: ['Walk', 'hard-walk'],
+  patio: ['Patio', 'hard-patio'],
+  stoop: ['Stoop', 'hard-stoop'],
+  gravel: ['Gravel', 'hard-gravel'],
+  deck: ['Deck', 'hard-deck'],
+  path: ['Path', 'obj-path'],
+};
+
+/** Scale bar plus a paving key, in one box at the bottom left (kept clear of the plan). */
+function MapKey({
+  k,
+  units,
+  h,
+  kinds,
+}: {
+  k: number;
+  units: 'ft' | 'm';
+  h: number;
+  kinds: string[];
+}) {
   const unitM = units === 'm' ? 1 : 0.3048;
   const nice = [1, 2, 5, 10, 20, 25, 50, 100, 200];
-  const target = 90 / (k * unitM);
+  const target = 70 / (k * unitM);
   const n = nice.find((x) => x >= target) ?? 200;
   const len = n * unitM * k;
+  const scaleW = len + 46;
+  let x = scaleW + 8;
+  const items = kinds.map((kd) => {
+    const [name, cls] = PAVING[kd] ?? [kd, 'hard-other'];
+    const it = { x, name, cls };
+    x += 22 + name.length * 6.6 + 10;
+    return it;
+  });
   return (
-    <g class="scalebar" transform={`translate(14 ${h - 22})`} aria-hidden="true">
-      <rect x="-6" y="-16" width={len + 12 + 50} height="28" rx="6" class="scale-bg" />
-      <path d={`M0 0H${len}M0 -5V0M${len} -5V0M${len / 2} -3V0`} />
-      <text x={len + 8} y="2">
-        {n} {units === 'm' ? 'm' : 'ft'}
+    <g
+      class="mapkey"
+      transform={`translate(10 ${h - 38})`}
+      aria-hidden="true"
+      pointer-events="none"
+    >
+      <rect x="0" y="0" width={x + 2} height="30" rx="8" class="scale-bg" />
+      <g transform="translate(10 19)" class="scalebar">
+        <path d={`M0 0H${len}M0 -5V0M${len} -5V0M${len / 2} -3V0`} />
+        <text x={len + 6} y="4">
+          {n} {units === 'm' ? 'm' : 'ft'}
+        </text>
+      </g>
+      {items.map((it) => (
+        <g key={it.name} transform={`translate(${it.x} 8)`}>
+          <rect width="16" height="14" rx="2" class={`key-swatch ${it.cls}`} />
+          <text x="21" y="11" class="key-text">
+            {it.name}
+          </text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function Leader({ l }: { l: PlacedLabel }) {
+  const lf = l.leaderFrom!;
+  const x0 = l.x - l.w / 2;
+  const y0 = l.y - l.h / 2;
+  const ex = Math.max(x0, Math.min(x0 + l.w, lf[0]));
+  const ey = Math.max(y0, Math.min(y0 + l.h, lf[1]));
+  return (
+    <g>
+      <line x1={lf[0]} y1={lf[1]} x2={ex} y2={ey} class="leader" />
+      <circle cx={lf[0]} cy={lf[1]} r="2" class="leader-dot" />
+    </g>
+  );
+}
+
+function ScreenLabel({ l }: { l: PlacedLabel }) {
+  return (
+    <g class={`lblg ${l.cls}`}>
+      <rect
+        x={l.x - l.w / 2}
+        y={l.y - l.h / 2}
+        width={l.w}
+        height={l.h}
+        rx={l.h / 2.4}
+        class="pill"
+      />
+      <text x={l.x} y={l.y + l.fs * 0.36} font-size={l.fs} class={`lbl ${l.cls}`}>
+        {l.text}
       </text>
     </g>
   );
@@ -883,7 +1136,7 @@ function ScaleBar({ k, units, h }: { k: number; units: 'ft' | 'm'; h: number }) 
 
 function NorthArrow({ w }: { w: number }) {
   return (
-    <g class="north" transform={`translate(${w - 30} 34)`} aria-hidden="true">
+    <g class="north" transform={`translate(${w - 30} 34)`} aria-hidden="true" pointer-events="none">
       <circle r="16" class="scale-bg" />
       <path d="M0 -11L5 5L0 2L-5 5Z" />
       <text y="-17" text-anchor="middle">

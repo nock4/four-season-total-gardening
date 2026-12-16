@@ -115,14 +115,20 @@ test('create, draw, plant, undo/redo, reload, export/import', async ({ page }) =
   const drift = s.session!.project.planting.drifts[0]!;
   expect(drift.speciesId).toBe('wild-bergamot');
   expect(drift.count).toBeGreaterThan(0);
-  await expect(
-    page.locator('text.lbl-plant', { hasText: `Wild bergamot · ${drift.count}` }),
-  ).toBeVisible();
+  // labels give way on small screens when crowded; the desktop plan must show this one
+  if (test.info().project.name === 'desktop')
+    await expect(
+      page.locator('text.lbl-plant', { hasText: `Wild bergamot · ${drift.count}` }),
+    ).toBeVisible();
 
   // undo / redo
   await page.getByRole('button', { name: 'Undo' }).click();
   expect((await state(page)).session!.project.planting.drifts).toHaveLength(0);
-  await page.getByRole('button', { name: 'Redo' }).click();
+  if (test.info().project.name === 'phone') {
+    // narrow screens keep Redo in the project menu
+    await page.getByRole('button', { name: 'Project menu' }).click();
+    await page.getByRole('menuitem', { name: 'Redo' }).click();
+  } else await page.getByRole('button', { name: 'Redo' }).click();
   expect((await state(page)).session!.project.planting.drifts).toHaveLength(1);
   await page.keyboard.press('Escape');
 

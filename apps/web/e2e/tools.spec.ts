@@ -200,7 +200,11 @@ test('site layer and planting tools all write through commands', async ({ page }
   expect(s.session.report.totals.quantities['blue-flag-iris']).toBeGreaterThan(0);
 
   // units toggle changes labels only
-  await page.getByRole('radio', { name: 'ft' }).click();
+  if (test.info().project.name === 'phone') {
+    // narrow screens keep the units switch in the project menu
+    await page.getByRole('button', { name: 'Project menu' }).click();
+    await page.getByRole('menuitem', { name: /Show sizes in feet/ }).click();
+  } else await page.getByRole('radio', { name: 'ft' }).click();
   await expect(page.locator('.scalebar text')).toContainText('ft');
 
   expect(errors).toEqual([]);

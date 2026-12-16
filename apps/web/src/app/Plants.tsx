@@ -13,7 +13,6 @@ import {
   searchPlants,
   SOIL_LABEL,
   spotConditions,
-  WATER_LABEL,
   wildlifeBadges,
   type Fit,
   type PlantFilters,
@@ -285,19 +284,55 @@ const SRC_NAME: Record<string, string> = {
   'usda-plants': 'USDA PLANTS',
 };
 
+/** Source chip: only shown when it differs from the default plant list, or is an estimate. */
 function Src({ s, group, field }: { s: Species; group: keyof Species; field?: string }) {
   const est = isEstimate(s, group, field);
   const g = s[group] as { src?: string };
-  return est ? (
-    <span class="src est" title="Our best estimate; not yet checked against a published source">
-      estimate
-    </span>
-  ) : (
-    <span class="src">{SRC_NAME[g.src ?? ''] ?? g.src}</span>
-  );
+  if (est)
+    return (
+      <span class="src est" title="Our best estimate; not yet checked against a published source">
+        estimate
+      </span>
+    );
+  if (!g.src || g.src === 'fstg-kit') return null;
+  return <span class="src">{SRC_NAME[g.src] ?? g.src}</span>;
 }
 
-const lvl = (v: string | null) => (v === null ? 'unknown' : v === 'medium' ? 'medium' : v);
+/** Estimate chip for one value inside a group (e.g. soil pH), when that value is flagged. */
+function Est({ s, path }: { s: Species; path: string }) {
+  return s.estimated.includes(path) ? (
+    <span class="src est" title="Our best estimate; not yet checked">
+      estimate
+    </span>
+  ) : null;
+}
+
+const WETLAND: Record<string, string> = {
+  UPL: 'upland (rarely wet)',
+  FACU: 'facultative upland (usually dry)',
+  FAC: 'facultative (wet or dry)',
+  FACW: 'facultative wetland (usually wet)',
+  OBL: 'wetland (almost always wet)',
+};
+const KIND_PLAIN: Record<string, string> = {
+  flower: 'perennial',
+  forb: 'perennial',
+  grass: 'grass',
+  sedge: 'sedge',
+  rush: 'rush',
+  fern: 'fern',
+  shrub: 'shrub',
+  tree: 'tree',
+  bulb: 'bulb',
+  vine: 'vine',
+  groundcover: 'perennial',
+  berry: 'fruiting shrub',
+};
+const DRAIN: Record<string, string> = { well: 'well', moderate: 'moderately', poor: 'poorly' };
+const listJoin = (xs: string[]) =>
+  xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} to ${xs[xs.length - 1]}`;
+const reliesOnEstimates = (s: Species) =>
+  ['light', 'water', 'soil'].some((g) => isEstimate(s, g as keyof Species));
 
 export function InfoCard() {
   const st = useStore();
@@ -345,29 +380,43 @@ export function InfoCard() {
                 <li key={r}>{r}</li>
               ))}
               {fit.unknown.length > 0 && <li>Not marked yet: {fit.unknown.join(', ')}.</li>}
+              {reliesOnEstimates(s) && (
+                <li class="muted">Partly based on estimated light, water or soil facts.</li>
+              )}
             </ul>
           </section>
         )}
+        <p class="muted small src-note">
+          Source: our plant list unless a fact is marked otherwise or as an estimate.
+        </p>
         <dl class="traits">
           <dt>Form</dt>
           <dd>
-            {s.form.kind}, used as {s.form.role}
+            {s.form.role} ({KIND_PLAIN[s.form.kind] ?? s.form.kind})
             {s.form.evergreen ? ', evergreen' : ''} <Src s={s} group="form" />
           </dd>
           <dt>Size</dt>
           <dd>
-            {fmtLen(s.size.height, u)} tall ({fmtLen(s.size.maxHeight, u)} in flower),{' '}
-            {fmtLen(s.size.spread, u)} wide; plant {fmtLen(s.size.spacing, u)} apart{' '}
+            {fmtLen(s.size.height, u)} tall
+            {s.size.maxHeight > s.size.height + 0.01
+              ? ` (${fmtLen(s.size.maxHeight, u)} when flowering)`
+              : ''}
+            , {fmtLen(s.size.spread, u)} wide; plant {fmtLen(s.size.spacing, u)} apart{' '}
             <Src s={s} group="size" />
-            <br />
-            <span class="muted">
-              Year 3: about {fmtLen(s.size.heightYr3, u)} tall, {fmtLen(s.size.spreadYr3, u)}{' '}
-              wide{' '}
-            </span>
-            {s.size.yr3Src === 'estimate' ? (
-              <span class="src est">estimate</span>
-            ) : (
-              <span class="src">{SRC_NAME[s.size.yr3Src] ?? s.size.yr3Src}</span>
+            {(Math.abs(s.size.heightYr3 - s.size.height) > 0.01 ||
+              Math.abs(s.size.spreadYr3 - s.size.spread) > 0.01) && (
+              <>
+                <br />
+                <span class="muted">
+                  Year 3: about {fmtLen(s.size.heightYr3, u)} tall, {fmtLen(s.size.spreadYr3, u)}{' '}
+                  wide{' '}
+                </span>
+                {s.size.yr3Src === 'estimate' ? (
+                  <span class="src est">estimate</span>
+                ) : s.size.yr3Src !== 'fstg-kit' ? (
+                  <span class="src">{SRC_NAME[s.size.yr3Src] ?? s.size.yr3Src}</span>
+                ) : null}
+              </>
             )}
           </dd>
           <dt>Light</dt>
@@ -380,23 +429,28 @@ export function InfoCard() {
           </dd>
           <dt>Water</dt>
           <dd>
-            {s.water.levels.map((w) => WATER_LABEL[w]).join(', ')} soil; drought tolerance{' '}
-            {s.water.drought}, flood tolerance {s.water.flood}
-            {s.water.wetlandIndicator ? `; wetland status ${s.water.wetlandIndicator}` : ''}{' '}
+            {listJoin(s.water.levels.map((w) => (w === 'medium' ? 'average' : w)))} moisture{' '}
             <Src s={s} group="water" />
-            {(isEstimate(s, 'water', 'drought') || isEstimate(s, 'water', 'flood')) &&
-              s.water.src !== 'estimate' && (
-                <span class="src est" title="Drought and flood tolerance are estimates">
-                  tolerances estimated
-                </span>
-              )}
+            <br />
+            Drought tolerance {s.water.drought} <Est s={s} path="water.drought" />, flood tolerance{' '}
+            {s.water.flood} <Est s={s} path="water.flood" />
+            {s.water.wetlandIndicator && (
+              <>
+                <br />
+                Wetland status: {WETLAND[s.water.wetlandIndicator] ?? s.water.wetlandIndicator} (
+                {s.water.wetlandIndicator})
+              </>
+            )}
           </dd>
           <dt>Soil</dt>
           <dd>
-            {s.soil.textures.map((t) => SOIL_LABEL[t]).join(', ')}; drainage{' '}
-            {s.soil.drainage.join(', ')}; pH{' '}
-            {s.soil.ph ? `${s.soil.ph[0]} to ${s.soil.ph[1]}` : 'unknown'}; salt tolerance{' '}
-            {lvl(s.soil.salt)} <Src s={s} group="soil" />
+            {s.soil.textures.map((t) => SOIL_LABEL[t].toLowerCase()).join(', ')};{' '}
+            {listJoin(s.soil.drainage.map((d) => DRAIN[d] ?? d))} drained <Src s={s} group="soil" />
+            <br />
+            pH {s.soil.ph ? `${s.soil.ph[0]} to ${s.soil.ph[1]}` : 'unknown'}{' '}
+            {s.soil.ph && <Est s={s} path="soil.ph" />}; salt tolerance{' '}
+            {s.soil.salt === null ? 'unknown' : s.soil.salt}{' '}
+            {s.soil.salt !== null && <Est s={s} path="soil.salt" />}
           </dd>
           <dt>Bloom</dt>
           <dd>
@@ -500,28 +554,45 @@ export function InfoCard() {
   );
 }
 
+const FULL_MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
 export function BloomStrip({ s }: { s: Species }) {
+  const names = s.bloom.months.map((m) => FULL_MONTHS[m - 1]).join(', ');
   return (
-    <div
-      class="bloom-strip"
-      role="img"
-      aria-label={`Blooms in ${s.bloom.months.map((m) => MONTHS[m - 1]).join(', ') || 'no month'}`}
-    >
-      {MONTHS.map((m, i) => {
-        const on = s.bloom.months.includes(i + 1);
-        return (
-          <span
-            key={m}
-            title={m}
-            class={on ? 'on' : ''}
-            style={
-              on ? { background: s.bloom.colour } : { background: s.appearance.winterColour + '40' }
-            }
-          >
-            {m[0]}
-          </span>
-        );
-      })}
+    <div class="bloom-wrap">
+      <span class="bloom-label">Blooms</span>
+      <div class="bloom-strip" role="img" aria-label={`Blooms in ${names || 'no month'}`}>
+        {MONTHS.map((m, i) => {
+          const on = s.bloom.months.includes(i + 1);
+          return (
+            <span
+              key={m}
+              title={`${FULL_MONTHS[i]}${on ? ': in bloom' : ''}`}
+              class={on ? 'on' : ''}
+              style={
+                on
+                  ? { background: s.bloom.colour }
+                  : { background: s.appearance.winterColour + '40' }
+              }
+            >
+              {m[0]}
+            </span>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { Start } from './app/Start';
 import { Editor } from './app/Editor';
+import { Wizard } from './app/Wizard';
 import { openSaved } from './app/files';
 import { flushSave, getState, useStore } from './app/store';
 import './app/app.css';
@@ -17,7 +18,8 @@ function App() {
       document.removeEventListener('visibilitychange', onHide);
     };
   }, []);
-  return st.screen === 'editor' && st.session ? <Editor /> : <Start />;
+  if (st.screen === 'editor' && st.session) return <Editor />;
+  return st.screen === 'wizard' ? <Wizard /> : <Start />;
 }
 
 async function boot() {
