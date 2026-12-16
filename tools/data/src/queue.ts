@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { PackSpecies } from './claims';
+import { gardenScore, loadGardenPicks, type GardenPicksFile } from './garden';
 import type { PoliteClient } from './http';
 import { SourceStopped } from './http';
 import { joinUsda } from './names';
@@ -165,9 +166,12 @@ export async function buildCandidates(args: {
   countyNames: Map<string, string>;
   select?: number;
   enrich?: number;
+  /** Editorial garden picks + deprioritised groups (default tools/data/garden-picks.json). */
+  picks?: GardenPicksFile;
 }): Promise<CandidateFile> {
   const select = args.select ?? 30;
   const enrich = args.enrich ?? 20;
+  const picks = args.picks ?? loadGardenPicks();
   const inPack = new Set(args.pack.map((s) => s.scientificName));
   const rolesInPack: Record<string, number> = {};
   for (const s of args.pack) rolesInPack[packRole(s)] = (rolesInPack[packRole(s)] ?? 0) + 1;
@@ -187,7 +191,10 @@ export async function buildCandidates(args: {
       row.name,
       (args.wcvp.synonymsOf.get(id) ?? []).map((s) => s.name),
     );
-    const role = gardenRole(row.family, row.lifeform);
+    // A garden pick's role wins over the WCVP life form (e.g. common juniper is a shrub here).
+    const role =
+      (picks.picks.find((p) => p.name === row.name)?.role as GardenRole | undefined) ??
+      gardenRole(row.family, row.lifeform);
     const reasons: string[] = [];
     let score = gap(role) * 100;
     if (gap(role) > 0) reasons.push(`pack is short on ${role} plants`);
@@ -196,6 +203,9 @@ export async function buildCandidates(args: {
       reasons.push('USDA PLANTS profile');
     } else reasons.push('no USDA PLANTS join');
     if (role === 'other') score -= 20;
+    const g = gardenScore(picks, row.name, row.lifeform);
+    score += g.score;
+    reasons.push(...g.reasons);
     pool.push({
       name: row.name,
       wcvpId: id,

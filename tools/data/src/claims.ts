@@ -315,7 +315,18 @@ export function draftClaims(ctx: ClaimContext): ClaimDraft[] {
             detail: `USDA shade tolerance ${a} but pack light is full sun only`,
           });
         }
+        // USDA's newer Low/High wording reads opposite to the USDA Forest Service Silvics shade
+        // classes for every tree we checked (balsam fir, black maple and boxelder "Low" vs
+        // Silvics "very tolerant"/"tolerant"). Hold it until a second source agrees.
+        const suspect = /^(low|high)$/i.test(a.trim());
         return {
+          ...(suspect
+            ? {
+                holdReasons: [
+                  `USDA shade "${a}" (Low/High wording) disagrees with Silvics shade classes for checked trees; needs a second source`,
+                ],
+              }
+            : {}),
           recordId: rec('Shade Tolerance'),
           quotedValue: a,
           normalizedValue: a.toLowerCase(),

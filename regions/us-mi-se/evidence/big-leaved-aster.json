@@ -36,9 +36,15 @@
       },
       "conflicts": [],
       "holdReasons": [],
-      "state": "pending",
+      "state": "reviewed",
       "confidence": null,
-      "review": null
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:46.415Z",
+        "decision": "approved",
+        "note": "applied to species.json soil.ph",
+        "auto": true
+      }
     },
     {
       "claimId": "b6319b2f9f834a23",
@@ -71,9 +77,15 @@
       },
       "conflicts": [],
       "holdReasons": [],
-      "state": "pending",
+      "state": "reviewed",
       "confidence": null,
-      "review": null
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:46.415Z",
+        "decision": "approved",
+        "note": "applied to species.json soil.salt; source says \"None\"; pack scale low/medium/high has no none, so low",
+        "auto": true
+      }
     },
     {
       "claimId": "611eb209586716fb",

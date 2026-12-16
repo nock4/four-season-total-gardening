@@ -36,9 +36,15 @@
       },
       "conflicts": [],
       "holdReasons": [],
-      "state": "pending",
+      "state": "reviewed",
       "confidence": null,
-      "review": null
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:44.803Z",
+        "decision": "approved",
+        "note": "applied to species.json light.shadeTolerance",
+        "auto": true
+      }
     },
     {
       "claimId": "2b0c6070c1ce8db6",
@@ -71,9 +77,15 @@
       },
       "conflicts": [],
       "holdReasons": [],
-      "state": "pending",
+      "state": "reviewed",
       "confidence": null,
-      "review": null
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:44.803Z",
+        "decision": "approved",
+        "note": "applied to species.json soil.ph",
+        "auto": true
+      }
     },
     {
       "claimId": "c756282327ad2cab",
@@ -148,9 +160,15 @@
       },
       "conflicts": [],
       "holdReasons": [],
-      "state": "pending",
+      "state": "reviewed",
       "confidence": null,
-      "review": null
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:44.803Z",
+        "decision": "approved",
+        "note": "applied to species.json water.drought",
+        "auto": true
+      }
     },
     {
       "claimId": "bf4b9ce018449f3e",

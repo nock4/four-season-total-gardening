@@ -300,6 +300,9 @@
           "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
           "description": "Source id from the pack manifest, or \"estimate\"",
           "type": "string"
+        },
+        "yr3Note": {
+          "type": "string"
         }
       }
     },
@@ -783,6 +786,10 @@
             {
               "const": "stolon",
               "type": "string"
+            },
+            {
+              "const": "tip-layer",
+              "type": "string"
             }
           ]
         },
@@ -823,7 +830,14 @@
       ],
       "properties": {
         "toxic": {
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "note": {
           "type": "string"
@@ -1082,6 +1096,10 @@
               "type": "string"
             },
             {
+              "const": "listed",
+              "type": "string"
+            },
+            {
               "const": "common",
               "type": "string"
             },
@@ -1097,6 +1115,53 @@
         },
         "note": {
           "type": "string"
+        }
+      }
+    },
+    "cautions": {
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "text",
+          "src"
+        ],
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "const": "look-alike",
+                "type": "string"
+              },
+              {
+                "const": "dioecious",
+                "type": "string"
+              },
+              {
+                "const": "toxicity",
+                "type": "string"
+              },
+              {
+                "const": "spread",
+                "type": "string"
+              },
+              {
+                "const": "other",
+                "type": "string"
+              }
+            ]
+          },
+          "text": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "src": {
+            "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+            "description": "Source id from the pack manifest, or \"estimate\"",
+            "type": "string"
+          }
         }
       }
     },

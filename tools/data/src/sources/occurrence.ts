@@ -238,17 +238,19 @@ export interface DatasetCountyFacet {
 export async function countyFacetForDataset(
   client: PoliteClient,
   ledger: RightsLedger,
-  taxonKey: number,
+  taxonKey: number | number[],
   datasetId: string,
 ): Promise<DatasetCountyFacet> {
   const r = checkRights(ledger, datasetId, 'distribution.countyVoucherCount', 'api-facet');
   const key = ledger.datasets.find((d) => d.id === datasetId)?.gbifDatasetKey;
   if (!r.allowed || !key) throw new Error(`${datasetId}: ${r.reason}`);
+  // Several taxon keys (accepted name + synonyms) are OR-ed by GBIF in one request.
+  const keys = Array.isArray(taxonKey) ? taxonKey : [taxonKey];
   const url =
-    `${GBIF}/occurrence/search?stateProvince=Michigan&taxonKey=${taxonKey}&datasetKey=${key}` +
+    `${GBIF}/occurrence/search?stateProvince=Michigan${keys.map((k) => `&taxonKey=${k}`).join('')}&datasetKey=${key}` +
     '&license=CC0_1_0&license=CC_BY_4_0&basisOfRecord=PRESERVED_SPECIMEN&limit=0' +
     '&facet=gadmLevel2Gid&facet=license&facetLimit=120';
-  const { snap, body } = await client.get(url, `gbif-county-${datasetId}-${taxonKey}.json`, {
+  const { snap, body } = await client.get(url, `gbif-county-${datasetId}-${keys.join('-')}.json`, {
     maxAgeMs: 30 * DAY,
   });
   const text = body.toString('utf8');

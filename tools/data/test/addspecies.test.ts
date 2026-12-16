@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { Species, check } from '../../../packages/schemas/src/index';
@@ -15,12 +15,10 @@ import type { PackSpecies } from '../src/claims';
 import { claimId, type EvidenceClaim } from '../src/evidence';
 import { resolveOverride, type NameJoin } from '../src/names';
 import { loadRights } from '../src/rights';
-import { REPO_ROOT } from '../src/run';
 import { indexWcvp, wcvpMichiganStatus } from '../src/sources/wcvp';
-import { makeZip, tempDir } from './helpers';
+import { FIXTURE, fixtureSandbox, makeZip, tempDir } from './helpers';
 
-const PACK = join(REPO_ROOT, 'regions', 'us-mi-se');
-const pack = JSON.parse(readFileSync(join(PACK, 'species.json'), 'utf8')) as PackSpecies[];
+const pack = JSON.parse(readFileSync(join(FIXTURE, 'species.json'), 'utf8')) as PackSpecies[];
 const ledger = loadRights();
 
 const NAMES =
@@ -263,7 +261,14 @@ describe('new species record and apply path', () => {
     expect(r.distribution?.peninsulas).toEqual({ up: true, northernLP: false, southernLP: true });
     expect(r.availability?.nursery).toBe('unknown');
     expect(r.render.proxy).toBe(true);
-    expect(r.toxic.toxic).toBe(true); // unchecked safety leaf defaults to caution
+    expect(r.toxic.toxic).toBeNull(); // unchecked safety leaf is unknown, never "yes"
+    expect(r.toxic.note).toBe('Not checked yet.');
+    // Sourced shade tolerance drives light; FAC drives water; conifer is not grown for flowers.
+    expect(r.light.levels).toEqual(['full', 'part', 'shade']);
+    expect(r.water.levels).toEqual(['medium', 'wet']);
+    expect(r.soil.drainage).toEqual(['moderate', 'poor']);
+    expect(r.bloom.months).toEqual([]);
+    expect(r.size.yr3Note).toMatch(/planting size/); // no growth class: not a shared default
     expect(it0.leafClaims['water.drought']).toBeUndefined(); // held claim not used
     expect(r.estimated).toContain('water.drought');
     expect(r.estimated).toContain('size.spread');
@@ -271,11 +276,7 @@ describe('new species record and apply path', () => {
   });
 
   it('applies through data:apply only when nativity source-matches; idempotent', async () => {
-    const root = tempDir('fstg-addsp-');
-    const dir = join(root, 'regions', 'us-mi-se');
-    mkdirSync(join(dir, 'data-loop', 'proposals'), { recursive: true });
-    cpSync(join(PACK, 'species.json'), join(dir, 'species.json'));
-    cpSync(join(PACK, 'evidence'), join(dir, 'evidence'), { recursive: true });
+    const { root, dir } = fixtureSandbox('fstg-addsp-');
     const file = join(dir, 'data-loop', 'proposals', '2026-12-16-species.json');
     writeFileSync(file, JSON.stringify(speciesFile()));
     const base = {

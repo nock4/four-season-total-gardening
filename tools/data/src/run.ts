@@ -62,6 +62,14 @@ export async function formatJson(value: unknown): Promise<string> {
   return prettier.format(JSON.stringify(value), { parser: 'json', printWidth: 100 });
 }
 
+/**
+ * The committed layout of regions/<pack>/species.json: two-space JSON.stringify plus a final
+ * newline (the file is prettier-ignored). Writing it this way keeps diffs to the real changes.
+ */
+export function formatSpeciesJson(pack: unknown): string {
+  return `${JSON.stringify(pack, null, 2)}\n`;
+}
+
 export async function formatMd(text: string): Promise<string> {
   return prettier.format(text, { parser: 'markdown', printWidth: 100 });
 }

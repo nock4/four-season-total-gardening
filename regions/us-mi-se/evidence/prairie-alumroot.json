@@ -36,9 +36,15 @@
       },
       "conflicts": [],
       "holdReasons": [],
-      "state": "pending",
+      "state": "reviewed",
       "confidence": null,
-      "review": null
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:46.415Z",
+        "decision": "approved",
+        "note": "applied to species.json conservation.miStateRank",
+        "auto": true
+      }
     },
     {
       "claimId": "c4903cbd535ba29b",
@@ -71,9 +77,15 @@
       },
       "conflicts": [],
       "holdReasons": [],
-      "state": "pending",
+      "state": "reviewed",
       "confidence": null,
-      "review": null
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:46.415Z",
+        "decision": "approved",
+        "note": "applied to species.json water.wetlandIndicator",
+        "auto": true
+      }
     }
   ],
   "history": [

@@ -68,8 +68,15 @@ pnpm data:review-pack "$D"
      `undefined` or `[object Object]`);
    - changed values are plausible: pH 3-9 and min below max, heights under 40 m, salt/drought one
      of low/medium/high, wetland one of OBL/FACW/FAC/FACU/UPL;
-   - new plants say "Michigan native" with WCVP and voucher evidence, have a TreeGen proxy note, and
-     their unchecked safety rows show the caution (Toxic: yes, not checked);
+   - new plants say "Michigan native" with WCVP and voucher evidence, have a TreeGen proxy note
+     (vines say they are drawn as a shrub placeholder), and an unchecked toxic row is stored as
+     unknown (`toxic: null`, "Not checked yet"), never yes or no; known poisonous groups, invasive
+     look-alikes and separate-sex plants carry a `cautions` entry;
+   - estimates never contradict sourced values: light follows a sourced shade tolerance
+     (low = full sun; medium = full/part; high = full/part/shade), water levels and drainage follow
+     the NWPL rating (OBL wet; FACW/FAC average-wet; FACU dry-average; UPL dry), wind-pollinated
+     plants and ferns say "not grown for flowers", and no bloom month comes from a USDA season word;
+   - county lists read "documented in" (reusable georeferenced specimens only, never absence);
    - nothing in "Will not apply" is a safety, legal or nativity item that the summary says changed.
 
 ```bash
@@ -124,7 +131,7 @@ left half-written. `2` refused: lock exists for that date, or bad arguments.
 ## Weekly (Sunday, after the nightly sequence, same branch and PR flow)
 
 ```bash
-pnpm data:queue --enrich 10                                   # refresh statewide candidates
+pnpm data:queue --enrich 30                                   # refresh statewide candidates (<= 90 GBIF requests)
 pnpm data:add-species --limit 10                              # -> proposals/<date>-species.json
 pnpm data:review-pack "$D"                                    # includes the new plants
 # visual check as above, then:
@@ -132,15 +139,41 @@ pnpm data:apply regions/us-mi-se/data-loop/proposals/"$D"-species.json --reviewe
 pnpm data:digest
 ```
 
+### Which candidates come first
+
+`data:queue` ranks WCVP Michigan natives not yet in the pack. On top of the role-gap score it reads
+`tools/data/garden-picks.json`: an editorial list of common garden natives (+60), a yes/no flag
+for "on a Michigan native nursery list" (+15; the list is linked with the date it was checked and
+nothing from it is copied: no descriptions, no prices), editorial wildlife tags (+4 each) and a
+"grows in the north" flag (+8). Weedy pioneers and groups with risky invasive look-alikes
+(boxelder, bentgrasses, poison ivy, ragweed, Phragmites, cattails ...) get -60, annuals -25. To add
+a nursery list, add it to `nurseryLists` and set the per-pick booleans by hand after checking.
+`data:add-species` then takes a third of the batch from the UP/northern reserve, then one plant of
+each garden role not yet in the batch, then the best of the rest with at most two per role.
+
+### What a new record contains
+
 `data:add-species` builds a complete record per candidate: accepted name, IPNI id and Michigan
 nativity from WCVP (index reader plus a raw-file reader; source-matched again at apply time);
-USDA PLANTS traits (pH, salt, drought, texture classes, shade tolerance, mature height, bloom
-season); NWPL wetland rating; NatureServe Michigan rank; county list and peninsula flags (UP,
-northern LP, southern LP) from one GBIF facet per cleared voucher dataset (counts only); the nearest
-existing TreeGen preset by habit and height, marked as a proxy; nursery availability `unknown`.
-Every other leaf is an explicit estimate (`estimated` or a group `src: "estimate"`); unchecked
-safety leaves default to the cautious side (toxic: yes, not checked; edible: no, not checked). A
-candidate is held (never applied) when WCVP does not record it as Michigan native, the two readers
+USDA PLANTS traits (pH, salt, drought, texture classes, shade tolerance, mature height; bloom
+season is kept as evidence only); NWPL wetland rating; NatureServe Michigan rank; "documented in"
+counties and peninsula flags (UP, northern LP, southern LP) from one GBIF facet per cleared voucher
+dataset, under the accepted name plus up to five unique WCVP synonyms (counts only); the nearest
+existing TreeGen preset by habit and height, marked as a proxy (vines: an explicit shrub
+placeholder); nursery `listed` when a pick is on a checked list, else `unknown`.
+
+Every other leaf is an explicit estimate (`estimated` or a group `src: "estimate"`), built so it
+never contradicts a sourced leaf: light from the sourced shade tolerance (else a habit default),
+water levels, drainage and flood from the NWPL rating (a split MW/NCNE rating uses both), year-3
+size from the pick's growth class (`size.yr3Note` says how, or that only the planting size is
+shown), bloom months from the pick's window or a broad habit default (never USDA season words),
+`[]` for wind-pollinated plants and ferns. Vines use the climbing height, not USDA's unsupported
+sprawl. Unchecked safety leaves: toxic is `null` ("Not checked yet"), edible is no (not checked).
+`cautions` lists invasive look-alikes (e.g. Oriental bittersweet), poisonous groups and
+separate-sex plants (editorial, `src: "estimate"`). Synonyms must be unique across the pack, the
+batch and WCVP accepted names; collisions are dropped and listed in the item's holds.
+
+A candidate is held (never applied) when WCVP does not record it as Michigan native, the two readers
 disagree, no cleared Michigan voucher exists, or its name is quarantined.
 
 ## Extra runs on one date
@@ -186,6 +219,9 @@ retries (Retry-After honoured); a 401/403 stops that source for the run.
 | `regions/us-mi-se/data-loop/proposals/<date>*.json` | Trait and new-species proposals (+ `.md`)           |
 | `regions/us-mi-se/data-loop/applied/<date>-*.json`  | Apply log: reviewer, each item applied or why not   |
 | `regions/us-mi-se/data-loop/runs/<date>*.json`      | Run log: counts, joins, requests per host           |
+| `regions/us-mi-se/data-loop/recheck.json`           | Values flagged for a second source (in the digest)  |
+| `tools/data/garden-picks.json`                      | Editorial ranking aid + nursery yes/no flags        |
+| `tools/data/test/fixtures/pre-apply-2026-12-16/`    | Frozen pack copy the tests run on (never edited)    |
 | `tools/data/.review/<date>/`                        | Review pack (gitignored): summary + contact sheets  |
 | `~/.cache/fstg-data/snapshots/`                     | Source snapshots with checksums (never committed)   |
 | `~/.cache/fstg-data/runs/<runId>/manifest.json`     | Rollback manifests and backups (never committed)    |
@@ -210,7 +246,25 @@ A person can re-check any `auto: true` leaf: find them with
 name. Review a random 10% of applied items plus every conservation, nativity, toxicity or edibility
 item. To reject, set the sidecar claim to `rejected` with a `review` record and restore the leaf.
 
+## Writing and testing notes
+
+- `data:apply` writes `species.json` in its committed layout (two-space `JSON.stringify` plus a
+  final newline; the file is prettier-ignored), so a diff shows only the values that changed.
+- The data-loop tests run on the frozen copy in `tools/data/test/fixtures/pre-apply-2026-12-16/`,
+  never on the live pack, so applying proposals cannot break them. The committed-evidence test
+  accepts `pending`, `held` and `reviewed` claims (reviewed ones must name the reviewer).
+
 ## Known holds
+
+- USDA PLANTS shade tolerance in its newer Low/High wording is held: for every tree checked
+  (balsam fir, black maple, boxelder) "Low" contradicts the USDA Forest Service Silvics classes
+  ("very tolerant"/"tolerant"). Medium still applies. A second source is needed before Low/High
+  values apply; earlier applied ones are on the recheck list.
+- County coverage is thin: only CMU, NYBG and Prairie Fen vouchers are cleared for reuse, and only
+  georeferenced records carry a county facet. The big Michigan herbaria (University of Michigan,
+  Michigan State) publish under CC BY-NC, which the allowlist excludes. Harvard University
+  Herbaria (CC BY 4.0) would add records but needs a human-approved `rights.yaml` entry. Reading
+  the verbatim county field would need record-level access (`access: api`), also a rights change.
 
 - LepTot genus totals (Dryad, CC0): no token-free download (API 401, web stream 403, no mirror).
   Held until a person adds a Dryad API token to the loop's environment or commits a hand-downloaded

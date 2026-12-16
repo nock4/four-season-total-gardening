@@ -127,6 +127,8 @@ export const Species = Obj(
       spacing: Type.Number({ exclusiveMinimum: 0, description: 'On-centre spacing, metres' }),
       src: Src,
       yr3Src: Src,
+      /** How the year-3 size was estimated, or why it is only the planting size. */
+      yr3Note: Type.Optional(Type.String()),
     }),
     light: Obj({
       levels: Type.Array(LightLevel, { minItems: 1, uniqueItems: true }),
@@ -177,12 +179,19 @@ export const Species = Obj(
     spreadHabit: Obj({
       aggressiveness: Level3,
       mode: Type.Union(
-        ['clump', 'rhizome', 'self-seed', 'suckers', 'stolon'].map((k) => Type.Literal(k)),
+        ['clump', 'rhizome', 'self-seed', 'suckers', 'stolon', 'tip-layer'].map((k) =>
+          Type.Literal(k),
+        ),
       ),
       src: Src,
     }),
     edible: Obj({ edible: Type.Boolean(), note: Type.Optional(Type.String()), src: Src }),
-    toxic: Obj({ toxic: Type.Boolean(), note: Type.Optional(Type.String()), src: Src }),
+    /** `toxic: null` = not checked yet (unknown); never shown as yes or no. */
+    toxic: Obj({
+      toxic: Type.Union([Type.Boolean(), Type.Null()]),
+      note: Type.Optional(Type.String()),
+      src: Src,
+    }),
     cost: Obj({
       low: Type.Number({ minimum: 0 }),
       high: Type.Number({ minimum: 0 }),
@@ -233,10 +242,25 @@ export const Species = Obj(
     availability: Type.Optional(
       Obj({
         nursery: Type.Union(
-          ['unknown', 'common', 'limited', 'not-found'].map((k) => Type.Literal(k)),
+          ['unknown', 'listed', 'common', 'limited', 'not-found'].map((k) => Type.Literal(k)),
         ),
         note: Type.Optional(Type.String()),
       }),
+    ),
+    /**
+     * Buying and growing cautions shown with the plant: invasive look-alikes, separate male and
+     * female plants, and similar. Optional; absent means none recorded.
+     */
+    cautions: Type.Optional(
+      Type.Array(
+        Obj({
+          kind: Type.Union(
+            ['look-alike', 'dioecious', 'toxicity', 'spread', 'other'].map((k) => Type.Literal(k)),
+          ),
+          text: Type.String({ minLength: 1 }),
+          src: Src,
+        }),
+      ),
     ),
     /** Leaf-level review records keyed by dotted trait path (e.g. "soil.ph"). */
     traitReview: Type.Optional(

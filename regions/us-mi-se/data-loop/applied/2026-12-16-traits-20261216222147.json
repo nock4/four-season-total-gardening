@@ -1,0 +1,132 @@
+{
+  "schema": "fstg.data-loop.apply-log",
+  "version": 1,
+  "file": "regions/us-mi-se/data-loop/proposals/2026-12-16-joins.json",
+  "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+  "auto": true,
+  "at": "2026-12-16T22:21:47.951Z",
+  "counts": { "applied": 11, "alreadyApplied": 0, "skipped": 2 },
+  "outcomes": [
+    {
+      "kind": "trait",
+      "speciesId": "wild-columbine",
+      "field": "water.wetlandIndicator",
+      "claimId": "ab09ca01932a0def",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACU",
+      "after": "FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "wild-columbine",
+      "field": "conservation.miStateRank",
+      "claimId": "77079dd096468848",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-elderberry",
+      "field": "soil.ph",
+      "claimId": "105db1643382f8a2",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [5, 8.9]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-elderberry",
+      "field": "water.drought",
+      "claimId": "5d2a5a7a7528c80c",
+      "result": "applied",
+      "reason": "water.drought",
+      "before": "medium",
+      "after": "medium"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-elderberry",
+      "field": "soil.salt",
+      "claimId": "c18b2a9b5173f135",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-elderberry",
+      "field": "soil.textureClasses",
+      "claimId": "5b78f9a839b16244",
+      "result": "skipped",
+      "reason": "held: opposing-category: pack estimate lists clay (fine class) but USDA says not adapted to fine-textured soils"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-elderberry",
+      "field": "light.shadeTolerance",
+      "claimId": "fbbb26ddabf96e0d",
+      "result": "applied",
+      "reason": "light.shadeTolerance",
+      "after": "high"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-highbush-cranberry",
+      "field": "soil.ph",
+      "claimId": "65ccc711fea791dc",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [5.5, 7.5]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-highbush-cranberry",
+      "field": "water.drought",
+      "claimId": "6b8b5abe6f02717a",
+      "result": "skipped",
+      "reason": "held: opposing-category: drought tolerance medium vs None"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-highbush-cranberry",
+      "field": "soil.salt",
+      "claimId": "ffbb1d43087f08c1",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-highbush-cranberry",
+      "field": "soil.textureClasses",
+      "claimId": "04578cabb76a15f9",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["medium", "fine"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-highbush-cranberry",
+      "field": "light.shadeTolerance",
+      "claimId": "245a8090463ff175",
+      "result": "applied",
+      "reason": "light.shadeTolerance",
+      "after": "high"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "wild-mint",
+      "field": "conservation.miStateRank",
+      "claimId": "f1bb119a725e8092",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "S5"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -11,21 +11,13 @@ import {
 import type { EvidenceClaim } from '../src/evidence';
 import { listSidecars } from '../src/evidence';
 import { loadRights } from '../src/rights';
-import { REPO_ROOT, rollbackRun } from '../src/run';
+import { rollbackRun } from '../src/run';
 import { validateEvidence } from '../src/validate';
-import { tempDir } from './helpers';
+import { fixtureSandbox, tempDir } from './helpers';
 
-const PACK = join(REPO_ROOT, 'regions', 'us-mi-se');
-const PROPOSALS = join(PACK, 'data-loop', 'proposals', '2026-12-16.json');
-
-/** A temp repo root holding a copy of the real pack + evidence + proposals. */
+/** A temp repo root holding the frozen pre-apply pack + evidence + first-week proposals. */
 function sandbox() {
-  const root = tempDir('fstg-apply-');
-  const dir = join(root, 'regions', 'us-mi-se');
-  mkdirSync(join(dir, 'data-loop', 'proposals'), { recursive: true });
-  cpSync(join(PACK, 'species.json'), join(dir, 'species.json'));
-  cpSync(join(PACK, 'evidence'), join(dir, 'evidence'), { recursive: true });
-  cpSync(PROPOSALS, join(dir, 'data-loop', 'proposals', '2026-12-16.json'));
+  const { root, dir } = fixtureSandbox('fstg-apply-', ['2026-12-16.json']);
   return { root, dir, file: join(dir, 'data-loop', 'proposals', '2026-12-16.json') };
 }
 
@@ -137,6 +129,20 @@ describe('applyProposals (trait proposals, real 2026-12-16 file on a copy)', () 
     expect(again.applied).toBe(0);
     expect(again.alreadyApplied).toBe(r.applied);
     expect(again.written).toEqual([]);
+
+    // Canonical writer: same layout as the committed file, only changed lines differ.
+    const after = readFileSync(join(dir, 'species.json'), 'utf8');
+    expect(JSON.stringify(JSON.parse(after), null, 2) + '\n').toBe(after);
+    const blocks = (t: string) =>
+      (JSON.parse(t) as { id: string }[]).map((s) => JSON.stringify(s, null, 2));
+    const touchedIds = new Set(
+      r.outcomes.filter((o) => o.result === 'applied').map((o) => o.speciesId),
+    );
+    const untouched = (JSON.parse(before) as { id: string }[])
+      .map((s, i) => ({ id: s.id, block: blocks(before)[i]! }))
+      .filter((b) => !touchedIds.has(b.id));
+    expect(untouched.length).toBeGreaterThan(40);
+    for (const b of untouched) expect(blocks(after), b.id).toContain(b.block);
 
     // Rollback restores the pack byte for byte.
     rollbackRun(r.manifest!, root);

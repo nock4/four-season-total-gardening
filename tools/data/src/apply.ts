@@ -28,7 +28,15 @@ import {
 } from './evidence';
 import { buildCredits, type ProposalFile } from './proposals';
 import { checkRights, loadRights, type RightsLedger } from './rights';
-import { REPO_ROOT, detroitDate, formatJson, formatMd, packPaths, rollbackRun } from './run';
+import {
+  REPO_ROOT,
+  detroitDate,
+  formatJson,
+  formatMd,
+  formatSpeciesJson,
+  packPaths,
+  rollbackRun,
+} from './run';
 import { wcvpMichiganStatus } from './sources/wcvp';
 import { validateEvidence } from './validate';
 
@@ -549,7 +557,7 @@ export async function applyProposals(opts: ApplyOptions): Promise<ApplyResult> {
     );
 
   const toWrite: { path: string; text: string }[] = [
-    { path: paths.speciesFile, text: await formatJson(pack) },
+    { path: paths.speciesFile, text: formatSpeciesJson(pack) },
     { path: join(paths.evidenceDir, '_credits.json'), text: await formatJson(credits) },
   ];
   for (const id of touched) {

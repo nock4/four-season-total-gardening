@@ -30,6 +30,13 @@ async function main() {
     week: loadWeek(paths.loopDir, weekEnding),
     candidates,
     nextBatch: next,
+    recheck: existsSync(join(paths.loopDir, 'recheck.json'))
+      ? (
+          JSON.parse(readFileSync(join(paths.loopDir, 'recheck.json'), 'utf8')) as {
+            items: NonNullable<Parameters<typeof buildDigest>[0]['recheck']>;
+          }
+        ).items
+      : [],
   });
   const out = join(paths.loopDir, 'digests', `${weekEnding}.md`);
   writeAtomic(out, await formatMd(md));

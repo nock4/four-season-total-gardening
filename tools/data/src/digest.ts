@@ -56,6 +56,8 @@ export function buildDigest(args: {
   candidates: CandidateFile | null;
   nextBatch: string[];
   staleSources?: string[];
+  /** Open second-source rechecks (regions/<pack>/data-loop/recheck.json). */
+  recheck?: { speciesId: string; field: string; value: unknown; why: string; status: string }[];
 }): string {
   const { ready } = nativeReady(args.pack);
   const items = args.week.flatMap((p) => p.items);
@@ -142,6 +144,13 @@ export function buildDigest(args: {
   }
   if (failures.length) {
     out.push('## Source changes and failures', '', ...failures.map((f) => `- ${f}`), '');
+  }
+  const openRecheck = (args.recheck ?? []).filter((r) => r.status === 'open');
+  if (openRecheck.length) {
+    out.push('## Recheck with a second source', '');
+    for (const r of openRecheck)
+      out.push(`- ${r.speciesId}, ${r.field} = ${fmt(r.value)}: ${r.why}`);
+    out.push('');
   }
   if (sel.length) {
     out.push('## New plant candidates (not added)', '');
