@@ -181,6 +181,6 @@ export function joinName(
     }
   }
   let status = ORDER[Math.max(ORDER.indexOf(wcvp.status), ORDER.indexOf(usda.status))]!;
-  if (quarantine.length && status !== 'missing') status = 'ambiguous';
+  if (quarantine.length) status = 'ambiguous';
   return { input: name, wcvp, usda, status, quarantine };
 }

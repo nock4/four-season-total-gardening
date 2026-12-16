@@ -13,6 +13,7 @@ export interface WcvpName {
   acceptedId: string;
   ipni: string;
   family: string;
+  lifeform: string;
 }
 
 export interface WcvpIndex {
@@ -87,6 +88,7 @@ export function indexWcvp(
     acc: col('accepted_plant_name_id'),
     ipni: col('ipni_id'),
     family: col('family'),
+    lifeform: h.indexOf('lifeform_description'),
   };
   const rows: WcvpName[] = [];
   const toRow = (c: string[]): WcvpName => ({
@@ -98,6 +100,7 @@ export function indexWcvp(
     acceptedId: c[I.acc] ?? '',
     ipni: c[I.ipni] ?? '',
     family: c[I.family] ?? '',
+    lifeform: I.lifeform >= 0 ? (c[I.lifeform] ?? '') : '',
   });
   // Pass 1: rows whose name is wanted, or accepted Michigan natives.
   const acceptedWanted = new Set<string>();
