@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { compute, contextFromPack, executeAll } from '@fstg/engine';
 import { objects, rules, species, styles } from '@fstg/region-us-mi-se';
 import {
@@ -15,6 +15,8 @@ import { colourDistance, plantKey } from '../src/core/key';
 import { fmtFtIn, localizeMessage } from '../src/core/units';
 
 const ctx = contextFromPack(species, rules, styles, objects);
+// whole-yard plans (beds, lawn, a back-yard meadow) take a few seconds each on slow CI runners
+vi.setConfig({ testTimeout: 30_000 });
 
 const YARDS: Record<string, WizardAnswers> = {
   'sunny clay': { ...DEFAULT_ANSWERS, name: 'Synthetic sunny clay', sun: 'full', soil: 'clay' },

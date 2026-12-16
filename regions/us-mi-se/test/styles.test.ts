@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Command, Project, Vec2 } from '@fstg/schemas';
 import { area, contextFromPack, execute, executeAll, shapeOf, validate } from '@fstg/engine';
 import { objects, rules, species, styles } from '../index';
 
 const ctx = contextFromPack(species, rules, styles, objects);
+// generating a whole plan takes a second or two on slow CI runners
+vi.setConfig({ testTimeout: 30_000 });
 const rect = (x: number, y: number, w: number, h: number): Vec2[] => [
   [x, y],
   [x + w, y],
