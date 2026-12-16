@@ -18,6 +18,7 @@ import { area, bbox, contains, shapeOf } from './geom';
 import { validate, conditionsAt, fitIssues } from './check';
 import { createRng, hashString, roundHalfEven } from './rng';
 import type { EngineContext } from './traits';
+import { planStyle } from './style';
 
 export interface CommandResult {
   ok: boolean;
@@ -295,9 +296,25 @@ export function execute(project: Project, cmd: Command, ctx: EngineContext): Com
     }
     case 'applyStyle': {
       const old = p.styleId ?? null;
+      let gen: Command[] = [];
+      if (cmd.beds?.length) {
+        const style = cmd.styleId ? ctx.styles?.[cmd.styleId] : undefined;
+        if (!style) return fail(project, ctx, `unknown style "${cmd.styleId}"`);
+        for (const b of cmd.beds)
+          if (!p.planting.beds.some((x) => x.id === b)) return fail(project, ctx, `no bed "${b}"`);
+        const plan = planStyle(p, ctx, style, cmd.beds, { upkeep: cmd.upkeep, budget: cmd.budget });
+        const r = executeAll(p, plan.cmds, ctx);
+        if (!r.ok) return fail(project, ctx, `style generation failed: ${r.error}`);
+        gen = r.inverse;
+        Object.assign(p, r.project);
+        result = {
+          added: plan.cmds.filter((c) => c.type !== 'removeItem').length,
+          notes: plan.notes,
+        };
+      }
       if (cmd.styleId === null) delete p.styleId;
       else p.styleId = cmd.styleId;
-      inverse = [{ type: 'applyStyle', styleId: old }];
+      inverse = [...gen, { type: 'applyStyle', styleId: old }];
       break;
     }
     case 'query': {

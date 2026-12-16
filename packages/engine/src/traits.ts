@@ -1,4 +1,4 @@
-import type { RegionRule, Species } from '@fstg/schemas';
+import type { ObjectType, RegionRule, Species, Style } from '@fstg/schemas';
 
 /** The subset of species data the engine needs. All lengths in metres. */
 export interface SpeciesTraits {
@@ -22,6 +22,8 @@ export interface SpeciesTraits {
   regionNative: boolean;
   nativityStatus?: string;
   nativityLabel?: string;
+  /** Design role from the species form (matrix, structure, groundcover...). */
+  role?: string;
 }
 
 export interface EngineContext {
@@ -29,6 +31,10 @@ export interface EngineContext {
   rules: RegionRule[];
   /** Species ids allowed even though not region-native (still labelled). */
   allowNonNative?: string[];
+  /** Region styles by id (needed for applyStyle generation). */
+  styles?: Record<string, Style>;
+  /** Region object types by id (footprints for placed objects). */
+  objects?: Record<string, ObjectType>;
 }
 
 export function traitsFromSpecies(s: Species): SpeciesTraits {
@@ -51,12 +57,20 @@ export function traitsFromSpecies(s: Species): SpeciesTraits {
     regionNative: s.nativity.regionNative,
     nativityStatus: s.nativity.status,
     nativityLabel: s.nativity.label,
+    role: s.form.role,
   };
 }
 
-export function contextFromPack(species: Species[], rules: RegionRule[]): EngineContext {
+export function contextFromPack(
+  species: Species[],
+  rules: RegionRule[],
+  styles: Style[] = [],
+  objects: ObjectType[] = [],
+): EngineContext {
   return {
     species: Object.fromEntries(species.map((s) => [s.id, traitsFromSpecies(s)])),
     rules,
+    styles: Object.fromEntries(styles.map((s) => [s.id, s])),
+    objects: Object.fromEntries(objects.map((o) => [o.id, o])),
   };
 }

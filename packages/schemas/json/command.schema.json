@@ -662,7 +662,7 @@
     },
     {
       "additionalProperties": false,
-      "description": "Set the project style (generation from a style arrives in phase 1).",
+      "description": "Set the project style; with `beds`, also plant those beds in it (drifts, matrix, scatter, shrubs). Undo removes everything it added.",
       "type": "object",
       "required": [
         "type",
@@ -682,6 +682,47 @@
             },
             {
               "type": "null"
+            }
+          ]
+        },
+        "beds": {
+          "description": "Beds to (re)plant in this style. Items an earlier run generated in these beds are replaced; hand-drawn ones stay.",
+          "type": "array",
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "type": "string"
+          }
+        },
+        "upkeep": {
+          "anyOf": [
+            {
+              "const": "low",
+              "type": "string"
+            },
+            {
+              "const": "medium",
+              "type": "string"
+            },
+            {
+              "const": "high",
+              "type": "string"
+            }
+          ]
+        },
+        "budget": {
+          "anyOf": [
+            {
+              "const": "low",
+              "type": "string"
+            },
+            {
+              "const": "medium",
+              "type": "string"
+            },
+            {
+              "const": "high",
+              "type": "string"
             }
           ]
         }

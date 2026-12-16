@@ -120,10 +120,21 @@ export const SetSiteFact = Cmd(
   { fact: Type.Union(SITE_FACTS.map((f) => Type.Literal(f))), value: Type.Unknown() },
   'Replace one site fact (lot, house, utilities, sun zones, ...).',
 );
+const Level = Type.Union([Type.Literal('low'), Type.Literal('medium'), Type.Literal('high')]);
 export const ApplyStyle = Cmd(
   'applyStyle',
-  { styleId: Type.Union([Id, Type.Null()]) },
-  'Set the project style (generation from a style arrives in phase 1).',
+  {
+    styleId: Type.Union([Id, Type.Null()]),
+    beds: Type.Optional(
+      Type.Array(Id, {
+        description:
+          'Beds to (re)plant in this style. Items an earlier run generated in these beds are replaced; hand-drawn ones stay.',
+      }),
+    ),
+    upkeep: Type.Optional(Level),
+    budget: Type.Optional(Level),
+  },
+  'Set the project style; with `beds`, also plant those beds in it (drifts, matrix, scatter, shrubs). Undo removes everything it added.',
 );
 export const AddNote = Cmd('addNote', { note: Note }, 'Add a note.');
 export const Query = Cmd(

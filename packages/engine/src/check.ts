@@ -230,6 +230,9 @@ export function validate(p: Project, ctx: EngineContext): ValidationReport {
       if (a > K.BASIN_TOL)
         E('E_BASIN', `${name} is a dry-ground plant with ${f2(a)} m² in a rain-garden basin`, d.id);
     }
+    const underObj = area(intersection(g, c.blocked));
+    if (underObj > K.PATH_UNDER)
+      W('W_OBJECT', `${name} has ${f2(underObj)} m² under a placed object`, d.id);
     const underShrub = area(intersection(g, shrubCanopies));
     if (underShrub > K.SHRUB_TOL)
       W('W_SHRUB', `${name} sits ${f2(underShrub)} m² under a shrub`, d.id);
@@ -344,6 +347,12 @@ export function validate(p: Project, ctx: EngineContext): ValidationReport {
     }
   }
 
+  for (const o of c.objects) {
+    const out = area(difference(o.shape, buffer(region, K.REGION_GROW)));
+    if (out > K.AREA_TOL) W('W_OBJECT_OUTSIDE', `${o.typeId} ${o.id} sticks out of the lot`, o.id);
+    if (ctx.objects && !ctx.objects[o.typeId])
+      W('W_OBJECT_TYPE', `${o.id}: unknown object type "${o.typeId}"`, o.id);
+  }
   const t = totals(p, ctx, c);
   if (t.stones > K.MAX_STONES)
     E('E_STONES', `${t.stones} stepping stones (keep under ${K.MAX_STONES} per yard)`);
