@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "$id": "https://fstg.dev/schemas/validation-report.v1.json",
+  "title": "FSTG validation report v1",
+  "type": "object",
+  "required": [
+    "ok",
+    "issues",
+    "totals"
+  ],
+  "properties": {
+    "ok": {
+      "description": "True when there are no errors",
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "pattern": "^[A-Z][A-Z0-9_]*$",
+            "type": "string"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "const": "error",
+                "type": "string"
+              },
+              {
+                "const": "warning",
+                "type": "string"
+              },
+              {
+                "const": "info",
+                "type": "string"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "itemId": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "totals": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "quantities",
+            "units",
+            "cost",
+            "areas",
+            "stones",
+            "bloomMonths"
+          ],
+          "properties": {
+            "quantities": {
+              "type": "object",
+              "patternProperties": {
+                "^(.*)$": {
+                  "type": "integer"
+                }
+              }
+            },
+            "units": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "plug",
+                "bulb",
+                "shrub",
+                "tree"
+              ],
+              "properties": {
+                "plug": {
+                  "type": "integer"
+                },
+                "bulb": {
+                  "type": "integer"
+                },
+                "shrub": {
+                  "type": "integer"
+                },
+                "tree": {
+                  "type": "integer"
+                }
+              }
+            },
+            "cost": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "low",
+                "high",
+                "currency"
+              ],
+              "properties": {
+                "low": {
+                  "type": "number"
+                },
+                "high": {
+                  "type": "number"
+                },
+                "currency": {
+                  "const": "USD",
+                  "type": "string"
+                }
+              }
+            },
+            "areas": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "beds",
+                "lawn",
+                "remainder",
+                "rightOfWayShare"
+              ],
+              "properties": {
+                "beds": {
+                  "description": "m^2",
+                  "type": "number"
+                },
+                "lawn": {
+                  "type": "number"
+                },
+                "remainder": {
+                  "type": "number"
+                },
+                "rightOfWayShare": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "stones": {
+              "type": "integer"
+            },
+            "bloomMonths": {
+              "description": "Species in bloom per month, Jan..Dec",
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "$id": "https://fstg.dev/schemas/object-type.v1.json",
+  "title": "FSTG object type v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "id",
+    "name",
+    "category",
+    "footprint",
+    "params",
+    "render",
+    "blocksPlanting"
+  ],
+  "properties": {
+    "schema": {
+      "const": "fstg.object-type",
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "type": "number"
+    },
+    "id": {
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "category": {
+      "anyOf": [
+        {
+          "const": "bench",
+          "type": "string"
+        },
+        {
+          "const": "path",
+          "type": "string"
+        },
+        {
+          "const": "patio",
+          "type": "string"
+        },
+        {
+          "const": "fence",
+          "type": "string"
+        },
+        {
+          "const": "screen",
+          "type": "string"
+        },
+        {
+          "const": "edging",
+          "type": "string"
+        },
+        {
+          "const": "boulder",
+          "type": "string"
+        },
+        {
+          "const": "birdbath",
+          "type": "string"
+        },
+        {
+          "const": "rainbarrel",
+          "type": "string"
+        },
+        {
+          "const": "sign",
+          "type": "string"
+        },
+        {
+          "const": "raisedbed",
+          "type": "string"
+        },
+        {
+          "const": "trellis",
+          "type": "string"
+        },
+        {
+          "const": "light",
+          "type": "string"
+        },
+        {
+          "const": "table",
+          "type": "string"
+        },
+        {
+          "const": "other",
+          "type": "string"
+        }
+      ]
+    },
+    "footprint": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "shape",
+        "width",
+        "depth",
+        "height"
+      ],
+      "properties": {
+        "shape": {
+          "anyOf": [
+            {
+              "const": "rect",
+              "type": "string"
+            },
+            {
+              "const": "circle",
+              "type": "string"
+            },
+            {
+              "const": "line",
+              "type": "string"
+            }
+          ]
+        },
+        "width": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        },
+        "depth": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        },
+        "height": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        }
+      }
+    },
+    "params": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "default"
+        ],
+        "properties": {
+          "name": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "const": "number",
+                "type": "string"
+              },
+              {
+                "const": "enum",
+                "type": "string"
+              }
+            ]
+          },
+          "default": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "render": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "primitive",
+        "colour"
+      ],
+      "properties": {
+        "primitive": {
+          "anyOf": [
+            {
+              "const": "box",
+              "type": "string"
+            },
+            {
+              "const": "cylinder",
+              "type": "string"
+            },
+            {
+              "const": "sphere",
+              "type": "string"
+            },
+            {
+              "const": "slab",
+              "type": "string"
+            },
+            {
+              "const": "glb",
+              "type": "string"
+            }
+          ]
+        },
+        "colour": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "blocksPlanting": {
+      "type": "boolean"
+    }
+  }
+}

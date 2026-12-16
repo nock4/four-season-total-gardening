@@ -1,1 +1,53 @@
+import type { TSchema } from '@sinclair/typebox';
+import { Value } from '@sinclair/typebox/value';
+import { Command, ValidationReport } from './command';
+import { ObjectType, RegionPack, RegionRule, Style } from './pack';
+import { Project } from './project';
+import { Species } from './species';
+
+export * from './common';
+export * from './project';
+export * from './species';
+export * from './pack';
+export * from './command';
+export * from './units';
+export { renderSchema } from './emit';
+
 export const PACKAGE = '@fstg/schemas';
+export const SCHEMA_VERSION = 1 as const;
+
+/** Every published schema, keyed by its file stem in `packages/schemas/json/`. */
+export const SCHEMAS: Record<string, TSchema> = {
+  project: Project,
+  command: Command,
+  'validation-report': ValidationReport,
+  species: Species,
+  style: Style,
+  'object-type': ObjectType,
+  'region-pack': RegionPack,
+  'region-rule': RegionRule,
+};
+
+export interface SchemaError {
+  path: string;
+  message: string;
+}
+
+/** Validate a value; returns [] when valid. Unknown fields are errors (closed objects). */
+export function check(schema: TSchema, value: unknown): SchemaError[] {
+  if (Value.Check(schema, value)) return [];
+  return [...Value.Errors(schema, value)].slice(0, 20).map((e) => ({
+    path: e.path || '/',
+    message: e.message,
+  }));
+}
+
+export function assertValid<T>(schema: TSchema, value: unknown, what = 'value'): T {
+  const errs = check(schema, value);
+  if (errs.length) {
+    throw new Error(
+      `${what} is not valid:\n` + errs.map((e) => `  ${e.path}: ${e.message}`).join('\n'),
+    );
+  }
+  return value as T;
+}

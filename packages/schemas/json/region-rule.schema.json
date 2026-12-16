@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "anyOf": [
+    {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "checkYourCity",
+        "note",
+        "bands"
+      ],
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "kind": {
+          "const": "overheadWireBands",
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "checkYourCity": {
+          "const": true,
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        },
+        "bands": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "within",
+              "maxHeight"
+            ],
+            "properties": {
+              "within": {
+                "minimum": 0,
+                "description": "Length in metres, >= 0",
+                "type": "number"
+              },
+              "maxHeight": {
+                "minimum": 0,
+                "description": "Length in metres, >= 0",
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "checkYourCity",
+        "note",
+        "maxHeight",
+        "triangleLeg"
+      ],
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "kind": {
+          "const": "sightZoneHeight",
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "checkYourCity": {
+          "const": true,
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        },
+        "maxHeight": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        },
+        "triangleLeg": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "checkYourCity",
+        "note",
+        "depth",
+        "maxHeight"
+      ],
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "kind": {
+          "const": "roadEdgeHeight",
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "checkYourCity": {
+          "const": true,
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        },
+        "depth": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        },
+        "maxHeight": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+import { Type, type Static } from '@sinclair/typebox';
+import { Id, NonNegMetres, Obj, Polygon, Vec2 } from './common';
+import { Bed, MatrixFill, Note, PlacedObject } from './project';
+import { Polyline } from './common';
+
+const Cmd = <T extends string, P extends Parameters<typeof Obj>[0]>(
+  type: T,
+  props: P,
+  description: string,
+) => Obj({ type: Type.Literal(type), ...props }, { description });
+
+export const SITE_FACTS = [
+  'lot',
+  'rightOfWay',
+  'roadEdge',
+  'house',
+  'hardscape',
+  'existingTrees',
+  'utilities',
+  'sightZones',
+  'ground',
+  'sun',
+  'soil',
+  'moisture',
+  'defaults',
+] as const;
+export type SiteFact = (typeof SITE_FACTS)[number];
+
+export const COLLECTIONS = [
+  'planting.beds',
+  'planting.drifts',
+  'planting.matrix',
+  'planting.scatter',
+  'planting.plants',
+  'planting.woody',
+  'planting.lawn',
+  'planting.rainGardens',
+  'planting.paths',
+  'objects',
+  'notes',
+] as const;
+export type Collection = (typeof COLLECTIONS)[number];
+
+export const AddBed = Cmd('addBed', { bed: Bed }, 'Add a planting bed outline.');
+export const DrawDrift = Cmd(
+  'drawDrift',
+  {
+    id: Id,
+    speciesId: Id,
+    polygon: Polygon,
+    count: Type.Optional(Type.Integer({ minimum: 0 })),
+    label: Type.Optional(Type.String()),
+  },
+  'Draw a drift of one species. Count defaults to area / spacing^2.',
+);
+export const FillMatrix = Cmd(
+  'fillMatrix',
+  { fill: MatrixFill },
+  'Add a matrix fill mask. Earlier masks win where they overlap.',
+);
+export const ScatterCmd = Cmd(
+  'scatter',
+  {
+    id: Id,
+    speciesId: Id,
+    points: Type.Optional(Type.Array(Vec2)),
+    within: Type.Optional(Polygon),
+    count: Type.Optional(Type.Integer({ minimum: 1, maximum: 2000 })),
+    minDistance: Type.Optional(NonNegMetres),
+  },
+  'Scatter single plants: explicit points, or `count` seeded points inside `within`.',
+);
+export const PlacePlant = Cmd(
+  'placePlant',
+  {
+    id: Id,
+    speciesId: Id,
+    at: Vec2,
+    crownDiameter: Type.Optional(NonNegMetres),
+  },
+  'Place one plant. Shrubs and trees go to the woody layer automatically.',
+);
+export const PlaceObject = Cmd(
+  'placeObject',
+  { object: PlacedObject },
+  'Place a bench, path, etc.',
+);
+export const MoveItem = Cmd(
+  'moveItem',
+  { id: Id, by: Type.Optional(Vec2), to: Type.Optional(Vec2) },
+  'Move an item by an offset or to a point (its first vertex / anchor goes to `to`).',
+);
+export const RotateItem = Cmd(
+  'rotateItem',
+  { id: Id, angle: Type.Number({ description: 'Radians, counter-clockwise' }) },
+  'Rotate an item about its centre.',
+);
+export const RemoveItem = Cmd('removeItem', { id: Id }, 'Remove an item by id.');
+export const RestoreItem = Cmd(
+  'restoreItem',
+  {
+    collection: Type.Union(COLLECTIONS.map((c) => Type.Literal(c))),
+    index: Type.Integer({ minimum: 0 }),
+    item: Type.Unknown(),
+  },
+  'Insert an item at an index (used by undo).',
+);
+export const SwapSpecies = Cmd(
+  'swapSpecies',
+  {
+    to: Id,
+    ids: Type.Optional(Type.Array(Id)),
+    from: Type.Optional(Id),
+    keepCount: Type.Optional(Type.Boolean()),
+  },
+  'Swap species on the given items, or everywhere `from` is used.',
+);
+export const SetSiteFact = Cmd(
+  'setSiteFact',
+  { fact: Type.Union(SITE_FACTS.map((f) => Type.Literal(f))), value: Type.Unknown() },
+  'Replace one site fact (lot, house, utilities, sun zones, ...).',
+);
+export const ApplyStyle = Cmd(
+  'applyStyle',
+  { styleId: Type.Union([Id, Type.Null()]) },
+  'Set the project style (generation from a style arrives in phase 1).',
+);
+export const AddNote = Cmd('addNote', { note: Note }, 'Add a note.');
+export const Query = Cmd(
+  'query',
+  {
+    what: Type.Union(['totals', 'validate', 'item', 'fit', 'species'].map((k) => Type.Literal(k))),
+    id: Type.Optional(Id),
+  },
+  'Read-only question; the project is unchanged.',
+);
+
+export const Command = Type.Union(
+  [
+    AddBed,
+    DrawDrift,
+    FillMatrix,
+    ScatterCmd,
+    PlacePlant,
+    PlaceObject,
+    MoveItem,
+    RotateItem,
+    RemoveItem,
+    RestoreItem,
+    SwapSpecies,
+    SetSiteFact,
+    ApplyStyle,
+    AddNote,
+    Query,
+  ],
+  { $id: 'https://fstg.dev/schemas/command.v1.json', title: 'FSTG command v1' },
+);
+export type Command = Static<typeof Command>;
+export type CommandType = Command['type'];
+
+export const Severity = Type.Union([
+  Type.Literal('error'),
+  Type.Literal('warning'),
+  Type.Literal('info'),
+]);
+export const Issue = Obj({
+  code: Type.String({ pattern: '^[A-Z][A-Z0-9_]*$' }),
+  severity: Severity,
+  message: Type.String(),
+  itemId: Type.Optional(Id),
+});
+export type Issue = Static<typeof Issue>;
+
+export const Totals = Obj({
+  quantities: Type.Record(Type.String(), Type.Integer()),
+  units: Obj({
+    plug: Type.Integer(),
+    bulb: Type.Integer(),
+    shrub: Type.Integer(),
+    tree: Type.Integer(),
+  }),
+  cost: Obj({ low: Type.Number(), high: Type.Number(), currency: Type.Literal('USD') }),
+  areas: Obj({
+    beds: Type.Number({ description: 'm^2' }),
+    lawn: Type.Number(),
+    remainder: Type.Number(),
+    rightOfWayShare: Type.Union([Type.Number(), Type.Null()]),
+  }),
+  stones: Type.Integer(),
+  bloomMonths: Type.Array(Type.Integer(), { description: 'Species in bloom per month, Jan..Dec' }),
+});
+export type Totals = Static<typeof Totals>;
+
+export const ValidationReport = Obj(
+  {
+    ok: Type.Boolean({ description: 'True when there are no errors' }),
+    issues: Type.Array(Issue),
+    totals: Type.Union([Totals, Type.Null()]),
+  },
+  { $id: 'https://fstg.dev/schemas/validation-report.v1.json', title: 'FSTG validation report v1' },
+);
+export type ValidationReport = Static<typeof ValidationReport>;
+
+export { Polyline };

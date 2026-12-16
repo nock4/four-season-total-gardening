@@ -1,0 +1,1434 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "$id": "https://fstg.dev/schemas/project.v1.json",
+  "title": "FSTG project v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "id",
+    "name",
+    "units",
+    "region",
+    "seed",
+    "options",
+    "site",
+    "planting",
+    "objects",
+    "notes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "fstg.project",
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "type": "number"
+    },
+    "id": {
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 200,
+      "type": "string"
+    },
+    "units": {
+      "const": "m",
+      "type": "string"
+    },
+    "region": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "packId",
+        "packVersion"
+      ],
+      "properties": {
+        "packId": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "packVersion": {
+          "type": "string"
+        }
+      }
+    },
+    "seed": {
+      "minimum": 0,
+      "maximum": 2147483647,
+      "type": "integer"
+    },
+    "styleId": {
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+      "type": "string"
+    },
+    "options": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "bulbTrios"
+      ],
+      "properties": {
+        "bulbTrios": {
+          "description": "Each bulb point is planted as a trio of 3",
+          "type": "boolean"
+        }
+      }
+    },
+    "site": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "lot",
+        "hardscape",
+        "existingTrees",
+        "utilities",
+        "sightZones",
+        "ground",
+        "sun",
+        "soil",
+        "moisture",
+        "defaults"
+      ],
+      "properties": {
+        "lot": {
+          "minItems": 3,
+          "description": "Closed ring (first point not repeated), metres",
+          "type": "array",
+          "items": {
+            "description": "[x, y] in metres; x east, y south",
+            "type": "array",
+            "items": [
+              {
+                "description": "Length in metres",
+                "type": "number"
+              },
+              {
+                "description": "Length in metres",
+                "type": "number"
+              }
+            ],
+            "additionalItems": false,
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "rightOfWay": {
+          "minItems": 3,
+          "description": "Closed ring (first point not repeated), metres",
+          "type": "array",
+          "items": {
+            "description": "[x, y] in metres; x east, y south",
+            "type": "array",
+            "items": [
+              {
+                "description": "Length in metres",
+                "type": "number"
+              },
+              {
+                "description": "Length in metres",
+                "type": "number"
+              }
+            ],
+            "additionalItems": false,
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "roadEdge": {
+          "minItems": 2,
+          "description": "Open line, metres",
+          "type": "array",
+          "items": {
+            "description": "[x, y] in metres; x east, y south",
+            "type": "array",
+            "items": [
+              {
+                "description": "Length in metres",
+                "type": "number"
+              },
+              {
+                "description": "Length in metres",
+                "type": "number"
+              }
+            ],
+            "additionalItems": false,
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "house": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "footprint",
+            "doors",
+            "windows"
+          ],
+          "properties": {
+            "footprint": {
+              "minItems": 3,
+              "description": "Closed ring (first point not repeated), metres",
+              "type": "array",
+              "items": {
+                "description": "[x, y] in metres; x east, y south",
+                "type": "array",
+                "items": [
+                  {
+                    "description": "Length in metres",
+                    "type": "number"
+                  },
+                  {
+                    "description": "Length in metres",
+                    "type": "number"
+                  }
+                ],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "height": {
+              "minimum": 0,
+              "description": "Length in metres, >= 0",
+              "type": "number"
+            },
+            "doors": {
+              "default": [],
+              "type": "array",
+              "items": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "id",
+                  "at"
+                ],
+                "properties": {
+                  "id": {
+                    "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                    "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                    "type": "string"
+                  },
+                  "at": {
+                    "description": "[x, y] in metres; x east, y south",
+                    "type": "array",
+                    "items": [
+                      {
+                        "description": "Length in metres",
+                        "type": "number"
+                      },
+                      {
+                        "description": "Length in metres",
+                        "type": "number"
+                      }
+                    ],
+                    "additionalItems": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "width": {
+                    "minimum": 0,
+                    "description": "Length in metres, >= 0",
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "windows": {
+              "default": [],
+              "type": "array",
+              "items": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "id",
+                  "at"
+                ],
+                "properties": {
+                  "id": {
+                    "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                    "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                    "type": "string"
+                  },
+                  "at": {
+                    "description": "[x, y] in metres; x east, y south",
+                    "type": "array",
+                    "items": [
+                      {
+                        "description": "Length in metres",
+                        "type": "number"
+                      },
+                      {
+                        "description": "Length in metres",
+                        "type": "number"
+                      }
+                    ],
+                    "additionalItems": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "width": {
+                    "minimum": 0,
+                    "description": "Length in metres, >= 0",
+                    "type": "number"
+                  },
+                  "sill": {
+                    "minimum": 0,
+                    "description": "Length in metres, >= 0",
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "hardscape": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "polygon"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "kind": {
+                "anyOf": [
+                  {
+                    "const": "drive",
+                    "type": "string"
+                  },
+                  {
+                    "const": "walk",
+                    "type": "string"
+                  },
+                  {
+                    "const": "patio",
+                    "type": "string"
+                  },
+                  {
+                    "const": "stoop",
+                    "type": "string"
+                  },
+                  {
+                    "const": "gravel",
+                    "type": "string"
+                  },
+                  {
+                    "const": "deck",
+                    "type": "string"
+                  },
+                  {
+                    "const": "other",
+                    "type": "string"
+                  }
+                ]
+              },
+              "polygon": {
+                "minItems": 3,
+                "description": "Closed ring (first point not repeated), metres",
+                "type": "array",
+                "items": {
+                  "description": "[x, y] in metres; x east, y south",
+                  "type": "array",
+                  "items": [
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    },
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            }
+          }
+        },
+        "existingTrees": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "at",
+              "crownDiameter"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "speciesId": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "at": {
+                "description": "[x, y] in metres; x east, y south",
+                "type": "array",
+                "items": [
+                  {
+                    "description": "Length in metres",
+                    "type": "number"
+                  },
+                  {
+                    "description": "Length in metres",
+                    "type": "number"
+                  }
+                ],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "crownDiameter": {
+                "minimum": 0,
+                "description": "Length in metres, >= 0",
+                "type": "number"
+              },
+              "height": {
+                "minimum": 0,
+                "description": "Length in metres, >= 0",
+                "type": "number"
+              },
+              "remove": {
+                "description": "Planned for removal",
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "utilities": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "kind"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "kind": {
+                "anyOf": [
+                  {
+                    "const": "overheadWire",
+                    "type": "string"
+                  },
+                  {
+                    "const": "buriedLine",
+                    "type": "string"
+                  },
+                  {
+                    "const": "pole",
+                    "type": "string"
+                  }
+                ]
+              },
+              "line": {
+                "minItems": 2,
+                "description": "Open line, metres",
+                "type": "array",
+                "items": {
+                  "description": "[x, y] in metres; x east, y south",
+                  "type": "array",
+                  "items": [
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    },
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "at": {
+                "description": "[x, y] in metres; x east, y south",
+                "type": "array",
+                "items": [
+                  {
+                    "description": "Length in metres",
+                    "type": "number"
+                  },
+                  {
+                    "description": "Length in metres",
+                    "type": "number"
+                  }
+                ],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "height": {
+                "minimum": 0,
+                "description": "Length in metres, >= 0",
+                "type": "number"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "sightZones": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "polygon",
+              "maxHeight"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "polygon": {
+                "minItems": 3,
+                "description": "Closed ring (first point not repeated), metres",
+                "type": "array",
+                "items": {
+                  "description": "[x, y] in metres; x east, y south",
+                  "type": "array",
+                  "items": [
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    },
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "maxHeight": {
+                "minimum": 0,
+                "description": "Length in metres, >= 0",
+                "type": "number"
+              }
+            }
+          }
+        },
+        "ground": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "polygon",
+              "kind"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "polygon": {
+                "minItems": 3,
+                "description": "Closed ring (first point not repeated), metres",
+                "type": "array",
+                "items": {
+                  "description": "[x, y] in metres; x east, y south",
+                  "type": "array",
+                  "items": [
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    },
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "kind": {
+                "anyOf": [
+                  {
+                    "const": "low",
+                    "type": "string"
+                  },
+                  {
+                    "const": "slope",
+                    "type": "string"
+                  },
+                  {
+                    "const": "high",
+                    "type": "string"
+                  }
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "sun": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "polygon",
+              "sunHours"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "polygon": {
+                "minItems": 3,
+                "description": "Closed ring (first point not repeated), metres",
+                "type": "array",
+                "items": {
+                  "description": "[x, y] in metres; x east, y south",
+                  "type": "array",
+                  "items": [
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    },
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "sunHours": {
+                "minimum": 0,
+                "maximum": 16,
+                "type": "number"
+              }
+            }
+          }
+        },
+        "soil": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "polygon",
+              "texture"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "polygon": {
+                "minItems": 3,
+                "description": "Closed ring (first point not repeated), metres",
+                "type": "array",
+                "items": {
+                  "description": "[x, y] in metres; x east, y south",
+                  "type": "array",
+                  "items": [
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    },
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "texture": {
+                "anyOf": [
+                  {
+                    "const": "sand",
+                    "type": "string"
+                  },
+                  {
+                    "const": "loam",
+                    "type": "string"
+                  },
+                  {
+                    "const": "clay",
+                    "type": "string"
+                  }
+                ]
+              },
+              "drainage": {
+                "anyOf": [
+                  {
+                    "const": "well",
+                    "type": "string"
+                  },
+                  {
+                    "const": "moderate",
+                    "type": "string"
+                  },
+                  {
+                    "const": "poor",
+                    "type": "string"
+                  }
+                ]
+              },
+              "ph": {
+                "minimum": 3,
+                "maximum": 10,
+                "type": "number"
+              }
+            }
+          }
+        },
+        "moisture": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "polygon",
+              "moisture"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "polygon": {
+                "minItems": 3,
+                "description": "Closed ring (first point not repeated), metres",
+                "type": "array",
+                "items": {
+                  "description": "[x, y] in metres; x east, y south",
+                  "type": "array",
+                  "items": [
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    },
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "moisture": {
+                "anyOf": [
+                  {
+                    "const": "dry",
+                    "type": "string"
+                  },
+                  {
+                    "const": "medium",
+                    "type": "string"
+                  },
+                  {
+                    "const": "wet",
+                    "type": "string"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "defaults": {
+          "additionalProperties": false,
+          "type": "object",
+          "properties": {
+            "sunHours": {
+              "minimum": 0,
+              "maximum": 16,
+              "type": "number"
+            },
+            "texture": {
+              "anyOf": [
+                {
+                  "const": "sand",
+                  "type": "string"
+                },
+                {
+                  "const": "loam",
+                  "type": "string"
+                },
+                {
+                  "const": "clay",
+                  "type": "string"
+                }
+              ]
+            },
+            "drainage": {
+              "anyOf": [
+                {
+                  "const": "well",
+                  "type": "string"
+                },
+                {
+                  "const": "moderate",
+                  "type": "string"
+                },
+                {
+                  "const": "poor",
+                  "type": "string"
+                }
+              ]
+            },
+            "moisture": {
+              "anyOf": [
+                {
+                  "const": "dry",
+                  "type": "string"
+                },
+                {
+                  "const": "medium",
+                  "type": "string"
+                },
+                {
+                  "const": "wet",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "planting": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "beds",
+        "drifts",
+        "matrix",
+        "scatter",
+        "plants",
+        "woody",
+        "lawn",
+        "rainGardens",
+        "paths"
+      ],
+      "properties": {
+        "beds": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "polygon"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "polygon": {
+                "minItems": 3,
+                "description": "Closed ring (first point not repeated), metres",
+                "type": "array",
+                "items": {
+                  "description": "[x, y] in metres; x east, y south",
+                  "type": "array",
+                  "items": [
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    },
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "drifts": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "speciesId",
+              "polygon",
+              "count"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "speciesId": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "polygon": {
+                "minItems": 3,
+                "description": "Closed ring (first point not repeated), metres",
+                "type": "array",
+                "items": {
+                  "description": "[x, y] in metres; x east, y south",
+                  "type": "array",
+                  "items": [
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    },
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "count": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "matrix": {
+          "default": [],
+          "description": "Ordered fill masks; first wins",
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "speciesId",
+              "polygon"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "speciesId": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "polygon": {
+                "minItems": 3,
+                "description": "Closed ring (first point not repeated), metres",
+                "type": "array",
+                "items": {
+                  "description": "[x, y] in metres; x east, y south",
+                  "type": "array",
+                  "items": [
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    },
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "density": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "scatter": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "speciesId",
+              "points"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "speciesId": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "description": "[x, y] in metres; x east, y south",
+                  "type": "array",
+                  "items": [
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    },
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            }
+          }
+        },
+        "plants": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "speciesId",
+              "at"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "speciesId": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "at": {
+                "description": "[x, y] in metres; x east, y south",
+                "type": "array",
+                "items": [
+                  {
+                    "description": "Length in metres",
+                    "type": "number"
+                  },
+                  {
+                    "description": "Length in metres",
+                    "type": "number"
+                  }
+                ],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        "woody": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "speciesId",
+              "at"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "speciesId": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "at": {
+                "description": "[x, y] in metres; x east, y south",
+                "type": "array",
+                "items": [
+                  {
+                    "description": "Length in metres",
+                    "type": "number"
+                  },
+                  {
+                    "description": "Length in metres",
+                    "type": "number"
+                  }
+                ],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "crownDiameter": {
+                "minimum": 0,
+                "description": "Length in metres, >= 0",
+                "type": "number"
+              }
+            }
+          }
+        },
+        "lawn": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "polygon"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "polygon": {
+                "minItems": 3,
+                "description": "Closed ring (first point not repeated), metres",
+                "type": "array",
+                "items": {
+                  "description": "[x, y] in metres; x east, y south",
+                  "type": "array",
+                  "items": [
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    },
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            }
+          }
+        },
+        "rainGardens": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "polygon"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "polygon": {
+                "minItems": 3,
+                "description": "Closed ring (first point not repeated), metres",
+                "type": "array",
+                "items": {
+                  "description": "[x, y] in metres; x east, y south",
+                  "type": "array",
+                  "items": [
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    },
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "paths": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "line",
+              "width"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "kind": {
+                "anyOf": [
+                  {
+                    "const": "stones",
+                    "type": "string"
+                  },
+                  {
+                    "const": "gravel",
+                    "type": "string"
+                  },
+                  {
+                    "const": "mown",
+                    "type": "string"
+                  },
+                  {
+                    "const": "mulch",
+                    "type": "string"
+                  },
+                  {
+                    "const": "swale",
+                    "type": "string"
+                  }
+                ]
+              },
+              "line": {
+                "minItems": 2,
+                "description": "Open line, metres",
+                "type": "array",
+                "items": {
+                  "description": "[x, y] in metres; x east, y south",
+                  "type": "array",
+                  "items": [
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    },
+                    {
+                      "description": "Length in metres",
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "width": {
+                "minimum": 0,
+                "description": "Length in metres, >= 0",
+                "type": "number"
+              },
+              "step": {
+                "minimum": 0,
+                "description": "Length in metres, >= 0",
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "objects": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "typeId",
+          "at",
+          "rotation"
+        ],
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "type": "string"
+          },
+          "typeId": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "type": "string"
+          },
+          "at": {
+            "description": "[x, y] in metres; x east, y south",
+            "type": "array",
+            "items": [
+              {
+                "description": "Length in metres",
+                "type": "number"
+              },
+              {
+                "description": "Length in metres",
+                "type": "number"
+              }
+            ],
+            "additionalItems": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "rotation": {
+            "description": "Radians, counter-clockwise on the plan",
+            "type": "number"
+          },
+          "params": {
+            "type": "object",
+            "patternProperties": {
+              "^(.*)$": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            }
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notes": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "at": {
+            "description": "[x, y] in metres; x east, y south",
+            "type": "array",
+            "items": [
+              {
+                "description": "Length in metres",
+                "type": "number"
+              },
+              {
+                "description": "Length in metres",
+                "type": "number"
+              }
+            ],
+            "additionalItems": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "targetId": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
