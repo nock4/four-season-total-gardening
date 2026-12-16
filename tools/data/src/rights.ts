@@ -15,7 +15,12 @@ const LICENSE_URL_PATTERNS: Record<AutoLicense, RegExp> = {
 };
 
 export type DatasetStatus = 'use' | 'link' | 'ref' | 'skip';
-export type AccessMode = 'archive' | 'api' | 'api-facet' | 'link';
+/**
+ * How the loop may read a dataset. `api-records` = record-level reads limited to the
+ * dataset's `recordFields` (e.g. stateProvince + county), never coordinates.
+ */
+export type AccessMode = 'archive' | 'api' | 'api-facet' | 'api-records' | 'link';
+const ACCESS_MODES = ['archive', 'api', 'api-facet', 'api-records', 'link'];
 
 export interface DatasetRights {
   id: string;
@@ -32,6 +37,10 @@ export interface DatasetRights {
   exclude?: string;
   geography?: string;
   gbifDatasetKey?: string;
+  /** Further access modes allowed besides `access` (e.g. api-records next to api-facet). */
+  alsoAccess?: AccessMode[];
+  /** For api-records: the only record fields the loop may request and keep. */
+  recordFields?: string[];
 }
 
 export interface RightsLedger {
@@ -73,8 +82,7 @@ export function parseRights(text: string): RightsLedger {
     const status = str(d.status, `${id}.status`);
     if (!['use', 'link', 'ref', 'skip'].includes(status)) throw new Error(`${id}: bad status`);
     const access = str(d.access, `${id}.access`);
-    if (!['archive', 'api', 'api-facet', 'link'].includes(access))
-      throw new Error(`${id}: bad access`);
+    if (!ACCESS_MODES.includes(access)) throw new Error(`${id}: bad access`);
     const out: DatasetRights = {
       id,
       title: str(d.title, `${id}.title`),
@@ -91,6 +99,23 @@ export function parseRights(text: string): RightsLedger {
     if (typeof d.exclude === 'string') out.exclude = d.exclude;
     if (typeof d.geography === 'string') out.geography = d.geography;
     if (typeof d.gbifDatasetKey === 'string') out.gbifDatasetKey = d.gbifDatasetKey;
+    if (d.alsoAccess !== undefined) {
+      const a = d.alsoAccess;
+      if (!Array.isArray(a) || a.some((x) => typeof x !== 'string' || !ACCESS_MODES.includes(x)))
+        throw new Error(`rights.yaml: ${id}.alsoAccess must list access modes`);
+      out.alsoAccess = a as AccessMode[];
+    }
+    if (d.recordFields !== undefined) {
+      const r = d.recordFields;
+      if (!Array.isArray(r) || r.some((x) => typeof x !== 'string'))
+        throw new Error(`rights.yaml: ${id}.recordFields must be a list of strings`);
+      out.recordFields = r as string[];
+    }
+    if (
+      (out.access === 'api-records' || out.alsoAccess?.includes('api-records')) &&
+      !out.recordFields?.length
+    )
+      throw new Error(`rights.yaml: ${id} allows api-records but lists no recordFields`);
     return out;
   });
   return { version: Number(doc.version), updated: String(doc.updated), datasets };
@@ -148,7 +173,7 @@ export function checkRights(
   if (!dataset.fields.includes(field)) {
     return { allowed: false, reason: `${datasetId} field ${field} not allowlisted`, dataset };
   }
-  if (access && access !== dataset.access) {
+  if (access && access !== dataset.access && !dataset.alsoAccess?.includes(access)) {
     return {
       allowed: false,
       reason: `${datasetId} access ${access} != ${dataset.access}`,
@@ -163,6 +188,13 @@ export function checkRights(
     };
   }
   return { allowed: true, reason: 'allowlisted', dataset };
+}
+
+/** Record fields a dataset allows for api-records reads (empty = none). */
+export function allowedRecordFields(ledger: RightsLedger, datasetId: string): string[] {
+  const d = ledger.datasets.find((x) => x.id === datasetId);
+  if (!d || !(d.access === 'api-records' || d.alsoAccess?.includes('api-records'))) return [];
+  return [...(d.recordFields ?? [])];
 }
 
 /** Map licence strings seen in the wild (GBIF enums, CC URLs) to ledger ids. */

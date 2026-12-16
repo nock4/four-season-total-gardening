@@ -8,6 +8,10 @@
 # accessed 2026-12-16). Changing a licence or status here needs a human commit.
 version: 1
 updated: 2026-12-16
+# 2026-12-16 data-loop-4 (Vivi, under Nick's standing approval): added Harvard University
+# Herbaria (CC BY 4.0), USFS Silvics of North America (federal PD) and our own garden
+# dossiers (CC0, as the pack's compiled facts); allowed record-level county reads
+# (stateProvince + county + licence only, never coordinates) for the CC0/CC BY herbaria.
 autoEligibleLicenses: [US-PD-federal, CC0-1.0, CC-BY-4.0]
 datasets:
   - id: wcvp
@@ -87,6 +91,8 @@ datasets:
     publisher: Central Michigan University
     version: GBIF dataset 1984c441-b52a-4ced-ba2f-9a2c4fa1898b (live)
     access: api-facet
+    alsoAccess: [api-records]
+    recordFields: [stateProvince, county, license]
     url: https://api.gbif.org/v1/occurrence/search
     gbifDatasetKey: 1984c441-b52a-4ced-ba2f-9a2c4fa1898b
     license: CC-BY-4.0
@@ -101,6 +107,8 @@ datasets:
     publisher: New York Botanical Garden
     version: GBIF dataset d415c253-4d61-4459-9d25-4015b9084fb0 (live)
     access: api-facet
+    alsoAccess: [api-records]
+    recordFields: [stateProvince, county, license]
     url: https://api.gbif.org/v1/occurrence/search
     gbifDatasetKey: d415c253-4d61-4459-9d25-4015b9084fb0
     license: CC0-1.0
@@ -115,6 +123,8 @@ datasets:
     publisher: Prairie Fen Biodiversity Project
     version: GBIF dataset 72c4d3c6-5b8d-49f5-bfbe-febd53849588 (live)
     access: api-facet
+    alsoAccess: [api-records]
+    recordFields: [stateProvince, county, license]
     url: https://api.gbif.org/v1/occurrence/search
     gbifDatasetKey: 72c4d3c6-5b8d-49f5-bfbe-febd53849588
     license: CC0-1.0
@@ -163,6 +173,65 @@ datasets:
     status: use
     exclude: background map tiles
     credit: Soil Survey Staff, Natural Resources Conservation Service, USDA. Soil Survey Geographic (SSURGO) Database.
+  - id: gbif-harvard-herbaria
+    title: Harvard University Herbaria, All Records (via GBIF)
+    publisher: Harvard University Herbaria
+    version: GBIF dataset 861e6afe-f762-11e1-a439-00145eb45e9a (live)
+    access: api-facet
+    alsoAccess: [api-records]
+    recordFields: [stateProvince, county, license]
+    url: https://api.gbif.org/v1/occurrence/search
+    gbifDatasetKey: 861e6afe-f762-11e1-a439-00145eb45e9a
+    license: CC-BY-4.0
+    licenseUrl: https://creativecommons.org/licenses/by/4.0/legalcode
+    fields: [distribution.countyVoucherCount]
+    geography: Michigan counties (counts only, no coordinates)
+    status: use
+    exclude: media, coordinates, locality text, collector names
+    credit: Harvard University Herbaria. Harvard University Herbaria, All Records. Occurrence dataset https://doi.org/10.15468/o3pvnh accessed via GBIF.org.
+  - id: usfs-silvics
+    title: Silvics of North America (Agriculture Handbook 654)
+    publisher: USDA Forest Service
+    version: 1990 (vol. 1 conifers, vol. 2 hardwoods; web edition via the Internet Archive)
+    access: archive
+    url: https://research.fs.usda.gov/treesearch/1547
+    license: US-PD-federal
+    licenseUrl: https://www.usda.gov/policies-and-links
+    fields: [light.shadeTolerance]
+    geography: North American trees (species accounts)
+    status: use
+    exclude: figures, tables reproduced from third parties
+    credit: Burns, R.M. and Honkala, B.H. (tech. coords.) 1990. Silvics of North America. Agriculture Handbook 654. USDA Forest Service, Washington, DC.
+  - id: fstg-garden-dossier-2026-12
+    title: FSTG garden dossiers, December 2026 (project-authored research with citations)
+    publisher: Four Season Total Gardening contributors
+    version: regions/us-mi-se/dossiers/dossiers.json (2026-12-16)
+    access: archive
+    url: https://github.com/nock4/four-season-total-gardening/tree/main/regions/us-mi-se/dossiers
+    license: CC0-1.0
+    licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+    fields:
+      - light.levels
+      - bloom.months
+      - size.maxHeight
+      - size.height
+      - spreadHabit.mode
+      - water.levels
+      - soil.ph
+      - soil.textures
+      - soil.affinity
+      - soil.salt
+      - deer.resistance
+      - wildlife.note
+      - toxic.toxic
+      - edible.edible
+      - cautions
+      - form.lifespan
+      - render.form
+    geography: Michigan garden use (southern Lower Peninsula first)
+    status: use
+    exclude: copied prose from the cited pages (facts in our own words only)
+    credit: Four Season Total Gardening garden dossiers (2026-12), each fact citing its own sources.
   # Held: listed so the gate can explain the hold. No extraction.
   - id: gbif-mich-herbarium
     title: University of Michigan Herbarium (MICH)

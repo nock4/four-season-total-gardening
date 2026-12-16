@@ -134,3 +134,6 @@ export function testClient(fetchImpl: FetchLike, cacheDir = tempDir()) {
   });
   return { client, sleeps, advance: (ms: number) => (t += ms), cacheDir };
 }
+
+/** Repo root (read-only use: committed research inputs such as the garden dossiers). */
+export const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');

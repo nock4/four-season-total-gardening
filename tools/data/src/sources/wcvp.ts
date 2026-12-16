@@ -189,3 +189,74 @@ export function wcvpMichiganStatus(zip: Buffer, plantNameId: string): WcvpMiStat
   }
   return status;
 }
+
+export interface WcvpNameRow {
+  id: string;
+  status: string;
+  rank: string;
+  authors: string;
+  acceptedId: string;
+}
+
+/**
+ * Every WCVP row (any status, any area) carrying one of `names`, read from the full names
+ * file. Used to check synonyms against the whole checklist: a name that is also accepted
+ * elsewhere, points at more than one accepted taxon, or is only illegitimate/invalid is not a
+ * safe synonym.
+ */
+export function wcvpRowsByName(zip: Buffer, names: Set<string>): Map<string, WcvpNameRow[]> {
+  const out = new Map<string, WcvpNameRow[]>();
+  if (!names.size) return out;
+  const entry = listZip(zip).find((e) => /wcvp_names\.csv$/.test(e.name));
+  if (!entry) throw new Error('wcvp: names file missing');
+  const nl = lines(readZipEntry(zip, entry));
+  const h = (nl[0] ?? '').split('|');
+  const i = (n: string) => h.indexOf(n);
+  const [iId, iName, iStatus, iRank, iAuth, iAcc] = [
+    'plant_name_id',
+    'taxon_name',
+    'taxon_status',
+    'taxon_rank',
+    'taxon_authors',
+    'accepted_plant_name_id',
+  ].map(i) as [number, number, number, number, number, number];
+  for (let k = 1; k < nl.length; k++) {
+    const line = nl[k];
+    if (!line) continue;
+    const c = line.split('|');
+    const name = c[iName] ?? '';
+    if (!names.has(name)) continue;
+    out.set(name, [
+      ...(out.get(name) ?? []),
+      {
+        id: c[iId] ?? '',
+        status: c[iStatus] ?? '',
+        rank: c[iRank] ?? '',
+        authors: c[iAuth] ?? '',
+        acceptedId: c[iAcc] ?? '',
+      },
+    ]);
+  }
+  return out;
+}
+
+/**
+ * Synonym safety against the whole checklist. Returns null when `name` is a safe synonym of
+ * `acceptedId`, else the reason to quarantine it.
+ */
+export function synonymProblem(
+  name: string,
+  acceptedId: string,
+  rows: WcvpNameRow[] | undefined,
+): string | null {
+  if (!rows?.length) return 'not found in the full WCVP names file';
+  if (rows.some((r) => r.status === 'Accepted' && r.id !== acceptedId))
+    return 'also an accepted name in WCVP (homonym)';
+  const targets = new Set(rows.filter((r) => r.acceptedId).map((r) => r.acceptedId));
+  if (targets.size > 1)
+    return `the same name points at ${targets.size} accepted taxa in WCVP (${rows.map((r) => `${r.authors || '?'}: ${r.status}`).join('; ')})`;
+  const mine = rows.filter((r) => r.acceptedId === acceptedId);
+  if (mine.length && mine.every((r) => r.status !== 'Synonym'))
+    return `only a ${mine.map((r) => r.status.toLowerCase()).join('/')} name for this taxon`;
+  return null;
+}

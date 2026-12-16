@@ -1,5 +1,9 @@
 /**
  * pnpm data:add-species [candidates.json] --limit 10 [--date YYYY-MM-DD] [--offline]
+ *   [--dossier-first] [--max-per-host N]
+ *
+ * --dossier-first skips candidates without a garden dossier (regions/<pack>/dossiers/).
+ * Dossiers are always used when present.
  *
  * Builds complete new-species records for the first N candidates (default
  * regions/<pack>/data-loop/candidates.json) and writes PROPOSALS only:
@@ -8,8 +12,10 @@
  * Exit 0 ok, 1 failed (nothing written), 2 bad arguments.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { buildSpeciesProposals, speciesProposalsMarkdown } from '../addspecies';
+import { loadDossiers } from '../dossier';
+import { curlFetch } from '../sources/silvics';
 import { writeAtomic } from '../evidence';
 import { loadGardenPicks, orderForBatch } from '../garden';
 import { PoliteClient } from '../http';
@@ -34,7 +40,9 @@ async function main() {
   }
   const cands = JSON.parse(readFileSync(candFile, 'utf8')) as CandidateFile;
   const pack = loadPack(paths);
-  const client = new PoliteClient({ offline: args.offline === true });
+  const maxPerHost = Number(str(args['max-per-host']) ?? 200);
+  const client = new PoliteClient({ offline: args.offline === true, maxPerHost });
+  const dossiers = loadDossiers(dirname(paths.speciesFile));
   const wanted = new Set(cands.selected.map((c) => c.name));
   const sources = await loadSources(client, wanted, date, true);
   if (!sources.wcvp || !sources.wcvpMeta || !sources.usdaList)
@@ -67,6 +75,9 @@ async function main() {
           : undefined,
       countyNames: new Map(counties.map((c) => [c.id, c.name])),
       picks: loadGardenPicks(),
+      ...(dossiers ? { dossiers } : {}),
+      requireDossier: args['dossier-first'] === true,
+      archiveClient: new PoliteClient({ offline: args.offline === true, fetchImpl: curlFetch }),
     },
   });
   file.sourceFailures.unshift(...sources.failures);
