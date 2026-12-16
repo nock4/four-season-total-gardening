@@ -14,6 +14,8 @@ import type { SpeciesProposalFile, SpeciesProposalItem } from './apply';
 import { draftClaims, finalizeClaims, type PackSpecies, type SourceMeta } from './claims';
 import {
   DEFAULT_BLOOM,
+  PICK_HEIGHT,
+  SPREAD,
   cautionsFor,
   grownForFlowers,
   lightFromHabit,
@@ -179,14 +181,25 @@ export function buildRecord(inp: BuildInputs): {
     kind === 'tree' ? 'tree' : kind === 'shrub' ? 'shrub' : 'plug';
 
   // Size
-  const hC = ok('size.matureHeight');
-  const height = hC ? Number(hC.normalizedValue) : DEFAULT_HEIGHT[kind]!;
+  // A vine's USDA height is its sprawl when unsupported (Virginia creeper "1 ft"), not how high
+  // it climbs, so vines keep the claim as evidence only and use the climbing estimate.
+  const hC = kind === 'vine' ? null : ok('size.matureHeight');
+  const height = hC
+    ? Number(hC.normalizedValue)
+    : (PICK_HEIGHT[inp.wcvp.name] ?? DEFAULT_HEIGHT[kind]!);
   if (hC) {
     use('size.height', hC, 'USDA wild mature height used as garden height');
     use('size.maxHeight', hC, 'USDA wild mature height');
   }
   const spread = r3(Math.max(0.3, height * SPREAD_RATIO[kind]!));
-  const spacing = r3(kind === 'tree' ? Math.max(3, spread) : Math.max(0.3, Math.min(spread, 3)));
+  // Matrix plants (grasses, sedges) are set close so they knit together: 30-45 cm.
+  const spacing = r3(
+    kind === 'tree'
+      ? Math.max(3, spread)
+      : kind === 'grass' || kind === 'sedge'
+        ? Math.min(0.45, Math.max(0.3, spread * 0.6))
+        : Math.max(0.3, Math.min(spread, 3)),
+  );
   estimated.add('size.spread').add('size.spacing');
   // Year three from planting: from the growth class (editorial pick), never a shared default.
   const y3 = yearThree(kind, height, spread, inp.pick?.growth);
@@ -408,7 +421,6 @@ export function buildRecord(inp: BuildInputs): {
     bloom: {
       months,
       colour: preset?.summerColour ?? '#8fa86b',
-      ...(showy ? {} : { colourName: 'not grown for flowers' }),
       src: 'estimate',
     },
     appearance: {
@@ -434,10 +446,13 @@ export function buildRecord(inp: BuildInputs): {
         : 'Not checked yet (LepTot genus totals are held).',
       src: 'estimate',
     },
-    deer: { resistance: 'medium', src: 'estimate' },
+    deer: {
+      resistance: kind === 'grass' || kind === 'sedge' || kind === 'fern' ? 'high' : 'medium',
+      src: 'estimate',
+    },
     spreadHabit: {
-      aggressiveness: kind === 'vine' ? 'medium' : 'low',
-      mode: kind === 'tree' ? 'self-seed' : kind === 'vine' ? 'suckers' : 'clump',
+      aggressiveness: SPREAD[inp.wcvp.name]?.aggressiveness ?? (kind === 'vine' ? 'medium' : 'low'),
+      mode: SPREAD[inp.wcvp.name]?.mode ?? (kind === 'vine' ? 'self-seed' : 'clump'),
       src: 'estimate',
     },
     edible: {

@@ -6,6 +6,7 @@ import {
   grownForFlowers,
   lightFromShade,
   loadGardenPicks,
+  orderForBatch,
   uniqueSynonyms,
   waterFromWetland,
   yearThree,
@@ -35,6 +36,32 @@ describe('garden picks and ranking', () => {
       for (const v of Object.values(p.nursery)) expect(typeof v).toBe('boolean');
     expect(new Set(picks.picks.map((p) => p.name)).size).toBe(picks.picks.length);
     expect(picks.picks.filter((p) => p.north).length).toBeGreaterThanOrEqual(10);
+  });
+});
+
+describe('batch order', () => {
+  it('reserve third first, one of each role, then at most two per role', () => {
+    const c = (name: string, role: string, score: number, slot?: string) => ({
+      name,
+      role,
+      score,
+      ...(slot ? { slot } : {}),
+    });
+    const order = orderForBatch(
+      [
+        c('n1', 'grass', 50, 'UP/north reserve'),
+        c('n2', 'grass', 49, 'UP/north reserve'),
+        c('n3', 'grass', 48, 'UP/north reserve'),
+        c('n4', 'tree', 47, 'UP/north reserve'),
+        c('s1', 'shrub', 99),
+        c('s2', 'shrub', 98),
+        c('s3', 'shrub', 97),
+        c('v1', 'vine', 10),
+      ],
+      6,
+    ).map((x) => x.name);
+    expect(order.slice(0, 2)).toEqual(['n1', 'n2']); // reserve, max two grasses
+    expect(order.slice(2, 6)).toEqual(['s1', 'n4', 'v1', 's2']); // new roles by score, then fill
   });
 });
 
@@ -73,7 +100,8 @@ describe('estimates never contradict sources', () => {
 describe('cautions and synonyms', () => {
   it('flags the bittersweet look-alike and separate-sex plants', () => {
     const c = cautionsFor('Celastrus scandens');
-    expect(c.map((x) => x.kind).sort()).toEqual(['dioecious', 'look-alike']);
+    expect(c.map((x) => x.kind).sort()).toEqual(['dioecious', 'look-alike', 'toxicity']);
+    expect(cautionsFor('Asclepias syriaca').map((x) => x.kind)).toEqual(['toxicity']);
     expect(c.find((x) => x.kind === 'look-alike')!.text).toMatch(/Oriental bittersweet/);
     expect(cautionsFor('Lindera benzoin').map((x) => x.kind)).toEqual(['dioecious']);
     expect(cautionsFor('Quercus alba')).toEqual([]);

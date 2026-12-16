@@ -191,7 +191,10 @@ export async function buildCandidates(args: {
       row.name,
       (args.wcvp.synonymsOf.get(id) ?? []).map((s) => s.name),
     );
-    const role = gardenRole(row.family, row.lifeform);
+    // A garden pick's role wins over the WCVP life form (e.g. common juniper is a shrub here).
+    const role =
+      (picks.picks.find((p) => p.name === row.name)?.role as GardenRole | undefined) ??
+      gardenRole(row.family, row.lifeform);
     const reasons: string[] = [];
     let score = gap(role) * 100;
     if (gap(role) > 0) reasons.push(`pack is short on ${role} plants`);

@@ -104,6 +104,7 @@ const NOT_GROWN_FOR_FLOWERS = new Set([
   'Cannabaceae',
   'Myricaceae',
   'Platanaceae',
+  'Vitaceae',
 ]);
 const NOT_GROWN_FOR_FLOWERS_GENERA = new Set(['Acer', 'Fraxinus', 'Populus', 'Quercus']);
 
@@ -212,7 +213,7 @@ export function yearThree(
   const start = kind === 'tree' ? 1.5 : 0.5;
   const rate: Record<Growth, number> =
     kind === 'tree'
-      ? { slow: 0.25, moderate: 0.5, fast: 0.9 }
+      ? { slow: 0.25, moderate: 0.45, fast: 0.7 }
       : kind === 'vine'
         ? { slow: 0.5, moderate: 1, fast: 2 }
         : { slow: 0.15, moderate: 0.3, fast: 0.5 };
@@ -223,6 +224,49 @@ export function yearThree(
     spreadYr3: r3(Math.min(spread, h * ratio)),
     note: `${growth} grower: planted at about ${start} m, plus ~${rate[growth]} m a year (estimate)`,
   };
+}
+
+/** Known spreaders among the picks (editorial estimate; the default is a clump). */
+export const SPREAD: Record<
+  string,
+  { aggressiveness: 'low' | 'medium' | 'high'; mode: Species['spreadHabit']['mode'] }
+> = {
+  'Asclepias syriaca': { aggressiveness: 'high', mode: 'rhizome' },
+  'Anemone canadensis': { aggressiveness: 'high', mode: 'rhizome' },
+  'Calamagrostis canadensis': { aggressiveness: 'high', mode: 'rhizome' },
+  'Chamaenerion angustifolium': { aggressiveness: 'high', mode: 'rhizome' },
+  'Vaccinium angustifolium': { aggressiveness: 'medium', mode: 'rhizome' },
+  'Arctostaphylos uva-ursi': { aggressiveness: 'low', mode: 'stolon' },
+  'Myrica gale': { aggressiveness: 'medium', mode: 'suckers' },
+  'Comptonia peregrina': { aggressiveness: 'medium', mode: 'suckers' },
+  'Rhus typhina': { aggressiveness: 'high', mode: 'suckers' },
+  'Parthenocissus quinquefolia': { aggressiveness: 'medium', mode: 'self-seed' },
+  'Celastrus scandens': { aggressiveness: 'medium', mode: 'self-seed' },
+  'Clematis virginiana': { aggressiveness: 'medium', mode: 'self-seed' },
+  'Matteuccia struthiopteris': { aggressiveness: 'high', mode: 'rhizome' },
+  'Rudbeckia hirta': { aggressiveness: 'medium', mode: 'self-seed' },
+  'Elymus canadensis': { aggressiveness: 'medium', mode: 'self-seed' },
+};
+
+/**
+ * Batch order for add-species: the UP/northern reserve first (a third of the batch), then one
+ * of each garden role not yet present (best score first), then the rest by score with at most
+ * two plants per role, so one week is not all grasses or all trees.
+ */
+export function orderForBatch<
+  T extends { name: string; role: string; score: number; slot?: string },
+>(cands: T[], limit: number): T[] {
+  const out: T[] = [];
+  const roleCount = (r: string) => out.filter((c) => c.role === r).length;
+  const reserve = Math.ceil(limit / 3);
+  for (const c of cands.filter((x) => x.slot === 'UP/north reserve'))
+    if (out.length < reserve && roleCount(c.role) < 2) out.push(c);
+  const byScore = [...cands].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+  for (const c of byScore)
+    if (!out.includes(c) && roleCount(c.role) === 0 && c.role !== 'other') out.push(c);
+  for (const c of byScore) if (!out.includes(c) && roleCount(c.role) < 2) out.push(c);
+  for (const c of byScore) if (!out.includes(c)) out.push(c); // spares if some are skipped
+  return out;
 }
 
 /** Invasive look-alikes and similar buying risks (own wording; editorial). */
@@ -262,10 +306,44 @@ const DIOECIOUS = new Set([
   'Antennaria',
 ]);
 
+/**
+ * Well-known poisonous groups, as a caution only. The toxic leaf itself stays "not checked"
+ * (null) until a cleared source is reviewed; this just stops the card looking reassuring.
+ */
+const TOXIC_CAUTION: Record<string, string> = {
+  Asclepias:
+    'Milkweeds contain cardiac glycosides and are poisonous if eaten by people, pets or livestock.',
+  Celastrus: 'The berries are reported as poisonous to people and pets.',
+  Parthenocissus: 'The berries are poisonous to people and pets; the sap can irritate skin.',
+  Actaea: 'The berries are poisonous.',
+  Arisaema: 'All parts burn the mouth and are poisonous if eaten.',
+  Caltha: 'Poisonous raw; the sap can irritate skin.',
+  Podophyllum: 'All parts except the ripe fruit are poisonous.',
+  Lobelia: 'Poisonous if eaten.',
+  Taxus: 'Leaves and seeds are highly poisonous.',
+  Aconitum: 'Highly poisonous.',
+  Toxicodendron: 'Causes a severe skin rash.',
+};
+
+/** Editorial mature height (m) for picks with no USDA height (estimate only). */
+export const PICK_HEIGHT: Record<string, number> = {
+  'Carex eburnea': 0.25,
+  'Asclepias syriaca': 1.2,
+  'Carex grayi': 0.75,
+  'Rudbeckia hirta': 0.6,
+  // Climbers: how high they climb with support (USDA heights for vines are unsupported sprawl).
+  'Parthenocissus quinquefolia': 9,
+  'Clematis virginiana': 5,
+  'Celastrus scandens': 7,
+  'Lonicera dioica': 3,
+};
+
 export function cautionsFor(name: string): NonNullable<Species['cautions']> {
   const out: NonNullable<Species['cautions']> = [];
   const la = LOOK_ALIKES[name];
   if (la) out.push({ kind: 'look-alike', text: la, src: 'estimate' });
+  const tx = TOXIC_CAUTION[name.split(' ')[0]!];
+  if (tx) out.push({ kind: 'toxicity', text: tx, src: 'estimate' });
   if (DIOECIOUS.has(name) || DIOECIOUS.has(name.split(' ')[0]!))
     out.push({
       kind: 'dioecious',
