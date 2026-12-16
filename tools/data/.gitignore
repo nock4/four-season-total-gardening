@@ -1,0 +1,4 @@
+# Source snapshots are never committed (licences, size). Default cache is
+# ~/.cache/fstg-data; FSTG_DATA_CACHE can point here instead.
+.cache/
+.runs/

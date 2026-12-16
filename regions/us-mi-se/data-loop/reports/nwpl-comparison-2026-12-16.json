@@ -1,0 +1,670 @@
+{
+  "records": 80,
+  "exactMatches": 62,
+  "mwNcneDiffer": 9,
+  "packPopulated": 77,
+  "populatedUnmatched": [
+    { "id": "sky-blue-aster", "name": "Symphyotrichum oolentangiense" },
+    { "id": "black-raspberry", "name": "Rubus occidentalis" },
+    { "id": "butterfly-milkweed", "name": "Asclepias tuberosa" },
+    { "id": "american-highbush-cranberry", "name": "Viburnum trilobum" },
+    { "id": "northern-bush-honeysuckle", "name": "Diervilla lonicera" },
+    { "id": "american-elderberry", "name": "Sambucus canadensis" },
+    { "id": "heart-leaved-aster", "name": "Symphyotrichum cordifolium" },
+    { "id": "hairy-beardtongue", "name": "Penstemon hirsutus" },
+    { "id": "june-grass", "name": "Koeleria macrantha" },
+    { "id": "new-jersey-tea", "name": "Ceanothus americanus" },
+    { "id": "red-osier-dogwood", "name": "Cornus sericea" },
+    { "id": "showy-goldenrod", "name": "Solidago speciosa" },
+    { "id": "rough-blazing-star", "name": "Liatris aspera" },
+    { "id": "serviceberry", "name": "Amelanchier laevis" },
+    { "id": "trout-lily", "name": "Erythronium americanum" },
+    { "id": "wild-mint", "name": "Mentha canadensis" }
+  ],
+  "packDiffersFromBoth": [
+    { "id": "gray-dogwood", "pack": "FAC", "MW": "FACW", "NCNE": null },
+    { "id": "solomons-seal", "pack": "UPL", "MW": "FACU", "NCNE": "FACU" }
+  ],
+  "rows": [
+    {
+      "id": "prairie-alumroot",
+      "name": "Heuchera richardsonii",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "arrowwood-viburnum",
+      "name": "Viburnum dentatum",
+      "found": true,
+      "packValue": "FAC",
+      "MW": "FAC",
+      "NCNE": "FAC"
+    },
+    {
+      "id": "sky-blue-aster",
+      "name": "Symphyotrichum oolentangiense",
+      "found": false,
+      "packValue": "UPL",
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "wild-bergamot",
+      "name": "Monarda fistulosa",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "big-leaved-aster",
+      "name": "Eurybia macrophylla",
+      "found": true,
+      "packValue": "UPL",
+      "MW": "FACU",
+      "NCNE": "UPL"
+    },
+    {
+      "id": "black-raspberry",
+      "name": "Rubus occidentalis",
+      "found": false,
+      "packValue": "UPL",
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "little-bluestem",
+      "name": "Schizachyrium scoparium",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "boneset",
+      "name": "Eupatorium perfoliatum",
+      "found": true,
+      "packValue": "FACW",
+      "MW": "OBL",
+      "NCNE": "FACW"
+    },
+    {
+      "id": "bottlebrush-grass",
+      "name": "Elymus hystrix",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "butterfly-milkweed",
+      "name": "Asclepias tuberosa",
+      "found": false,
+      "packValue": "UPL",
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "buttonbush",
+      "name": "Cephalanthus occidentalis",
+      "found": true,
+      "packValue": "OBL",
+      "MW": "OBL",
+      "NCNE": "OBL"
+    },
+    {
+      "id": "cardinal-flower",
+      "name": "Lobelia cardinalis",
+      "found": true,
+      "packValue": "OBL",
+      "MW": "OBL",
+      "NCNE": "OBL"
+    },
+    {
+      "id": "black-chokeberry",
+      "name": "Aronia melanocarpa",
+      "found": true,
+      "packValue": "FACW",
+      "MW": "FACW",
+      "NCNE": "FAC"
+    },
+    {
+      "id": "wild-columbine",
+      "name": "Aquilegia canadensis",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "lance-leaved-coreopsis",
+      "name": "Coreopsis lanceolata",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "american-highbush-cranberry",
+      "name": "Viburnum trilobum",
+      "found": false,
+      "packValue": "FACW",
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "northern-bush-honeysuckle",
+      "name": "Diervilla lonicera",
+      "found": false,
+      "packValue": "UPL",
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "prairie-dropseed",
+      "name": "Sporobolus heterolepis",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "american-elderberry",
+      "name": "Sambucus canadensis",
+      "found": false,
+      "packValue": "FACW",
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "rattlesnake-master",
+      "name": "Eryngium yuccifolium",
+      "found": true,
+      "packValue": "FAC",
+      "MW": "FAC",
+      "NCNE": "FAC"
+    },
+    {
+      "id": "fox-sedge",
+      "name": "Carex vulpinoidea",
+      "found": true,
+      "packValue": "OBL",
+      "MW": "FACW",
+      "NCNE": "OBL"
+    },
+    {
+      "id": "gray-dogwood",
+      "name": "Cornus foemina",
+      "found": true,
+      "packValue": "FAC",
+      "MW": "FACW",
+      "NCNE": null
+    },
+    {
+      "id": "wild-geranium",
+      "name": "Geranium maculatum",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "prairie-smoke",
+      "name": "Geum triflorum",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "wild-ginger",
+      "name": "Asarum canadense",
+      "found": true,
+      "packValue": "UPL",
+      "MW": "FACU",
+      "NCNE": "UPL"
+    },
+    {
+      "id": "american-hazelnut",
+      "name": "Corylus americana",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "heart-leaved-aster",
+      "name": "Symphyotrichum cordifolium",
+      "found": false,
+      "packValue": "UPL",
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "american-hophornbeam",
+      "name": "Ostrya virginiana",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "hairy-beardtongue",
+      "name": "Penstemon hirsutus",
+      "found": false,
+      "packValue": "UPL",
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "blue-flag-iris",
+      "name": "Iris versicolor",
+      "found": true,
+      "packValue": "OBL",
+      "MW": "OBL",
+      "NCNE": "OBL"
+    },
+    {
+      "id": "spotted-joe-pye",
+      "name": "Eutrochium maculatum",
+      "found": true,
+      "packValue": "OBL",
+      "MW": "OBL",
+      "NCNE": "OBL"
+    },
+    {
+      "id": "june-grass",
+      "name": "Koeleria macrantha",
+      "found": false,
+      "packValue": "UPL",
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "creeping-juniper",
+      "name": "Juniperus horizontalis",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "great-blue-lobelia",
+      "name": "Lobelia siphilitica",
+      "found": true,
+      "packValue": "FACW",
+      "MW": "OBL",
+      "NCNE": "FACW"
+    },
+    {
+      "id": "marsh-blazing-star",
+      "name": "Liatris spicata",
+      "found": true,
+      "packValue": "FAC",
+      "MW": "FAC",
+      "NCNE": "FAC"
+    },
+    {
+      "id": "red-maple",
+      "name": "Acer rubrum",
+      "found": true,
+      "packValue": "FAC",
+      "MW": "FAC",
+      "NCNE": "FAC"
+    },
+    {
+      "id": "swamp-milkweed",
+      "name": "Asclepias incarnata",
+      "found": true,
+      "packValue": "OBL",
+      "MW": "OBL",
+      "NCNE": "OBL"
+    },
+    {
+      "id": "michigan-lily",
+      "name": "Lilium michiganense",
+      "found": true,
+      "packValue": "FACW",
+      "MW": "FACW",
+      "NCNE": "FACW"
+    },
+    {
+      "id": "virginia-mountain-mint",
+      "name": "Pycnanthemum virginianum",
+      "found": true,
+      "packValue": "FACW",
+      "MW": "FACW",
+      "NCNE": "FACW"
+    },
+    {
+      "id": "nannyberry",
+      "name": "Viburnum lentago",
+      "found": true,
+      "packValue": "FAC",
+      "MW": "FAC",
+      "NCNE": "FAC"
+    },
+    {
+      "id": "new-england-aster",
+      "name": "Symphyotrichum novae-angliae",
+      "found": true,
+      "packValue": "FACW",
+      "MW": "FACW",
+      "NCNE": "FACW"
+    },
+    {
+      "id": "ninebark",
+      "name": "Physocarpus opulifolius",
+      "found": true,
+      "packValue": "FACW",
+      "MW": "FACW",
+      "NCNE": "FACW"
+    },
+    {
+      "id": "new-jersey-tea",
+      "name": "Ceanothus americanus",
+      "found": false,
+      "packValue": "UPL",
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "orange-coneflower",
+      "name": "Rudbeckia fulgida",
+      "found": true,
+      "packValue": "OBL",
+      "MW": "OBL",
+      "NCNE": "OBL"
+    },
+    {
+      "id": "nodding-onion",
+      "name": "Allium cernuum",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "oswego-tea",
+      "name": "Monarda didyma",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "UPL",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "pagoda-dogwood",
+      "name": "Cornus alternifolia",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FAC",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "pawpaw",
+      "name": "Asimina triloba",
+      "found": true,
+      "packValue": "FAC",
+      "MW": "FAC",
+      "NCNE": "FAC"
+    },
+    {
+      "id": "foxglove-beardtongue",
+      "name": "Penstemon digitalis",
+      "found": true,
+      "packValue": "FAC",
+      "MW": "FAC",
+      "NCNE": "FAC"
+    },
+    {
+      "id": "woodland-phlox",
+      "name": "Phlox divaricata",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "american-plum",
+      "name": "Prunus americana",
+      "found": true,
+      "packValue": "UPL",
+      "MW": "UPL",
+      "NCNE": "UPL"
+    },
+    {
+      "id": "eastern-redbud",
+      "name": "Cercis canadensis",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "red-osier-dogwood",
+      "name": "Cornus sericea",
+      "found": false,
+      "packValue": "FACW",
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "culvers-root",
+      "name": "Veronicastrum virginicum",
+      "found": true,
+      "packValue": null,
+      "MW": "FAC",
+      "NCNE": "FAC"
+    },
+    {
+      "id": "smooth-wild-rose",
+      "name": "Rosa blanda",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "soft-rush",
+      "name": "Juncus effusus",
+      "found": true,
+      "packValue": "OBL",
+      "MW": "OBL",
+      "NCNE": "OBL"
+    },
+    {
+      "id": "solomons-seal",
+      "name": "Polygonatum pubescens",
+      "found": true,
+      "packValue": "UPL",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "pennsylvania-sedge",
+      "name": "Carex pensylvanica",
+      "found": false,
+      "packValue": null,
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "sensitive-fern",
+      "name": "Onoclea sensibilis",
+      "found": true,
+      "packValue": "FACW",
+      "MW": "FACW",
+      "NCNE": "FACW"
+    },
+    {
+      "id": "smooth-aster",
+      "name": "Symphyotrichum laeve",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "american-smoketree",
+      "name": "Cotinus obovatus",
+      "found": false,
+      "packValue": null,
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "showy-goldenrod",
+      "name": "Solidago speciosa",
+      "found": false,
+      "packValue": "UPL",
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "rough-blazing-star",
+      "name": "Liatris aspera",
+      "found": false,
+      "packValue": "UPL",
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "wild-strawberry",
+      "name": "Fragaria virginiana",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "fragrant-sumac",
+      "name": "Rhus aromatica",
+      "found": true,
+      "packValue": "UPL",
+      "MW": "UPL",
+      "NCNE": "UPL"
+    },
+    {
+      "id": "serviceberry",
+      "name": "Amelanchier laevis",
+      "found": false,
+      "packValue": "UPL",
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "sweet-black-eyed-susan",
+      "name": "Rudbeckia subtomentosa",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "switchgrass",
+      "name": "Panicum virgatum",
+      "found": true,
+      "packValue": "FAC",
+      "MW": "FAC",
+      "NCNE": "FAC"
+    },
+    {
+      "id": "northern-white-cedar",
+      "name": "Thuja occidentalis",
+      "found": true,
+      "packValue": "FACW",
+      "MW": "FACW",
+      "NCNE": "FACW"
+    },
+    {
+      "id": "trout-lily",
+      "name": "Erythronium americanum",
+      "found": false,
+      "packValue": "UPL",
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "tussock-sedge",
+      "name": "Carex stricta",
+      "found": true,
+      "packValue": "OBL",
+      "MW": "OBL",
+      "NCNE": "OBL"
+    },
+    {
+      "id": "blue-vervain",
+      "name": "Verbena hastata",
+      "found": true,
+      "packValue": "FACW",
+      "MW": "FACW",
+      "NCNE": "FACW"
+    },
+    {
+      "id": "southern-blue-flag",
+      "name": "Iris virginica",
+      "found": true,
+      "packValue": "OBL",
+      "MW": "OBL",
+      "NCNE": "OBL"
+    },
+    {
+      "id": "common-blue-violet",
+      "name": "Viola sororia",
+      "found": true,
+      "packValue": "FAC",
+      "MW": "FAC",
+      "NCNE": "FAC"
+    },
+    {
+      "id": "winterberry",
+      "name": "Ilex verticillata",
+      "found": true,
+      "packValue": "FACW",
+      "MW": "FACW",
+      "NCNE": "FACW"
+    },
+    {
+      "id": "american-witch-hazel",
+      "name": "Hamamelis virginiana",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "wild-mint",
+      "name": "Mentha canadensis",
+      "found": false,
+      "packValue": "FACW",
+      "MW": null,
+      "NCNE": null
+    },
+    {
+      "id": "christmas-fern",
+      "name": "Polystichum acrostichoides",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "UPL",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "zigzag-goldenrod",
+      "name": "Solidago flexicaulis",
+      "found": true,
+      "packValue": "FACU",
+      "MW": "FACU",
+      "NCNE": "FACU"
+    },
+    {
+      "id": "golden-alexanders",
+      "name": "Zizia aurea",
+      "found": true,
+      "packValue": "FAC",
+      "MW": "FAC",
+      "NCNE": "FAC"
+    }
+  ]
+}

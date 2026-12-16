@@ -1,0 +1,52 @@
+{
+  "schema": "fstg.evidence",
+  "version": 1,
+  "speciesId": "pennsylvania-sedge",
+  "scientificName": "Carex pensylvanica",
+  "conceptId": "wcvp:229630",
+  "claims": [
+    {
+      "claimId": "c2c8764880cd8813",
+      "taxon": "Carex pensylvanica",
+      "conceptId": "wcvp:229630",
+      "field": "conservation.miStateRank",
+      "source": "natureserve-explorer",
+      "sourceTitle": "NatureServe Explorer (open CC BY slice)",
+      "release": "Explorer API",
+      "url": "https://explorer.natureserve.org/Taxon/ELEMENT_GLOBAL.2.156980/Carex_pensylvanica",
+      "recordId": "elementGlobalId=156980;nation=US;subnation=MI",
+      "accessed": "2026-12-16",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://explorer.natureserve.org/AboutTheData/UseGuidelinesCitations",
+      "contentSha256": "ae5a9a5d340216da5f057d3a1258a1cf9c0babc0865746b2e663ea6151edf2ea",
+      "quotedValue": { "miRank": "SNR", "globalRank": "G5" },
+      "normalizedValue": "SNR",
+      "unit": null,
+      "scope": "Michigan subnation rank; check assessment date before use",
+      "method": "deterministic read of the MI subnation rank",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "natureserve-json@1",
+        "extractorB": "natureserve-regex@1",
+        "agree": false,
+        "valueA": "SNR",
+        "valueB": "S3"
+      },
+      "conflicts": [],
+      "holdReasons": ["blind second extractor disagrees"],
+      "state": "held",
+      "confidence": null,
+      "review": null
+    }
+  ],
+  "history": [
+    {
+      "runId": "2026-12-16-us-mi-se",
+      "at": "2026-12-16",
+      "added": ["c2c8764880cd8813"],
+      "changed": []
+    }
+  ]
+}

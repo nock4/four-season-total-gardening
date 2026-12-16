@@ -1,0 +1,237 @@
+# FSTG data-loop rights allowlist.
+#
+# Fail closed: a dataset, field or access mode that is not listed here is denied.
+# Only three licences are auto-eligible: documented US federal public domain,
+# CC0 1.0 and CC BY 4.0 (with complete credits). Everything marked link or ref
+# is listed so the gate can explain why it is held; the loop never extracts
+# values from it. Source: docs/data/sources.md (Michigan data-source survey,
+# accessed 2026-12-16). Changing a licence or status here needs a human commit.
+version: 1
+updated: 2026-12-16
+autoEligibleLicenses: [US-PD-federal, CC0-1.0, CC-BY-4.0]
+datasets:
+  - id: wcvp
+    title: World Checklist of Vascular Plants (WCVP)
+    publisher: Royal Botanic Gardens, Kew
+    version: wcvp.zip Last-Modified 2026-06-04
+    access: archive
+    url: https://sftp.kew.org/pub/data-repositories/WCVP/wcvp.zip
+    license: CC-BY-4.0
+    licenseUrl: https://creativecommons.org/licenses/by/4.0/legalcode
+    fields: [name.accepted, name.synonyms, name.ipni, distribution.tdwgL3]
+    geography: global
+    status: use
+    credit: Govaerts R (ed.). WCVP - World Checklist of Vascular Plants. Royal Botanic Gardens, Kew.
+  - id: usda-plants-list
+    title: USDA PLANTS complete checklist (symbols and synonyms)
+    publisher: USDA NRCS
+    version: plantlst.txt (live download)
+    access: archive
+    url: https://plants.usda.gov/DocumentLibrary/Txt/plantlst.txt
+    license: US-PD-federal
+    licenseUrl: https://www.usda.gov/policies-and-links
+    fields: [name.usdaSymbol, name.synonyms]
+    geography: US
+    status: use
+    credit: USDA, NRCS. The PLANTS Database (http://plants.usda.gov). National Plant Data Team, Greensboro, NC USA.
+  - id: usda-plants-characteristics
+    title: USDA PLANTS plant characteristics
+    publisher: USDA NRCS
+    version: PlantCharacteristics API (live)
+    access: api
+    url: https://plantsservices.sc.egov.usda.gov/api/PlantCharacteristics
+    license: US-PD-federal
+    licenseUrl: https://www.usda.gov/policies-and-links
+    fields:
+      - soil.ph
+      - soil.textureClasses
+      - soil.salt
+      - water.drought
+      - water.anaerobicTolerance
+      - light.shadeTolerance
+      - size.matureHeight
+      - bloom.season
+      - bloom.colourWord
+    geography: US
+    status: use
+    exclude: images, partner-authored text
+    credit: USDA, NRCS. The PLANTS Database (http://plants.usda.gov). National Plant Data Team, Greensboro, NC USA.
+  - id: usace-nwpl-2022
+    title: National Wetland Plant List 2022 (national workbook)
+    publisher: US Army Corps of Engineers
+    version: '2022'
+    access: archive
+    url: https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx
+    license: US-PD-federal
+    licenseUrl: https://www.law.cornell.edu/uscode/text/17/105
+    fields: [water.wetlandIndicator]
+    geography: US (MW and NCNE columns)
+    status: use
+    exclude: subregion exceptions not in the national workbook
+    credit: U.S. Army Corps of Engineers. 2022. National Wetland Plant List, version 3.6.
+  - id: natureserve-explorer
+    title: NatureServe Explorer (open CC BY slice)
+    publisher: NatureServe
+    version: Explorer API (live)
+    access: api
+    url: https://explorer.natureserve.org/api/data/speciesSearch
+    license: CC-BY-4.0
+    licenseUrl: https://explorer.natureserve.org/AboutTheData/UseGuidelinesCitations
+    fields: [conservation.globalRank, conservation.miStateRank]
+    geography: global, Michigan subnation rank only
+    status: use
+    exclude: NatureServe Pro, maps, third-party content, precise locations
+    credit: NatureServe. NatureServe Explorer. NatureServe, Arlington, Virginia. https://explorer.natureserve.org/
+  - id: gbif-cmu-herbarium
+    title: Central Michigan University Herbarium (via GBIF)
+    publisher: Central Michigan University
+    version: GBIF dataset 1984c441-b52a-4ced-ba2f-9a2c4fa1898b (live)
+    access: api-facet
+    url: https://api.gbif.org/v1/occurrence/search
+    gbifDatasetKey: 1984c441-b52a-4ced-ba2f-9a2c4fa1898b
+    license: CC-BY-4.0
+    licenseUrl: https://creativecommons.org/licenses/by/4.0/legalcode
+    fields: [distribution.countyVoucherCount]
+    geography: Michigan counties (counts only, no coordinates)
+    status: use
+    exclude: media (images are separately licensed, some NC), coordinates
+    credit: Central Michigan University Herbarium. Occurrence dataset https://doi.org/10.15468/iykbez accessed via GBIF.org.
+  - id: gbif-nybg-herbarium
+    title: NYBG William & Lynda Steere Herbarium (via GBIF)
+    publisher: New York Botanical Garden
+    version: GBIF dataset d415c253-4d61-4459-9d25-4015b9084fb0 (live)
+    access: api-facet
+    url: https://api.gbif.org/v1/occurrence/search
+    gbifDatasetKey: d415c253-4d61-4459-9d25-4015b9084fb0
+    license: CC0-1.0
+    licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+    fields: [distribution.countyVoucherCount]
+    geography: Michigan counties (counts only, no coordinates)
+    status: use
+    exclude: media, coordinates
+    credit: The New York Botanical Garden. C. V. Starr Virtual Herbarium. Occurrence dataset https://doi.org/10.15468/6e8nje accessed via GBIF.org.
+  - id: gbif-prairie-fen
+    title: Prairie Fen Biodiversity Project (via GBIF)
+    publisher: Prairie Fen Biodiversity Project
+    version: GBIF dataset 72c4d3c6-5b8d-49f5-bfbe-febd53849588 (live)
+    access: api-facet
+    url: https://api.gbif.org/v1/occurrence/search
+    gbifDatasetKey: 72c4d3c6-5b8d-49f5-bfbe-febd53849588
+    license: CC0-1.0
+    licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+    fields: [distribution.countyVoucherCount]
+    geography: Michigan counties (counts only, fen habitat bias)
+    status: use
+    exclude: media, coordinates, garden tolerance claims
+    credit: Prairie Fen Biodiversity Project. Occurrence dataset https://doi.org/10.15468/jygjqg accessed via GBIF.org.
+  - id: usa-npn
+    title: USA National Phenology Network, Nature's Notebook (contemporary observations)
+    publisher: USA-NPN
+    version: npn_portal API (live)
+    access: api
+    url: https://services.usanpn.org/npn_portal/
+    license: CC-BY-4.0
+    licenseUrl: https://www.usanpn.org/about/terms#DataUse
+    fields: [phenology.siteYearCount]
+    geography: Michigan sites (counts only)
+    status: use
+    exclude: imagery, external climate data, site coordinates
+    credit: Data were provided by the USA National Phenology Network and the many participants who contribute to its Nature's Notebook program. USA-NPN, Tucson, Arizona, USA. https://doi.org/10.5066/F78S4N1V
+  - id: leptot-dryad
+    title: LepTot published Lepidoptera genus totals (Dryad)
+    publisher: Warren II et al.
+    version: doi:10.5061/dryad.1rn8pk17s version 447620
+    access: archive
+    url: https://doi.org/10.5061/dryad.1rn8pk17s
+    license: CC0-1.0
+    licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+    fields: [wildlife.lepidopteraGenusTotal]
+    geography: not Michigan specific (genus totals)
+    status: use
+    exclude: underlying source datasets
+    credit: Warren II R.J. et al. Dryad, https://doi.org/10.5061/dryad.1rn8pk17s
+  - id: ssurgo-sda
+    title: SSURGO via Soil Data Access
+    publisher: USDA NRCS Soil Survey Staff
+    version: SDA Tabular (live, survey vintage per map unit)
+    access: api
+    url: https://sdmdataaccess.sc.egov.usda.gov/Tabular/post.rest
+    license: US-PD-federal
+    licenseUrl: https://www.usda.gov/policies-and-links
+    fields: [site.soilTexture, site.soilDrainage, site.soilPh]
+    geography: Michigan survey areas
+    status: use
+    exclude: background map tiles
+    credit: Soil Survey Staff, Natural Resources Conservation Service, USDA. Soil Survey Geographic (SSURGO) Database.
+  # Held: listed so the gate can explain the hold. No extraction.
+  - id: gbif-mich-herbarium
+    title: University of Michigan Herbarium (MICH)
+    publisher: University of Michigan
+    access: link
+    url: https://doi.org/10.15468/nl8bvi
+    gbifDatasetKey: c8d12f8a-7e39-4e2c-92d7-825d590ad15b
+    license: CC-BY-NC-4.0
+    licenseUrl: https://creativecommons.org/licenses/by-nc/4.0/legalcode
+    fields: []
+    status: link
+    credit: UM Herbarium Data Group, https://doi.org/10.15468/nl8bvi
+  - id: michigan-flora
+    title: Michigan Flora Online
+    publisher: University of Michigan Herbarium
+    access: link
+    url: https://michiganflora.net/
+    license: unknown
+    licenseUrl: https://michiganflora.net/
+    fields: []
+    status: link
+    credit: Michigan Flora Online, University of Michigan Herbarium, record ID
+  - id: inaturalist
+    title: iNaturalist observations
+    publisher: iNaturalist
+    access: link
+    url: https://api.inaturalist.org/v1/docs/
+    license: mixed-per-record
+    licenseUrl: https://www.inaturalist.org/terms
+    fields: []
+    status: link
+    credit: observer, permalink, date and licence per observation
+  - id: ladybird-npin
+    title: Lady Bird Johnson Wildflower Center NPIN
+    publisher: University of Texas at Austin
+    access: link
+    url: https://www.wildflower.org/plants/
+    license: CC-BY-NC
+    licenseUrl: https://wildflower.org/plants-main/image-use-policy
+    fields: []
+    status: ref
+    credit: Lady Bird Johnson Wildflower Center
+  - id: umbs-sedge-point
+    title: UMBS Sedge Point floristic inventory
+    publisher: University of Michigan Biological Station
+    access: link
+    url: https://deepblue.lib.umich.edu/items/49b78f16-3893-4689-a591-0e92ea12087a
+    license: CC-BY-SA-4.0
+    licenseUrl: https://creativecommons.org/licenses/by-sa/4.0/
+    fields: []
+    status: link
+    credit: item authors, A Floristic Inventory of Sedge Point, UMBS
+  - id: prism
+    title: PRISM climate grids
+    publisher: Oregon State University
+    access: archive
+    url: https://prism.oregonstate.edu/downloads
+    license: custom
+    licenseUrl: https://prism.oregonstate.edu/terms
+    fields: []
+    status: ref
+    credit: PRISM Group, Oregon State University
+  - id: bonap
+    title: BONAP Taxonomic Data Center
+    publisher: Biota of North America Program
+    access: link
+    url: https://bonap.net/tdc
+    license: permission-required
+    licenseUrl: http://bonap.org/Help/Citation.htm
+    fields: []
+    status: ref
+    credit: Kartesz J.T., BONAP 2015 Taxonomic Data Center

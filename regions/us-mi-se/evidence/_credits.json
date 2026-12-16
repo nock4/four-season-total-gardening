@@ -1,0 +1,43 @@
+{
+  "schema": "fstg.evidence.credits",
+  "version": 1,
+  "note": "Code is MIT. These data notices are separate. Each claim in the sidecars carries its own record URL, licence and access date.",
+  "datasets": [
+    {
+      "id": "natureserve-explorer",
+      "title": "NatureServe Explorer (open CC BY slice)",
+      "credit": "NatureServe. NatureServe Explorer. NatureServe, Arlington, Virginia. https://explorer.natureserve.org/",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://explorer.natureserve.org/AboutTheData/UseGuidelinesCitations",
+      "url": "https://explorer.natureserve.org/api/data/speciesSearch",
+      "releases": ["Explorer API"],
+      "accessed": ["2026-12-16"],
+      "claims": 4,
+      "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
+    },
+    {
+      "id": "usace-nwpl-2022",
+      "title": "National Wetland Plant List 2022 (national workbook)",
+      "credit": "U.S. Army Corps of Engineers. 2022. National Wetland Plant List, version 3.6.",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.law.cornell.edu/uscode/text/17/105",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "releases": ["2022 (v3.6 national workbook)"],
+      "accessed": ["2026-12-16"],
+      "claims": 8,
+      "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
+    },
+    {
+      "id": "usda-plants-characteristics",
+      "title": "USDA PLANTS plant characteristics",
+      "credit": "USDA, NRCS. The PLANTS Database (http://plants.usda.gov). National Plant Data Team, Greensboro, NC USA.",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.usda.gov/policies-and-links",
+      "url": "https://plantsservices.sc.egov.usda.gov/api/PlantCharacteristics",
+      "releases": ["PLANTS API 2026-12-16"],
+      "accessed": ["2026-12-16"],
+      "claims": 25,
+      "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
+    }
+  ]
+}

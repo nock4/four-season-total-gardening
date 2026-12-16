@@ -1,0 +1,272 @@
+{
+  "schema": "fstg.data-loop.candidates",
+  "version": 1,
+  "date": "2026-12-16",
+  "note": "Candidates only. Nothing here is added to species.json. Each needs documented Michigan status (Michigan Flora check by a human), legal and conservation clearance, site guidance and a mature footprint before it can join the pack. Supplier counts are unknown (no permitted supplier feed), so they are neutral, not zero. High C is a specialist review flag, not a bonus.",
+  "pool": { "michiganNativeAccepted": 1945, "notInPack": 1872, "enriched": 20 },
+  "rolesInPack": { "forb": 44, "shrub": 18, "grass": 4, "sedge": 4, "tree": 8, "fern": 2 },
+  "selected": [
+    {
+      "name": "Abies balsamea",
+      "wcvpId": "381647",
+      "family": "Pinaceae",
+      "role": "tree",
+      "usda": { "status": "exact", "symbol": "ABBA" },
+      "supplierCount": null,
+      "vouchers": {
+        "total": 67,
+        "managed": 0,
+        "byBand": { "UP": 4, "north-LP": 7, "south-LP": 2 },
+        "datasets": 2
+      },
+      "score": 17,
+      "reasons": [
+        "pack is short on trees",
+        "USDA PLANTS profile",
+        "67 cleared Michigan voucher records"
+      ],
+      "slot": "UP/north reserve"
+    },
+    {
+      "name": "Agrostis perennans",
+      "wcvpId": "390071",
+      "family": "Poaceae",
+      "role": "grass",
+      "usda": { "status": "exact", "symbol": "AGPE" },
+      "supplierCount": null,
+      "vouchers": {
+        "total": 14,
+        "managed": 0,
+        "byBand": { "UP": 2, "north-LP": 2, "south-LP": 3 },
+        "datasets": 2
+      },
+      "score": 15.813781191217037,
+      "reasons": [
+        "pack is short on grasss",
+        "USDA PLANTS profile",
+        "14 cleared Michigan voucher records"
+      ],
+      "slot": "UP/north reserve"
+    },
+    {
+      "name": "Alnus alnobetula",
+      "wcvpId": "6257",
+      "family": "Betulaceae",
+      "role": "shrub",
+      "usda": { "status": "synonym", "symbol": "ALVIS" },
+      "supplierCount": null,
+      "vouchers": {
+        "total": 15,
+        "managed": 0,
+        "byBand": { "UP": 2, "north-LP": 0, "south-LP": 3 },
+        "datasets": 2
+      },
+      "score": 13,
+      "reasons": ["USDA PLANTS profile", "15 cleared Michigan voucher records"],
+      "slot": "UP/north reserve"
+    },
+    {
+      "name": "Adiantum pedatum",
+      "wcvpId": "2929259",
+      "family": "Pteridaceae",
+      "role": "fern",
+      "usda": { "status": "exact", "symbol": "ADPE" },
+      "supplierCount": null,
+      "vouchers": {
+        "total": 30,
+        "managed": 0,
+        "byBand": { "UP": 1, "north-LP": 0, "south-LP": 1 },
+        "datasets": 2
+      },
+      "score": 19.40839262077375,
+      "reasons": [
+        "pack is short on ferns",
+        "USDA PLANTS profile",
+        "30 cleared Michigan voucher records"
+      ],
+      "slot": "UP/north reserve"
+    },
+    {
+      "name": "Agrostis hyemalis",
+      "wcvpId": "389728",
+      "family": "Poaceae",
+      "role": "grass",
+      "usda": { "status": "exact", "symbol": "AGHY" },
+      "supplierCount": null,
+      "vouchers": {
+        "total": 25,
+        "managed": 0,
+        "byBand": { "UP": 1, "north-LP": 1, "south-LP": 3 },
+        "datasets": 2
+      },
+      "score": 17.40087943628218,
+      "reasons": [
+        "pack is short on grasss",
+        "USDA PLANTS profile",
+        "25 cleared Michigan voucher records"
+      ],
+      "slot": "UP/north reserve"
+    },
+    {
+      "name": "Acer negundo",
+      "wcvpId": "2616024",
+      "family": "Sapindaceae",
+      "role": "tree",
+      "usda": { "status": "exact", "symbol": "ACNE2" },
+      "supplierCount": null,
+      "vouchers": {
+        "total": 73,
+        "managed": 0,
+        "byBand": { "UP": 1, "north-LP": 1, "south-LP": 27 },
+        "datasets": 2
+      },
+      "score": 17,
+      "reasons": [
+        "pack is short on trees",
+        "USDA PLANTS profile",
+        "73 cleared Michigan voucher records"
+      ],
+      "slot": "UP/north reserve"
+    },
+    {
+      "name": "Celastrus scandens",
+      "wcvpId": "2707703",
+      "family": "Celastraceae",
+      "role": "vine",
+      "usda": { "status": "exact", "symbol": "CESC" },
+      "supplierCount": null,
+      "vouchers": {
+        "total": 15,
+        "managed": 0,
+        "byBand": { "UP": 1, "north-LP": 1, "south-LP": 9 },
+        "datasets": 2
+      },
+      "score": 16,
+      "reasons": [
+        "pack is short on vines",
+        "USDA PLANTS profile",
+        "15 cleared Michigan voucher records"
+      ],
+      "slot": "UP/north reserve"
+    },
+    {
+      "name": "Acer nigrum",
+      "wcvpId": "2616060",
+      "family": "Sapindaceae",
+      "role": "tree",
+      "usda": { "status": "exact", "symbol": "ACNI5" },
+      "supplierCount": null,
+      "vouchers": {
+        "total": 19,
+        "managed": 0,
+        "byBand": { "UP": 0, "north-LP": 1, "south-LP": 5 },
+        "datasets": 2
+      },
+      "score": 15.643856189774723,
+      "reasons": [
+        "pack is short on trees",
+        "USDA PLANTS profile",
+        "19 cleared Michigan voucher records"
+      ],
+      "slot": "UP/north reserve"
+    },
+    {
+      "name": "Agrostis scabra",
+      "wcvpId": "390266",
+      "family": "Poaceae",
+      "role": "grass",
+      "usda": { "status": "exact", "symbol": "AGSC5" },
+      "supplierCount": null,
+      "vouchers": {
+        "total": 2,
+        "managed": 0,
+        "byBand": { "UP": 0, "north-LP": 1, "south-LP": 1 },
+        "datasets": 2
+      },
+      "score": 11.169925001442312,
+      "reasons": [
+        "pack is short on grasss",
+        "USDA PLANTS profile",
+        "2 cleared Michigan voucher records"
+      ],
+      "slot": "UP/north reserve"
+    },
+    {
+      "name": "Clematis virginiana",
+      "wcvpId": "2726947",
+      "family": "Ranunculaceae",
+      "role": "vine",
+      "usda": { "status": "exact", "symbol": "CLVI5" },
+      "supplierCount": null,
+      "vouchers": {
+        "total": 12,
+        "managed": 0,
+        "byBand": { "UP": 0, "north-LP": 0, "south-LP": 4 },
+        "datasets": 2
+      },
+      "score": 15.400879436282185,
+      "reasons": [
+        "pack is short on vines",
+        "USDA PLANTS profile",
+        "12 cleared Michigan voucher records"
+      ],
+      "slot": "general"
+    },
+    {
+      "name": "Bulbostylis capillaris",
+      "wcvpId": "222305",
+      "family": "Cyperaceae",
+      "role": "sedge",
+      "usda": { "status": "exact", "symbol": "BUCA2" },
+      "supplierCount": null,
+      "vouchers": {
+        "total": 1,
+        "managed": 0,
+        "byBand": { "UP": 0, "north-LP": 0, "south-LP": 1 },
+        "datasets": 1
+      },
+      "score": 12,
+      "reasons": [
+        "pack is short on sedges",
+        "USDA PLANTS profile",
+        "1 cleared Michigan voucher records"
+      ],
+      "slot": "general"
+    },
+    {
+      "name": "Amelanchier humilis",
+      "wcvpId": "2940233",
+      "family": "Rosaceae",
+      "role": "shrub",
+      "usda": { "status": "exact", "symbol": "AMHU2" },
+      "supplierCount": null,
+      "vouchers": {
+        "total": 6,
+        "managed": 0,
+        "byBand": { "UP": 0, "north-LP": 0, "south-LP": 0 },
+        "datasets": 2
+      },
+      "score": 10.614709844115207,
+      "reasons": ["USDA PLANTS profile", "6 cleared Michigan voucher records"],
+      "slot": "general"
+    },
+    {
+      "name": "Acalypha rhomboidea",
+      "wcvpId": "1121",
+      "family": "Euphorbiaceae",
+      "role": "forb",
+      "usda": { "status": "exact", "symbol": "ACRH" },
+      "supplierCount": null,
+      "vouchers": {
+        "total": 1,
+        "managed": 0,
+        "byBand": { "UP": 0, "north-LP": 0, "south-LP": 0 },
+        "datasets": 1
+      },
+      "score": 7,
+      "reasons": ["USDA PLANTS profile", "1 cleared Michigan voucher records"],
+      "slot": "general"
+    }
+  ],
+  "holds": ["only 9 candidates with UP/northern vouchers so far; reserve under-filled"]
+}
