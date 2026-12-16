@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { planToPage } from './plan';
 
 type Vec2 = [number, number];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -21,11 +22,7 @@ async function toPage(page: Page, w: Vec2): Promise<Vec2> {
   );
 }
 async function tap(page: Page, w: Vec2) {
-  // let layout and resize observers settle (the panel may have just opened or closed)
-  await page.evaluate(
-    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-  );
-  const p = await toPage(page, w);
+  const p = await planToPage(page, w);
   if (test.info().project.name === 'phone') await page.touchscreen.tap(p[0], p[1]);
   else await page.mouse.click(p[0], p[1]);
 }

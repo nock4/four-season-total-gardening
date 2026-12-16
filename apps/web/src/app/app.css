@@ -1231,23 +1231,38 @@ input[type='number'] {
   .sheet-open .side {
     max-height: 52vh;
   }
+  .side {
+    position: relative;
+  }
+  /* centred grab bar along the top edge of the tab row; it overlays the tabs, so the
+     collapsed sheet keeps its height and the plan above does not move */
   .sheet-handle {
     display: block;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    width: 72px;
+    height: 12px;
+    min-height: 0;
     border: 0;
     background: none;
-    width: 40px;
     padding: 0;
   }
   .sheet-handle span {
     display: block;
-    width: 26px;
+    width: 36px;
     height: 4px;
     border-radius: 2px;
     background: #b9b09c;
-    margin: 0 auto;
+    margin: 4px auto 0;
   }
   .tabs [role='tab'] {
     flex: 1;
+    white-space: nowrap;
+    padding: 0 4px;
+    font-size: 0.92rem;
   }
   .zoom button {
     width: 40px;
@@ -1828,5 +1843,12 @@ button:disabled {
 @media print {
   .plan-page .plan-print {
     max-height: 8.6in;
+  }
+}
+@media (max-width: 820px) {
+  .tabs .count {
+    margin-left: 3px;
+    min-width: 18px;
+    padding: 0 4px;
   }
 }

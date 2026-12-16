@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { planToPage } from './plan';
 
 type Vec2 = [number, number];
 interface AppState {
@@ -36,15 +37,7 @@ const state = (page: Page) =>
 
 /** Tap a plan point given in metres. */
 async function tap(page: Page, w: Vec2) {
-  // let layout and resize observers settle (the panel may have just opened or closed)
-  await page.evaluate(
-    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-  );
-  const p = await page.evaluate(
-    (w) =>
-      (window as unknown as { __fstgPlan: { toPage: (w: Vec2) => Vec2 } }).__fstgPlan.toPage(w),
-    w,
-  );
+  const p = await planToPage(page, w);
   if (test.info().project.name === 'phone') await page.touchscreen.tap(p[0], p[1]);
   else await page.mouse.click(p[0], p[1]);
 }
@@ -115,11 +108,8 @@ test('create, draw, plant, undo/redo, reload, export/import', async ({ page }) =
   const drift = s.session!.project.planting.drifts[0]!;
   expect(drift.speciesId).toBe('wild-bergamot');
   expect(drift.count).toBeGreaterThan(0);
-  // labels give way on small screens when crowded; the desktop plan must show this one
-  if (test.info().project.name === 'desktop')
-    await expect(
-      page.locator('text.lbl-plant', { hasText: `Wild bergamot · ${drift.count}` }),
-    ).toBeVisible();
+  // the drift carries its plant-key number
+  await expect(page.locator('text.lbl-num', { hasText: /^1$/ })).toBeVisible();
 
   // undo / redo
   await page.getByRole('button', { name: 'Undo' }).click();

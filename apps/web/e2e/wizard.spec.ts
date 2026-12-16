@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { planToPage } from './plan';
 
 type Vec2 = [number, number];
 interface Issue {
@@ -44,14 +45,7 @@ async function shot(page: Page, name: string) {
 }
 
 async function tap(page: Page, w: Vec2) {
-  await page.evaluate(
-    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-  );
-  const p = await page.evaluate(
-    (w) =>
-      (window as unknown as { __fstgPlan: { toPage: (w: Vec2) => Vec2 } }).__fstgPlan.toPage(w),
-    w,
-  );
+  const p = await planToPage(page, w);
   if (test.info().project.name === 'phone') await page.touchscreen.tap(p[0], p[1]);
   else await page.mouse.click(p[0], p[1]);
 }

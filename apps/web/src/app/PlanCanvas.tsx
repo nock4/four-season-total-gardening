@@ -308,6 +308,16 @@ export function PlanCanvas() {
       const r = svgRef.current?.getBoundingClientRect();
       return r ? [r.left + view.tx + w[0] * view.k, r.top + view.ty + w[1] * view.k] : null;
     },
+    // changes whenever the plan moves on screen (view, size or position), so tests can wait
+    // for it to stop changing before they tap
+    settleKey: () => {
+      const r = svgRef.current?.getBoundingClientRect();
+      return r
+        ? [view.tx, view.ty, view.k, r.left, r.top, r.width, r.height]
+            .map((v) => v.toFixed(2))
+            .join('|')
+        : '';
+    },
   };
   const k = view.k;
   const px = (n: number) => n / k; // screen px -> metres
