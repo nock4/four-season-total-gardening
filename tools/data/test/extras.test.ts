@@ -253,7 +253,11 @@ describe('committed evidence (the real files in the repo)', () => {
     });
     expect(validateEvidence(ledger, sidecars, credits)).toEqual([]);
     for (const s of sidecars)
-      for (const c of s.data.claims) expect(['pending', 'held']).toContain(c.state);
+      for (const c of s.data.claims) {
+        expect(['pending', 'held', 'reviewed'], `${s.file} ${c.claimId}`).toContain(c.state);
+        // Reviewed claims only arrive through data:apply, which names the reviewer.
+        if (c.state === 'reviewed') expect(c.review?.reviewer, c.claimId).toBeTruthy();
+      }
   });
   it('data-loop outputs carry no coordinates', () => {
     const dirs = ['proposals', 'reports', 'runs']

@@ -1,10 +1,7 @@
-import { cpSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { resolveReviewer } from '../src/apply';
 import { buildReviewPack, confirmations, diffRecords, reviewMarkdown } from '../src/review';
-import { REPO_ROOT } from '../src/run';
-import { tempDir } from './helpers';
+import { fixtureSandbox, tempDir } from './helpers';
 
 describe('review pack', () => {
   it('diffs leaves and ignores traitReview', () => {
@@ -14,16 +11,7 @@ describe('review pack', () => {
   });
 
   it('simulates the apply on a copy and reports changed plants, confirmations and skips', async () => {
-    const root = tempDir('fstg-review-test-');
-    const src = join(REPO_ROOT, 'regions', 'us-mi-se');
-    const dir = join(root, 'regions', 'us-mi-se');
-    mkdirSync(join(dir, 'data-loop', 'proposals'), { recursive: true });
-    cpSync(join(src, 'species.json'), join(dir, 'species.json'));
-    cpSync(join(src, 'evidence'), join(dir, 'evidence'), { recursive: true });
-    cpSync(
-      join(src, 'data-loop', 'proposals', '2026-12-16.json'),
-      join(dir, 'data-loop', 'proposals', '2026-12-16.json'),
-    );
+    const { root } = fixtureSandbox('fstg-review-test-', ['2026-12-16.json']);
     const p = await buildReviewPack({
       date: '2026-12-16',
       root,

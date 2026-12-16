@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { Species, check } from '../../../packages/schemas/src/index';
@@ -15,12 +15,10 @@ import type { PackSpecies } from '../src/claims';
 import { claimId, type EvidenceClaim } from '../src/evidence';
 import { resolveOverride, type NameJoin } from '../src/names';
 import { loadRights } from '../src/rights';
-import { REPO_ROOT } from '../src/run';
 import { indexWcvp, wcvpMichiganStatus } from '../src/sources/wcvp';
-import { makeZip, tempDir } from './helpers';
+import { FIXTURE, fixtureSandbox, makeZip, tempDir } from './helpers';
 
-const PACK = join(REPO_ROOT, 'regions', 'us-mi-se');
-const pack = JSON.parse(readFileSync(join(PACK, 'species.json'), 'utf8')) as PackSpecies[];
+const pack = JSON.parse(readFileSync(join(FIXTURE, 'species.json'), 'utf8')) as PackSpecies[];
 const ledger = loadRights();
 
 const NAMES =
@@ -271,11 +269,7 @@ describe('new species record and apply path', () => {
   });
 
   it('applies through data:apply only when nativity source-matches; idempotent', async () => {
-    const root = tempDir('fstg-addsp-');
-    const dir = join(root, 'regions', 'us-mi-se');
-    mkdirSync(join(dir, 'data-loop', 'proposals'), { recursive: true });
-    cpSync(join(PACK, 'species.json'), join(dir, 'species.json'));
-    cpSync(join(PACK, 'evidence'), join(dir, 'evidence'), { recursive: true });
+    const { root, dir } = fixtureSandbox('fstg-addsp-');
     const file = join(dir, 'data-loop', 'proposals', '2026-12-16-species.json');
     writeFileSync(file, JSON.stringify(speciesFile()));
     const base = {
