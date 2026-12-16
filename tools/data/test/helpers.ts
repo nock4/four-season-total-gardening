@@ -1,11 +1,21 @@
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
+import { afterAll } from 'vitest';
 import { PoliteClient, type FetchLike } from '../src/http';
 
+const created: string[] = [];
+// Each test file imports this module fresh, so this runs after every file.
+afterAll(() => {
+  for (const d of created.splice(0)) rmSync(d, { recursive: true, force: true });
+});
+
+/** Temp dir removed after the test file finishes. */
 export function tempDir(prefix = 'fstg-data-test-'): string {
-  return mkdtempSync(join(tmpdir(), prefix));
+  const d = mkdtempSync(join(tmpdir(), prefix));
+  created.push(d);
+  return d;
 }
 
 /** Build a small deflate ZIP in memory (test fixture only). */
