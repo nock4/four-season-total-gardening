@@ -6,7 +6,7 @@ import { buildYard } from '@fstg/render3d';
 import { treegenPlant, TREEGEN_VERSION } from '@fstg/render3d/treegen';
 import { objects, rules, species } from '@fstg/region-us-mi-se';
 import demo from './demo-yard.json';
-import './style.css';
+import './demo3d.css';
 
 const project = demo as unknown as Project;
 const ctx = contextFromPack(species, rules);

@@ -14,7 +14,7 @@ const server = await preview({
   root,
   preview: { port: 4317, strictPort: true, host: '127.0.0.1' },
 });
-const url = 'http://127.0.0.1:4317/';
+const url = 'http://127.0.0.1:4317/demo-3d.html';
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],

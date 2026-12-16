@@ -1,0 +1,220 @@
+import { expect, test, type Page } from '@playwright/test';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+type Vec2 = [number, number];
+interface AppState {
+  saved: string;
+  session: {
+    project: {
+      id: string;
+      site: { lot: Vec2[] };
+      planting: {
+        beds: { id: string }[];
+        drifts: { id: string; count: number; speciesId: string }[];
+      };
+    };
+  } | null;
+}
+
+const SHOTS = process.env.SHOTS_DIR;
+
+function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  page.on('pageerror', (e) => errors.push(e.message));
+  return errors;
+}
+
+const state = (page: Page) =>
+  page.evaluate(() => {
+    const g = (window as unknown as { __fstgApp: { getState: () => unknown } }).__fstgApp;
+    return JSON.parse(JSON.stringify(g.getState())) as unknown;
+  }) as Promise<AppState>;
+
+/** Tap a plan point given in metres. */
+async function tap(page: Page, w: Vec2) {
+  const p = await page.evaluate(
+    (w) =>
+      (window as unknown as { __fstgPlan: { toPage: (w: Vec2) => Vec2 } }).__fstgPlan.toPage(w),
+    w,
+  );
+  if (test.info().project.name === 'phone') await page.touchscreen.tap(p[0], p[1]);
+  else await page.mouse.click(p[0], p[1]);
+}
+
+async function drawPoly(page: Page, pts: Vec2[]) {
+  for (const p of pts) await tap(page, p);
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+}
+
+async function openPanel(page: Page, name: RegExp) {
+  await page.getByRole('tab', { name }).click();
+}
+
+async function shot(page: Page, name: string) {
+  if (!SHOTS) return;
+  mkdirSync(SHOTS, { recursive: true });
+  await page.screenshot({ path: join(SHOTS, `${test.info().project.name}-${name}.png`) });
+}
+
+test('create, draw, plant, undo/redo, reload, export/import', async ({ page }) => {
+  const errors = watchErrors(page);
+  page.on('dialog', (d) => void d.accept());
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Four Season Total Gardening' })).toBeVisible();
+
+  // new project
+  await page.getByRole('button', { name: /Start a new garden/ }).click();
+  await page.getByLabel('Name').fill('Test garden');
+  await page.getByRole('button', { name: 'Create garden' }).click();
+  await expect(page.getByRole('heading', { name: 'Test garden' })).toBeVisible();
+
+  // draw the lot by tapping corners (feet grid snapping: use whole feet)
+  const ft = 0.3048;
+  await page.locator('[data-tool="lot"]').click();
+  await drawPoly(page, [
+    [0, 0],
+    [60 * ft, 0],
+    [60 * ft, 100 * ft],
+    [0, 100 * ft],
+  ]);
+  let s = await state(page);
+  expect(s.session!.project.site.lot).toHaveLength(4);
+  expect(s.session!.project.site.lot[2]![0]).toBeCloseTo(60 * ft, 2);
+
+  // add a bed in Plant mode
+  await page.getByRole('radio', { name: 'Plant' }).click();
+  await page.locator('[data-tool="bed"]').click();
+  await drawPoly(page, [
+    [10 * ft, 10 * ft],
+    [40 * ft, 10 * ft],
+    [40 * ft, 30 * ft],
+    [10 * ft, 30 * ft],
+  ]);
+  s = await state(page);
+  expect(s.session!.project.planting.beds).toHaveLength(1);
+
+  // pick a plant from the palette and draw a drift
+  await openPanel(page, /Plants/);
+  await page.getByLabel('Search plants').fill('bergamot');
+  await page.getByRole('button', { name: 'Use Wild bergamot' }).click();
+  await drawPoly(page, [
+    [12 * ft, 12 * ft],
+    [24 * ft, 12 * ft],
+    [24 * ft, 22 * ft],
+    [12 * ft, 22 * ft],
+  ]);
+  s = await state(page);
+  const drift = s.session!.project.planting.drifts[0]!;
+  expect(drift.speciesId).toBe('wild-bergamot');
+  expect(drift.count).toBeGreaterThan(0);
+  await expect(
+    page.locator('text.lbl-plant', { hasText: `Wild bergamot · ${drift.count}` }),
+  ).toBeVisible();
+
+  // undo / redo
+  await page.getByRole('button', { name: 'Undo' }).click();
+  expect((await state(page)).session!.project.planting.drifts).toHaveLength(0);
+  await page.getByRole('button', { name: 'Redo' }).click();
+  expect((await state(page)).session!.project.planting.drifts).toHaveLength(1);
+  await page.keyboard.press('Escape');
+
+  // reload keeps it (autosave to IndexedDB)
+  await expect.poll(async () => (await state(page)).saved).toBe('saved');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Test garden' })).toBeVisible();
+  s = await state(page);
+  expect(s.session!.project.planting.drifts).toHaveLength(1);
+  expect(s.session!.project.planting.beds).toHaveLength(1);
+  const before = s.session!.project;
+
+  // export to a file
+  await page.getByRole('button', { name: 'Project menu' }).click();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('menuitem', { name: 'Save a copy to a file' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('test-garden.fstg.json');
+  const file = await download.path();
+  const exported = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+  expect(exported).toEqual(before);
+
+  // delete the local copy, then import the file from the start screen
+  await page.getByRole('button', { name: 'Back to start' }).click();
+  await page.getByRole('button', { name: 'Delete Test garden' }).click();
+  await expect(page.getByRole('button', { name: 'Delete Test garden' })).toHaveCount(0);
+  await page.getByTestId('start-import-input').setInputFiles(file);
+  await expect(page.getByRole('heading', { name: 'Test garden' })).toBeVisible();
+  s = await state(page);
+  expect(s.session!.project).toEqual(before);
+
+  // a broken file is refused with a plain message
+  await page.getByTestId('import-input').setInputFiles({
+    name: 'bad.fstg.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"schema":"fstg.project","version":1}'),
+  });
+  await expect(page.getByRole('alert')).toContainText('problems');
+
+  expect(errors).toEqual([]);
+});
+
+test('demo yard: palette fit, info card, totals (screenshots)', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await shot(page, '1-start');
+  await page.getByRole('button', { name: /Explore the demo yard/ }).click();
+  await expect(page.getByRole('heading', { name: 'Demo yard (invented)' })).toBeVisible();
+  await page.waitForTimeout(300);
+  await shot(page, '2-plan-site');
+
+  // select a bed in Plant mode -> palette shows fit badges
+  await page.getByRole('radio', { name: 'Plant' }).click();
+  await page.locator('[data-id="shade-bed"]').focus();
+  await page.keyboard.press('Enter');
+  await openPanel(page, /Plants/);
+  await expect(page.locator('.plant-list .fit').first()).toBeVisible();
+  await expect(page.getByText(/best fits for Shade garden first/)).toBeVisible();
+  await shot(page, '3-palette-fit');
+
+  // info card
+  await page.getByRole('button', { name: 'About Wild ginger' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Asarum');
+  await expect(page.getByRole('dialog')).toContainText('Is it native here?');
+  await shot(page, '4-info-card');
+  await page.getByRole('button', { name: 'Close plant info' }).click();
+
+  // totals + checks
+  await openPanel(page, /Totals/);
+  await expect(page.getByText('Plant list')).toBeVisible();
+  await shot(page, '5-totals');
+
+  // move + delete a site item through the command layer, then undo both
+  await page.getByRole('radio', { name: 'Site' }).click();
+  await page.locator('[data-id="patio"]').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowRight');
+  let s = await state(page);
+  const patio = (
+    s.session!.project.site as unknown as { hardscape: { id: string; polygon: Vec2[] }[] }
+  ).hardscape.find((h) => h.id === 'patio')!;
+  expect(patio.polygon[0]![0]).toBeCloseTo(6 + 0.3048, 3);
+  await page.keyboard.press('Delete');
+  s = await state(page);
+  expect(
+    (s.session!.project.site as unknown as { hardscape: { id: string }[] }).hardscape.find(
+      (h) => h.id === 'patio',
+    ),
+  ).toBeUndefined();
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+z');
+  s = await state(page);
+  const back = (
+    s.session!.project.site as unknown as { hardscape: { id: string; polygon: Vec2[] }[] }
+  ).hardscape.find((h) => h.id === 'patio')!;
+  expect(back.polygon[0]).toEqual([6, 9]);
+  expect(errors).toEqual([]);
+});

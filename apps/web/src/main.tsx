@@ -1,0 +1,30 @@
+import { render } from 'preact';
+import { useEffect } from 'preact/hooks';
+import { Start } from './app/Start';
+import { Editor } from './app/Editor';
+import { openSaved } from './app/files';
+import { flushSave, getState, useStore } from './app/store';
+import './app/app.css';
+
+function App() {
+  const st = useStore();
+  useEffect(() => {
+    const onHide = () => void flushSave();
+    window.addEventListener('pagehide', onHide);
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      window.removeEventListener('pagehide', onHide);
+      document.removeEventListener('visibilitychange', onHide);
+    };
+  }, []);
+  return st.screen === 'editor' && st.session ? <Editor /> : <Start />;
+}
+
+async function boot() {
+  const m = location.hash.match(/^#\/p\/([a-z0-9][a-z0-9._-]{0,63})$/);
+  if (m) await openSaved(m[1]!).catch(() => false);
+  render(<App />, document.getElementById('app')!);
+  (window as unknown as { __fstgApp: unknown }).__fstgApp = { ready: true, getState };
+}
+
+void boot();
