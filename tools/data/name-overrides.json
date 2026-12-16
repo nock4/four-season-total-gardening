@@ -1,0 +1,39 @@
+{
+  "schema": "fstg.data-loop.name-overrides",
+  "version": 1,
+  "note": "Documented concept decisions for names the automatic join quarantines. Each entry names the WCVP row by plant_name_id and author, says whether the USDA PLANTS concept is the same plant or broader, and why. A broader USDA concept means no USDA traits are used for that plant.",
+  "overrides": [
+    {
+      "name": "Aquilegia canadensis",
+      "wcvpAcceptedId": "2644676",
+      "author": "L.",
+      "usdaSymbol": "AQCA",
+      "usdaConcept": "same",
+      "reason": "WCVP has one accepted Aquilegia canadensis L.; the other two rows are a Hooker synonym and a Pallas misapplication of the same epithet, not competing concepts for the eastern North American columbine."
+    },
+    {
+      "name": "Sambucus canadensis",
+      "wcvpAcceptedId": "2486578",
+      "author": "L.",
+      "usdaSymbol": "SANIC4",
+      "usdaConcept": "same",
+      "reason": "WCVP accepts Sambucus canadensis L. (the Burm.f. row is a misapplication). USDA treats the same plant as Sambucus nigra ssp. canadensis (SANIC4), listing S. canadensis (SACA12) as its synonym: same plant, different rank."
+    },
+    {
+      "name": "Viburnum trilobum",
+      "wcvpAcceptedId": "2458670",
+      "author": "Marshall",
+      "usdaSymbol": "VIOPA2",
+      "usdaConcept": "same",
+      "reason": "WCVP accepts Viburnum trilobum Marshall; USDA treats the same American highbush cranberry as Viburnum opulus var. americanum (VIOPA2) with V. trilobum (VITR8) as its synonym: same plant, different rank."
+    },
+    {
+      "name": "Mentha canadensis",
+      "wcvpAcceptedId": "124520",
+      "author": "L.",
+      "usdaSymbol": "MEAR4",
+      "usdaConcept": "broader",
+      "reason": "WCVP accepts the North American Mentha canadensis L.; USDA lumps it into Mentha arvensis (MEAR4), which also covers the Eurasian plant. The name is resolved, but USDA traits describe a broader concept and are not used."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "runId": "2026-12-16-joins-us-mi-se",
+  "date": "2026-12-16",
+  "taxa": ["wild-columbine", "american-elderberry", "american-highbush-cranberry", "wild-mint"],
+  "joinCounts": { "exact": 4, "synonym": 0, "ambiguous": 0, "missing": 0 },
+  "joins": {
+    "wild-columbine": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "synonym",
+      "quarantine": [],
+      "acceptedName": "Aquilegia canadensis",
+      "usdaSymbol": "AQCA"
+    },
+    "american-elderberry": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "synonym",
+      "quarantine": [],
+      "acceptedName": "Sambucus canadensis",
+      "usdaSymbol": "SANIC4"
+    },
+    "american-highbush-cranberry": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "synonym",
+      "quarantine": [],
+      "acceptedName": "Viburnum trilobum",
+      "usdaSymbol": "VIOPA2"
+    },
+    "wild-mint": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "missing",
+      "quarantine": [],
+      "acceptedName": "Mentha canadensis"
+    }
+  },
+  "claimsAdded": 13,
+  "claimsChanged": 0,
+  "sourceFailures": [],
+  "requests": { "plantsservices.sc.egov.usda.gov": 5, "explorer.natureserve.org": 4 },
+  "note": "Counts only. No locations are logged."
+}

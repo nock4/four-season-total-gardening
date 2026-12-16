@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { WcvpIndex, WcvpName } from './sources/wcvp';
 import { nameMatchesWithAuthor, type UsdaList } from './sources/usda';
 
@@ -183,4 +184,69 @@ export function joinName(
   let status = ORDER[Math.max(ORDER.indexOf(wcvp.status), ORDER.indexOf(usda.status))]!;
   if (quarantine.length) status = 'ambiguous';
   return { input: name, wcvp, usda, status, quarantine };
+}
+
+export interface NameOverride {
+  name: string;
+  wcvpAcceptedId: string;
+  author: string;
+  usdaSymbol: string;
+  usdaConcept: 'same' | 'broader';
+  reason: string;
+}
+
+/**
+ * Resolve a quarantined join with a documented override. Only applies when the
+ * override's WCVP row is present, accepted, has the stated author, and the
+ * USDA symbol is an accepted USDA row. Otherwise the join stays quarantined.
+ * A 'broader' USDA concept resolves the name but drops the USDA symbol.
+ */
+export function resolveOverride(
+  j: NameJoin,
+  overrides: NameOverride[],
+  idx: WcvpIndex,
+  list: UsdaList,
+): NameJoin & { override?: NameOverride } {
+  if (j.status !== 'ambiguous') return j;
+  const o = overrides.find((x) => x.name === j.input);
+  if (!o) return j;
+  const row = idx.byId.get(o.wcvpAcceptedId);
+  const usdaRow = list.rows.find((r) => r.symbol === o.usdaSymbol && r.synonymSymbol === '');
+  if (!row || row.status !== 'Accepted' || row.authors !== o.author || !usdaRow) {
+    return {
+      ...j,
+      quarantine: [...j.quarantine, 'override present but no longer matches sources'],
+    };
+  }
+  return {
+    ...j,
+    status: j.wcvp.status === 'exact' || row.name === j.input ? 'exact' : 'synonym',
+    wcvp: {
+      ...j.wcvp,
+      status: row.name === j.input ? 'exact' : 'synonym',
+      acceptedId: row.id,
+      acceptedName: row.name,
+      authors: row.authors,
+      ipni: row.ipni,
+      reasons: [...j.wcvp.reasons, `override: ${o.reason}`],
+    },
+    usda:
+      o.usdaConcept === 'same'
+        ? {
+            ...j.usda,
+            status: 'synonym',
+            symbol: o.usdaSymbol,
+            reasons: [...j.usda.reasons, 'override: same concept'],
+          }
+        : {
+            status: 'missing',
+            reasons: ['override: USDA concept is broader; USDA traits not used'],
+          },
+    quarantine: [],
+    override: o,
+  };
+}
+
+export function loadOverrides(path: string): NameOverride[] {
+  return (JSON.parse(readFileSync(path, 'utf8')) as { overrides: NameOverride[] }).overrides;
 }

@@ -11,13 +11,13 @@ person to accept. Michigan first, both peninsulas.
 
 ## Claim states
 
-| State      | Who sets it    | Meaning                                                               |
-| ---------- | -------------- | --------------------------------------------------------------------- |
-| (no claim) |                | unknown                                                               |
-| `estimate` | pack authors   | authored assumption or proxy (lives in `species.json`)                |
-| `pending`  | the loop       | permitted direct evidence, exact name, two readers agree, no conflict |
-| `held`     | the loop       | conflict, disagreement, rights or a person must decide                |
-| `reviewed` | a named person | accepted, with timestamp                                              |
+| State      | Who sets it                                                                  | Meaning                                                               |
+| ---------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| (no claim) |                                                                              | unknown                                                               |
+| `estimate` | pack authors                                                                 | authored assumption or proxy (lives in `species.json`)                |
+| `pending`  | the loop                                                                     | permitted direct evidence, exact name, two readers agree, no conflict |
+| `held`     | the loop                                                                     | conflict, disagreement, rights or a person must decide                |
+| `reviewed` | a named person, or `vivi-auto` under Nick's standing approval (`auto: true`) | applied by `data:apply`, with timestamp                               |
 
 The loop can only propose `estimate` or unknown to `sourced`. It never overwrites a reviewed
 value and never replaces a conflicting sourced value silently: both are kept and held.

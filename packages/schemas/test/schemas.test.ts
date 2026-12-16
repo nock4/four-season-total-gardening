@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest';
 import {
   Command,
   Project,
+  RegionPack,
   SCHEMAS,
+  Species,
+  type Species as SpeciesT,
   check,
   ftToM,
   mToFt,
@@ -96,6 +99,54 @@ describe('schemas', () => {
         renderSchema(schema),
       );
     }
+  });
+
+  it('species: new optional fields validate, old records stay valid, auto review is distinguishable', () => {
+    const packFile = join(
+      import.meta.dirname,
+      '..',
+      '..',
+      '..',
+      'regions',
+      'us-mi-se',
+      'species.json',
+    );
+    const base = (JSON.parse(readFileSync(packFile, 'utf8')) as SpeciesT[])[0]!;
+    expect(check(Species, base)).toEqual([]);
+    const rich: SpeciesT = structuredClone(base);
+    rich.light.shadeTolerance = 'low';
+    rich.soil.textureClasses = ['coarse', 'medium'];
+    rich.conservation = { miStateRank: 'SNR', src: 'natureserve-explorer' };
+    rich.distribution = {
+      counties: ['Marquette', 'Kent'],
+      peninsulas: { up: true, northernLP: false, southernLP: true },
+      src: 'gbif-vouchers',
+    };
+    rich.availability = { nursery: 'unknown' };
+    rich.traitReview = {
+      'soil.ph': {
+        src: 'usda-plants-characteristics',
+        claimId: '0123456789abcdef',
+        reviewedBy: 'vivi-auto (Nick standing approval 2026-12-16)',
+        reviewedAt: '2026-12-16T22:00:00Z',
+        auto: true,
+      },
+    };
+    expect(check(Species, rich)).toEqual([]);
+    const badTime = structuredClone(rich);
+    badTime.traitReview!['soil.ph']!.reviewedAt = 'yesterday';
+    expect(check(Species, badTime).length).toBeGreaterThan(0);
+    const badClass = structuredClone(rich) as unknown as { soil: { textureClasses: string[] } };
+    badClass.soil.textureClasses = ['gravel'];
+    expect(check(Species, badClass).length).toBeGreaterThan(0);
+  });
+
+  it('region pack: aliases and sub-areas are optional', () => {
+    const dir = join(import.meta.dirname, '..', '..', '..', 'regions', 'us-mi-se', 'manifest.json');
+    const m = JSON.parse(readFileSync(dir, 'utf8')) as Record<string, unknown>;
+    expect(check(RegionPack, m)).toEqual([]);
+    const { aliases: _a, ...noAlias } = m;
+    expect(check(RegionPack, noAlias)).toEqual([]);
   });
 
   it('converts units exactly', () => {

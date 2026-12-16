@@ -21,6 +21,7 @@ export interface PackSpecies {
   synonyms?: string[];
   estimated?: string[];
   review?: string;
+  traitReview?: Record<string, unknown>;
   [group: string]: unknown;
 }
 
@@ -42,6 +43,8 @@ export function packProvenance(
 ): { value: unknown; provenance: Provenance } {
   const value = get(sp, field);
   if (sp.review === 'reviewed') return { value, provenance: 'reviewed' };
+  const tr = sp.traitReview as Record<string, unknown> | undefined;
+  if (tr?.[field]) return { value, provenance: 'reviewed' };
   if (sp.estimated?.includes(field)) return { value, provenance: 'estimate' };
   const [group, leaf] = field.split('.');
   const g = get(sp, group ?? '') as Record<string, unknown> | undefined;

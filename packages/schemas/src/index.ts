@@ -16,6 +16,13 @@ export { renderSchema } from './emit';
 // TypeBox only checks formats it has been told about.
 if (!FormatRegistry.Has('date'))
   FormatRegistry.Set('date', (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)));
+if (!FormatRegistry.Has('date-time'))
+  FormatRegistry.Set(
+    'date-time',
+    (v) =>
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/.test(v) &&
+      !isNaN(Date.parse(v)),
+  );
 if (!FormatRegistry.Has('uri'))
   FormatRegistry.Set('uri', (v) => {
     try {

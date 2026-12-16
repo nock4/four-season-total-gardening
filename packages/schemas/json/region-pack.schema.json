@@ -34,6 +34,15 @@
       "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
       "type": "string"
     },
+    "aliases": {
+      "uniqueItems": true,
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+        "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+        "type": "string"
+      }
+    },
     "name": {
       "type": "string"
     },
@@ -69,6 +78,34 @@
         },
         "scope": {
           "type": "string"
+        },
+        "subAreas": {
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "counties"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "counties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       }
     },

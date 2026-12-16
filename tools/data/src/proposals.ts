@@ -100,7 +100,7 @@ export function buildProposals(args: {
     runId: args.runId,
     date: args.date,
     pack: args.pack,
-    note: 'Proposed provenance changes only. species.json is not modified by the loop; a named human accepts or rejects each item (docs/data/RUNBOOK.md).',
+    note: 'Proposed provenance changes only. species.json is not modified by the nightly run; accepted items reach it only through data:apply after the review pack check (docs/data/RUNBOOK.md).',
     counts: {
       taxa: args.taxa,
       claims: items.length,

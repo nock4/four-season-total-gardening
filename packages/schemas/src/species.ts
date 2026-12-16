@@ -58,6 +58,37 @@ export const SeasonState = Obj({
   note: Type.Optional(Type.String()),
 });
 
+/**
+ * Per-leaf review record, written when an evidence claim is applied to the pack.
+ * `auto: true` marks an agent review under a standing approval (e.g.
+ * reviewedBy "vivi-auto (Nick standing approval 2026-12-16)"), so a later human
+ * review can find and re-check it. `auto: false` is a named human.
+ */
+export const TraitReview = Obj({
+  src: Src,
+  claimId: Type.String({ pattern: '^[0-9a-f]{16}$' }),
+  reviewedBy: Type.String({ minLength: 1 }),
+  reviewedAt: Type.String({ format: 'date-time' }),
+  auto: Type.Boolean(),
+  mapped: Type.Optional(
+    Type.String({ description: 'How the source value was mapped onto the pack scale' }),
+  ),
+});
+export type TraitReview = Static<typeof TraitReview>;
+
+export const TextureClass = Type.Union([
+  Type.Literal('coarse'),
+  Type.Literal('medium'),
+  Type.Literal('fine'),
+]);
+
+/** Michigan peninsula bands used for county filtering. */
+export const Peninsulas = Obj({
+  up: Type.Boolean({ description: 'Upper Peninsula' }),
+  northernLP: Type.Boolean({ description: 'Northern Lower Peninsula' }),
+  southernLP: Type.Boolean({ description: 'Southern Lower Peninsula' }),
+});
+
 export const Species = Obj(
   {
     ...schemaHeader('fstg.species'),
@@ -100,6 +131,8 @@ export const Species = Obj(
     light: Obj({
       levels: Type.Array(LightLevel, { minItems: 1, uniqueItems: true }),
       minSunHours: Type.Number({ minimum: 0, maximum: 16 }),
+      /** Shade tolerance as published (e.g. USDA PLANTS); does not imply sun hours. */
+      shadeTolerance: Type.Optional(Level3),
       src: Src,
     }),
     water: Obj({
@@ -117,6 +150,8 @@ export const Species = Obj(
       drainage: Type.Array(Drainage, { minItems: 1, uniqueItems: true }),
       ph: Type.Union([Type.Tuple([Type.Number(), Type.Number()]), Type.Null()]),
       salt: Type.Union([Level3, Type.Null()]),
+      /** Published texture classes (USDA coarse/medium/fine), kept apart from named textures. */
+      textureClasses: Type.Optional(Type.Array(TextureClass, { uniqueItems: true })),
       src: Src,
     }),
     bloom: Obj({
@@ -173,6 +208,40 @@ export const Species = Obj(
     }),
     seasons: Type.Array(SeasonState, { default: [] }),
     review: Type.Union([Type.Literal('unreviewed'), Type.Literal('reviewed')]),
+    /** Conservation ranks (NatureServe). Optional; absent means not checked yet. */
+    conservation: Type.Optional(
+      Obj({
+        miStateRank: Type.Optional(Type.String({ maxLength: 16 })),
+        globalRank: Type.Optional(Type.String({ maxLength: 16 })),
+        src: Src,
+      }),
+    ),
+    /**
+     * Where in Michigan the plant is documented: county names from cleared
+     * herbarium vouchers (counts only, never coordinates) and peninsula bands.
+     * Absent = not checked; an empty county list is not proof of absence.
+     */
+    distribution: Type.Optional(
+      Obj({
+        counties: Type.Array(Type.String(), { uniqueItems: true }),
+        peninsulas: Peninsulas,
+        src: Src,
+        note: Type.Optional(Type.String()),
+      }),
+    ),
+    /** Nursery availability; 'unknown' until a permitted supplier source exists. */
+    availability: Type.Optional(
+      Obj({
+        nursery: Type.Union(
+          ['unknown', 'common', 'limited', 'not-found'].map((k) => Type.Literal(k)),
+        ),
+        note: Type.Optional(Type.String()),
+      }),
+    ),
+    /** Leaf-level review records keyed by dotted trait path (e.g. "soil.ph"). */
+    traitReview: Type.Optional(
+      Type.Record(Type.String({ pattern: '^[a-zA-Z]+(\\.[a-zA-Z0-9]+)*$' }), TraitReview),
+    ),
   },
   { $id: 'https://fstg.dev/schemas/species.v1.json', title: 'FSTG species v1' },
 );

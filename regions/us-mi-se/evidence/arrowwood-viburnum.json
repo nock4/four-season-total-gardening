@@ -1,0 +1,52 @@
+{
+  "schema": "fstg.evidence",
+  "version": 1,
+  "speciesId": "arrowwood-viburnum",
+  "scientificName": "Viburnum dentatum",
+  "conceptId": "wcvp:2455796",
+  "claims": [
+    {
+      "claimId": "5d7dc24d6a2c9bb9",
+      "taxon": "Viburnum dentatum",
+      "conceptId": "wcvp:2455796",
+      "field": "water.wetlandIndicator",
+      "source": "usace-nwpl-2022",
+      "sourceTitle": "National Wetland Plant List 2022 (national workbook)",
+      "release": "2022 (v3.6 national workbook)",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "recordId": "sheet1:row=7900;Scientific Name=Viburnum dentatum;columns=MW,NCNE",
+      "accessed": "2026-12-16",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.law.cornell.edu/uscode/text/17/105",
+      "contentSha256": "8f68fc088889d4742b99d613fdd2b27e5e951fd6cc5b7dc593de53fd88e05ecf",
+      "quotedValue": { "MW": "FAC", "NCNE": "FAC" },
+      "normalizedValue": "FAC",
+      "unit": null,
+      "scope": "MW and NCNE national ratings before Great Lakes subregion check",
+      "method": "exact name and column; no conversion",
+      "packValue": "FAC",
+      "packProvenance": "fstg-kit",
+      "related": null,
+      "verifier": {
+        "extractorA": "nwpl-header@1",
+        "extractorB": "nwpl-scan@1",
+        "agree": true,
+        "valueA": { "MW": "FAC", "NCNE": "FAC" },
+        "valueB": { "MW": "FAC", "NCNE": "FAC" }
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "pending",
+      "confidence": null,
+      "review": null
+    }
+  ],
+  "history": [
+    {
+      "runId": "2026-12-16-b-us-mi-se",
+      "at": "2026-12-16",
+      "added": ["5d7dc24d6a2c9bb9"],
+      "changed": []
+    }
+  ]
+}

@@ -149,6 +149,8 @@ export const RegionPack = Obj(
   {
     ...schemaHeader('fstg.region-pack'),
     packId: Id,
+    /** Other ids this pack answers to (e.g. "us-mi" for a pack that grew statewide). */
+    aliases: Type.Optional(Type.Array(Id, { uniqueItems: true })),
     name: Type.String(),
     packVersion: Type.String({ pattern: '^\\d+\\.\\d+\\.\\d+$' }),
     revised: Type.String({ format: 'date' }),
@@ -157,6 +159,10 @@ export const RegionPack = Obj(
       state: Type.String(),
       counties: Type.Array(Type.String()),
       scope: Type.String(),
+      /** Named parts of the coverage area, each a county list (e.g. Upper Peninsula). */
+      subAreas: Type.Optional(
+        Type.Array(Obj({ id: Id, name: Type.String(), counties: Type.Array(Type.String()) })),
+      ),
     }),
     climate: Obj({ hardinessZones: Type.Array(Type.String()), calendarBasis: Type.String() }),
     units: Type.Literal('m'),
