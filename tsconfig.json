@@ -13,6 +13,7 @@
     "regions/*/test",
     "regions/*/scripts",
     "scripts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "regions/*/index.ts"
   ]
 }

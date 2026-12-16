@@ -26,6 +26,7 @@
     "edible",
     "toxic",
     "cost",
+    "estimated",
     "render",
     "seasons",
     "review"
@@ -846,6 +847,13 @@
           "description": "Source id from the pack manifest, or \"estimate\"",
           "type": "string"
         }
+      }
+    },
+    "estimated": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
       }
     },
     "coefficientOfConservatism": {

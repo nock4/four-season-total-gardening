@@ -1,0 +1,58 @@
+{
+  "schema": "fstg.region-pack",
+  "version": 1,
+  "packId": "us-mi-se",
+  "name": "Southeast Michigan",
+  "packVersion": "0.1.0",
+  "revised": "2026-12-16",
+  "coverage": {
+    "country": "US",
+    "state": "MI",
+    "counties": ["Livingston", "Macomb", "Monroe", "Oakland", "St. Clair", "Washtenaw", "Wayne"],
+    "scope": "Native plants of southern Lower Michigan suited to home gardens in the south-east counties."
+  },
+  "climate": {
+    "hardinessZones": ["5b", "6a", "6b"],
+    "calendarBasis": "Detroit-area bloom months"
+  },
+  "units": "m",
+  "currency": "USD",
+  "maintainers": ["@nock4"],
+  "license": {
+    "code": "MIT",
+    "data": "CC0-1.0 for project-compiled facts; cited sources keep their own terms"
+  },
+  "sources": [
+    {
+      "id": "fstg-kit",
+      "name": "FSTG project plant list (2026 prototype)",
+      "license": "CC0-1.0",
+      "note": "Sizes, spacing, bloom, light, moisture and cost ranges compiled by the project for its earlier prototype; to be cross-checked against USDA PLANTS."
+    },
+    {
+      "id": "michigan-flora",
+      "name": "Michigan Flora Online (University of Michigan Herbarium)",
+      "url": "https://michiganflora.net",
+      "license": "Cited by record id only; no text, keys, maps or photos copied"
+    },
+    {
+      "id": "powo",
+      "name": "Plants of the World Online / IPNI (Royal Botanic Gardens, Kew)",
+      "url": "https://powo.science.kew.org",
+      "license": "Identifiers linked; check dataset terms before reuse"
+    },
+    {
+      "id": "usda-plants",
+      "name": "USDA PLANTS Database",
+      "url": "https://plants.usda.gov",
+      "license": "Public domain (US government work)",
+      "note": "Planned cross-check source; no values imported yet"
+    }
+  ],
+  "files": {
+    "species": "species.json",
+    "styles": "styles.json",
+    "rules": "rules.json",
+    "objects": "objects.json"
+  }
+}

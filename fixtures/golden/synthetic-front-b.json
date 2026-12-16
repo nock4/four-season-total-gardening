@@ -210,7 +210,7 @@
    ],
    "commonName": "Foxglove beardtongue"
   },
-  "culver-s-root": {
+  "culvers-root": {
    "spacing": 0.6096,
    "spread": 0.9144000000000001,
    "height": 2.1336,
@@ -749,7 +749,7 @@
     },
     {
      "id": "drift-6",
-     "speciesId": "culver-s-root",
+     "speciesId": "culvers-root",
      "polygon": [
       [
        0.6096,
@@ -1356,7 +1356,7 @@
    "prairie-dropseed": 10,
    "lance-leaved-coreopsis": 48,
    "golden-alexanders": 21,
-   "culver-s-root": 7,
+   "culvers-root": 7,
    "sky-blue-aster": 20,
    "virginia-mountain-mint": 42,
    "prairie-smoke": 12,

@@ -1,4 +1,4 @@
-import type { TSchema } from '@sinclair/typebox';
+import { FormatRegistry, type TSchema } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import { Command, ValidationReport } from './command';
 import { ObjectType, RegionPack, RegionRule, Style } from './pack';
@@ -12,6 +12,18 @@ export * from './pack';
 export * from './command';
 export * from './units';
 export { renderSchema } from './emit';
+
+// TypeBox only checks formats it has been told about.
+if (!FormatRegistry.Has('date'))
+  FormatRegistry.Set('date', (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)));
+if (!FormatRegistry.Has('uri'))
+  FormatRegistry.Set('uri', (v) => {
+    try {
+      return Boolean(new URL(v).protocol);
+    } catch {
+      return false;
+    }
+  });
 
 export const PACKAGE = '@fstg/schemas';
 export const SCHEMA_VERSION = 1 as const;

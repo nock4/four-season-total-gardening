@@ -155,6 +155,11 @@ export const Species = Obj(
       per: Unit,
       src: Src,
     }),
+    /**
+     * Dotted trait paths that are estimates even though their group cites a source
+     * (e.g. "water.drought"). Groups whose `src` is "estimate" are estimates as a whole.
+     */
+    estimated: Type.Array(Type.String(), { default: [] }),
     coefficientOfConservatism: Type.Optional(Type.Integer({ minimum: 0, maximum: 10 })),
     render: Obj({
       treegenPreset: Type.Optional(Type.String()),

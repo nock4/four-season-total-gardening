@@ -4,5 +4,17 @@
   "private": true,
   "type": "module",
   "description": "Southeast Michigan region pack: species, styles and local rules.",
-  "license": "MIT"
+  "license": "MIT",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./*.json": "./*.json"
+  },
+  "dependencies": {
+    "@fstg/schemas": "workspace:*"
+  },
+  "devDependencies": {
+    "@fstg/engine": "workspace:*"
+  }
 }

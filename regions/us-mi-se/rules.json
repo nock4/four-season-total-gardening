@@ -1,0 +1,37 @@
+[
+  {
+    "id": "overhead-wire-bands",
+    "kind": "overheadWireBands",
+    "label": "Trees near overhead power lines",
+    "checkYourCity": true,
+    "note": "Typical utility guidance: under and near wires, plant only trees that stay low. Ask your electric utility and city for their numbers.",
+    "bands": [
+      {
+        "within": 6.096,
+        "maxHeight": 6.096
+      },
+      {
+        "within": 15.24,
+        "maxHeight": 13.716
+      }
+    ]
+  },
+  {
+    "id": "sight-zone-height",
+    "kind": "sightZoneHeight",
+    "label": "Driveway and corner sight lines",
+    "checkYourCity": true,
+    "note": "Keep plants low where drivers need to see. Many cities use about 3 ft (0.9 m); check your city code.",
+    "maxHeight": 0.9144,
+    "triangleLeg": 7.62
+  },
+  {
+    "id": "road-edge-height",
+    "kind": "roadEdgeHeight",
+    "label": "Plants next to the road",
+    "checkYourCity": true,
+    "note": "Keep taller plants back from the road edge for visibility and snow storage. Check your city right-of-way rules.",
+    "depth": 2.4384,
+    "maxHeight": 1.2192
+  }
+]

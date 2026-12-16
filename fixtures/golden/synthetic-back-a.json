@@ -296,7 +296,7 @@
    ],
    "commonName": "Foxglove beardtongue"
   },
-  "culver-s-root": {
+  "culvers-root": {
    "spacing": 0.6096,
    "spread": 0.9144000000000001,
    "height": 2.1336,
@@ -1686,7 +1686,7 @@
     },
     {
      "id": "drift-26",
-     "speciesId": "culver-s-root",
+     "speciesId": "culvers-root",
      "polygon": [
       [
        20.144232,
@@ -2370,7 +2370,7 @@
    "foxglove-beardtongue": 73,
    "rough-blazing-star": 56,
    "golden-alexanders": 52,
-   "culver-s-root": 9,
+   "culvers-root": 9,
    "new-england-aster": 7,
    "boneset": 28,
    "swamp-milkweed": 28,

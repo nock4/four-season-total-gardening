@@ -59,7 +59,15 @@ importers:
         specifier: ^0.34.52
         version: 0.34.52
 
-  regions/us-mi-se: {}
+  regions/us-mi-se:
+    dependencies:
+      '@fstg/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
+    devDependencies:
+      '@fstg/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
 
 packages:
 
