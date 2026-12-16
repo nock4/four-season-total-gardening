@@ -1,0 +1,226 @@
+{
+  "schema": "fstg.evidence",
+  "version": 1,
+  "speciesId": "big-leaved-aster",
+  "scientificName": "Eurybia macrophylla",
+  "conceptId": "wcvp:3094682",
+  "claims": [
+    {
+      "claimId": "226304268b10715e",
+      "taxon": "Eurybia macrophylla",
+      "conceptId": "wcvp:3094682",
+      "field": "soil.ph",
+      "source": "usda-plants-characteristics",
+      "sourceTitle": "USDA PLANTS plant characteristics",
+      "release": "PLANTS API 2026-12-16",
+      "url": "https://plants.usda.gov/plant-profile/EUMA27/characteristics",
+      "recordId": "plantId=35511;characteristic=pH, Minimum+pH, Maximum",
+      "accessed": "2026-12-16",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.usda.gov/policies-and-links",
+      "contentSha256": "222be8018846ce7710418d52bd205a86b48248cfb8dabd85de99531f22ae24c1",
+      "quotedValue": { "min": 4.9, "max": 6.9 },
+      "normalizedValue": [4.9, 6.9],
+      "unit": "pH",
+      "scope": "US national species profile; tolerance range, not optimum",
+      "method": "deterministic read of two characteristic cells",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "usda-json@1",
+        "extractorB": "usda-regex@1",
+        "agree": true,
+        "valueA": [4.9, 6.9],
+        "valueB": [4.9, 6.9]
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:46.415Z",
+        "decision": "approved",
+        "note": "applied to species.json soil.ph",
+        "auto": true
+      }
+    },
+    {
+      "claimId": "b6319b2f9f834a23",
+      "taxon": "Eurybia macrophylla",
+      "conceptId": "wcvp:3094682",
+      "field": "soil.salt",
+      "source": "usda-plants-characteristics",
+      "sourceTitle": "USDA PLANTS plant characteristics",
+      "release": "PLANTS API 2026-12-16",
+      "url": "https://plants.usda.gov/plant-profile/EUMA27/characteristics",
+      "recordId": "plantId=35511;characteristic=Salinity Tolerance",
+      "accessed": "2026-12-16",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.usda.gov/policies-and-links",
+      "contentSha256": "222be8018846ce7710418d52bd205a86b48248cfb8dabd85de99531f22ae24c1",
+      "quotedValue": "None",
+      "normalizedValue": "none",
+      "unit": null,
+      "scope": "US national species profile; soil salinity, not road spray",
+      "method": "deterministic read; lower-cased",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "usda-json@1",
+        "extractorB": "usda-regex@1",
+        "agree": true,
+        "valueA": "none",
+        "valueB": "none"
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:46.415Z",
+        "decision": "approved",
+        "note": "applied to species.json soil.salt; source says \"None\"; pack scale low/medium/high has no none, so low",
+        "auto": true
+      }
+    },
+    {
+      "claimId": "611eb209586716fb",
+      "taxon": "Eurybia macrophylla",
+      "conceptId": "wcvp:3094682",
+      "field": "soil.textureClasses",
+      "source": "usda-plants-characteristics",
+      "sourceTitle": "USDA PLANTS plant characteristics",
+      "release": "PLANTS API 2026-12-16",
+      "url": "https://plants.usda.gov/plant-profile/EUMA27/characteristics",
+      "recordId": "plantId=35511;characteristic=Adapted to Coarse/Medium/Fine Textured Soils",
+      "accessed": "2026-12-16",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.usda.gov/policies-and-links",
+      "contentSha256": "222be8018846ce7710418d52bd205a86b48248cfb8dabd85de99531f22ae24c1",
+      "quotedValue": { "coarse": "No", "medium": "Yes", "fine": "Yes" },
+      "normalizedValue": ["medium", "fine"],
+      "unit": null,
+      "scope": "US national species profile; texture CLASSES, kept separate from named textures",
+      "method": "deterministic read of three Yes/No cells",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": { "field": "soil.textures", "value": ["sand", "loam"], "provenance": "estimate" },
+      "verifier": {
+        "extractorA": "usda-json@1",
+        "extractorB": "usda-regex@1",
+        "agree": true,
+        "valueA": ["medium", "fine"],
+        "valueB": ["medium", "fine"]
+      },
+      "conflicts": [
+        {
+          "kind": "opposing-category",
+          "detail": "pack estimate lists sand (coarse class) but USDA says not adapted to coarse-textured soils"
+        }
+      ],
+      "holdReasons": [
+        "opposing-category: pack estimate lists sand (coarse class) but USDA says not adapted to coarse-textured soils"
+      ],
+      "state": "held",
+      "confidence": null,
+      "review": null
+    },
+    {
+      "claimId": "2ca5a9e4610dcf63",
+      "taxon": "Eurybia macrophylla",
+      "conceptId": "wcvp:3094682",
+      "field": "water.drought",
+      "source": "usda-plants-characteristics",
+      "sourceTitle": "USDA PLANTS plant characteristics",
+      "release": "PLANTS API 2026-12-16",
+      "url": "https://plants.usda.gov/plant-profile/EUMA27/characteristics",
+      "recordId": "plantId=35511;characteristic=Drought Tolerance",
+      "accessed": "2026-12-16",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.usda.gov/policies-and-links",
+      "contentSha256": "222be8018846ce7710418d52bd205a86b48248cfb8dabd85de99531f22ae24c1",
+      "quotedValue": "Low",
+      "normalizedValue": "low",
+      "unit": null,
+      "scope": "US national species profile",
+      "method": "deterministic read; lower-cased",
+      "packValue": "high",
+      "packProvenance": "estimate",
+      "related": null,
+      "verifier": {
+        "extractorA": "usda-json@1",
+        "extractorB": "usda-regex@1",
+        "agree": true,
+        "valueA": "low",
+        "valueB": "low"
+      },
+      "conflicts": [{ "kind": "opposing-category", "detail": "drought tolerance high vs Low" }],
+      "holdReasons": ["opposing-category: drought tolerance high vs Low"],
+      "state": "held",
+      "confidence": null,
+      "review": null
+    },
+    {
+      "claimId": "84dd410f19b5bdbb",
+      "taxon": "Eurybia macrophylla",
+      "conceptId": "wcvp:3094682",
+      "field": "water.wetlandIndicator",
+      "source": "usace-nwpl-2022",
+      "sourceTitle": "National Wetland Plant List 2022 (national workbook)",
+      "release": "2022 (v3.6 national workbook)",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "recordId": "sheet1:row=2841;Scientific Name=Eurybia macrophylla;columns=MW,NCNE",
+      "accessed": "2026-12-16",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.law.cornell.edu/uscode/text/17/105",
+      "contentSha256": "8f68fc088889d4742b99d613fdd2b27e5e951fd6cc5b7dc593de53fd88e05ecf",
+      "quotedValue": { "MW": "FACU", "NCNE": "UPL" },
+      "normalizedValue": { "MW": "FACU", "NCNE": "UPL" },
+      "unit": null,
+      "scope": "MW and NCNE national ratings before Great Lakes subregion check",
+      "method": "exact name and column; no conversion",
+      "packValue": "UPL",
+      "packProvenance": "fstg-kit",
+      "related": null,
+      "verifier": {
+        "extractorA": "nwpl-header@1",
+        "extractorB": "nwpl-scan@1",
+        "agree": true,
+        "valueA": { "MW": "FACU", "NCNE": "UPL" },
+        "valueB": { "MW": "FACU", "NCNE": "UPL" }
+      },
+      "conflicts": [
+        {
+          "kind": "regional-ratings-differ",
+          "detail": "MW FACU vs NCNE UPL; Michigan spans both regions; subregion check needed"
+        },
+        { "kind": "different-category", "detail": "wetland indicator UPL vs FACU" }
+      ],
+      "holdReasons": [
+        "regional-ratings-differ: MW FACU vs NCNE UPL; Michigan spans both regions; subregion check needed",
+        "different-category: wetland indicator UPL vs FACU"
+      ],
+      "state": "held",
+      "confidence": null,
+      "review": null
+    }
+  ],
+  "history": [
+    {
+      "runId": "2026-12-16-b-us-mi-se",
+      "at": "2026-12-16",
+      "added": [
+        "226304268b10715e",
+        "2ca5a9e4610dcf63",
+        "b6319b2f9f834a23",
+        "611eb209586716fb",
+        "84dd410f19b5bdbb"
+      ],
+      "changed": []
+    }
+  ]
+}

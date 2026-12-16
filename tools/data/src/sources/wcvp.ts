@@ -149,3 +149,114 @@ export function indexWcvp(
     michiganNative,
   };
 }
+
+export type WcvpMiStatus = 'native' | 'introduced' | 'doubtful' | 'extinct' | 'absent';
+
+/**
+ * Second, independent reader for Michigan status: scans the raw distribution
+ * file for rows of one plant_name_id in TDWG MIC (no index, no shared parser).
+ */
+export function wcvpMichiganStatus(zip: Buffer, plantNameId: string): WcvpMiStatus {
+  const entry = listZip(zip).find((e) => /wcvp_distribution\.csv$/.test(e.name));
+  if (!entry) throw new Error('wcvp: distribution file missing');
+  const text = readZipEntry(zip, entry).toString('utf8');
+  const header = text.slice(0, text.indexOf('\n')).replace(/\r$/, '').split('|');
+  const at = (n: string) => header.indexOf(n);
+  const [iId, iArea, iIntro, iExt, iDoubt] = [
+    'plant_name_id',
+    'area_code_l3',
+    'introduced',
+    'extinct',
+    'location_doubtful',
+  ].map(at) as [number, number, number, number, number];
+  let status: WcvpMiStatus = 'absent';
+  let from = 0;
+  for (;;) {
+    const hit = text.indexOf('|MIC|', from);
+    if (hit < 0) break;
+    const s = text.lastIndexOf('\n', hit) + 1;
+    const e = text.indexOf('\n', hit);
+    from = e < 0 ? text.length : e;
+    const c = text
+      .slice(s, e < 0 ? undefined : e)
+      .replace(/\r$/, '')
+      .split('|');
+    if (c[iId] !== plantNameId || c[iArea] !== 'MIC') continue;
+    if (iExt >= 0 && c[iExt] === '1') return 'extinct';
+    if (iDoubt >= 0 && c[iDoubt] === '1') status = 'doubtful';
+    else if (c[iIntro] === '1') status = 'introduced';
+    else return 'native';
+  }
+  return status;
+}
+
+export interface WcvpNameRow {
+  id: string;
+  status: string;
+  rank: string;
+  authors: string;
+  acceptedId: string;
+}
+
+/**
+ * Every WCVP row (any status, any area) carrying one of `names`, read from the full names
+ * file. Used to check synonyms against the whole checklist: a name that is also accepted
+ * elsewhere, points at more than one accepted taxon, or is only illegitimate/invalid is not a
+ * safe synonym.
+ */
+export function wcvpRowsByName(zip: Buffer, names: Set<string>): Map<string, WcvpNameRow[]> {
+  const out = new Map<string, WcvpNameRow[]>();
+  if (!names.size) return out;
+  const entry = listZip(zip).find((e) => /wcvp_names\.csv$/.test(e.name));
+  if (!entry) throw new Error('wcvp: names file missing');
+  const nl = lines(readZipEntry(zip, entry));
+  const h = (nl[0] ?? '').split('|');
+  const i = (n: string) => h.indexOf(n);
+  const [iId, iName, iStatus, iRank, iAuth, iAcc] = [
+    'plant_name_id',
+    'taxon_name',
+    'taxon_status',
+    'taxon_rank',
+    'taxon_authors',
+    'accepted_plant_name_id',
+  ].map(i) as [number, number, number, number, number, number];
+  for (let k = 1; k < nl.length; k++) {
+    const line = nl[k];
+    if (!line) continue;
+    const c = line.split('|');
+    const name = c[iName] ?? '';
+    if (!names.has(name)) continue;
+    out.set(name, [
+      ...(out.get(name) ?? []),
+      {
+        id: c[iId] ?? '',
+        status: c[iStatus] ?? '',
+        rank: c[iRank] ?? '',
+        authors: c[iAuth] ?? '',
+        acceptedId: c[iAcc] ?? '',
+      },
+    ]);
+  }
+  return out;
+}
+
+/**
+ * Synonym safety against the whole checklist. Returns null when `name` is a safe synonym of
+ * `acceptedId`, else the reason to quarantine it.
+ */
+export function synonymProblem(
+  name: string,
+  acceptedId: string,
+  rows: WcvpNameRow[] | undefined,
+): string | null {
+  if (!rows?.length) return 'not found in the full WCVP names file';
+  if (rows.some((r) => r.status === 'Accepted' && r.id !== acceptedId))
+    return 'also an accepted name in WCVP (homonym)';
+  const targets = new Set(rows.filter((r) => r.acceptedId).map((r) => r.acceptedId));
+  if (targets.size > 1)
+    return `the same name points at ${targets.size} accepted taxa in WCVP (${rows.map((r) => `${r.authors || '?'}: ${r.status}`).join('; ')})`;
+  const mine = rows.filter((r) => r.acceptedId === acceptedId);
+  if (mine.length && mine.every((r) => r.status !== 'Synonym'))
+    return `only a ${mine.map((r) => r.status.toLowerCase()).join('/')} name for this taxon`;
+  return null;
+}

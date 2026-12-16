@@ -1,0 +1,102 @@
+{
+  "schema": "fstg.evidence",
+  "version": 1,
+  "speciesId": "boneset",
+  "scientificName": "Eupatorium perfoliatum",
+  "conceptId": "wcvp:2926636",
+  "claims": [
+    {
+      "claimId": "1d721068200eea06",
+      "taxon": "Eupatorium perfoliatum",
+      "conceptId": "wcvp:2926636",
+      "field": "conservation.miStateRank",
+      "source": "natureserve-explorer",
+      "sourceTitle": "NatureServe Explorer (open CC BY slice)",
+      "release": "Explorer API",
+      "url": "https://explorer.natureserve.org/Taxon/ELEMENT_GLOBAL.2.143537/Eupatorium_perfoliatum",
+      "recordId": "elementGlobalId=143537;nation=US;subnation=MI",
+      "accessed": "2026-12-16",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://explorer.natureserve.org/AboutTheData/UseGuidelinesCitations",
+      "contentSha256": "414418147c0cc6fbfc6e66bbfca8a0d9651282b13595f8671c85e93dc44b8b86",
+      "quotedValue": { "miRank": "SNR", "globalRank": "G5" },
+      "normalizedValue": "SNR",
+      "unit": null,
+      "scope": "Michigan subnation rank; check assessment date before use",
+      "method": "deterministic read of the MI subnation rank",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "natureserve-json@1",
+        "extractorB": "natureserve-regex@1",
+        "agree": true,
+        "valueA": "SNR",
+        "valueB": "SNR"
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:46.415Z",
+        "decision": "approved",
+        "note": "applied to species.json conservation.miStateRank",
+        "auto": true
+      }
+    },
+    {
+      "claimId": "17e366efad809b74",
+      "taxon": "Eupatorium perfoliatum",
+      "conceptId": "wcvp:2926636",
+      "field": "water.wetlandIndicator",
+      "source": "usace-nwpl-2022",
+      "sourceTitle": "National Wetland Plant List 2022 (national workbook)",
+      "release": "2022 (v3.6 national workbook)",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "recordId": "sheet1:row=2799;Scientific Name=Eupatorium perfoliatum;columns=MW,NCNE",
+      "accessed": "2026-12-16",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.law.cornell.edu/uscode/text/17/105",
+      "contentSha256": "8f68fc088889d4742b99d613fdd2b27e5e951fd6cc5b7dc593de53fd88e05ecf",
+      "quotedValue": { "MW": "OBL", "NCNE": "FACW" },
+      "normalizedValue": { "MW": "OBL", "NCNE": "FACW" },
+      "unit": null,
+      "scope": "MW and NCNE national ratings before Great Lakes subregion check",
+      "method": "exact name and column; no conversion",
+      "packValue": "FACW",
+      "packProvenance": "fstg-kit",
+      "related": null,
+      "verifier": {
+        "extractorA": "nwpl-header@1",
+        "extractorB": "nwpl-scan@1",
+        "agree": true,
+        "valueA": { "MW": "OBL", "NCNE": "FACW" },
+        "valueB": { "MW": "OBL", "NCNE": "FACW" }
+      },
+      "conflicts": [
+        {
+          "kind": "regional-ratings-differ",
+          "detail": "MW OBL vs NCNE FACW; Michigan spans both regions; subregion check needed"
+        },
+        { "kind": "different-category", "detail": "wetland indicator FACW vs OBL" }
+      ],
+      "holdReasons": [
+        "regional-ratings-differ: MW OBL vs NCNE FACW; Michigan spans both regions; subregion check needed",
+        "different-category: wetland indicator FACW vs OBL"
+      ],
+      "state": "held",
+      "confidence": null,
+      "review": null
+    }
+  ],
+  "history": [
+    {
+      "runId": "2026-12-16-b-us-mi-se",
+      "at": "2026-12-16",
+      "added": ["17e366efad809b74", "1d721068200eea06"],
+      "changed": []
+    }
+  ]
+}

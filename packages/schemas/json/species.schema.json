@@ -217,6 +217,30 @@
         "habit": {
           "type": "string"
         },
+        "lifespan": {
+          "anyOf": [
+            {
+              "const": "annual",
+              "type": "string"
+            },
+            {
+              "const": "biennial",
+              "type": "string"
+            },
+            {
+              "const": "short-lived perennial",
+              "type": "string"
+            },
+            {
+              "const": "perennial",
+              "type": "string"
+            },
+            {
+              "const": "woody",
+              "type": "string"
+            }
+          ]
+        },
         "unit": {
           "anyOf": [
             {
@@ -300,6 +324,9 @@
           "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
           "description": "Source id from the pack manifest, or \"estimate\"",
           "type": "string"
+        },
+        "yr3Note": {
+          "type": "string"
         }
       }
     },
@@ -337,6 +364,22 @@
           "minimum": 0,
           "maximum": 16,
           "type": "number"
+        },
+        "shadeTolerance": {
+          "anyOf": [
+            {
+              "const": "low",
+              "type": "string"
+            },
+            {
+              "const": "medium",
+              "type": "string"
+            },
+            {
+              "const": "high",
+              "type": "string"
+            }
+          ]
         },
         "src": {
           "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
@@ -533,6 +576,38 @@
             },
             {
               "type": "null"
+            }
+          ]
+        },
+        "textureClasses": {
+          "uniqueItems": true,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "coarse",
+                "type": "string"
+              },
+              {
+                "const": "medium",
+                "type": "string"
+              },
+              {
+                "const": "fine",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "affinity": {
+          "anyOf": [
+            {
+              "const": "acid",
+              "type": "string"
+            },
+            {
+              "const": "calcicole",
+              "type": "string"
             }
           ]
         },
@@ -747,6 +822,10 @@
             {
               "const": "stolon",
               "type": "string"
+            },
+            {
+              "const": "tip-layer",
+              "type": "string"
             }
           ]
         },
@@ -766,7 +845,14 @@
       ],
       "properties": {
         "edible": {
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "note": {
           "type": "string"
@@ -787,7 +873,14 @@
       ],
       "properties": {
         "toxic": {
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "note": {
           "type": "string"
@@ -960,6 +1053,263 @@
           "type": "string"
         }
       ]
+    },
+    "conservation": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "src"
+      ],
+      "properties": {
+        "miStateRank": {
+          "maxLength": 16,
+          "type": "string"
+        },
+        "globalRank": {
+          "maxLength": 16,
+          "type": "string"
+        },
+        "src": {
+          "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+          "description": "Source id from the pack manifest, or \"estimate\"",
+          "type": "string"
+        }
+      }
+    },
+    "distribution": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "counties",
+        "peninsulas",
+        "src"
+      ],
+      "properties": {
+        "counties": {
+          "uniqueItems": true,
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "peninsulas": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "up",
+            "northernLP",
+            "southernLP"
+          ],
+          "properties": {
+            "up": {
+              "description": "Upper Peninsula",
+              "type": "boolean"
+            },
+            "northernLP": {
+              "description": "Northern Lower Peninsula",
+              "type": "boolean"
+            },
+            "southernLP": {
+              "description": "Southern Lower Peninsula",
+              "type": "boolean"
+            }
+          }
+        },
+        "src": {
+          "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+          "description": "Source id from the pack manifest, or \"estimate\"",
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "availability": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "nursery"
+      ],
+      "properties": {
+        "nursery": {
+          "anyOf": [
+            {
+              "const": "unknown",
+              "type": "string"
+            },
+            {
+              "const": "listed",
+              "type": "string"
+            },
+            {
+              "const": "common",
+              "type": "string"
+            },
+            {
+              "const": "limited",
+              "type": "string"
+            },
+            {
+              "const": "not-found",
+              "type": "string"
+            }
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "cautions": {
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "text",
+          "src"
+        ],
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "const": "look-alike",
+                "type": "string"
+              },
+              {
+                "const": "dioecious",
+                "type": "string"
+              },
+              {
+                "const": "toxicity",
+                "type": "string"
+              },
+              {
+                "const": "spread",
+                "type": "string"
+              },
+              {
+                "const": "other",
+                "type": "string"
+              }
+            ]
+          },
+          "text": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "src": {
+            "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+            "description": "Source id from the pack manifest, or \"estimate\"",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "fieldCitations": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-zA-Z]+(\\.[a-zA-Z0-9]+)*$": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "src",
+            "confidence",
+            "text",
+            "citations"
+          ],
+          "properties": {
+            "src": {
+              "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+              "description": "Source id from the pack manifest, or \"estimate\"",
+              "type": "string"
+            },
+            "confidence": {
+              "anyOf": [
+                {
+                  "const": "high",
+                  "type": "string"
+                },
+                {
+                  "const": "medium",
+                  "type": "string"
+                }
+              ]
+            },
+            "text": {
+              "maxLength": 400,
+              "type": "string"
+            },
+            "citations": {
+              "minItems": 1,
+              "maxItems": 3,
+              "type": "array",
+              "items": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "url",
+                  "accessed"
+                ],
+                "properties": {
+                  "url": {
+                    "format": "uri",
+                    "type": "string"
+                  },
+                  "accessed": {
+                    "format": "date",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "traitReview": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-zA-Z]+(\\.[a-zA-Z0-9]+)*$": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "src",
+            "claimId",
+            "reviewedBy",
+            "reviewedAt",
+            "auto"
+          ],
+          "properties": {
+            "src": {
+              "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+              "description": "Source id from the pack manifest, or \"estimate\"",
+              "type": "string"
+            },
+            "claimId": {
+              "pattern": "^[0-9a-f]{16}$",
+              "type": "string"
+            },
+            "reviewedBy": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "reviewedAt": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "auto": {
+              "type": "boolean"
+            },
+            "mapped": {
+              "description": "How the source value was mapped onto the pack scale",
+              "type": "string"
+            }
+          }
+        }
+      }
     }
   }
 }

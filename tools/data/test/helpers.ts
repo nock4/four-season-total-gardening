@@ -1,6 +1,7 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
 import { afterAll } from 'vitest';
 import { PoliteClient, type FetchLike } from '../src/http';
@@ -16,6 +17,28 @@ export function tempDir(prefix = 'fstg-data-test-'): string {
   const d = mkdtempSync(join(tmpdir(), prefix));
   created.push(d);
   return d;
+}
+
+/**
+ * Frozen pack state from before the 2026-12-16 apply (see fixtures/pre-apply-2026-12-16/README.md).
+ * Tests read this, never the live regions/ files, so applying real proposals can't break them.
+ */
+export const FIXTURE = join(
+  dirname(fileURLToPath(import.meta.url)),
+  'fixtures',
+  'pre-apply-2026-12-16',
+);
+
+/** A temp repo root holding a copy of the frozen pack + evidence (+ chosen proposals files). */
+export function fixtureSandbox(prefix: string, proposals: string[] = []) {
+  const root = tempDir(prefix);
+  const dir = join(root, 'regions', 'us-mi-se');
+  mkdirSync(join(dir, 'data-loop', 'proposals'), { recursive: true });
+  cpSync(join(FIXTURE, 'species.json'), join(dir, 'species.json'));
+  cpSync(join(FIXTURE, 'evidence'), join(dir, 'evidence'), { recursive: true });
+  for (const p of proposals)
+    cpSync(join(FIXTURE, 'proposals', p), join(dir, 'data-loop', 'proposals', p));
+  return { root, dir };
 }
 
 /** Build a small deflate ZIP in memory (test fixture only). */
@@ -111,3 +134,6 @@ export function testClient(fetchImpl: FetchLike, cacheDir = tempDir()) {
   });
   return { client, sleeps, advance: (ms: number) => (t += ms), cacheDir };
 }
+
+/** Repo root (read-only use: committed research inputs such as the garden dossiers). */
+export const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');

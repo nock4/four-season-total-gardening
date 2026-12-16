@@ -5,3 +5,5 @@ node_modules/
 packages/schemas/json/
 fixtures/golden/
 regions/us-mi-se/species.json
+tools/data/test/fixtures/**/species.json
+regions/*/dossiers/dossiers.json

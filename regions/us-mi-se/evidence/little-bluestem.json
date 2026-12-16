@@ -36,9 +36,15 @@
       },
       "conflicts": [],
       "holdReasons": [],
-      "state": "pending",
+      "state": "reviewed",
       "confidence": null,
-      "review": null
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:44.803Z",
+        "decision": "approved",
+        "note": "applied to species.json soil.ph",
+        "auto": true
+      }
     },
     {
       "claimId": "a323b8882cdf0238",
@@ -71,9 +77,15 @@
       },
       "conflicts": [],
       "holdReasons": [],
-      "state": "pending",
+      "state": "reviewed",
       "confidence": null,
-      "review": null
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:44.803Z",
+        "decision": "approved",
+        "note": "applied to species.json soil.salt; source says \"None\"; pack scale low/medium/high has no none, so low",
+        "auto": true
+      }
     },
     {
       "claimId": "2e41ee6d84f11bd6",
@@ -106,9 +118,15 @@
       },
       "conflicts": [],
       "holdReasons": [],
-      "state": "pending",
+      "state": "reviewed",
       "confidence": null,
-      "review": null
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:44.803Z",
+        "decision": "approved",
+        "note": "applied to species.json soil.textureClasses",
+        "auto": true
+      }
     },
     {
       "claimId": "fcd80cbedaec912c",
@@ -141,9 +159,15 @@
       },
       "conflicts": [],
       "holdReasons": [],
-      "state": "pending",
+      "state": "reviewed",
       "confidence": null,
-      "review": null
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:44.803Z",
+        "decision": "approved",
+        "note": "applied to species.json water.drought",
+        "auto": true
+      }
     },
     {
       "claimId": "b38962ed0948de4d",
@@ -176,9 +200,15 @@
       },
       "conflicts": [],
       "holdReasons": [],
-      "state": "pending",
+      "state": "reviewed",
       "confidence": null,
-      "review": null
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:44.803Z",
+        "decision": "approved",
+        "note": "applied to species.json water.wetlandIndicator",
+        "auto": true
+      }
     }
   ],
   "history": [

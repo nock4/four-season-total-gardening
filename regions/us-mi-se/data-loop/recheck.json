@@ -1,0 +1,152 @@
+{
+  "schema": "fstg.data-loop.recheck",
+  "version": 1,
+  "note": "Applied or kit values a reviewer flagged for a second-source check. The digest lists every open item until it is closed (status done, with what settled it). Nothing here changes the pack by itself.",
+  "items": [
+    {
+      "speciesId": "american-elderberry",
+      "field": "soil.ph",
+      "value": [5, 8.9],
+      "why": "pH max 8.9 is unusually high for elderberry; USDA only so far.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16",
+      "status": "open"
+    },
+    {
+      "speciesId": "northern-white-cedar",
+      "field": "soil.ph",
+      "value": [5.2, 7],
+      "why": "Max 7.0 undersells it: northern white cedar is typical of calcareous (alkaline) sites.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16",
+      "status": "open"
+    },
+    {
+      "speciesId": "tussock-sedge",
+      "field": "soil.ph",
+      "value": [3.5, 7],
+      "why": "Max 7.0 looks low for a sedge common in calcareous fens.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16",
+      "status": "open"
+    },
+    {
+      "speciesId": "buttonbush",
+      "field": "soil.ph",
+      "value": [4.7, 8.6],
+      "why": "Very wide range; USDA only so far.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16",
+      "status": "open"
+    },
+    {
+      "speciesId": "american-highbush-cranberry",
+      "field": "light.shadeTolerance",
+      "value": "high",
+      "why": "USDA 'High' sits oddly with the card's full/part sun. USDA's newer Low/High wording reads opposite to the USDA Forest Service Silvics shade classes for every tree checked (balsam fir, black maple, boxelder), so the loop now holds Low/High values; this one was applied before that rule.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16",
+      "status": "open"
+    },
+    {
+      "speciesId": "american-elderberry",
+      "field": "light.shadeTolerance",
+      "value": "high",
+      "why": "Same USDA Low/High wording problem as highbush cranberry; elderberry is usually rated shade-intolerant to intermediate.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16",
+      "status": "open"
+    },
+    {
+      "speciesId": "black-chokeberry",
+      "field": "light.shadeTolerance",
+      "value": "low",
+      "why": "Applied from USDA 'Low' before the Low/High hold rule; chokeberry tolerates part shade.",
+      "flaggedBy": "data loop 3 (USDA Low/High wording check)",
+      "status": "open"
+    },
+    {
+      "speciesId": "red-maple",
+      "field": "cost",
+      "value": {
+        "low": 0,
+        "high": 0
+      },
+      "why": "$0 to $0 is a private-kit artefact. Changing it needs the golden engine fixtures regenerated in the same change (fixtures/golden pin costLow).",
+      "flaggedBy": "vivi-auto visual review 2026-12-16",
+      "status": "open"
+    },
+    {
+      "speciesId": "black-raspberry",
+      "field": "spreadHabit.mode",
+      "value": "tip-layer",
+      "why": "Was 'stolon'; black raspberry roots from its cane tips (tip-layering). Fixed in data loop 3 with a new 'tip-layer' mode.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16",
+      "status": "done"
+    },
+    {
+      "speciesId": "lowbush-blueberry",
+      "field": "size.yr3",
+      "why": "Year-3 height (18 in) exceeds mature height (16 in); clamp yr3 <= mature.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "lowbush-blueberry",
+      "field": "water.drought",
+      "why": "'low' doubtful: lowbush blueberry thrives on dry sandy barrens and jack-pine plains.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "yellow-birch",
+      "field": "soil.salt",
+      "why": "'medium' looks generous; yellow birch is generally salt-sensitive.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "yellow-birch",
+      "field": "water.drought",
+      "why": "'medium' looks generous; prefers cool moist sites, shallow-rooted.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "virginia-creeper",
+      "field": "light.levels",
+      "why": "Shows full/part sun only; grows well in full shade (sourced shadeTolerance not reaching levels).",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "virginia-creeper",
+      "field": "deer",
+      "why": "'high' resistance optimistic; deer browse it.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "grays-sedge",
+      "field": "light.levels",
+      "why": "Shows full/part sun; does well in part to full shade (dossier light low confidence).",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "blackeyed-susan",
+      "field": "toxic",
+      "why": "Unchecked; NC State toolbox lists low-severity toxicity to cats/dogs/livestock and skin irritation. Research and set caution.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "tamarack",
+      "field": "soil.ph",
+      "why": "pH 5-6.5 narrow; tamarack also grows in calcareous fens (pH 7+).",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "cinnamon-fern",
+      "field": "water.drought",
+      "why": "'medium' likely generous; usually low drought tolerance.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    }
+  ]
+}

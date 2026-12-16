@@ -20,7 +20,7 @@ import {
   type EvidenceSidecar,
 } from './evidence';
 import { PoliteClient, SourceStopped } from './http';
-import { joinName, type JoinStatus, type NameJoin } from './names';
+import { joinName, loadOverrides, resolveOverride, type JoinStatus, type NameJoin } from './names';
 import { buildCredits, buildProposals, proposalsMarkdown, type ProposalFile } from './proposals';
 import { loadRights, type RightsLedger } from './rights';
 import { natureServeRanks } from './sources/natureserve';
@@ -60,6 +60,14 @@ export function loadPack(paths: PackPaths): PackSpecies[] {
 
 export async function formatJson(value: unknown): Promise<string> {
   return prettier.format(JSON.stringify(value), { parser: 'json', printWidth: 100 });
+}
+
+/**
+ * The committed layout of regions/<pack>/species.json: two-space JSON.stringify plus a final
+ * newline (the file is prettier-ignored). Writing it this way keeps diffs to the real changes.
+ */
+export function formatSpeciesJson(pack: unknown): string {
+  return `${JSON.stringify(pack, null, 2)}\n`;
 }
 
 export async function formatMd(text: string): Promise<string> {
@@ -140,6 +148,8 @@ export interface NightlyOptions {
   maxClaimsPerTaxon?: number;
   /** Recompute everything, write nothing, report would-be added/changed counts. */
   replay?: boolean;
+  /** Extra run on the same date (e.g. "b"): own lock, run log and proposals file. */
+  label?: string;
 }
 
 export interface NightlyResult {
@@ -197,9 +207,12 @@ export async function runNightly(opts: NightlyOptions = {}): Promise<NightlyResu
   const date = opts.date ?? detroitDate();
   const paths = packPaths(opts.pack, opts.root);
   const client = opts.client ?? new PoliteClient({ offline: opts.offline });
-  const runId = `${date}-${paths.pack}`;
+  if (opts.label !== undefined && !/^[a-z0-9]{1,12}$/.test(opts.label))
+    throw new Error('label must be 1-12 lower-case letters or digits');
+  const tag = opts.label ? `${date}-${opts.label}` : date;
+  const runId = `${tag}-${paths.pack}`;
   const runsDir = join(client.cacheDir, 'runs', runId);
-  const lock = join(client.cacheDir, 'locks', `${date}.lock`);
+  const lock = join(client.cacheDir, 'locks', `${tag}.lock`);
   mkdirSync(dirname(lock), { recursive: true });
   if (!opts.replay && existsSync(lock) && !opts.force) {
     const prev = JSON.parse(readFileSync(lock, 'utf8')) as { state: string; pid: number };
@@ -219,7 +232,7 @@ export async function runNightly(opts: NightlyOptions = {}): Promise<NightlyResu
     const existing = listSidecars(paths.evidenceDir);
     // A replay re-runs the same taxa as that date's run log (rotation would pick others).
     let ids = opts.ids;
-    const runLogPath = join(paths.loopDir, 'runs', `${date}.json`);
+    const runLogPath = join(paths.loopDir, 'runs', `${tag}.json`);
     if (opts.replay && !ids?.length) {
       if (!existsSync(runLogPath)) throw new Error(`replay: no run log for ${date}`);
       ids = (JSON.parse(readFileSync(runLogPath, 'utf8')) as { taxa: string[] }).taxa;
@@ -235,6 +248,7 @@ export async function runNightly(opts: NightlyOptions = {}): Promise<NightlyResu
       ambiguous: 0,
       missing: 0,
     };
+    const overrides = loadOverrides(join(REPO_ROOT, 'tools', 'data', 'name-overrides.json'));
     const allClaims: EvidenceClaim[] = [];
     const claimSpecies = new Map<string, string>();
     const rightsHolds: string[] = [];
@@ -245,7 +259,12 @@ export async function runNightly(opts: NightlyOptions = {}): Promise<NightlyResu
     for (const sp of chosen) {
       let join: NameJoin | null = null;
       if (sources.wcvp && sources.usdaList) {
-        join = joinName(sources.wcvp, sources.usdaList, sp.scientificName, sp.synonyms ?? []);
+        join = resolveOverride(
+          joinName(sources.wcvp, sources.usdaList, sp.scientificName, sp.synonyms ?? []),
+          overrides,
+          sources.wcvp,
+          sources.usdaList,
+        );
         joins[sp.id] = {
           status: join.status,
           wcvp: join.wcvp.status,
@@ -416,8 +435,8 @@ export async function runNightly(opts: NightlyOptions = {}): Promise<NightlyResu
         manifest: '(replay: nothing written)',
       };
     }
-    const propJson = join(paths.loopDir, 'proposals', `${date}.json`);
-    const propMd = join(paths.loopDir, 'proposals', `${date}.md`);
+    const propJson = join(paths.loopDir, 'proposals', `${tag}.json`);
+    const propMd = join(paths.loopDir, 'proposals', `${tag}.md`);
     toWrite.push({ path: propJson, text: await formatJson(proposals) });
     toWrite.push({ path: propMd, text: await formatMd(proposalsMarkdown(proposals)) });
     const runLog = {
@@ -435,7 +454,7 @@ export async function runNightly(opts: NightlyOptions = {}): Promise<NightlyResu
       note: 'Counts only. No locations are logged.',
     };
     toWrite.push({
-      path: join(paths.loopDir, 'runs', `${date}.json`),
+      path: join(paths.loopDir, 'runs', `${tag}.json`),
       text: await formatJson(runLog),
     });
 

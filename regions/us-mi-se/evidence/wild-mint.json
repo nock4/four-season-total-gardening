@@ -1,0 +1,58 @@
+{
+  "schema": "fstg.evidence",
+  "version": 1,
+  "speciesId": "wild-mint",
+  "scientificName": "Mentha canadensis",
+  "conceptId": "wcvp:124520",
+  "claims": [
+    {
+      "claimId": "f1bb119a725e8092",
+      "taxon": "Mentha canadensis",
+      "conceptId": "wcvp:124520",
+      "field": "conservation.miStateRank",
+      "source": "natureserve-explorer",
+      "sourceTitle": "NatureServe Explorer (open CC BY slice)",
+      "release": "Explorer API",
+      "url": "https://explorer.natureserve.org/Taxon/ELEMENT_GLOBAL.2.950522/Mentha_canadensis",
+      "recordId": "elementGlobalId=950522;nation=US;subnation=MI",
+      "accessed": "2026-12-16",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://explorer.natureserve.org/AboutTheData/UseGuidelinesCitations",
+      "contentSha256": "6fd8e8b7ca6addf3c5b7021ea3556d784b0beb457cc3d6f56d965f6251db3c27",
+      "quotedValue": { "miRank": "S5", "globalRank": "G5" },
+      "normalizedValue": "S5",
+      "unit": null,
+      "scope": "Michigan subnation rank; check assessment date before use",
+      "method": "deterministic read of the MI subnation rank",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "natureserve-json@1",
+        "extractorB": "natureserve-regex@1",
+        "agree": true,
+        "valueA": "S5",
+        "valueB": "S5"
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:47.951Z",
+        "decision": "approved",
+        "note": "applied to species.json conservation.miStateRank",
+        "auto": true
+      }
+    }
+  ],
+  "history": [
+    {
+      "runId": "2026-12-16-joins-us-mi-se",
+      "at": "2026-12-16",
+      "added": ["f1bb119a725e8092"],
+      "changed": []
+    }
+  ]
+}

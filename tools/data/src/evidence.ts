@@ -57,8 +57,18 @@ export interface EvidenceClaim {
   conflicts: Conflict[];
   holdReasons: string[];
   state: ClaimState;
-  confidence: null;
-  review: { reviewer: string; at: string; decision: 'approved' | 'rejected'; note?: string } | null;
+  /** Research confidence for cited research sources (garden dossiers); null for datasets. */
+  confidence: null | 'high' | 'medium' | 'low';
+  /** Citations behind a research claim (URL + accessed date), at most 3. */
+  citations?: { url: string; accessed: string }[];
+  review: {
+    reviewer: string;
+    at: string;
+    decision: 'approved' | 'rejected';
+    note?: string;
+    /** True for an agent review under a standing approval (data:apply --reviewer vivi-auto). */
+    auto?: boolean;
+  } | null;
 }
 
 export interface EvidenceSidecar {

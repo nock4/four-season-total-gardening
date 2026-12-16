@@ -3,9 +3,17 @@ import { SourceStopped } from '../http';
 import { parseRecords } from '../csv';
 
 /**
- * LepTot (Dryad CC0) published Lepidoptera genus totals. Dryad's file API
- * now answers 401 without a bearer token (an account), so this fetcher fails
- * closed and reports the hold; we do not create accounts or bypass it.
+ * LepTot (Dryad CC0) published Lepidoptera genus totals. HELD: no public,
+ * token-free download path exists (checked 2026-12-16):
+ * - Dataset + file metadata API is public (CC0 confirmed, file Data_Dryad.csv, 135 KB),
+ *   but /api/v2/files/<id>/download and /api/v2/datasets/<doi>/download answer 401
+ *   without a bearer token (an account).
+ * - The web /downloads/file_stream/<id> path answers 403 to non-browser clients.
+ * - No mirror: DataCite lists no related copy and Zenodo has no record of the DOI.
+ * We do not create accounts, use a browser to get past the 403, or copy the
+ * file by hand, so the fetcher fails closed and reports the hold. Unblock
+ * options for a person: Dryad API token (free account) in the loop's env, or a
+ * human-downloaded copy committed with its checksum (CC0 allows it).
  */
 export const LEPTOT_FILE = 'https://datadryad.org/api/v2/files/4812648/download';
 

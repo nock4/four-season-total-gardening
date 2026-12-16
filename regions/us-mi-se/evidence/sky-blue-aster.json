@@ -1,0 +1,58 @@
+{
+  "schema": "fstg.evidence",
+  "version": 1,
+  "speciesId": "sky-blue-aster",
+  "scientificName": "Symphyotrichum oolentangiense",
+  "conceptId": "wcvp:3103678",
+  "claims": [
+    {
+      "claimId": "e9b8eff5938087ca",
+      "taxon": "Symphyotrichum oolentangiense",
+      "conceptId": "wcvp:3103678",
+      "field": "conservation.miStateRank",
+      "source": "natureserve-explorer",
+      "sourceTitle": "NatureServe Explorer (open CC BY slice)",
+      "release": "Explorer API",
+      "url": "https://explorer.natureserve.org/Taxon/ELEMENT_GLOBAL.2.129933/Symphyotrichum_oolentangiense",
+      "recordId": "elementGlobalId=129933;nation=US;subnation=MI",
+      "accessed": "2026-12-16",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://explorer.natureserve.org/AboutTheData/UseGuidelinesCitations",
+      "contentSha256": "c6d953c16634295c57e8665f15f279c910dc1769b86f8a3330af810fe64cba81",
+      "quotedValue": { "miRank": "SNR", "globalRank": "G5" },
+      "normalizedValue": "SNR",
+      "unit": null,
+      "scope": "Michigan subnation rank; check assessment date before use",
+      "method": "deterministic read of the MI subnation rank",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "natureserve-json@1",
+        "extractorB": "natureserve-regex@1",
+        "agree": true,
+        "valueA": "SNR",
+        "valueB": "SNR"
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-16T22:21:46.415Z",
+        "decision": "approved",
+        "note": "applied to species.json conservation.miStateRank",
+        "auto": true
+      }
+    }
+  ],
+  "history": [
+    {
+      "runId": "2026-12-16-b-us-mi-se",
+      "at": "2026-12-16",
+      "added": ["e9b8eff5938087ca"],
+      "changed": []
+    }
+  ]
+}

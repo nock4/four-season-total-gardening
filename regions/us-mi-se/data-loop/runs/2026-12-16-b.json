@@ -1,0 +1,104 @@
+{
+  "runId": "2026-12-16-b-us-mi-se",
+  "date": "2026-12-16",
+  "taxa": [
+    "prairie-alumroot",
+    "arrowwood-viburnum",
+    "sky-blue-aster",
+    "wild-bergamot",
+    "big-leaved-aster",
+    "black-raspberry",
+    "boneset",
+    "bottlebrush-grass",
+    "buttonbush",
+    "cardinal-flower"
+  ],
+  "joinCounts": { "exact": 10, "synonym": 0, "ambiguous": 0, "missing": 0 },
+  "joins": {
+    "prairie-alumroot": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Heuchera richardsonii",
+      "usdaSymbol": "HERI"
+    },
+    "arrowwood-viburnum": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Viburnum dentatum",
+      "usdaSymbol": "VIDE"
+    },
+    "sky-blue-aster": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Symphyotrichum oolentangiense",
+      "usdaSymbol": "SYOO"
+    },
+    "wild-bergamot": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Monarda fistulosa",
+      "usdaSymbol": "MOFI"
+    },
+    "big-leaved-aster": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Eurybia macrophylla",
+      "usdaSymbol": "EUMA27"
+    },
+    "black-raspberry": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Rubus occidentalis",
+      "usdaSymbol": "RUOC"
+    },
+    "boneset": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Eupatorium perfoliatum",
+      "usdaSymbol": "EUPE3"
+    },
+    "bottlebrush-grass": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Elymus hystrix",
+      "usdaSymbol": "ELHY"
+    },
+    "buttonbush": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Cephalanthus occidentalis",
+      "usdaSymbol": "CEOC2"
+    },
+    "cardinal-flower": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Lobelia cardinalis",
+      "usdaSymbol": "LOCA2"
+    }
+  },
+  "claimsAdded": 33,
+  "claimsChanged": 0,
+  "sourceFailures": [],
+  "requests": { "plantsservices.sc.egov.usda.gov": 15, "explorer.natureserve.org": 10 },
+  "note": "Counts only. No locations are logged."
+}

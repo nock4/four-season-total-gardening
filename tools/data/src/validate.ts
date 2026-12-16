@@ -52,6 +52,11 @@ export function validateEvidence(
             file,
             problem: `claim ${c.claimId} is ${c.state} without a named reviewer and timestamp`,
           });
+        } else if (Boolean(c.review.auto) !== /^vivi-auto\b/.test(c.review.reviewer)) {
+          issues.push({
+            file,
+            problem: `claim ${c.claimId}: automatic reviews must name vivi-auto and set auto=true (and only those)`,
+          });
         }
       } else if (!LOOP_WRITABLE_STATES.includes(c.state)) {
         issues.push({ file, problem: `claim ${c.claimId} has unknown state ${String(c.state)}` });
@@ -80,6 +85,48 @@ export function validateEvidence(
       ] as const) {
         if (!c[k]) issues.push({ file, problem: `claim ${c.claimId} missing ${k}` });
       }
+    }
+  }
+  return issues;
+}
+
+/** Minimal record shape the safety check reads (works on pack records and proposals). */
+interface SafetyRecord {
+  id: string;
+  toxic: { toxic: boolean | null; note?: string; src: string };
+  edible: { edible: boolean | null; note?: string; src: string };
+  fieldCitations?: Record<string, { confidence: string; src: string }>;
+}
+
+/**
+ * Safety rule: a record may say "not toxic" (toxic: false) only with a high-confidence
+ * cited source, and "edible" only with a high-confidence source plus the part, the
+ * preparation and a do-not-forage warning. Unknown is null ("Not checked yet"), never a
+ * reassuring default. `newRecords` also checks edible (existing pack edibles are listed
+ * on the recheck list instead).
+ */
+export function validateSafety(
+  records: SafetyRecord[],
+  opts: { checkEdible?: boolean } = {},
+): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  const high = (r: SafetyRecord, leaf: string, group: { src: string }) => {
+    const c = r.fieldCitations?.[leaf];
+    return group.src !== 'estimate' && c?.confidence === 'high' && c.src === group.src;
+  };
+  for (const r of records) {
+    if (r.toxic.toxic === false && !high(r, 'toxic.toxic', r.toxic))
+      issues.push({
+        file: r.id,
+        problem: 'toxic:false (shown as "not known to be toxic") without a high-confidence source',
+      });
+    if (r.toxic.toxic === null && !/^Not checked yet/.test(r.toxic.note ?? ''))
+      issues.push({ file: r.id, problem: 'unknown toxicity must say "Not checked yet"' });
+    if (opts.checkEdible && r.edible.edible === true) {
+      if (!high(r, 'edible.edible', r.edible))
+        issues.push({ file: r.id, problem: 'edible:true without a high-confidence source' });
+      if (!/forage/i.test(r.edible.note ?? ''))
+        issues.push({ file: r.id, problem: 'edible:true without a do-not-forage warning' });
     }
   }
   return issues;

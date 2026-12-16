@@ -1,0 +1,87 @@
+{
+  "schema": "fstg.evidence",
+  "version": 1,
+  "speciesId": "prairie-alumroot",
+  "scientificName": "Heuchera richardsonii",
+  "conceptId": "wcvp:2848830",
+  "claims": [
+    {
+      "claimId": "7af11bf3b6ba1a68",
+      "taxon": "Heuchera richardsonii",
+      "conceptId": "wcvp:2848830",
+      "field": "conservation.miStateRank",
+      "source": "natureserve-explorer",
+      "sourceTitle": "NatureServe Explorer (open CC BY slice)",
+      "release": "Explorer API",
+      "url": "https://explorer.natureserve.org/Taxon/ELEMENT_GLOBAL.2.132189/Heuchera_richardsonii",
+      "recordId": "elementGlobalId=132189;nation=US;subnation=MI",
+      "accessed": "2026-12-16",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://explorer.natureserve.org/AboutTheData/UseGuidelinesCitations",
+      "contentSha256": "dd2ef0bccf64a575af59320d1165085ce33ea0a3f417fd338214639bd16e62a7",
+      "quotedValue": { "miRank": "SNR", "globalRank": "G5" },
+      "normalizedValue": "SNR",
+      "unit": null,
+      "scope": "Michigan subnation rank; check assessment date before use",
+      "method": "deterministic read of the MI subnation rank",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "natureserve-json@1",
+        "extractorB": "natureserve-regex@1",
+        "agree": true,
+        "valueA": "SNR",
+        "valueB": "SNR"
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "pending",
+      "confidence": null,
+      "review": null
+    },
+    {
+      "claimId": "c4903cbd535ba29b",
+      "taxon": "Heuchera richardsonii",
+      "conceptId": "wcvp:2848830",
+      "field": "water.wetlandIndicator",
+      "source": "usace-nwpl-2022",
+      "sourceTitle": "National Wetland Plant List 2022 (national workbook)",
+      "release": "2022 (v3.6 national workbook)",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "recordId": "sheet1:row=3322;Scientific Name=Heuchera richardsonii;columns=MW,NCNE",
+      "accessed": "2026-12-16",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.law.cornell.edu/uscode/text/17/105",
+      "contentSha256": "8f68fc088889d4742b99d613fdd2b27e5e951fd6cc5b7dc593de53fd88e05ecf",
+      "quotedValue": { "MW": "FACU", "NCNE": "FACU" },
+      "normalizedValue": "FACU",
+      "unit": null,
+      "scope": "MW and NCNE national ratings before Great Lakes subregion check",
+      "method": "exact name and column; no conversion",
+      "packValue": "FACU",
+      "packProvenance": "fstg-kit",
+      "related": null,
+      "verifier": {
+        "extractorA": "nwpl-header@1",
+        "extractorB": "nwpl-scan@1",
+        "agree": true,
+        "valueA": { "MW": "FACU", "NCNE": "FACU" },
+        "valueB": { "MW": "FACU", "NCNE": "FACU" }
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "pending",
+      "confidence": null,
+      "review": null
+    }
+  ],
+  "history": [
+    {
+      "runId": "2026-12-16-b-us-mi-se",
+      "at": "2026-12-16",
+      "added": ["c4903cbd535ba29b", "7af11bf3b6ba1a68"],
+      "changed": []
+    }
+  ]
+}
