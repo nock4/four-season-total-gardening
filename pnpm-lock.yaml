@@ -41,6 +41,12 @@ importers:
 
   packages/engine:
     dependencies:
+      '@fstg/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@sinclair/typebox':
+        specifier: ^0.34.52
+        version: 0.34.52
       clipper-lib:
         specifier: 6.4.2
         version: 6.4.2

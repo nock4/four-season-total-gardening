@@ -1,0 +1,346 @@
+/**
+ * Command executor. apply(command) -> new project + validation report + inverse commands.
+ * The input project is never mutated.
+ */
+import {
+  COLLECTIONS,
+  Command as CommandSchema,
+  Site,
+  check,
+  type Collection,
+  type Command,
+  type Project,
+  type ValidationReport,
+  type Vec2,
+} from '@fstg/schemas';
+import type { TSchema } from '@sinclair/typebox';
+import { area, bbox, contains, shapeOf } from './geom';
+import { validate, conditionsAt, fitIssues } from './check';
+import { createRng, hashString, roundHalfEven } from './rng';
+import type { EngineContext } from './traits';
+
+export interface CommandResult {
+  ok: boolean;
+  error?: string;
+  project: Project;
+  report: ValidationReport;
+  inverse: Command[];
+  result?: unknown;
+}
+
+type AnyItem = { id: string } & Record<string, unknown>;
+
+function getList(p: Project, c: Collection): AnyItem[] {
+  if (c === 'objects') return p.objects as AnyItem[];
+  if (c === 'notes') return p.notes as AnyItem[];
+  const key = c.slice('planting.'.length) as keyof Project['planting'];
+  return p.planting[key] as AnyItem[];
+}
+
+export function findItem(
+  p: Project,
+  id: string,
+): { collection: Collection; index: number; item: AnyItem } | null {
+  for (const c of COLLECTIONS) {
+    const list = getList(p, c);
+    const index = list.findIndex((x) => x.id === id);
+    if (index >= 0) return { collection: c, index, item: list[index]! };
+  }
+  return null;
+}
+
+function mapGeometry(item: AnyItem, f: (v: Vec2) => Vec2): AnyItem {
+  const out: AnyItem = { ...item };
+  if (Array.isArray(item.polygon)) out.polygon = (item.polygon as Vec2[]).map(f);
+  if (Array.isArray(item.line)) out.line = (item.line as Vec2[]).map(f);
+  if (Array.isArray(item.points)) out.points = (item.points as Vec2[]).map(f);
+  if (Array.isArray(item.at)) out.at = f(item.at as Vec2);
+  return out;
+}
+
+function anchor(item: AnyItem): Vec2 | null {
+  for (const k of ['at', 'polygon', 'line', 'points'] as const) {
+    const v = item[k];
+    if (k === 'at' && Array.isArray(v)) return v as Vec2;
+    if (Array.isArray(v) && v.length) return (v as Vec2[])[0]!;
+  }
+  return null;
+}
+
+function centre(item: AnyItem): Vec2 | null {
+  const pts: Vec2[] = [];
+  for (const k of ['polygon', 'line', 'points'] as const)
+    if (Array.isArray(item[k])) pts.push(...(item[k] as Vec2[]));
+  if (Array.isArray(item.at)) pts.push(item.at as Vec2);
+  if (!pts.length) return null;
+  const [x0, y0, x1, y1] = bbox(pts);
+  return [(x0 + x1) / 2, (y0 + y1) / 2];
+}
+
+function scatterPoints(
+  p: Project,
+  ctx: EngineContext,
+  id: string,
+  speciesId: string,
+  within: Vec2[],
+  count: number,
+  minDistance: number | undefined,
+): Vec2[] {
+  const shape = shapeOf(within);
+  const [x0, y0, x1, y1] = bbox(within);
+  const rng = createRng((p.seed ^ hashString(id)) >>> 0);
+  const md = minDistance ?? ctx.species[speciesId]?.spacing ?? 0.3;
+  const pts: Vec2[] = [];
+  for (let tries = 0; pts.length < count && tries < count * 300; tries++) {
+    const q: Vec2 = [
+      Math.round(rng.range(x0, x1) * 1000) / 1000,
+      Math.round(rng.range(y0, y1) * 1000) / 1000,
+    ];
+    if (!contains(shape, q)) continue;
+    if (pts.some((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) < md)) continue;
+    pts.push(q);
+  }
+  return pts;
+}
+
+function fail(p: Project, ctx: EngineContext, error: string): CommandResult {
+  return { ok: false, error, project: p, report: validate(p, ctx), inverse: [] };
+}
+
+/** Apply one command. Returns a new project, a validation report and the inverse commands. */
+export function execute(project: Project, cmd: Command, ctx: EngineContext): CommandResult {
+  const errs = check(CommandSchema, cmd);
+  if (errs.length)
+    return fail(project, ctx, `invalid command: ${errs[0]!.path} ${errs[0]!.message}`);
+  const p: Project = structuredClone(project);
+  const exists = (id: string) => findItem(p, id) !== null;
+  const needSpecies = (id: string) => (ctx.species[id] ? null : `unknown species id "${id}"`);
+  const push = (c: Collection, item: AnyItem): Command[] => {
+    getList(p, c).push(item);
+    return [{ type: 'removeItem', id: item.id }];
+  };
+  let inverse: Command[] = [];
+  let result: unknown;
+
+  switch (cmd.type) {
+    case 'addBed':
+      if (exists(cmd.bed.id)) return fail(project, ctx, `id "${cmd.bed.id}" already used`);
+      inverse = push('planting.beds', cmd.bed as AnyItem);
+      break;
+    case 'drawDrift': {
+      if (exists(cmd.id)) return fail(project, ctx, `id "${cmd.id}" already used`);
+      const bad = needSpecies(cmd.speciesId);
+      if (bad) return fail(project, ctx, bad);
+      const s = ctx.species[cmd.speciesId]!;
+      const count =
+        cmd.count ??
+        Math.max(1, roundHalfEven(area(shapeOf(cmd.polygon)) / (s.spacing * s.spacing)));
+      const drift: AnyItem = { id: cmd.id, speciesId: cmd.speciesId, polygon: cmd.polygon, count };
+      if (cmd.label) drift.label = cmd.label;
+      inverse = push('planting.drifts', drift);
+      break;
+    }
+    case 'fillMatrix': {
+      if (exists(cmd.fill.id)) return fail(project, ctx, `id "${cmd.fill.id}" already used`);
+      const bad = needSpecies(cmd.fill.speciesId);
+      if (bad) return fail(project, ctx, bad);
+      inverse = push('planting.matrix', cmd.fill as AnyItem);
+      break;
+    }
+    case 'scatter': {
+      if (exists(cmd.id)) return fail(project, ctx, `id "${cmd.id}" already used`);
+      const bad = needSpecies(cmd.speciesId);
+      if (bad) return fail(project, ctx, bad);
+      let points = cmd.points;
+      if (!points) {
+        if (!cmd.within || !cmd.count)
+          return fail(project, ctx, 'scatter needs points, or within + count');
+        points = scatterPoints(
+          p,
+          ctx,
+          cmd.id,
+          cmd.speciesId,
+          cmd.within,
+          cmd.count,
+          cmd.minDistance,
+        );
+      }
+      inverse = push('planting.scatter', { id: cmd.id, speciesId: cmd.speciesId, points });
+      result = { placed: points.length };
+      break;
+    }
+    case 'placePlant': {
+      if (exists(cmd.id)) return fail(project, ctx, `id "${cmd.id}" already used`);
+      const bad = needSpecies(cmd.speciesId);
+      if (bad) return fail(project, ctx, bad);
+      const unit = ctx.species[cmd.speciesId]!.unit;
+      if (unit === 'shrub' || unit === 'tree') {
+        const w: AnyItem = { id: cmd.id, speciesId: cmd.speciesId, at: cmd.at };
+        if (cmd.crownDiameter !== undefined) w.crownDiameter = cmd.crownDiameter;
+        inverse = push('planting.woody', w);
+      } else
+        inverse = push('planting.plants', { id: cmd.id, speciesId: cmd.speciesId, at: cmd.at });
+      break;
+    }
+    case 'placeObject':
+      if (exists(cmd.object.id)) return fail(project, ctx, `id "${cmd.object.id}" already used`);
+      inverse = push('objects', cmd.object as AnyItem);
+      break;
+    case 'addNote':
+      if (exists(cmd.note.id)) return fail(project, ctx, `id "${cmd.note.id}" already used`);
+      inverse = push('notes', cmd.note as AnyItem);
+      break;
+    case 'moveItem': {
+      const f = findItem(p, cmd.id);
+      if (!f) return fail(project, ctx, `no item with id "${cmd.id}"`);
+      const a = anchor(f.item);
+      if (!a) return fail(project, ctx, `item "${cmd.id}" has no position`);
+      const by: Vec2 | undefined =
+        cmd.by ?? (cmd.to ? [cmd.to[0] - a[0], cmd.to[1] - a[1]] : undefined);
+      if (!by) return fail(project, ctx, 'moveItem needs `by` or `to`');
+      getList(p, f.collection)[f.index] = mapGeometry(f.item, (v) => [v[0] + by[0], v[1] + by[1]]);
+      // exact undo (no float drift): put the original item back
+      inverse = [
+        { type: 'removeItem', id: cmd.id },
+        { type: 'restoreItem', collection: f.collection, index: f.index, item: f.item },
+      ];
+      break;
+    }
+    case 'rotateItem': {
+      const f = findItem(p, cmd.id);
+      if (!f) return fail(project, ctx, `no item with id "${cmd.id}"`);
+      const c = centre(f.item);
+      if (!c) return fail(project, ctx, `item "${cmd.id}" has no position`);
+      const cos = Math.cos(cmd.angle);
+      const sin = Math.sin(cmd.angle);
+      // y grows south, so counter-clockwise on the plan is a negative mathematical angle
+      const rot = (v: Vec2): Vec2 => {
+        const dx = v[0] - c[0];
+        const dy = v[1] - c[1];
+        return [c[0] + dx * cos + dy * sin, c[1] - dx * sin + dy * cos];
+      };
+      let item = f.item;
+      if (f.collection === 'objects')
+        item = { ...item, rotation: (item.rotation as number) + cmd.angle };
+      else item = mapGeometry(item, rot);
+      getList(p, f.collection)[f.index] = item;
+      inverse = [
+        { type: 'removeItem', id: cmd.id },
+        { type: 'restoreItem', collection: f.collection, index: f.index, item: f.item },
+      ];
+      break;
+    }
+    case 'removeItem': {
+      const f = findItem(p, cmd.id);
+      if (!f) return fail(project, ctx, `no item with id "${cmd.id}"`);
+      getList(p, f.collection).splice(f.index, 1);
+      inverse = [{ type: 'restoreItem', collection: f.collection, index: f.index, item: f.item }];
+      break;
+    }
+    case 'restoreItem': {
+      const item = cmd.item as AnyItem;
+      if (!item || typeof item.id !== 'string')
+        return fail(project, ctx, 'restoreItem needs an item with an id');
+      if (exists(item.id)) return fail(project, ctx, `id "${item.id}" already used`);
+      const list = getList(p, cmd.collection);
+      list.splice(Math.min(cmd.index, list.length), 0, structuredClone(item));
+      inverse = [{ type: 'removeItem', id: item.id }];
+      break;
+    }
+    case 'swapSpecies': {
+      const bad = needSpecies(cmd.to);
+      if (bad) return fail(project, ctx, bad);
+      const targets: string[] = [];
+      for (const c of COLLECTIONS)
+        for (const it of getList(p, c))
+          if (
+            typeof it.speciesId === 'string' &&
+            (cmd.ids ? cmd.ids.includes(it.id) : it.speciesId === cmd.from)
+          )
+            targets.push(it.id);
+      if (!targets.length) return fail(project, ctx, 'swapSpecies matched no items');
+      const s = ctx.species[cmd.to]!;
+      for (const id of targets) {
+        const f = findItem(p, id)!;
+        const next: AnyItem = { ...f.item, speciesId: cmd.to };
+        if (f.collection === 'planting.drifts' && !cmd.keepCount)
+          next.count = Math.max(
+            1,
+            roundHalfEven(area(shapeOf(next.polygon as Vec2[])) / (s.spacing * s.spacing)),
+          );
+        getList(p, f.collection)[f.index] = next;
+        inverse.unshift(
+          { type: 'removeItem', id },
+          { type: 'restoreItem', collection: f.collection, index: f.index, item: f.item },
+        );
+      }
+      result = { swapped: targets };
+      break;
+    }
+    case 'setSiteFact': {
+      const sub = (Site.properties as Record<string, TSchema>)[cmd.fact]!;
+      const old = (p.site as Record<string, unknown>)[cmd.fact];
+      if (cmd.value === null || cmd.value === undefined) {
+        if (!['rightOfWay', 'roadEdge', 'house'].includes(cmd.fact))
+          return fail(project, ctx, `${cmd.fact} cannot be removed`);
+        delete (p.site as Record<string, unknown>)[cmd.fact];
+      } else {
+        const e = check(sub, cmd.value);
+        if (e.length)
+          return fail(project, ctx, `invalid ${cmd.fact}: ${e[0]!.path} ${e[0]!.message}`);
+        (p.site as Record<string, unknown>)[cmd.fact] = structuredClone(cmd.value);
+      }
+      inverse = [{ type: 'setSiteFact', fact: cmd.fact, value: old === undefined ? null : old }];
+      break;
+    }
+    case 'applyStyle': {
+      const old = p.styleId ?? null;
+      if (cmd.styleId === null) delete p.styleId;
+      else p.styleId = cmd.styleId;
+      inverse = [{ type: 'applyStyle', styleId: old }];
+      break;
+    }
+    case 'query': {
+      const report = validate(project, ctx);
+      if (cmd.what === 'totals') result = report.totals;
+      else if (cmd.what === 'validate') result = report;
+      else if (cmd.what === 'species')
+        result = cmd.id ? (ctx.species[cmd.id] ?? null) : Object.keys(ctx.species);
+      else if (cmd.what === 'item')
+        result = cmd.id ? (findItem(project, cmd.id)?.item ?? null) : null;
+      else if (cmd.what === 'fit') {
+        const f = cmd.id ? findItem(project, cmd.id) : null;
+        const sid = f?.item.speciesId as string | undefined;
+        const at = f ? anchor(f.item) : null;
+        result =
+          sid && at && ctx.species[sid]
+            ? fitIssues(ctx.species[sid]!, conditionsAt(project, at), sid, f!.item.id)
+            : null;
+      }
+      return { ok: true, project, report, inverse: [], result };
+    }
+  }
+  return {
+    ok: true,
+    project: p,
+    report: validate(p, ctx),
+    inverse,
+    ...(result !== undefined ? { result } : {}),
+  };
+}
+
+/** Apply several commands in order; stops at the first failure. Inverse undoes all of them. */
+export function executeAll(project: Project, cmds: Command[], ctx: EngineContext): CommandResult {
+  let cur = project;
+  let inverse: Command[] = [];
+  let last: CommandResult | null = null;
+  for (const c of cmds) {
+    last = execute(cur, c, ctx);
+    if (!last.ok) return { ...last, project, inverse: [] };
+    cur = last.project;
+    inverse = [...last.inverse, ...inverse];
+  }
+  return last
+    ? { ...last, project: cur, inverse }
+    : { ok: true, project, report: validate(project, ctx), inverse: [] };
+}
