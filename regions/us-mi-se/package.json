@@ -1,0 +1,8 @@
+{
+  "name": "@fstg/region-us-mi-se",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Southeast Michigan region pack: species, styles and local rules.",
+  "license": "MIT"
+}
