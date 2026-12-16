@@ -238,6 +238,26 @@ describe('digest', () => {
   });
 });
 
+describe('digest recheck list', () => {
+  it('lists open rechecks and skips closed ones', () => {
+    const md = buildDigest({
+      weekEnding: '2026-12-20',
+      pack: [],
+      sidecars: [],
+      week: [],
+      candidates: null,
+      nextBatch: [],
+      recheck: [
+        { speciesId: 'a', field: 'soil.ph', value: [5, 8.9], why: 'high max', status: 'open' },
+        { speciesId: 'b', field: 'x', value: 1, why: 'fixed', status: 'done' },
+      ],
+    });
+    expect(md).toMatch(/## Recheck with a second source/);
+    expect(md).toMatch(/- a, soil\.ph = 5-8\.9: high max|- a, soil\.ph = .*: high max/);
+    expect(md).not.toMatch(/fixed/);
+  });
+});
+
 describe('committed evidence (the real files in the repo)', () => {
   const paths = packPaths('us-mi-se');
   const files = existsSync(paths.evidenceDir)
