@@ -89,6 +89,32 @@ export const Peninsulas = Obj({
   southernLP: Type.Boolean({ description: 'Southern Lower Peninsula' }),
 });
 
+/** How long one plant lives (gardener's terms). Woody = trees, shrubs and woody vines. */
+export const Lifespan = Type.Union(
+  ['annual', 'biennial', 'short-lived perennial', 'perennial', 'woody'].map((k) => Type.Literal(k)),
+);
+export type Lifespan = Static<typeof Lifespan>;
+
+/** One citation behind a value: URL + accessed date (facts only; no copied text). */
+export const Citation = Obj({
+  url: Type.String({ format: 'uri' }),
+  accessed: Type.String({ format: 'date' }),
+});
+
+/**
+ * Where a value came from when it is not a single cleared dataset record: e.g. a garden
+ * dossier fact. confidence high = 2+ agreeing authoritative sources (may be sourced);
+ * medium = shown as an estimate with its citations.
+ */
+export const FieldCitation = Obj({
+  src: Src,
+  confidence: Type.Union([Type.Literal('high'), Type.Literal('medium')]),
+  /** The fact in our own words, as researched. */
+  text: Type.String({ maxLength: 400 }),
+  citations: Type.Array(Citation, { minItems: 1, maxItems: 3 }),
+});
+export type FieldCitation = Static<typeof FieldCitation>;
+
 export const Species = Obj(
   {
     ...schemaHeader('fstg.species'),
@@ -113,6 +139,8 @@ export const Species = Obj(
       kind: PlantKind,
       role: Type.String({ description: 'Design role, e.g. matrix, drift, scatter, shrub, tree' }),
       habit: Type.Optional(Type.String()),
+      /** Annual, biennial, short-lived perennial, perennial or woody. Optional; absent = not checked. */
+      lifespan: Type.Optional(Lifespan),
       unit: Unit,
       evergreen: Type.Boolean(),
       src: Src,
@@ -154,6 +182,8 @@ export const Species = Obj(
       salt: Type.Union([Level3, Type.Null()]),
       /** Published texture classes (USDA coarse/medium/fine), kept apart from named textures. */
       textureClasses: Type.Optional(Type.Array(TextureClass, { uniqueItems: true })),
+      /** Strong soil preference: acid-lover (e.g. blueberries) or calcicole (lime-lover). */
+      affinity: Type.Optional(Type.Union([Type.Literal('acid'), Type.Literal('calcicole')])),
       src: Src,
     }),
     bloom: Obj({
@@ -185,7 +215,12 @@ export const Species = Obj(
       ),
       src: Src,
     }),
-    edible: Obj({ edible: Type.Boolean(), note: Type.Optional(Type.String()), src: Src }),
+    /** `edible: null` = not checked yet (unknown); true only from a high-confidence source. */
+    edible: Obj({
+      edible: Type.Union([Type.Boolean(), Type.Null()]),
+      note: Type.Optional(Type.String()),
+      src: Src,
+    }),
     /** `toxic: null` = not checked yet (unknown); never shown as yes or no. */
     toxic: Obj({
       toxic: Type.Union([Type.Boolean(), Type.Null()]),
@@ -261,6 +296,13 @@ export const Species = Obj(
           src: Src,
         }),
       ),
+    ),
+    /**
+     * Citations for values that come from cited research rather than one dataset record,
+     * keyed by dotted trait path (e.g. "toxic.toxic", "light.levels"). Optional.
+     */
+    fieldCitations: Type.Optional(
+      Type.Record(Type.String({ pattern: '^[a-zA-Z]+(\\.[a-zA-Z0-9]+)*$' }), FieldCitation),
     ),
     /** Leaf-level review records keyed by dotted trait path (e.g. "soil.ph"). */
     traitReview: Type.Optional(

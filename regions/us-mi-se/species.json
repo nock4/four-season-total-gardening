@@ -105,7 +105,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -271,7 +272,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -425,7 +427,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -585,7 +588,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -755,7 +759,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -925,7 +930,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -1116,7 +1122,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -1454,7 +1461,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -2158,7 +2166,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -2485,7 +2494,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -2642,7 +2652,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -2816,7 +2827,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -2960,7 +2972,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -3287,7 +3300,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -3430,7 +3444,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -3576,7 +3591,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -3719,7 +3735,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -3860,7 +3877,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -4157,7 +4175,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -4300,7 +4319,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -4442,7 +4462,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -4582,7 +4603,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -4891,7 +4913,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -5030,7 +5053,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -5460,7 +5484,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -6084,7 +6109,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -6228,7 +6254,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -6373,7 +6400,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -6516,7 +6544,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -6655,7 +6684,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -6797,7 +6827,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -6939,7 +6970,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -7082,7 +7114,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -7228,7 +7261,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -7519,7 +7553,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -7660,7 +7695,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -7947,7 +7983,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -8095,7 +8132,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -8385,7 +8423,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -8529,7 +8568,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -8809,7 +8849,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -9113,7 +9154,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -9253,7 +9295,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -9397,7 +9440,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -9538,7 +9582,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -9682,7 +9727,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -9826,7 +9872,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -9971,7 +10018,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -10115,7 +10163,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -10261,7 +10310,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -10582,7 +10632,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -10734,7 +10785,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -10912,7 +10964,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -11196,7 +11249,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -11486,7 +11540,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -11629,7 +11684,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -11781,7 +11837,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {
@@ -11923,7 +11980,8 @@
       "src": "estimate"
     },
     "toxic": {
-      "toxic": false,
+      "toxic": null,
+      "note": "Not checked yet.",
       "src": "estimate"
     },
     "cost": {

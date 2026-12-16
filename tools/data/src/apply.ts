@@ -38,7 +38,7 @@ import {
   rollbackRun,
 } from './run';
 import { wcvpMichiganStatus } from './sources/wcvp';
-import { validateEvidence } from './validate';
+import { validateEvidence, validateSafety } from './validate';
 
 export const AUTO_REVIEWER = 'vivi-auto (Nick standing approval 2026-12-16)';
 
@@ -540,6 +540,14 @@ export async function applyProposals(opts: ApplyOptions): Promise<ApplyResult> {
   );
   if (schemaIssues.length)
     throw new Error(`apply would break the schema: ${schemaIssues.slice(0, 5).join('; ')}`);
+  const safety = validateSafety(pack as unknown as Parameters<typeof validateSafety>[0]);
+  if (safety.length)
+    throw new Error(
+      `apply would break the safety rule: ${safety
+        .slice(0, 5)
+        .map((i) => `${i.file}: ${i.problem}`)
+        .join('; ')}`,
+    );
   const allSidecars = listSidecars(paths.evidenceDir).filter((s) => !sidecars.get(s.speciesId));
   for (const s of sidecars.values()) if (s) allSidecars.push(s);
   const credits = buildCredits(ledger, allSidecars);

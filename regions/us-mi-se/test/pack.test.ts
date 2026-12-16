@@ -54,6 +54,20 @@ describe('region pack us-mi-se', () => {
     expect(bad).toEqual([]);
   });
 
+  it('safety: never "not toxic" without a high-confidence source; unknown says "Not checked yet"', () => {
+    const bad: string[] = [];
+    for (const s of species) {
+      const c = s.fieldCitations?.['toxic.toxic'];
+      if (s.toxic.toxic === false && !(s.toxic.src !== 'estimate' && c?.confidence === 'high'))
+        bad.push(`${s.id}: toxic false without a high-confidence source`);
+      if (s.toxic.toxic === null && !/^Not checked yet/.test(s.toxic.note ?? ''))
+        bad.push(`${s.id}: unknown toxicity must say Not checked yet`);
+      if (s.toxic.toxic === true && !s.toxic.note && s.toxic.src !== 'estimate')
+        bad.push(`${s.id}: a hazard needs its text`);
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('nativity has evidence from a known source', () => {
     for (const s of species) {
       expect(s.nativity.evidence.length, s.id).toBeGreaterThan(0);

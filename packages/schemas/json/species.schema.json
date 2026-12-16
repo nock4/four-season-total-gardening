@@ -217,6 +217,30 @@
         "habit": {
           "type": "string"
         },
+        "lifespan": {
+          "anyOf": [
+            {
+              "const": "annual",
+              "type": "string"
+            },
+            {
+              "const": "biennial",
+              "type": "string"
+            },
+            {
+              "const": "short-lived perennial",
+              "type": "string"
+            },
+            {
+              "const": "perennial",
+              "type": "string"
+            },
+            {
+              "const": "woody",
+              "type": "string"
+            }
+          ]
+        },
         "unit": {
           "anyOf": [
             {
@@ -575,6 +599,18 @@
             ]
           }
         },
+        "affinity": {
+          "anyOf": [
+            {
+              "const": "acid",
+              "type": "string"
+            },
+            {
+              "const": "calcicole",
+              "type": "string"
+            }
+          ]
+        },
         "src": {
           "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
           "description": "Source id from the pack manifest, or \"estimate\"",
@@ -809,7 +845,14 @@
       ],
       "properties": {
         "edible": {
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "note": {
           "type": "string"
@@ -1161,6 +1204,67 @@
             "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
             "description": "Source id from the pack manifest, or \"estimate\"",
             "type": "string"
+          }
+        }
+      }
+    },
+    "fieldCitations": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-zA-Z]+(\\.[a-zA-Z0-9]+)*$": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "src",
+            "confidence",
+            "text",
+            "citations"
+          ],
+          "properties": {
+            "src": {
+              "pattern": "^(estimate|[a-z0-9][a-z0-9-]*)$",
+              "description": "Source id from the pack manifest, or \"estimate\"",
+              "type": "string"
+            },
+            "confidence": {
+              "anyOf": [
+                {
+                  "const": "high",
+                  "type": "string"
+                },
+                {
+                  "const": "medium",
+                  "type": "string"
+                }
+              ]
+            },
+            "text": {
+              "maxLength": 400,
+              "type": "string"
+            },
+            "citations": {
+              "minItems": 1,
+              "maxItems": 3,
+              "type": "array",
+              "items": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "url",
+                  "accessed"
+                ],
+                "properties": {
+                  "url": {
+                    "format": "uri",
+                    "type": "string"
+                  },
+                  "accessed": {
+                    "format": "date",
+                    "type": "string"
+                  }
+                }
+              }
+            }
           }
         }
       }
