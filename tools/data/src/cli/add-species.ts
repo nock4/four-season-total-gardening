@@ -11,6 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { buildSpeciesProposals, speciesProposalsMarkdown } from '../addspecies';
 import { writeAtomic } from '../evidence';
+import { loadGardenPicks } from '../garden';
 import { PoliteClient } from '../http';
 import type { CandidateFile } from '../queue';
 import { detroitDate, formatJson, formatMd, loadPack, loadSources, packPaths } from '../run';
@@ -65,6 +66,7 @@ async function main() {
           ? { table: sources.nwpl, meta: sources.nwplMeta }
           : undefined,
       countyNames: new Map(counties.map((c) => [c.id, c.name])),
+      picks: loadGardenPicks(),
     },
   });
   file.sourceFailures.unshift(...sources.failures);

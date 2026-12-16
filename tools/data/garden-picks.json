@@ -1,0 +1,922 @@
+{
+  "schema": "fstg.data-loop.garden-picks",
+  "version": 1,
+  "note": "Editorial ranking aid for data:queue, never written into species.json. Picks are common garden natives chosen by the loop maintainer. wildlife tags, growth class, bloomMonths and north are editorial estimates used only for ranking and as flagged estimates in new-species proposals. nursery is a yes/no availability signal checked against the linked list on the date shown; no list text, descriptions or prices are copied.",
+  "nurseryLists": [
+    {
+      "id": "wildtype-2026",
+      "title": "Wildtype Native Plant Nursery, 2026 retail price list (Mason, MI)",
+      "url": "https://wildtypeplants.com/_files/ugd/8a6639_4f12a341ad2745d6b0a01c4ce8e63754.pdf",
+      "checked": "2026-12-16",
+      "use": "species present yes/no only"
+    }
+  ],
+  "picks": [
+    {
+      "name": "Quercus alba",
+      "role": "tree",
+      "wildlife": ["host", "bird-food"],
+      "growth": "slow",
+      "bloomMonths": [],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Quercus rubra",
+      "role": "tree",
+      "wildlife": ["host", "bird-food"],
+      "growth": "moderate",
+      "bloomMonths": [],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Quercus macrocarpa",
+      "role": "tree",
+      "wildlife": ["host", "bird-food"],
+      "growth": "slow",
+      "bloomMonths": [],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Quercus bicolor",
+      "role": "tree",
+      "wildlife": ["host", "bird-food"],
+      "growth": "moderate",
+      "bloomMonths": [],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Betula papyrifera",
+      "role": "tree",
+      "wildlife": ["host", "bird-food"],
+      "growth": "fast",
+      "bloomMonths": [],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Betula alleghaniensis",
+      "role": "tree",
+      "wildlife": ["host", "bird-food"],
+      "growth": "moderate",
+      "bloomMonths": [],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Larix laricina",
+      "role": "tree",
+      "wildlife": ["host"],
+      "growth": "fast",
+      "bloomMonths": [],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Picea glauca",
+      "role": "tree",
+      "wildlife": ["shelter", "bird-food"],
+      "growth": "moderate",
+      "bloomMonths": [],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": false
+      }
+    },
+    {
+      "name": "Pinus strobus",
+      "role": "tree",
+      "wildlife": ["shelter", "host"],
+      "growth": "fast",
+      "bloomMonths": [],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": false
+      }
+    },
+    {
+      "name": "Tsuga canadensis",
+      "role": "tree",
+      "wildlife": ["shelter"],
+      "growth": "slow",
+      "bloomMonths": [],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": false
+      }
+    },
+    {
+      "name": "Carpinus caroliniana",
+      "role": "tree",
+      "wildlife": ["host"],
+      "growth": "slow",
+      "bloomMonths": [],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Nyssa sylvatica",
+      "role": "tree",
+      "wildlife": ["bird-fruit", "nectar"],
+      "growth": "slow",
+      "bloomMonths": [5, 6],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Tilia americana",
+      "role": "tree",
+      "wildlife": ["nectar", "host"],
+      "growth": "moderate",
+      "bloomMonths": [6, 7],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Cornus florida",
+      "role": "tree",
+      "wildlife": ["bird-fruit", "nectar"],
+      "growth": "slow",
+      "bloomMonths": [5],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Prunus virginiana",
+      "role": "tree",
+      "wildlife": ["host", "bird-fruit", "nectar"],
+      "growth": "fast",
+      "bloomMonths": [5],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Sorbus decora",
+      "role": "tree",
+      "wildlife": ["bird-fruit", "nectar"],
+      "growth": "moderate",
+      "bloomMonths": [6],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": false
+      }
+    },
+    {
+      "name": "Amelanchier arborea",
+      "role": "tree",
+      "wildlife": ["bird-fruit", "nectar", "host"],
+      "growth": "moderate",
+      "bloomMonths": [4, 5],
+      "nursery": {
+        "wildtype-2026": false
+      }
+    },
+    {
+      "name": "Celtis occidentalis",
+      "role": "tree",
+      "wildlife": ["host", "bird-fruit"],
+      "growth": "moderate",
+      "bloomMonths": [],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Gymnocladus dioicus",
+      "role": "tree",
+      "wildlife": [],
+      "growth": "moderate",
+      "bloomMonths": [6],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Lindera benzoin",
+      "role": "shrub",
+      "wildlife": ["host", "bird-fruit"],
+      "growth": "moderate",
+      "bloomMonths": [4],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Vaccinium angustifolium",
+      "role": "shrub",
+      "wildlife": ["bird-fruit", "nectar", "host"],
+      "growth": "slow",
+      "bloomMonths": [5],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Arctostaphylos uva-ursi",
+      "role": "shrub",
+      "wildlife": ["nectar", "bird-fruit"],
+      "growth": "slow",
+      "bloomMonths": [5],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Juniperus communis",
+      "role": "shrub",
+      "wildlife": ["bird-fruit", "shelter"],
+      "growth": "slow",
+      "bloomMonths": [],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Myrica gale",
+      "role": "shrub",
+      "wildlife": ["host"],
+      "growth": "moderate",
+      "bloomMonths": [],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Sambucus racemosa",
+      "role": "shrub",
+      "wildlife": ["bird-fruit", "nectar"],
+      "growth": "fast",
+      "bloomMonths": [5],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Dasiphora fruticosa",
+      "role": "shrub",
+      "wildlife": ["nectar"],
+      "growth": "slow",
+      "bloomMonths": [6, 7, 8, 9],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Dirca palustris",
+      "role": "shrub",
+      "wildlife": ["nectar"],
+      "growth": "slow",
+      "bloomMonths": [4],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Salix discolor",
+      "role": "shrub",
+      "wildlife": ["host", "nectar"],
+      "growth": "fast",
+      "bloomMonths": [3, 4],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Alnus incana",
+      "role": "shrub",
+      "wildlife": ["host"],
+      "growth": "fast",
+      "bloomMonths": [],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Cornus amomum",
+      "role": "shrub",
+      "wildlife": ["bird-fruit", "nectar"],
+      "growth": "fast",
+      "bloomMonths": [6],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Cornus rugosa",
+      "role": "shrub",
+      "wildlife": ["bird-fruit"],
+      "growth": "moderate",
+      "bloomMonths": [5, 6],
+      "nursery": {
+        "wildtype-2026": false
+      }
+    },
+    {
+      "name": "Staphylea trifolia",
+      "role": "shrub",
+      "wildlife": ["nectar"],
+      "growth": "moderate",
+      "bloomMonths": [5],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Spiraea alba",
+      "role": "shrub",
+      "wildlife": ["nectar"],
+      "growth": "moderate",
+      "bloomMonths": [7, 8],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Hypericum kalmianum",
+      "role": "shrub",
+      "wildlife": ["nectar"],
+      "growth": "moderate",
+      "bloomMonths": [7, 8],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Rosa carolina",
+      "role": "shrub",
+      "wildlife": ["nectar", "bird-fruit"],
+      "growth": "moderate",
+      "bloomMonths": [6, 7],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Ribes americanum",
+      "role": "shrub",
+      "wildlife": ["bird-fruit", "nectar"],
+      "growth": "moderate",
+      "bloomMonths": [5],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Viburnum acerifolium",
+      "role": "shrub",
+      "wildlife": ["bird-fruit", "nectar"],
+      "growth": "slow",
+      "bloomMonths": [5, 6],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Comptonia peregrina",
+      "role": "shrub",
+      "wildlife": ["host"],
+      "growth": "moderate",
+      "bloomMonths": [],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": false
+      }
+    },
+    {
+      "name": "Shepherdia canadensis",
+      "role": "shrub",
+      "wildlife": ["bird-fruit"],
+      "growth": "slow",
+      "bloomMonths": [4],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": false
+      }
+    },
+    {
+      "name": "Rubus parviflorus",
+      "role": "shrub",
+      "wildlife": ["bird-fruit", "nectar"],
+      "growth": "fast",
+      "bloomMonths": [6, 7],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": false
+      }
+    },
+    {
+      "name": "Gaylussacia baccata",
+      "role": "shrub",
+      "wildlife": ["bird-fruit", "nectar"],
+      "growth": "slow",
+      "bloomMonths": [5, 6],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Andropogon gerardii",
+      "role": "grass",
+      "wildlife": ["host"],
+      "bloomMonths": [],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Sorghastrum nutans",
+      "role": "grass",
+      "wildlife": ["host"],
+      "bloomMonths": [],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Bouteloua curtipendula",
+      "role": "grass",
+      "wildlife": ["host"],
+      "bloomMonths": [],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Elymus canadensis",
+      "role": "grass",
+      "wildlife": ["host"],
+      "bloomMonths": [],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Calamagrostis canadensis",
+      "role": "grass",
+      "wildlife": ["host"],
+      "bloomMonths": [],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Carex grayi",
+      "role": "sedge",
+      "wildlife": ["bird-food"],
+      "bloomMonths": [],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Carex eburnea",
+      "role": "sedge",
+      "wildlife": [],
+      "bloomMonths": [],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Matteuccia struthiopteris",
+      "role": "fern",
+      "wildlife": [],
+      "bloomMonths": [],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Osmundastrum cinnamomeum",
+      "role": "fern",
+      "wildlife": [],
+      "bloomMonths": [],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Osmunda regalis",
+      "role": "fern",
+      "wildlife": [],
+      "bloomMonths": [],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Dryopteris marginalis",
+      "role": "fern",
+      "wildlife": [],
+      "bloomMonths": [],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Adiantum pedatum",
+      "role": "fern",
+      "wildlife": [],
+      "bloomMonths": [],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Campanula rotundifolia",
+      "role": "forb",
+      "wildlife": ["nectar"],
+      "bloomMonths": [6, 7, 8, 9],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Anemone canadensis",
+      "role": "forb",
+      "wildlife": ["nectar"],
+      "bloomMonths": [5, 6, 7],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Chelone glabra",
+      "role": "forb",
+      "wildlife": ["host", "nectar"],
+      "bloomMonths": [8, 9],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Gentiana andrewsii",
+      "role": "forb",
+      "wildlife": ["nectar"],
+      "bloomMonths": [8, 9, 10],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Physostegia virginiana",
+      "role": "forb",
+      "wildlife": ["nectar"],
+      "bloomMonths": [7, 8, 9],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Heliopsis helianthoides",
+      "role": "forb",
+      "wildlife": ["nectar", "bird-food"],
+      "bloomMonths": [6, 7, 8, 9],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Rudbeckia hirta",
+      "role": "forb",
+      "wildlife": ["nectar", "bird-food"],
+      "bloomMonths": [6, 7, 8, 9],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Tradescantia ohiensis",
+      "role": "forb",
+      "wildlife": ["nectar"],
+      "bloomMonths": [5, 6, 7],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Lupinus perennis",
+      "role": "forb",
+      "wildlife": ["host", "nectar"],
+      "bloomMonths": [5, 6],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Mertensia virginica",
+      "role": "forb",
+      "wildlife": ["nectar"],
+      "bloomMonths": [4, 5],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Polemonium reptans",
+      "role": "forb",
+      "wildlife": ["nectar"],
+      "bloomMonths": [4, 5],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Packera aurea",
+      "role": "forb",
+      "wildlife": ["nectar"],
+      "bloomMonths": [4, 5, 6],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Solidago caesia",
+      "role": "forb",
+      "wildlife": ["nectar", "host"],
+      "bloomMonths": [8, 9, 10],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Solidago rigida",
+      "role": "forb",
+      "wildlife": ["nectar", "host"],
+      "bloomMonths": [8, 9],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Silphium terebinthinaceum",
+      "role": "forb",
+      "wildlife": ["nectar", "bird-food"],
+      "bloomMonths": [7, 8, 9],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Tiarella cordifolia",
+      "role": "forb",
+      "wildlife": ["nectar"],
+      "bloomMonths": [4, 5, 6],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Mitella diphylla",
+      "role": "forb",
+      "wildlife": ["nectar"],
+      "bloomMonths": [4, 5],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Aralia nudicaulis",
+      "role": "forb",
+      "wildlife": ["bird-fruit"],
+      "bloomMonths": [5, 6],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": false
+      }
+    },
+    {
+      "name": "Clintonia borealis",
+      "role": "forb",
+      "wildlife": ["bird-fruit"],
+      "bloomMonths": [5, 6],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": false
+      }
+    },
+    {
+      "name": "Maianthemum canadense",
+      "role": "forb",
+      "wildlife": ["bird-fruit"],
+      "bloomMonths": [5, 6],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": false
+      }
+    },
+    {
+      "name": "Cornus canadensis",
+      "role": "forb",
+      "wildlife": ["bird-fruit"],
+      "bloomMonths": [5, 6],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": false
+      }
+    },
+    {
+      "name": "Chamaenerion angustifolium",
+      "role": "forb",
+      "wildlife": ["nectar", "host"],
+      "bloomMonths": [7, 8],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": false
+      }
+    },
+    {
+      "name": "Anaphalis margaritacea",
+      "role": "forb",
+      "wildlife": ["host", "nectar"],
+      "bloomMonths": [7, 8, 9],
+      "north": true,
+      "nursery": {
+        "wildtype-2026": false
+      }
+    },
+    {
+      "name": "Arisaema triphyllum",
+      "role": "forb",
+      "wildlife": [],
+      "bloomMonths": [4, 5, 6],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Caltha palustris",
+      "role": "forb",
+      "wildlife": ["nectar"],
+      "bloomMonths": [4, 5],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Asclepias syriaca",
+      "role": "forb",
+      "wildlife": ["host", "nectar"],
+      "bloomMonths": [6, 7],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Monarda punctata",
+      "role": "forb",
+      "wildlife": ["nectar"],
+      "bloomMonths": [7, 8, 9],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Lonicera dioica",
+      "role": "vine",
+      "wildlife": ["nectar", "bird-fruit"],
+      "growth": "moderate",
+      "bloomMonths": [5, 6],
+      "nursery": {
+        "wildtype-2026": false
+      }
+    },
+    {
+      "name": "Parthenocissus quinquefolia",
+      "role": "vine",
+      "wildlife": ["bird-fruit"],
+      "growth": "fast",
+      "bloomMonths": [6, 7],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Clematis virginiana",
+      "role": "vine",
+      "wildlife": ["nectar"],
+      "growth": "fast",
+      "bloomMonths": [8, 9],
+      "nursery": {
+        "wildtype-2026": true
+      }
+    },
+    {
+      "name": "Celastrus scandens",
+      "role": "vine",
+      "wildlife": ["bird-fruit"],
+      "growth": "fast",
+      "bloomMonths": [5, 6],
+      "nursery": {
+        "wildtype-2026": false
+      }
+    }
+  ],
+  "deprioritise": [
+    {
+      "match": "Acer negundo",
+      "reason": "weedy pioneer tree"
+    },
+    {
+      "match": "Agrostis",
+      "reason": "weedy bentgrasses, little garden use"
+    },
+    {
+      "match": "Toxicodendron",
+      "reason": "poison ivy / sumac"
+    },
+    {
+      "match": "Ambrosia",
+      "reason": "ragweed, allergenic weed"
+    },
+    {
+      "match": "Urtica",
+      "reason": "stinging nettle"
+    },
+    {
+      "match": "Erigeron canadensis",
+      "reason": "weedy annual"
+    },
+    {
+      "match": "Erechtites",
+      "reason": "weedy annual"
+    },
+    {
+      "match": "Phragmites",
+      "reason": "invasive look-alike (European common reed) makes buying risky"
+    },
+    {
+      "match": "Typha",
+      "reason": "invasive hybrid cattails make buying risky"
+    },
+    {
+      "match": "Ageratina altissima",
+      "reason": "toxic to livestock, weedy"
+    },
+    {
+      "match": "Cuscuta",
+      "reason": "parasitic"
+    },
+    {
+      "match": "Acalypha",
+      "reason": "weedy annual"
+    },
+    {
+      "match": "Bulbostylis",
+      "reason": "tiny annual sedge"
+    },
+    {
+      "match": "Chenopodium",
+      "reason": "weedy"
+    },
+    {
+      "match": "Amaranthus",
+      "reason": "weedy"
+    },
+    {
+      "match": "Persicaria",
+      "reason": "weedy"
+    },
+    {
+      "match": "Panicum capillare",
+      "reason": "weedy annual"
+    },
+    {
+      "match": "Lactuca",
+      "reason": "weedy"
+    },
+    {
+      "match": "Populus deltoides",
+      "reason": "huge weedy tree for a garden"
+    }
+  ]
+}

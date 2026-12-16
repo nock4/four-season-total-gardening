@@ -261,7 +261,14 @@ describe('new species record and apply path', () => {
     expect(r.distribution?.peninsulas).toEqual({ up: true, northernLP: false, southernLP: true });
     expect(r.availability?.nursery).toBe('unknown');
     expect(r.render.proxy).toBe(true);
-    expect(r.toxic.toxic).toBe(true); // unchecked safety leaf defaults to caution
+    expect(r.toxic.toxic).toBeNull(); // unchecked safety leaf is unknown, never "yes"
+    expect(r.toxic.note).toBe('Not checked yet.');
+    // Sourced shade tolerance drives light; FAC drives water; conifer is not grown for flowers.
+    expect(r.light.levels).toEqual(['full', 'part', 'shade']);
+    expect(r.water.levels).toEqual(['medium', 'wet']);
+    expect(r.soil.drainage).toEqual(['moderate', 'poor']);
+    expect(r.bloom.months).toEqual([]);
+    expect(r.size.yr3Note).toMatch(/planting size/); // no growth class: not a shared default
     expect(it0.leafClaims['water.drought']).toBeUndefined(); // held claim not used
     expect(r.estimated).toContain('water.drought');
     expect(r.estimated).toContain('size.spread');

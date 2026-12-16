@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { PackSpecies } from './claims';
+import { gardenScore, loadGardenPicks, type GardenPicksFile } from './garden';
 import type { PoliteClient } from './http';
 import { SourceStopped } from './http';
 import { joinUsda } from './names';
@@ -165,9 +166,12 @@ export async function buildCandidates(args: {
   countyNames: Map<string, string>;
   select?: number;
   enrich?: number;
+  /** Editorial garden picks + deprioritised groups (default tools/data/garden-picks.json). */
+  picks?: GardenPicksFile;
 }): Promise<CandidateFile> {
   const select = args.select ?? 30;
   const enrich = args.enrich ?? 20;
+  const picks = args.picks ?? loadGardenPicks();
   const inPack = new Set(args.pack.map((s) => s.scientificName));
   const rolesInPack: Record<string, number> = {};
   for (const s of args.pack) rolesInPack[packRole(s)] = (rolesInPack[packRole(s)] ?? 0) + 1;
@@ -196,6 +200,9 @@ export async function buildCandidates(args: {
       reasons.push('USDA PLANTS profile');
     } else reasons.push('no USDA PLANTS join');
     if (role === 'other') score -= 20;
+    const g = gardenScore(picks, row.name, row.lifeform);
+    score += g.score;
+    reasons.push(...g.reasons);
     pool.push({
       name: row.name,
       wcvpId: id,
