@@ -6,3 +6,6 @@ coverage/
 .DS_Store
 playwright-report/
 test-results/
+
+# data loop review packs (contact sheets)
+tools/data/.review/
