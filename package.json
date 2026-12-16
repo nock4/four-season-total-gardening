@@ -6,13 +6,17 @@
   "description": "Free, open-source browser app for designing native gardens by hand or by prompting AI.",
   "license": "MIT",
   "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tools/data/tsconfig.json",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run",
+    "test": "vitest run && vitest run -c tools/data/vitest.config.ts",
     "build": "pnpm -r --if-present build",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "data:nightly": "tsx tools/data/src/cli/nightly.ts",
+    "data:digest": "tsx tools/data/src/cli/digest.ts",
+    "data:soil": "tsx tools/data/src/cli/soil.ts",
+    "data:queue": "tsx tools/data/src/cli/queue.ts"
   },
   "engines": {
     "node": ">=22"
