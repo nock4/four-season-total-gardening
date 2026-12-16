@@ -1,0 +1,701 @@
+/** Editor screen: top bar, tools, plan, side panel / bottom sheet, dialogs. */
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { Vec2 } from '@fstg/schemas';
+import { canRedo, canUndo } from '../core/session';
+import { exportProjectText, fileNameFor } from '../core/projectFile';
+import { bounds } from '../core/geo';
+import { deleteUnderlay, loadUnderlay, saveUnderlay } from '../core/storage';
+import { parseLen, toDisplay } from '../core/units';
+import { LIGHT_DEFAULT_HOURS, LIGHT_LABEL } from '../core/plants';
+import { PlanCanvas } from './PlanCanvas';
+import { InfoCard, Palette } from './Plants';
+import { Details, Totals } from './Panels';
+import {
+  addRectangle,
+  deleteSelected,
+  finishDraft,
+  LINE_TOOLS,
+  moveSelected,
+  POLY_TOOLS,
+  rotateSelected,
+  selectTool,
+  TOOL_INFO,
+} from './actions';
+import {
+  closeProject,
+  getState,
+  redo,
+  setState,
+  speciesById,
+  undo,
+  useStore,
+  type ToolId,
+  type Panel,
+} from './store';
+import { importFile } from './files';
+
+const SITE_TOOLS: ToolId[] = [
+  'select',
+  'lot',
+  'house',
+  'door',
+  'window',
+  'hardscape',
+  'tree',
+  'wire',
+  'sun',
+  'soil',
+  'moisture',
+];
+const PLANT_TOOLS_UI: ToolId[] = ['select', 'bed', 'drift', 'matrix', 'scatter', 'plant'];
+const ICON: Record<ToolId, string> = {
+  select: '↖',
+  lot: '▱',
+  house: '⌂',
+  door: '◫',
+  window: '▭',
+  hardscape: '▦',
+  tree: '✿',
+  wire: '⚡',
+  sun: '☀',
+  soil: '⁘',
+  moisture: '💧',
+  bed: '◌',
+  drift: '〰',
+  matrix: '▒',
+  scatter: '∴',
+  plant: '•',
+};
+
+export function Editor() {
+  const st = useStore();
+  const s = st.session!;
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [menu, setMenu] = useState(false);
+
+  // keyboard shortcuts
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      const typing =
+        t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA');
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && e.key.toLowerCase() === 'z') {
+        if (typing) return;
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+        return;
+      }
+      if (mod && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        redo();
+        return;
+      }
+      if (typing || getState().infoId) return;
+      const g = getState();
+      if (e.key === 'Escape') {
+        if (g.draft.length) setState({ draft: [] });
+        else if (g.dialog) setState({ dialog: null });
+        else setState({ selected: null, tool: 'select' });
+      } else if (e.key === 'Enter' && g.draft.length) {
+        e.preventDefault();
+        finishDraft();
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && g.draft.length) {
+        e.preventDefault();
+        setState({ draft: g.draft.slice(0, -1) });
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && g.selected) {
+        e.preventDefault();
+        deleteSelected();
+      } else if (e.key.startsWith('Arrow') && g.selected) {
+        e.preventDefault();
+        const step = (g.units === 'm' ? 0.25 : 0.3048) * (e.shiftKey ? 5 : 1);
+        const d: Record<string, Vec2> = {
+          ArrowLeft: [-step, 0],
+          ArrowRight: [step, 0],
+          ArrowUp: [0, -step],
+          ArrowDown: [0, step],
+        };
+        moveSelected(d[e.key]!, 'Nudge');
+      } else if (e.key === '[' && g.selected) rotateSelected(15);
+      else if (e.key === ']' && g.selected) rotateSelected(-15);
+      else if (e.key.toLowerCase() === 'v') setState({ tool: 'select', draft: [] });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // load the underlay picture for this project, if any
+  useEffect(() => {
+    let url: string | null = null;
+    loadUnderlay(s.project.id)
+      .then((u) => {
+        if (u) {
+          url = URL.createObjectURL(u.blob);
+          setState({
+            underlay: {
+              url,
+              width: u.width,
+              x: u.x,
+              y: u.y,
+              opacity: u.opacity,
+              visible: u.visible,
+            },
+          });
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [s.project.id]);
+
+  const exportFile = () => {
+    const blob = new Blob([exportProjectText(s.project)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fileNameFor(s.project);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setMenu(false);
+  };
+
+  const tools = st.mode === 'site' ? SITE_TOOLS : PLANT_TOOLS_UI;
+  const plant = st.plantId ? speciesById.get(st.plantId) : null;
+
+  return (
+    <div class={`editor mode-${st.mode}${st.sheetOpen ? ' sheet-open' : ''}`}>
+      <header class="topbar">
+        <button class="ghost home" onClick={closeProject} aria-label="Back to start">
+          ←
+        </button>
+        <div class="title">
+          <h1>{s.project.name}</h1>
+          <span class={`saved ${st.saved}`} aria-live="polite" data-testid="save-status">
+            {st.saved === 'saved'
+              ? 'Saved on this device'
+              : st.saved === 'saving'
+                ? 'Saving…'
+                : "Couldn't save"}
+          </span>
+        </div>
+        <div class="tb-actions">
+          <button onClick={undo} disabled={!canUndo(s)} aria-label="Undo" title="Undo (Ctrl+Z)">
+            ↶<span class="wide-only"> Undo</span>
+          </button>
+          <button
+            onClick={redo}
+            disabled={!canRedo(s)}
+            aria-label="Redo"
+            title="Redo (Ctrl+Shift+Z)"
+          >
+            ↷<span class="wide-only"> Redo</span>
+          </button>
+          <div class="seg units" role="radiogroup" aria-label="Units">
+            <button
+              role="radio"
+              aria-checked={st.units === 'ft'}
+              onClick={() => setState({ units: 'ft' })}
+            >
+              ft
+            </button>
+            <button
+              role="radio"
+              aria-checked={st.units === 'm'}
+              onClick={() => setState({ units: 'm' })}
+            >
+              m
+            </button>
+          </div>
+          <div class="menu-wrap">
+            <button
+              aria-haspopup="menu"
+              aria-expanded={menu}
+              onClick={() => setMenu(!menu)}
+              aria-label="Project menu"
+            >
+              ⋯
+            </button>
+            {menu && (
+              <div class="menu" role="menu">
+                <button role="menuitem" onClick={exportFile}>
+                  Save a copy to a file
+                </button>
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setMenu(false);
+                    fileRef.current?.click();
+                  }}
+                >
+                  Open a project file…
+                </button>
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setMenu(false);
+                    setState({ dialog: 'underlay', mode: 'site' });
+                  }}
+                >
+                  Trace over a picture…
+                </button>
+                <a role="menuitem" href="./demo-3d.html">
+                  3D preview (demo)
+                </a>
+              </div>
+            )}
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".json,application/json"
+              hidden
+              data-testid="import-input"
+              onChange={(e) => {
+                const f = (e.target as HTMLInputElement).files?.[0];
+                if (f) void importFile(f);
+                (e.target as HTMLInputElement).value = '';
+              }}
+            />
+          </div>
+        </div>
+      </header>
+
+      <nav class="toolbar" aria-label="Tools">
+        <div class="seg modes" role="radiogroup" aria-label="Mode">
+          <button
+            role="radio"
+            aria-checked={st.mode === 'site'}
+            onClick={() => setState({ mode: 'site', tool: 'select', draft: [], selected: null })}
+          >
+            Site
+          </button>
+          <button
+            role="radio"
+            aria-checked={st.mode === 'plant'}
+            onClick={() => setState({ mode: 'plant', tool: 'select', draft: [], selected: null })}
+          >
+            Plant
+          </button>
+        </div>
+        <div class="tools" role="toolbar">
+          {tools.map((t) => (
+            <button
+              key={t}
+              class="tool"
+              aria-pressed={st.tool === t}
+              onClick={() => selectTool(t)}
+              title={TOOL_INFO[t].hint}
+              data-tool={t}
+            >
+              <span class="ti" aria-hidden="true">
+                {ICON[t]}
+              </span>
+              <span class="tl">{TOOL_INFO[t].label}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      <main class="stage">
+        <PlanCanvas />
+        <ToolBar />
+        <div class="zoom">
+          <button
+            onClick={() => setState({ fitRev: st.fitRev + 1 })}
+            aria-label="Fit the lot in view"
+            title="Fit lot"
+          >
+            ⤢
+          </button>
+          <button
+            aria-pressed={st.snap}
+            onClick={() => setState({ snap: !st.snap })}
+            title="Snap to grid"
+            aria-label="Snap to grid"
+          >
+            ⌗
+          </button>
+          <button
+            aria-pressed={st.showZones}
+            onClick={() => setState({ showZones: !st.showZones })}
+            title="Show sun, soil and wet zones"
+            aria-label="Show zones"
+          >
+            ◐
+          </button>
+        </div>
+        {plant && st.mode === 'plant' && (
+          <button
+            class="plant-chip"
+            onClick={() => setState({ panel: 'plants', sheetOpen: true })}
+            aria-label={`Planting ${plant.commonName}. Change plant`}
+          >
+            <span class="swatch" style={{ background: plant.bloom.colour }} /> {plant.commonName}
+          </button>
+        )}
+      </main>
+
+      <aside class="side" aria-label="Panels">
+        <div class="tabs" role="tablist">
+          <button
+            class="sheet-handle"
+            aria-label={st.sheetOpen ? 'Hide panel' : 'Show panel'}
+            onClick={() => setState({ sheetOpen: !st.sheetOpen })}
+          >
+            <span />
+          </button>
+          {(
+            [
+              ['plants', 'Plants'],
+              ['details', 'Details'],
+              ['totals', 'Totals'],
+            ] as [Panel, string][]
+          ).map(([k, label]) => (
+            <button
+              key={k}
+              role="tab"
+              aria-selected={st.panel === k}
+              onClick={() => setState({ panel: k, sheetOpen: true })}
+            >
+              {label}
+              {k === 'totals' && countIssues(st) > 0 && (
+                <span class="count" aria-label={`, ${countIssues(st)} things to check`}>
+                  {countIssues(st)}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+        <div class="panel-body" role="tabpanel">
+          {st.panel === 'plants' && <Palette />}
+          {st.panel === 'details' && <Details />}
+          {st.panel === 'totals' && <Totals />}
+        </div>
+      </aside>
+
+      <InfoCard />
+      {st.dialog === 'dims' && <DimsDialog />}
+      {st.dialog === 'underlay' && <UnderlayDialog />}
+      {st.toast && (
+        <div class={`toast ${st.toast.kind}`} role={st.toast.kind === 'error' ? 'alert' : 'status'}>
+          {st.toast.text}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function countIssues(st: ReturnType<typeof getState>): number {
+  return st.session?.report.issues.filter((i) => i.severity !== 'info').length ?? 0;
+}
+
+/** Tool hint + options + Done/Cancel while drawing. */
+function ToolBar() {
+  const st = useStore();
+  if (st.tool === 'select') return null;
+  const o = st.opts;
+  const setO = (patch: Partial<typeof o>) => setState({ opts: { ...o, ...patch } });
+  const poly = POLY_TOOLS.includes(st.tool);
+  const line = LINE_TOOLS.includes(st.tool);
+  const canType = poly && !(st.tool === 'drift' && o.freehand);
+  return (
+    <div class="toolhint" role="region" aria-label="Tool options">
+      <p>{TOOL_INFO[st.tool].hint}</p>
+      <div class="row">
+        {st.tool === 'hardscape' && (
+          <select
+            aria-label="Paving kind"
+            value={o.hardscapeKind}
+            onChange={(e) =>
+              setO({
+                hardscapeKind: (e.target as HTMLSelectElement).value as typeof o.hardscapeKind,
+              })
+            }
+          >
+            <option value="drive">Driveway</option>
+            <option value="walk">Walk</option>
+            <option value="patio">Patio</option>
+            <option value="stoop">Stoop</option>
+            <option value="gravel">Gravel</option>
+            <option value="deck">Deck</option>
+          </select>
+        )}
+        {st.tool === 'sun' && (
+          <div class="seg" role="radiogroup" aria-label="Sun">
+            {(['full', 'part', 'shade'] as const).map((l) => (
+              <button
+                key={l}
+                role="radio"
+                aria-checked={o.sunLevel === l}
+                onClick={() => setO({ sunLevel: l, sunHours: LIGHT_DEFAULT_HOURS[l] })}
+              >
+                {LIGHT_LABEL[l]}
+              </button>
+            ))}
+          </div>
+        )}
+        {st.tool === 'soil' && (
+          <select
+            aria-label="Soil type"
+            value={o.texture}
+            onChange={(e) =>
+              setO({ texture: (e.target as HTMLSelectElement).value as typeof o.texture })
+            }
+          >
+            <option value="sand">Sandy</option>
+            <option value="loam">Loam</option>
+            <option value="clay">Clay</option>
+          </select>
+        )}
+        {st.tool === 'moisture' && (
+          <div class="seg" role="radiogroup" aria-label="Moisture">
+            {(['dry', 'medium', 'wet'] as const).map((m) => (
+              <button
+                key={m}
+                role="radio"
+                aria-checked={o.moisture === m}
+                onClick={() => setO({ moisture: m })}
+              >
+                {m === 'medium' ? 'Average' : m[0]!.toUpperCase() + m.slice(1)}
+              </button>
+            ))}
+          </div>
+        )}
+        {st.tool === 'drift' && (
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={o.freehand}
+              onChange={(e) => setO({ freehand: (e.target as HTMLInputElement).checked })}
+            />{' '}
+            Freehand
+          </label>
+        )}
+        {st.tool === 'scatter' && (
+          <label class="check">
+            How many
+            <input
+              type="number"
+              min={1}
+              max={500}
+              value={o.scatterCount}
+              style={{ width: '4.5em' }}
+              onChange={(e) =>
+                setO({
+                  scatterCount: Math.max(
+                    1,
+                    Math.min(500, Number((e.target as HTMLInputElement).value) || 1),
+                  ),
+                })
+              }
+            />
+          </label>
+        )}
+        {canType && st.draft.length === 0 && (
+          <button onClick={() => setState({ dialog: 'dims' })}>Type the size</button>
+        )}
+        {(poly || line) && st.draft.length > 0 && (
+          <>
+            <button onClick={() => setState({ draft: st.draft.slice(0, -1) })}>Undo point</button>
+            <button
+              class="primary"
+              onClick={() => finishDraft()}
+              disabled={st.draft.length < (line ? 2 : 3)}
+            >
+              Done
+            </button>
+          </>
+        )}
+        <button class="ghost" onClick={() => setState({ tool: 'select', draft: [] })}>
+          {st.draft.length ? 'Cancel' : 'Close'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function viewCentre(): Vec2 {
+  const p = getState().session!.project;
+  const b = bounds(p.site.lot);
+  return [b.x + b.w / 2, b.y + b.h / 2];
+}
+
+function DimsDialog() {
+  const st = useStore();
+  const lot = bounds(st.session!.project.site.lot);
+  const isLot = st.tool === 'lot';
+  const [w, setW] = useState(
+    String(isLot ? toDisplay(lot.w, st.units) : st.units === 'm' ? 3 : 10),
+  );
+  const [d, setD] = useState(String(isLot ? toDisplay(lot.h, st.units) : st.units === 'm' ? 2 : 6));
+  const [err, setErr] = useState('');
+  const submit = (e: Event) => {
+    e.preventDefault();
+    const wm = parseLen(w, st.units);
+    const dm = parseLen(d, st.units);
+    if (!wm || !dm || wm <= 0 || dm <= 0) return setErr('Enter both sizes, like 50 or 12 ft 6 in.');
+    if (addRectangle(wm, dm, viewCentre())) setState({ dialog: null });
+  };
+  return (
+    <div class="modal-back">
+      <form
+        class="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dims-title"
+        onSubmit={submit}
+      >
+        <h2 id="dims-title">{isLot ? 'Lot size' : `${TOOL_INFO[st.tool].label} size`}</h2>
+        <p class="muted small">
+          {isLot
+            ? 'Width along the street, and depth front to back.'
+            : 'It will be placed in the middle of the lot; drag it where you want it.'}
+        </p>
+        <label class="field">
+          Width ({st.units})
+          <input
+            inputMode="decimal"
+            value={w}
+            onInput={(e) => setW((e.target as HTMLInputElement).value)}
+            autoFocus
+          />
+        </label>
+        <label class="field">
+          Depth ({st.units})
+          <input
+            inputMode="decimal"
+            value={d}
+            onInput={(e) => setD((e.target as HTMLInputElement).value)}
+          />
+        </label>
+        {err && <p class="error">{err}</p>}
+        <div class="row end">
+          <button type="button" class="ghost" onClick={() => setState({ dialog: null })}>
+            Cancel
+          </button>
+          <button type="submit" class="primary">
+            {isLot ? 'Set lot' : 'Add'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function UnderlayDialog() {
+  const st = useStore();
+  const p = st.session!.project;
+  const u = st.underlay;
+  const lot = bounds(p.site.lot);
+  const persist = async (next: {
+    blob?: Blob;
+    width?: number;
+    opacity?: number;
+    visible?: boolean;
+  }) => {
+    const cur = await loadUnderlay(p.id);
+    const blob = next.blob ?? cur?.blob;
+    if (!blob) return;
+    const rec = {
+      projectId: p.id,
+      blob,
+      width: next.width ?? cur?.width ?? lot.w,
+      x: cur?.x ?? lot.x,
+      y: cur?.y ?? lot.y,
+      opacity: next.opacity ?? cur?.opacity ?? 0.6,
+      visible: next.visible ?? cur?.visible ?? true,
+    };
+    await saveUnderlay(rec);
+    if (next.blob && u) URL.revokeObjectURL(u.url);
+    const url = next.blob || !u ? URL.createObjectURL(blob) : u.url;
+    setState({
+      underlay: {
+        url,
+        width: rec.width,
+        x: rec.x,
+        y: rec.y,
+        opacity: rec.opacity,
+        visible: rec.visible,
+      },
+    });
+  };
+  return (
+    <div
+      class="modal-back"
+      onClick={(e) => e.target === e.currentTarget && setState({ dialog: null })}
+    >
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="ul-title">
+        <h2 id="ul-title">Trace over a picture</h2>
+        <p class="muted small">
+          Add a sketch, survey or screenshot of your yard and draw over it. The picture stays on
+          this device; it isn't saved in project files.
+        </p>
+        <label class="field">
+          Picture
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => {
+              const f = (e.target as HTMLInputElement).files?.[0];
+              if (f) void persist({ blob: f });
+            }}
+          />
+        </label>
+        {u && (
+          <>
+            <label class="field">
+              Picture width on the plan ({st.units})
+              <input
+                inputMode="decimal"
+                defaultValue={String(toDisplay(u.width, st.units))}
+                onChange={(e) => {
+                  const m = parseLen((e.target as HTMLInputElement).value, st.units);
+                  if (m && m > 0) void persist({ width: m });
+                }}
+              />
+            </label>
+            <label class="field">
+              Fade
+              <input
+                type="range"
+                min={0.1}
+                max={1}
+                step={0.05}
+                value={u.opacity}
+                onInput={(e) =>
+                  void persist({ opacity: Number((e.target as HTMLInputElement).value) })
+                }
+              />
+            </label>
+            <label class="check">
+              <input
+                type="checkbox"
+                checked={u.visible}
+                onChange={(e) => void persist({ visible: (e.target as HTMLInputElement).checked })}
+              />{' '}
+              Show picture
+            </label>
+            <button
+              class="danger"
+              onClick={() => {
+                void deleteUnderlay(p.id).then(() => {
+                  URL.revokeObjectURL(u.url);
+                  setState({ underlay: null });
+                });
+              }}
+            >
+              Remove picture
+            </button>
+          </>
+        )}
+        <div class="row end">
+          <button class="primary" onClick={() => setState({ dialog: null })}>
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
