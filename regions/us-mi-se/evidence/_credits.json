@@ -4,6 +4,54 @@
   "note": "Code is MIT. These data notices are separate. Each claim in the sidecars carries its own record URL, licence and access date.",
   "datasets": [
     {
+      "id": "fstg-garden-dossier-2026-12",
+      "title": "FSTG garden dossiers, December 2026 (project-authored research with citations)",
+      "credit": "Four Season Total Gardening garden dossiers (2026-12), each fact citing its own sources.",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "url": "https://github.com/nock4/four-season-total-gardening/tree/main/regions/us-mi-se/dossiers",
+      "releases": ["dossiers.json 7e4bf81fbd40"],
+      "accessed": ["2026-12-16"],
+      "claims": 109,
+      "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
+    },
+    {
+      "id": "gbif-cmu-herbarium",
+      "title": "Central Michigan University Herbarium (via GBIF)",
+      "credit": "Central Michigan University Herbarium. Occurrence dataset https://doi.org/10.15468/iykbez accessed via GBIF.org.",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "url": "https://api.gbif.org/v1/occurrence/search",
+      "releases": ["GBIF API 2026-12-16", "GBIF API records 2026-12-16"],
+      "accessed": ["2026-12-16"],
+      "claims": 20,
+      "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
+    },
+    {
+      "id": "gbif-harvard-herbaria",
+      "title": "Harvard University Herbaria, All Records (via GBIF)",
+      "credit": "Harvard University Herbaria. Harvard University Herbaria, All Records. Occurrence dataset https://doi.org/10.15468/o3pvnh accessed via GBIF.org.",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "url": "https://api.gbif.org/v1/occurrence/search",
+      "releases": ["GBIF API 2026-12-16", "GBIF API records 2026-12-16"],
+      "accessed": ["2026-12-16"],
+      "claims": 8,
+      "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
+    },
+    {
+      "id": "gbif-nybg-herbarium",
+      "title": "NYBG William & Lynda Steere Herbarium (via GBIF)",
+      "credit": "The New York Botanical Garden. C. V. Starr Virtual Herbarium. Occurrence dataset https://doi.org/10.15468/6e8nje accessed via GBIF.org.",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "url": "https://api.gbif.org/v1/occurrence/search",
+      "releases": ["GBIF API 2026-12-16", "GBIF API records 2026-12-16"],
+      "accessed": ["2026-12-16"],
+      "claims": 16,
+      "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
+    },
+    {
       "id": "natureserve-explorer",
       "title": "NatureServe Explorer (open CC BY slice)",
       "credit": "NatureServe. NatureServe Explorer. NatureServe, Arlington, Virginia. https://explorer.natureserve.org/",
@@ -12,7 +60,7 @@
       "url": "https://explorer.natureserve.org/api/data/speciesSearch",
       "releases": ["Explorer API"],
       "accessed": ["2026-12-16"],
-      "claims": 10,
+      "claims": 20,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     },
     {
@@ -24,7 +72,7 @@
       "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
       "releases": ["2022 (v3.6 national workbook)"],
       "accessed": ["2026-12-16"],
-      "claims": 17,
+      "claims": 27,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     },
     {
@@ -36,7 +84,31 @@
       "url": "https://plantsservices.sc.egov.usda.gov/api/PlantCharacteristics",
       "releases": ["PLANTS API 2026-12-16"],
       "accessed": ["2026-12-16"],
-      "claims": 56,
+      "claims": 112,
+      "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
+    },
+    {
+      "id": "usfs-silvics",
+      "title": "Silvics of North America (Agriculture Handbook 654)",
+      "credit": "Burns, R.M. and Honkala, B.H. (tech. coords.) 1990. Silvics of North America. Agriculture Handbook 654. USDA Forest Service, Washington, DC.",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.usda.gov/policies-and-links",
+      "url": "https://research.fs.usda.gov/treesearch/1547",
+      "releases": ["AH-654 (1990)"],
+      "accessed": ["2026-12-16"],
+      "claims": 2,
+      "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
+    },
+    {
+      "id": "wcvp",
+      "title": "World Checklist of Vascular Plants (WCVP)",
+      "credit": "Govaerts R (ed.). WCVP - World Checklist of Vascular Plants. Royal Botanic Gardens, Kew.",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "url": "https://sftp.kew.org/pub/data-repositories/WCVP/wcvp.zip",
+      "releases": ["Thu, 04 Jun 2026 14:30:32 GMT"],
+      "accessed": ["2026-12-16"],
+      "claims": 10,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     }
   ]

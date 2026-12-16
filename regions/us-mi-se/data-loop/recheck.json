@@ -62,7 +62,10 @@
     {
       "speciesId": "red-maple",
       "field": "cost",
-      "value": { "low": 0, "high": 0 },
+      "value": {
+        "low": 0,
+        "high": 0
+      },
       "why": "$0 to $0 is a private-kit artefact. Changing it needs the golden engine fixtures regenerated in the same change (fixtures/golden pin costLow).",
       "flaggedBy": "vivi-auto visual review 2026-12-16",
       "status": "open"
@@ -74,6 +77,76 @@
       "why": "Was 'stolon'; black raspberry roots from its cane tips (tip-layering). Fixed in data loop 3 with a new 'tip-layer' mode.",
       "flaggedBy": "vivi-auto visual review 2026-12-16",
       "status": "done"
+    },
+    {
+      "speciesId": "lowbush-blueberry",
+      "field": "size.yr3",
+      "why": "Year-3 height (18 in) exceeds mature height (16 in); clamp yr3 <= mature.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "lowbush-blueberry",
+      "field": "water.drought",
+      "why": "'low' doubtful: lowbush blueberry thrives on dry sandy barrens and jack-pine plains.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "yellow-birch",
+      "field": "soil.salt",
+      "why": "'medium' looks generous; yellow birch is generally salt-sensitive.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "yellow-birch",
+      "field": "water.drought",
+      "why": "'medium' looks generous; prefers cool moist sites, shallow-rooted.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "virginia-creeper",
+      "field": "light.levels",
+      "why": "Shows full/part sun only; grows well in full shade (sourced shadeTolerance not reaching levels).",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "virginia-creeper",
+      "field": "deer",
+      "why": "'high' resistance optimistic; deer browse it.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "grays-sedge",
+      "field": "light.levels",
+      "why": "Shows full/part sun; does well in part to full shade (dossier light low confidence).",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "blackeyed-susan",
+      "field": "toxic",
+      "why": "Unchecked; NC State toolbox lists low-severity toxicity to cats/dogs/livestock and skin irritation. Research and set caution.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "tamarack",
+      "field": "soil.ph",
+      "why": "pH 5-6.5 narrow; tamarack also grows in calcareous fens (pH 7+).",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "cinnamon-fern",
+      "field": "water.drought",
+      "why": "'medium' likely generous; usually low drought tolerance.",
+      "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
+      "status": "open"
     }
   ]
 }
