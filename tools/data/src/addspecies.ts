@@ -317,10 +317,12 @@ export function buildRecord(inp: BuildInputs): {
         ? Math.min(3, spread * 0.6)
         : kind === 'grass' || kind === 'sedge'
           ? Math.min(0.45, Math.max(0.3, spread * 0.6))
-          : Math.max(0.3, Math.min(spread, 3)),
+          : kind === 'vine'
+            ? Math.min(2.5, Math.max(1, spread * 0.6))
+            : Math.max(0.3, Math.min(spread, 3)),
   );
   mapped['size.spacing'] =
-    kind === 'tree' || (kind === 'shrub' && spread > 2)
+    kind === 'tree' || kind === 'vine' || (kind === 'shrub' && spread > 2)
       ? 'garden planting distance: 0.6 x spread, capped (estimate), not the crown width'
       : 'typical on-centre spacing for the habit (estimate)';
   estimated.add('size.spread').add('size.spacing');
@@ -642,7 +644,7 @@ export function buildRecord(inp: BuildInputs): {
       : conifer && !preset
         ? `no conifer preset yet for ${inp.wcvp.name}`
         : preset
-          ? `proxy for ${inp.wcvp.name}: nearest existing ${conifer ? 'conifer' : 'broadleaf'} preset by habit and height (from ${preset.from})${deciduousConifer ? '; this conifer drops its needles in autumn, the 3D model stays green' : ''}`
+          ? `proxy for ${inp.wcvp.name}: nearest existing ${conifer ? 'conifer' : kind === 'tree' || kind === 'shrub' ? 'broadleaf' : kind} preset by habit and height (from ${preset.from})${deciduousConifer ? '; this conifer drops its needles in autumn, the 3D model stays green' : ''}`
           : `no preset yet for ${inp.wcvp.name}`;
 
   const record: Species = {
@@ -954,6 +956,8 @@ export interface AddSpeciesDeps {
   requireDossier?: boolean;
   /** Read Silvics of North America shade tolerance for trees (default true). */
   silvics?: boolean;
+  /** Client for the Internet Archive (Silvics web edition); defaults to `client`. */
+  archiveClient?: PoliteClient;
   /** Read the county field of each specimen record (api-records datasets; default true). */
   countyRecords?: boolean;
 }
@@ -1105,7 +1109,7 @@ export async function buildSpeciesProposals(args: {
     // Trees: Silvics of North America shade-tolerance class (federal PD).
     if (kindHere === 'tree' && deps.silvics !== false) {
       try {
-        const s = await fetchSilvicsShade(deps.client, cand.name, row.family);
+        const s = await fetchSilvicsShade(deps.archiveClient ?? deps.client, cand.name, row.family);
         const r = checkRights(deps.ledger, 'usfs-silvics', 'light.shadeTolerance');
         if (s && s.level && r.allowed && r.dataset) {
           claims.push({
@@ -1435,6 +1439,19 @@ export function speciesProposalsMarkdown(p: SpeciesProposalFile): string {
     L.push(
       `| ${r.commonName} (*${r.scientificName}*) | ${i.status} | ${r.form.kind} | ${r.size.height} | ${r.distribution?.counties.length ?? 0} (${pn?.up ? 'Y' : '-'}/${pn?.northernLP ? 'Y' : '-'}/${pn?.southernLP ? 'Y' : '-'}) | ${Object.keys(i.leafClaims).length} | ${i.estimates.length} | ${i.holds.join('; ').replace(/\|/g, '/') || 'none'} |`,
     );
+  }
+  const withInfo = p.items.filter((i) => i.conflicts?.length || i.notes?.length);
+  if (withInfo.length) {
+    L.push('', '## Dossier conflicts and notes', '');
+    for (const i of withInfo) {
+      L.push(`### ${i.scientificName}`, '');
+      for (const c of i.conflicts ?? [])
+        L.push(
+          `- conflict ${c.field}: dossier ${JSON.stringify(c.dossier)} vs ${c.otherSource} ${JSON.stringify(c.other)}; used the ${c.chosen}`,
+        );
+      for (const n of i.notes ?? []) L.push(`- ${n}`);
+      L.push('');
+    }
   }
   if (p.sourceFailures.length)
     L.push('', '## Source failures', '', ...p.sourceFailures.map((f) => `- ${f}`));

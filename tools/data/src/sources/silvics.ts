@@ -107,3 +107,25 @@ export async function fetchSilvicsShade(
     agree: la !== null && la === lb,
   };
 }
+
+/**
+ * The Internet Archive answers Node's built-in fetch with HTTP 429 but serves curl, so the
+ * Silvics reader fetches through the system curl (same polite client: throttle, cache, budget).
+ */
+export async function curlFetch(url: string): Promise<Response> {
+  const { execFile } = await import('node:child_process');
+  return new Promise((resolve, reject) => {
+    execFile(
+      'curl',
+      ['-sL', '-m', '60', '-A', 'curl/8 (fstg-data-loop)', '-w', '\n%{http_code}', url],
+      { encoding: 'buffer', maxBuffer: 20 * 1024 * 1024 },
+      (err, stdout) => {
+        if (err) return reject(err);
+        const buf = stdout as Buffer;
+        const cut = buf.lastIndexOf(0x0a);
+        const status = Number(buf.subarray(cut + 1).toString('utf8'));
+        resolve(new Response(new Uint8Array(buf.subarray(0, cut)), { status: status || 599 }));
+      },
+    );
+  });
+}

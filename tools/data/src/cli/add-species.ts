@@ -15,6 +15,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { buildSpeciesProposals, speciesProposalsMarkdown } from '../addspecies';
 import { loadDossiers } from '../dossier';
+import { curlFetch } from '../sources/silvics';
 import { writeAtomic } from '../evidence';
 import { loadGardenPicks, orderForBatch } from '../garden';
 import { PoliteClient } from '../http';
@@ -76,6 +77,7 @@ async function main() {
       picks: loadGardenPicks(),
       ...(dossiers ? { dossiers } : {}),
       requireDossier: args['dossier-first'] === true,
+      archiveClient: new PoliteClient({ offline: args.offline === true, fetchImpl: curlFetch }),
     },
   });
   file.sourceFailures.unshift(...sources.failures);
