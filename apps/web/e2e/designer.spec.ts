@@ -36,6 +36,10 @@ const state = (page: Page) =>
 
 /** Tap a plan point given in metres. */
 async function tap(page: Page, w: Vec2) {
+  // let layout and resize observers settle (the panel may have just opened or closed)
+  await page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  );
   const p = await page.evaluate(
     (w) =>
       (window as unknown as { __fstgPlan: { toPage: (w: Vec2) => Vec2 } }).__fstgPlan.toPage(w),

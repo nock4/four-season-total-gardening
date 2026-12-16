@@ -87,7 +87,8 @@ export function selectTool(tool: ToolId): void {
     toast('Pick a plant from the list first.');
     return;
   }
-  setState({ tool, draft: [] });
+  // on phones the panel covers the plan; close it so the drawing area is visible
+  setState({ tool, draft: [], ...(tool !== 'select' ? { sheetOpen: false } : {}) });
 }
 
 export function usePlant(id: string): void {

@@ -213,7 +213,8 @@ export function Palette() {
         </div>
       )}
       <p class="muted small" aria-live="polite">
-        {ordered.length} plants{spot ? `, best fits for ${spot.name} first` : ''}.
+        {ordered.length} plant{ordered.length === 1 ? '' : 's'}
+        {spot ? `, best fits for ${spot.name} first` : ''}.
         {!spot && ' Select a bed to see how well each plant fits it.'}
       </p>
       <ul class="plant-list">
@@ -371,8 +372,11 @@ export function InfoCard() {
           </dd>
           <dt>Light</dt>
           <dd>
-            {s.light.levels.map((l) => LIGHT_LABEL[l]).join(', ')}; at least {s.light.minSunHours}{' '}
-            hours of sun <Src s={s} group="light" />
+            {s.light.levels.map((l) => LIGHT_LABEL[l]).join(', ')};{' '}
+            {s.light.minSunHours > 0
+              ? `at least ${s.light.minSunHours} hours of sun`
+              : 'no minimum sun'}{' '}
+            <Src s={s} group="light" />
           </dd>
           <dt>Water</dt>
           <dd>
@@ -415,7 +419,7 @@ export function InfoCard() {
                   {b.label}
                 </span>
               ))}
-              {!wildlifeBadges(s).length && 'No wildlife badges yet'}
+              {!wildlifeBadges(s).length && 'No wildlife notes yet'}
             </span>{' '}
             <Src s={s} group="wildlife" />
           </dd>
@@ -508,6 +512,7 @@ export function BloomStrip({ s }: { s: Species }) {
         return (
           <span
             key={m}
+            title={m}
             class={on ? 'on' : ''}
             style={
               on ? { background: s.bloom.colour } : { background: s.appearance.winterColour + '40' }

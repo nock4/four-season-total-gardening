@@ -51,8 +51,14 @@ export function PlanCanvas() {
   // size tracking
   useEffect(() => {
     const el = svgRef.current!;
+    let last = el.getBoundingClientRect();
     const ro = new ResizeObserver(() => {
       const r = el.getBoundingClientRect();
+      // keep the middle of the plan in the middle when the panel opens or closes
+      const dx = (r.width - last.width) / 2;
+      const dy = (r.height - last.height) / 2;
+      last = r;
+      if (dx || dy) setView((v) => ({ ...v, tx: v.tx + dx, ty: v.ty + dy }));
       setSize({ w: r.width, h: r.height });
     });
     ro.observe(el);
@@ -115,6 +121,11 @@ export function PlanCanvas() {
     const el = svgRef.current!;
     el.setPointerCapture?.(e.pointerId);
     const pt = local(e);
+    // a new primary pointer means no other finger is down: drop any stale entries
+    if (e.isPrimary) {
+      pointers.current.clear();
+      pinch.current = null;
+    }
     pointers.current.set(e.pointerId, pt);
     if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()] as [

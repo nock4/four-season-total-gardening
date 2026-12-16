@@ -747,7 +747,7 @@ input[type='number'] {
 .modal-back {
   position: fixed;
   inset: 0;
-  background: rgba(35, 40, 30, 0.35);
+  background: rgba(35, 40, 30, 0.48);
   z-index: 50;
   display: flex;
   align-items: center;
@@ -1181,6 +1181,7 @@ input[type='number'] {
     border-left: 0;
     border-top: 1px solid var(--line);
     max-height: 48px;
+    overflow: hidden;
   }
   .sheet-open .side {
     max-height: 52vh;
@@ -1265,4 +1266,13 @@ button.outline {
   color: #6e4c06;
   font-size: 0.75rem;
   font-weight: 700;
+}
+.card-btn span {
+  font-weight: 400;
+  text-wrap: pretty;
+}
+.hero h1,
+.lede,
+.card-btn strong {
+  text-wrap: balance;
 }
