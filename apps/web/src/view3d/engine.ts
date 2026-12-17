@@ -570,6 +570,14 @@ export class Viewer {
       screenOf: (p: Vec2, y?: number) => this.screenOf(p, y),
       pickAt: (x: number, y: number) => this.pickAt(x, y),
       free: (p: Vec2) => this.free(p),
+      /** Stand at a plan point facing `yaw` (walk mode). */
+      walkTo: (x: number, z: number, yaw = 0, pitch = 0) => {
+        this.setMode('walk');
+        if (this.free([x, z])) this.walkPos.set(x, z);
+        this.yaw = yaw;
+        this.pitch = pitch;
+        this.applyWalkCamera();
+      },
       setOrbit: (azimuth: number, polar: number) => {
         const t = this.orbit.target;
         const r = this.camera.position.distanceTo(t);

@@ -89,7 +89,7 @@ describe('plant card wording', () => {
   it('vine placeholder note follows the 3D model', () => {
     const vc = sp('virginia-creeper');
     expect(vinePlaceholderNote(vc, false)).toMatch(/placeholder/);
-    expect(vinePlaceholderNote(vc, true)).toMatch(/climbing/);
+    expect(vinePlaceholderNote(vc, true)).toMatch(/WeedsJS trial/);
     expect(vinePlaceholderNote(sp('common-milkweed'), false)).toBeNull();
   });
 

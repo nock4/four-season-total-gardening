@@ -74,7 +74,7 @@ export function View3D() {
           onPick,
           onBuilt: () => setBusy(false),
           extras: async () => {
-            const w = await import('../view3d/weeds');
+            const w = await import('@fstg/render3d/weeds');
             return w.weedsExtras();
           },
         });
@@ -235,6 +235,25 @@ export function View3D() {
             />{' '}
             Grass blades, flowers and climbing vines (WeedsJS trial)
           </label>
+          <p class="v3-credit">
+            3D plants by{' '}
+            <a
+              href="https://github.com/SamG-Coder/ProcThreeTree"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              TreeGen
+            </a>{' '}
+            (SamG-Coder); grass and vine trial by{' '}
+            <a
+              href="https://github.com/maxliebscher/WeedsJS"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              WeedsJS
+            </a>{' '}
+            (Max Liebscher). Both MIT.
+          </p>
         </details>
       </details>
       {mode === 'walk' && touch && <Joystick onMove={(x, y) => viewer.current?.setMove(x, y)} />}

@@ -203,3 +203,43 @@ describe('3D layer (pass 1C)', () => {
     expect(e.normal[1]).toBeCloseTo(1);
   });
 });
+
+describe('WeedsJS adapter (trial)', () => {
+  it('maps grasses/sedges, bee balms/Rudbeckias and the creeper; builds static meshes', async () => {
+    const { weedsExtras, weedsModelFor } = await import('../src/weeds');
+    const by = (id: string) => species.find((s) => s.id === id)!;
+    expect(weedsModelFor(by('fox-sedge'), 'matrix')).toBe('sedge');
+    expect(weedsModelFor(by('little-bluestem'), 'matrix')).toBe('meadow');
+    expect(weedsModelFor(by('wild-bergamot'), 'drift')).toBe('brownKnapweed');
+    expect(weedsModelFor(by('virginia-creeper'), 'vine')).toBe('virginiaCreeper');
+    expect(weedsModelFor(by('butterfly-milkweed'), 'drift')).toBeNull();
+    const x = weedsExtras();
+    const m = x.matrix!({
+      id: 'm',
+      polygon: [
+        [0, 0],
+        [3, 0],
+        [3, 2],
+        [0, 2],
+      ],
+      species: by('fox-sedge'),
+      height: 0.6,
+      season: 'summer',
+      seed: 1,
+      quality: QUALITY.low,
+    }) as THREE.Mesh;
+    expect(m.isMesh).toBe(true);
+    expect(m.geometry.index!.count).toBeGreaterThan(0);
+    const v = x.vine!({
+      id: 'v',
+      species: by('virginia-creeper'),
+      height: 2,
+      season: 'fall',
+      seed: 3,
+      support: { at: [5, 2], rotation: 0, width: 3, height: 1.2, depth: 0.1 },
+      at: [5, 2.3],
+    })!;
+    const box = new THREE.Box3().setFromObject(v);
+    expect(box.max.y).toBeGreaterThan(0.8);
+  }, 30000);
+});

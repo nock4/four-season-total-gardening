@@ -17,6 +17,23 @@
 - Upgrades are deliberate: bump the tarball URL, refresh the integrity, run the
   `render3d` tests (every species preset must exist in the new catalog).
 
+## WeedsJS (trial, off by default)
+
+- Source: https://github.com/maxliebscher/WeedsJS (by Max Liebscher)
+- Pinned: commit `b3c8e62b61fcedf9d8fecfe404374a0e5214b059` (package version 0.24.0; the
+  repo has no tags or releases), installed from
+  https://codeload.github.com/maxliebscher/WeedsJS/tar.gz/b3c8e62b61fcedf9d8fecfe404374a0e5214b059
+  - sha512 (lockfile integrity): `qGVaG1t2NGyc28OTRHFeoPIdttva8aw1FbpClighySiyhATaKmfx0Hi6RY6G1ZZpLxwRikqubvSFtBfyZw5Sgg==`
+  - peer `three@^0.187.0` (we pin 0.187.0)
+- License: MIT, Copyright (c) 2026 maxliebscher. The license text ships inside the package
+  (`node_modules/weedsjs/LICENSE`) and must stay with any redistribution of the bundled app.
+- Used for: an optional 3D trial (grass/sedge blades for meadow matrix beds, a wildflower
+  drift look, a climbing vine on a fence). Only `packages/render3d/src/weeds.ts` imports it,
+  and only its renderer-free `weedsjs/geometry` API (static meshes; its animated fields need
+  three's WebGPU renderer). Its plant catalog is European; we use the forms as stand-ins and
+  tint them toward the Michigan species' colours. Turn it on in 3D under Quality, or with
+  `?weeds=1`.
+
 ## three.js
 
 - Source: https://github.com/mrdoob/three.js

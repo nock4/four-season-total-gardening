@@ -59,4 +59,6 @@ links are kept for everything else (USDA PLANTS is public domain; Michigan Flora
 are cited by id, never copied).
 
 3D plant models come from [TreeGen / ProcThreeTree](https://github.com/SamG-Coder/ProcThreeTree)
-by SamG-Coder and contributors, MIT licensed. See `THIRD_PARTY.md`.
+by SamG-Coder and contributors, MIT licensed. The optional grass, flower and climbing-vine
+models in the 3D trial come from [WeedsJS](https://github.com/maxliebscher/WeedsJS) by Max
+Liebscher, MIT licensed. See `THIRD_PARTY.md`.

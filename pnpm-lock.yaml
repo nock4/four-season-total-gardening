@@ -96,6 +96,9 @@ importers:
       threejs-tree-gen:
         specifier: https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.17.2/threejs-tree-gen-2.17.2.tgz
         version: https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.17.2/threejs-tree-gen-2.17.2.tgz(three@0.187.0)
+      weedsjs:
+        specifier: https://codeload.github.com/maxliebscher/WeedsJS/tar.gz/b3c8e62b61fcedf9d8fecfe404374a0e5214b059
+        version: https://codeload.github.com/maxliebscher/WeedsJS/tar.gz/b3c8e62b61fcedf9d8fecfe404374a0e5214b059(three@0.187.0)
     devDependencies:
       '@fstg/region-us-mi-se':
         specifier: workspace:*
@@ -999,7 +1002,7 @@ packages:
     resolution: {integrity: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==}
 
   threejs-tree-gen@https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.17.2/threejs-tree-gen-2.17.2.tgz:
-    resolution: {tarball: https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.17.2/threejs-tree-gen-2.17.2.tgz}
+    resolution: {integrity: sha512-cw5ZkeT1exRj6B7DS82M5UQrJ3cFXrJDh4TJSbSV/uZ4GtuZ/HbAqvhJuLtzssnRFEpJz/5RvnHRkfO1C1SrKg==, tarball: https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.17.2/threejs-tree-gen-2.17.2.tgz}
     version: 2.17.2
     peerDependencies:
       three: ^0.187.0
@@ -1132,6 +1135,12 @@ packages:
         optional: true
       jsdom:
         optional: true
+
+  weedsjs@https://codeload.github.com/maxliebscher/WeedsJS/tar.gz/b3c8e62b61fcedf9d8fecfe404374a0e5214b059:
+    resolution: {integrity: sha512-qGVaG1t2NGyc28OTRHFeoPIdttva8aw1FbpClighySiyhATaKmfx0Hi6RY6G1ZZpLxwRikqubvSFtBfyZw5Sgg==, tarball: https://codeload.github.com/maxliebscher/WeedsJS/tar.gz/b3c8e62b61fcedf9d8fecfe404374a0e5214b059}
+    version: 0.24.0
+    peerDependencies:
+      three: ^0.187.0
 
   which@2.0.2:
     resolution: {integrity: sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==}
@@ -1973,6 +1982,10 @@ snapshots:
       '@types/node': 26.6.12
     transitivePeerDependencies:
       - msw
+
+  weedsjs@https://codeload.github.com/maxliebscher/WeedsJS/tar.gz/b3c8e62b61fcedf9d8fecfe404374a0e5214b059(three@0.187.0):
+    dependencies:
+      three: 0.187.0
 
   which@2.0.2:
     dependencies:

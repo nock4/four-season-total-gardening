@@ -94,7 +94,8 @@ export function Start() {
         </section>
         <footer class="start-foot muted small">
           Free and open source (MIT). Your gardens stay in this browser unless you save a file.
-          Plant facts marked “estimate” are still being checked.
+          Plant facts marked “estimate” are still being checked. 3D plants by TreeGen (SamG-Coder);
+          grass and vine trial by WeedsJS (Max Liebscher); both MIT.
         </footer>
       </div>
     </div>

@@ -2213,3 +2213,8 @@ button:disabled {
     color: var(--ink-2);
   }
 }
+.v3-credit {
+  margin: 6px 0 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
