@@ -21,6 +21,8 @@ command, ctx)` returns:
 | `moveItem` / `rotateItem` / `removeItem` | edit any item by id                                            |
 | `reshapeItem`                            | new outline for a bed, drift, matrix or lawn (vertex edits)    |
 | `resizeObject`                           | new width/depth (and centre) for a bench, patio, etc.          |
+| `updateItem`                             | rename an item, set a drift count, matrix density or rotation  |
+| `reorderItem`                            | bring forward / send back within its own list (draw order)     |
 | `addItem`                                | add a complete, schema-checked item (duplicate and paste)      |
 | `restoreItem`                            | insert an item at an index (used by undo)                      |
 | `swapSpecies`                            | change species on items                                        |

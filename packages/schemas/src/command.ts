@@ -140,6 +140,44 @@ export const ResizeObject = Cmd(
   },
   'Resize a placed object (bench, patio...) and optionally move its centre.',
 );
+export const UpdateItem = Cmd(
+  'updateItem',
+  {
+    id: Id,
+    set: Type.Object(
+      {
+        label: Type.Optional(
+          Type.Union([Type.String({ maxLength: 80 }), Type.Null()], {
+            description: 'Name of a bed, drift, matrix or thing; null clears it',
+          }),
+        ),
+        count: Type.Optional(
+          Type.Integer({ minimum: 1, maximum: 5000, description: 'Drift plants' }),
+        ),
+        density: Type.Optional(
+          Type.Number({ exclusiveMinimum: 0, maximum: 100, description: 'Matrix plants per m²' }),
+        ),
+        rotation: Type.Optional(
+          Type.Number({ description: 'Thing rotation, radians counter-clockwise' }),
+        ),
+      },
+      { additionalProperties: false },
+    ),
+  },
+  'Change simple fields of one item: a name, a drift count, a matrix density or a rotation.',
+);
+export const ReorderItem = Cmd(
+  'reorderItem',
+  {
+    id: Id,
+    by: Type.Integer({
+      minimum: -1000,
+      maximum: 1000,
+      description: 'Steps up (+, drawn later, on top) or down (-) within its own list',
+    }),
+  },
+  'Bring an item forward or send it back among items of its own kind (draw order).',
+);
 export const SwapSpecies = Cmd(
   'swapSpecies',
   {
@@ -223,6 +261,8 @@ export const Command = Type.Union(
     AddItem,
     ReshapeItem,
     ResizeObject,
+    UpdateItem,
+    ReorderItem,
     SwapSpecies,
     SetSiteFact,
     ApplyStyle,

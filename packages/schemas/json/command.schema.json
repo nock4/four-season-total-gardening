@@ -754,6 +754,88 @@
     },
     {
       "additionalProperties": false,
+      "description": "Change simple fields of one item: a name, a drift count, a matrix density or a rotation.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "set"
+      ],
+      "properties": {
+        "type": {
+          "const": "updateItem",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "set": {
+          "additionalProperties": false,
+          "type": "object",
+          "properties": {
+            "label": {
+              "description": "Name of a bed, drift, matrix or thing; null clears it",
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "count": {
+              "minimum": 1,
+              "maximum": 5000,
+              "description": "Drift plants",
+              "type": "integer"
+            },
+            "density": {
+              "exclusiveMinimum": 0,
+              "maximum": 100,
+              "description": "Matrix plants per m²",
+              "type": "number"
+            },
+            "rotation": {
+              "description": "Thing rotation, radians counter-clockwise",
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Bring an item forward or send it back among items of its own kind (draw order).",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "by"
+      ],
+      "properties": {
+        "type": {
+          "const": "reorderItem",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "by": {
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Steps up (+, drawn later, on top) or down (-) within its own list",
+          "type": "integer"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
       "description": "Swap species on the given items, or everywhere `from` is used.",
       "type": "object",
       "required": [

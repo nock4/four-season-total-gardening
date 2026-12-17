@@ -50,6 +50,13 @@ const ADD_SCHEMA: Record<string, TSchema> = {
   'planting.lawn': Lawn,
   objects: PlacedObject,
 };
+/** Which collections each updateItem field applies to. */
+const UPDATABLE: Record<'label' | 'count' | 'density' | 'rotation', readonly Collection[]> = {
+  label: ['planting.beds', 'planting.drifts', 'planting.matrix', 'planting.rainGardens', 'objects'],
+  count: ['planting.drifts'],
+  density: ['planting.matrix'],
+  rotation: ['objects'],
+};
 /** Collections whose items have an outline reshapeItem can replace. */
 const RESHAPEABLE = new Set<Collection>([
   'planting.beds',
@@ -331,6 +338,52 @@ export function execute(project: Project, cmd: Command, ctx: EngineContext): Com
       const next: AnyItem = { ...f.item, params };
       if (cmd.at) next.at = [cmd.at[0], cmd.at[1]];
       getList(p, f.collection)[f.index] = next;
+      inverse = [
+        { type: 'removeItem', id: cmd.id },
+        { type: 'restoreItem', collection: f.collection, index: f.index, item: f.item },
+      ];
+      break;
+    }
+    case 'updateItem': {
+      const f = findItem(p, cmd.id);
+      if (!f) return fail(project, ctx, `no item with id "${cmd.id}"`);
+      const set = cmd.set;
+      const keys = Object.keys(set) as (keyof typeof set)[];
+      if (!keys.length) return fail(project, ctx, 'updateItem needs at least one field in `set`');
+      const c = f.collection;
+      for (const k of keys)
+        if (!UPDATABLE[k].includes(c))
+          return fail(project, ctx, `"${k}" can't be set on item "${cmd.id}"`);
+      const next: AnyItem = { ...f.item };
+      if ('label' in set) {
+        const l = set.label?.trim();
+        if (l) next.label = l;
+        else delete next.label;
+      }
+      if (set.count !== undefined) next.count = set.count;
+      if (set.density !== undefined) next.density = set.density;
+      if (set.rotation !== undefined) next.rotation = set.rotation;
+      const schema = ADD_SCHEMA[c];
+      if (schema) {
+        const e = check(schema, next);
+        if (e.length)
+          return fail(project, ctx, `invalid ${c} item: ${e[0]!.path} ${e[0]!.message}`);
+      }
+      getList(p, c)[f.index] = next;
+      inverse = [
+        { type: 'removeItem', id: cmd.id },
+        { type: 'restoreItem', collection: c, index: f.index, item: f.item },
+      ];
+      break;
+    }
+    case 'reorderItem': {
+      const f = findItem(p, cmd.id);
+      if (!f) return fail(project, ctx, `no item with id "${cmd.id}"`);
+      const list = getList(p, f.collection);
+      const to = Math.max(0, Math.min(list.length - 1, f.index + cmd.by));
+      if (to === f.index) return fail(project, ctx, `item "${cmd.id}" is already at that end`);
+      list.splice(f.index, 1);
+      list.splice(to, 0, f.item);
       inverse = [
         { type: 'removeItem', id: cmd.id },
         { type: 'restoreItem', collection: f.collection, index: f.index, item: f.item },
