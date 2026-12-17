@@ -677,6 +677,7 @@ export function buildYard(
         dir,
         normal: [nrm[0] * side, nrm[1] * side],
         offset: Math.max(0.05, size.depth / 2 + 0.02),
+        through: Math.max(0.06, size.depth + 0.04),
       };
       return buildVine({
         species: s,

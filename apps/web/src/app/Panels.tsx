@@ -510,6 +510,12 @@ export function Totals() {
   const keptTrees = p.site.existingTrees.filter((x) => !x.remove).length;
   return (
     <section class="totals" aria-label="Totals">
+      {(!t || t.units.plug + t.units.bulb + t.units.shrub + t.units.tree === 0) && (
+        <p class="muted empty-note" data-testid="totals-empty">
+          No plants yet. Plant counts, the cost range and bloom through the year show up here as you
+          plant.
+        </p>
+      )}
       {t && (
         <>
           <div class="stat-grid">

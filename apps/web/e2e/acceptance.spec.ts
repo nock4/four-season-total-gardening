@@ -8,7 +8,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { planToPage } from './plan';
+import { planToPage, settlePlan } from './plan';
 
 type Vec2 = [number, number];
 interface Totals {
@@ -115,7 +115,7 @@ test('(a) no AI: wizard -> plan -> touch edit -> 3D walk -> print; touch and pas
   const w = watch(page);
   await page.goto('/');
   await page.getByRole('button', { name: /Plan my garden with 5 questions/ }).click();
-  await page.getByLabel('Name').fill('Synthetic acceptance');
+  await page.getByLabel('Name').fill('Front yard meadow');
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('radio', { name: /^Full sun/ }).click();
   await page.getByRole('radio', { name: /^Heavy clay/ }).click();
@@ -124,7 +124,7 @@ test('(a) no AI: wizard -> plan -> touch edit -> 3D walk -> print; touch and pas
   await page.getByRole('radio', { name: /^Middle/ }).click();
   await page.getByRole('radio', { name: /^Naturalistic meadow/ }).click();
   await page.getByRole('button', { name: 'Make my plan' }).click();
-  await expect(page.getByRole('heading', { name: 'Synthetic acceptance' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Front yard meadow' })).toBeVisible();
   const s0 = await snap(page);
 
   // edit by touch: pick Culver's root by a misspelt name, then tap the biggest bed
@@ -193,23 +193,35 @@ test('(b) prompt only: new garden -> copy question -> paste reply -> preview -> 
   const w = watch(page);
   await page.goto('/');
   await page.getByRole('button', { name: /Start a new garden/ }).click();
-  await page.getByLabel('Name').fill('Synthetic prompt-only');
+  await page.getByLabel('Name').fill('Back garden');
   await page.getByRole('button', { name: 'Create garden' }).click();
-  await expect(page.getByRole('heading', { name: 'Synthetic prompt-only' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Back garden' })).toBeVisible();
 
   // 1. say what you want (template) and copy the bounded question
   await page.getByRole('button', { name: 'Project menu' }).click();
   await page.getByRole('menuitem', { name: /Ask an AI/ }).click();
   await expect(page.getByRole('heading', { name: 'Ask an AI' })).toBeVisible();
   await page.getByRole('button', { name: 'Add a bird bath and a bench' }).click();
-  await page.getByRole('button', { name: 'Copy the question' }).click();
-  await expect(page.getByText('Copied. Now paste the AI’s answer below.')).toBeVisible();
+  // the 3-step guide and the chat links are on the same screen
+  const guide = page.getByRole('list', { name: 'How it works' });
+  await expect(guide).toContainText('Copy your request');
+  await expect(guide).toContainText('Paste it into ChatGPT, Claude or Gemini');
+  await expect(guide).toContainText('Paste the reply here');
+  for (const n of ['ChatGPT', 'Claude', 'Gemini'])
+    await expect(page.getByRole('link', { name: new RegExp(`^Open ${n}`) })).toHaveAttribute(
+      'target',
+      '_blank',
+    );
+  await expect(page.getByTestId('ai-brief')).toBeHidden(); // collapsed by default
+  await page.getByRole('button', { name: 'Copy my request' }).click();
+  await expect(page.getByRole('status').filter({ hasText: '✓ Copied' })).toBeVisible();
+  await expect(page.getByLabel('Paste the AI reply')).toBeInViewport();
+  await shot(page, 'ai-1-three-steps');
   await page.locator('.ai-brief summary').click();
   const brief = await page.getByTestId('ai-brief').inputValue();
   expect(brief).toContain('MY REQUEST: Add a bird bath and a bench');
   expect(brief).toContain('prairie-dropseed | Prairie dropseed');
   const rev = /"revision":"(r[0-9a-z]+)"/.exec(brief)![1]!;
-  await shot(page, 'ai-1-copy-question');
 
   // 2. paste the AI's reply (fixture with prose, a code fence, plant names, a trailing comma)
   const reply = readFileSync(
@@ -219,7 +231,30 @@ test('(b) prompt only: new garden -> copy question -> paste reply -> preview -> 
   await pasteReply(page, reply);
   const preview = page.getByRole('region', { name: 'AI changes preview' }).first();
   await expect(preview.getByTestId('ai-counts')).toContainText('7 added');
-  await expect(preview).toContainText('Plants: 0 →');
+  // totals before -> after, every change listed, the colour legend, and checks agreeing
+  // with the Checks tab badge
+  const delta = preview.getByTestId('ai-delta');
+  for (const row of ['Plants', 'Cost', 'Planted area', 'Lawn', 'Things to check'])
+    await expect(delta.getByRole('rowheader', { name: row })).toBeVisible();
+  await expect(delta.getByRole('row', { name: /^Plants 0 / })).toBeVisible();
+  await expect(preview.getByTestId('ai-changes').locator('[data-change]')).toHaveCount(7);
+  await expect(preview).not.toContainText(/and \d+ more/);
+  await expect(preview.getByTestId('ai-legend')).toContainText(
+    'green = added red = removed amber = changed',
+  );
+  const badge = Number(
+    (await page
+      .getByRole('tab', { name: /Checks/ })
+      .locator('.count')
+      .textContent()) ?? '0',
+  );
+  await expect(
+    delta
+      .getByRole('row', { name: /^Things to check/ })
+      .locator('td')
+      .first(),
+  ).toHaveText(String(badge));
+  await expect(page.locator('.toast')).toHaveCount(0);
   await expect(page.getByText('This answer was written for an earlier version')).toHaveCount(0);
   await shot(page, 'ai-2-preview-panel');
   // nothing is applied yet
@@ -227,6 +262,22 @@ test('(b) prompt only: new garden -> copy question -> paste reply -> preview -> 
   // the diff is drawn on the plan
   if (phone()) await page.getByRole('button', { name: 'Show the changes on the plan' }).click();
   await expect(page.locator('[data-diff="add"]')).toHaveCount(7);
+  await settlePlan(page);
+  // the plan pans/zooms so no changed item sits under the preview card or off screen
+  const covered = await page.evaluate(() => {
+    const card = document.querySelector('.ai-float')?.getBoundingClientRect();
+    const svg = document.querySelector('svg.plan')!.getBoundingClientRect();
+    return [...document.querySelectorAll('[data-diff]')].filter((el) => {
+      const r = el.getBoundingClientRect();
+      const cx = r.x + r.width / 2;
+      const cy = r.y + r.height / 2;
+      const off = cx < svg.left || cx > svg.right || cy < svg.top || cy > svg.bottom;
+      const under =
+        !!card && cx > card.left && cx < card.right && cy > card.top && cy < card.bottom;
+      return off || under;
+    }).length;
+  });
+  expect(covered).toBe(0);
   await shot(page, 'ai-3-preview-diff-on-plan');
 
   // 3. apply as one undoable step

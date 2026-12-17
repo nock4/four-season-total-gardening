@@ -152,6 +152,43 @@ export function PlanCanvas() {
     return () => cancelAnimationFrame(t);
   }, [st.fitRev, project.id]);
 
+  // AI preview: pan/zoom so every changed item sits in the clear area above the preview
+  // card (phone) or the whole stage (desktop), instead of under the card.
+  const fitDiff = () => {
+    const el = svgRef.current;
+    const pv = getState().aiPreview;
+    if (!el || !pv) return;
+    const b = diffBounds(pv, getState().session!.project);
+    if (!b) return;
+    const r = el.getBoundingClientRect();
+    const card = document.querySelector('.ai-float')?.getBoundingClientRect();
+    const btn = document.querySelector('.ai-show-plan')?.getBoundingClientRect();
+    // clear of the plant key chip (top-left) and the 'show the plan' button
+    const top = Math.max(r.width < 700 ? 60 : 24, btn ? btn.bottom - r.top + 8 : 0);
+    const bottom = card && card.height ? Math.max(48, r.bottom - card.top + 12) : 48;
+    const pad = { l: 24, r: 64, t: top, b: bottom };
+    const aw = r.width - pad.l - pad.r;
+    const ah = r.height - pad.t - pad.b;
+    if (aw < 80 || ah < 80) return;
+    // at least 4 m across, so a single plant isn't blown up to fill the screen
+    const w = Math.max(b.w, 4);
+    const h = Math.max(b.h, 4);
+    const k = Math.max(2, Math.min(aw / w, ah / h, 80));
+    setView({
+      k,
+      tx: pad.l + aw / 2 - (b.x + b.w / 2) * k,
+      ty: pad.t + ah / 2 - (b.y + b.h / 2) * k,
+    });
+  };
+  const floatShown = !!st.aiPreview && !(st.panel === 'ai' && st.sheetOpen);
+  useLayoutEffect(() => {
+    if (!st.aiPreview) return;
+    fitDiff();
+    // the preview card renders in the same pass; measure it again once laid out
+    const t = requestAnimationFrame(() => requestAnimationFrame(fitDiff));
+    return () => cancelAnimationFrame(t);
+  }, [st.aiPreview, floatShown]);
+
   // remember whether the whole lot is on screen (used when the stage resizes)
   const viewRef = useRef({ inView: true });
   {
@@ -1186,6 +1223,33 @@ function insetRect(o: PlacedObject, t: ReturnType<typeof objectTypeById.get>): V
 
 function centroidOf(poly: Vec2[]): Vec2 {
   return pointOnSurface(shapeOf(poly));
+}
+
+/** Bounds (plan metres) of everything an AI preview adds, changes or removes. */
+export function diffBounds(
+  pv: { project: Project; diff: { added: string[]; changed: string[]; removed: string[] } },
+  before: Project,
+): { x: number; y: number; w: number; h: number } | null {
+  const pts: Vec2[] = [];
+  const add = (proj: Project, id: string) => {
+    const loc = locate(proj, id);
+    if (!loc || loc.where !== 'planting') return;
+    const ps =
+      loc.collection === 'objects'
+        ? objectFootprint(
+            loc.item as unknown as PlacedObject,
+            objectTypeById.get((loc.item as unknown as PlacedObject).typeId),
+          )
+        : itemPoints(loc.item);
+    pts.push(...ps);
+  };
+  pv.diff.added.forEach((id) => add(pv.project, id));
+  pv.diff.changed.forEach((id) => add(pv.project, id));
+  pv.diff.removed.forEach((id) => add(before, id));
+  if (!pts.length) return null;
+  const b = bounds(pts);
+  const m = 1; // a metre of margin round the changes
+  return { x: b.x - m, y: b.y - m, w: b.w + 2 * m, h: b.h + 2 * m };
 }
 
 function DiffMark(props: { project: Project; id: string; k: number; kind: 'add' | 'chg' | 'del' }) {

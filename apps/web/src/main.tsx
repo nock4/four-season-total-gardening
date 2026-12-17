@@ -30,3 +30,11 @@ async function boot() {
 }
 
 void boot();
+
+// Offline: cache the app (and the Michigan plant data bundled in it) so it opens without
+// signal. Production builds only; the dev server always serves fresh files.
+if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => undefined);
+  });
+}

@@ -6,11 +6,13 @@ import { parseLen, toDisplay, type UnitSystem } from '../core/units';
 import { importFile, listProjects, openDemo, openSaved } from './files';
 import { getState, openProject, setState, toast, useStore } from './store';
 import { saveProject } from '../core/storage';
+import { AboutSheet, HelpSheet, REPO_URL, WelcomeSheet, welcomeSeen } from './Welcome';
 
 export function Start() {
   const st = useStore();
   const [saved, setSaved] = useState<SavedProjectMeta[] | null>(null);
   const [creating, setCreating] = useState(false);
+  const [welcome, setWelcome] = useState(() => !welcomeSeen());
   const fileRef = useRef<HTMLInputElement>(null);
   const refresh = () =>
     listProjects()
@@ -75,12 +77,12 @@ export function Start() {
             {saved?.map((p) => (
               <li key={p.id}>
                 <button class="link big" onClick={() => void openSaved(p.id)}>
-                  {p.name}
+                  {p.name.trim() || 'My garden'}
                 </button>
                 <span class="muted small">edited {new Date(p.updatedAt).toLocaleString()}</span>
                 <button
                   class="ghost small"
-                  aria-label={`Delete ${p.name}`}
+                  aria-label={`Delete ${p.name.trim() || 'My garden'}`}
                   onClick={() => {
                     if (confirm(`Delete “${p.name}” from this device? This can't be undone.`))
                       void deleteProject(p.id).then(refresh);
@@ -92,12 +94,32 @@ export function Start() {
             ))}
           </ul>
         </section>
-        <footer class="start-foot muted small">
-          Free and open source (MIT). Your gardens stay in this browser unless you save a file.
-          Plant facts marked “estimate” are still being checked. 3D plants by TreeGen (SamG-Coder);
-          grass and vine trial by WeedsJS (Max Liebscher); both MIT.
+        <footer class="start-foot small">
+          <p>
+            Free and open source (MIT). No accounts, no ads, no tracking: your gardens stay in this
+            browser unless you save a file. Works offline once loaded.
+          </p>
+          <p>Plant facts marked “estimate” are still being checked.</p>
+          <p>
+            3D plants by TreeGen (SamG-Coder); grass and vine trial by WeedsJS (Max Liebscher); both
+            MIT. Plant data from USDA PLANTS, Kew, NatureServe, herbarium records and more.
+          </p>
+          <nav class="foot-links" aria-label="About this app">
+            <button class="link" onClick={() => setState({ dialog: 'help' })}>
+              How it works
+            </button>
+            <button class="link" onClick={() => setState({ dialog: 'about' })}>
+              About, credits and privacy
+            </button>
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+              Source code
+            </a>
+          </nav>
         </footer>
       </div>
+      {welcome && <WelcomeSheet onClose={() => setWelcome(false)} />}
+      {st.dialog === 'help' && <HelpSheet />}
+      {st.dialog === 'about' && <AboutSheet />}
     </div>
   );
 }

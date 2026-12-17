@@ -219,8 +219,11 @@ describe('3D layer (pass 1C)', () => {
     )!;
     const box = new THREE.Box3().setFromObject(fenceVine);
     expect(box.max.y).toBeGreaterThan(0.9);
-    expect(box.max.z - box.min.z).toBeLessThan(0.45);
-    expect(box.min.z).toBeGreaterThan(2 - 0.05);
+    // leaves hug both faces of the fence (it reads as growing on it, not in front of it)
+    expect(box.max.z - box.min.z).toBeLessThan(0.5);
+    expect(box.min.z).toBeLessThan(2 - 0.02);
+    expect(box.min.z).toBeGreaterThan(2 - 0.3);
+    expect(box.max.z).toBeLessThan(2 + 0.3);
     // the wall vine sits outside the house on the planting side
     const wall = vines.find((v) => v !== fenceVine && v.name.startsWith('vine:'))!;
     const wb = new THREE.Box3().setFromObject(wall);

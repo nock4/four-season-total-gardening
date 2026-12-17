@@ -157,6 +157,18 @@ export function View3D() {
         ? selSpecies.commonName
         : (selItem?.label ?? selItem?.typeId ?? st.selected ?? '');
   const step = st.units === 'm' ? 0.25 : 0.3048;
+  // In Walk the pad moves things relative to where you look (↑ = away from you);
+  // in Orbit it keeps plan directions (↑ = north).
+  const walkRel = mode === 'walk';
+  const nudgeBy = (f: number, r: number): Vec2 => {
+    if (!walkRel || !viewer.current) return [r * step, -f * step];
+    const h = viewer.current.heading();
+    const mm = (v: number) => Math.round(v * 1000) / 1000;
+    return [
+      mm((h.forward[0] * f + h.right[0] * r) * step),
+      mm((h.forward[1] * f + h.right[1] * r) * step),
+    ];
+  };
   const stepLabel = st.units === 'm' ? '25 cm' : '1 ft';
 
   return (
@@ -298,30 +310,15 @@ export function View3D() {
           </button>
           {padOpen && (
             <div class="v3-pad">
-              <button
-                aria-label={`Nudge north ${stepLabel}`}
-                onClick={() => moveSelected([0, -step], 'Nudge')}
-              >
-                ↑
-              </button>
-              <button
-                aria-label={`Nudge west ${stepLabel}`}
-                onClick={() => moveSelected([-step, 0], 'Nudge')}
-              >
-                ←
-              </button>
-              <button
-                aria-label={`Nudge east ${stepLabel}`}
-                onClick={() => moveSelected([step, 0], 'Nudge')}
-              >
-                →
-              </button>
-              <button
-                aria-label={`Nudge south ${stepLabel}`}
-                onClick={() => moveSelected([0, step], 'Nudge')}
-              >
-                ↓
-              </button>
+              {PAD.map(([label, f, r, glyph]) => (
+                <button
+                  key={label}
+                  aria-label={`Nudge ${walkRel ? label : PLAN_DIR[glyph]} ${stepLabel}`}
+                  onClick={() => moveSelected(nudgeBy(f, r), 'Nudge')}
+                >
+                  {glyph}
+                </button>
+              ))}
               <button aria-label="Rotate left 15°" onClick={() => rotateSelected(15)}>
                 ⟲
               </button>
@@ -331,7 +328,10 @@ export function View3D() {
             </div>
           )}
           {padOpen && (
-            <p class="v3-pad-note">Moves it on your plan ({stepLabel} a tap; up is north).</p>
+            <p class="v3-pad-note">
+              Moves it on your plan ({stepLabel} a tap;{' '}
+              {walkRel ? '↑ is away from you' : 'up is north'}).
+            </p>
           )}
           {selSpecies && (
             <button class="ghost v3-info" onClick={() => setState({ infoId: selSpecies.id })}>
@@ -343,6 +343,15 @@ export function View3D() {
     </div>
   );
 }
+
+/** Pad buttons: walk label, forward, right, glyph. */
+const PAD: [string, number, number, '↑' | '←' | '→' | '↓'][] = [
+  ['away', 1, 0, '↑'],
+  ['left', 0, -1, '←'],
+  ['right', 0, 1, '→'],
+  ['toward you', -1, 0, '↓'],
+];
+const PLAN_DIR = { '↑': 'north', '←': 'west', '→': 'east', '↓': 'south' } as const;
 
 /** On-screen joystick (touch and mouse). Reports x (right) and y (forward), -1..1. */
 function Joystick({ onMove }: { onMove: (x: number, y: number) => void }) {

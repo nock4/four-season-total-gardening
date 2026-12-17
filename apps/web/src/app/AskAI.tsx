@@ -32,9 +32,18 @@ import type { Project } from '@fstg/schemas';
 import { locate } from '../core/edit';
 import { objectTypeById, speciesById, type AiPreview } from './store';
 
+import { fmtArea } from '../core/units';
+
 const fmtMoney = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
 export const AI_DATA: AiData = { species: allSpecies, objectTypes, styles: allStyles, ctx };
+
+/** Plain links to the chat apps (new tab; no integration). */
+export const AI_LINKS: [string, string][] = [
+  ['ChatGPT', 'https://chatgpt.com/'],
+  ['Claude', 'https://claude.ai/'],
+  ['Gemini', 'https://gemini.google.com/'],
+];
 
 const BYO_KEY = 'fstg.byo';
 function loadByo(): { baseUrl: string; model: string; key: string; remember: boolean } {
@@ -57,7 +66,9 @@ export function AskAI() {
   const [ask, setAsk] = useState('');
   const [reply, setReply] = useState('');
   const [parsed, setParsed] = useState<ParsedReply | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'no' | 'yes' | 'select'>('no');
+  const step3Ref = useRef<HTMLDivElement>(null);
+  const [fixCopied, setFixCopied] = useState(false);
   const [byo, setByo] = useState(loadByo);
   const [busy, setBusy] = useState(false);
   const briefRef = useRef<HTMLTextAreaElement>(null);
@@ -70,6 +81,8 @@ export function AskAI() {
   const check = (text = reply) => {
     const r = parseReply(text, s.project, AI_DATA);
     setParsed(r);
+    setFixCopied(false);
+    setState({ toast: null }); // no stale toasts over the preview
     if (!r.ok) return setState({ aiPreview: null });
     const after = previewCommands(s.project, r.commands, ctx);
     if (!after) return setState({ aiPreview: null });
@@ -91,97 +104,147 @@ export function AskAI() {
   };
 
   const fixMessage = parsed?.errors.length
-    ? `Your last answer had problems:\n- ${parsed.errors.join('\n- ')}\nPlease answer the original question again with just one complete JSON object, using only the listed ids.`
+    ? `Your last answer had problems:\n- ${parsed.errors.join('\n- ')}\nPlease answer my original request again with just one complete JSON object, using only the listed ids.`
     : '';
+
+  const copy = async () => {
+    setState({ toast: null });
+    const ok = await copyText(brief, briefRef.current);
+    setCopied(ok ? 'yes' : 'select');
+    if (!ok && briefRef.current) {
+      const d = briefRef.current.closest('details');
+      if (d) d.open = true;
+      briefRef.current.select();
+    }
+    // the paste box (step 3) comes into view right after copying
+    requestAnimationFrame(() => step3Ref.current?.scrollIntoView({ block: 'nearest' }));
+  };
 
   return (
     <section class="ask-ai" aria-label="Ask an AI">
       <h2>Ask an AI</h2>
       <p class="muted small">
-        Optional. Works with free or paid ChatGPT, Claude or Gemini. You copy a question, paste it
-        into your chat, and paste the answer back here. This app sends nothing anywhere; you see
+        Optional. Free ChatGPT, Claude or Gemini all work. This app sends nothing anywhere; you see
         every change before it happens.
       </p>
+      <ol class="ai-guide" aria-label="How it works">
+        <li>
+          <b>1</b> Copy your request
+        </li>
+        <li>
+          <b>2</b> Paste it into ChatGPT, Claude or Gemini
+        </li>
+        <li>
+          <b>3</b> Paste the reply here
+        </li>
+      </ol>
 
-      <h3>1. Say what you want</h3>
-      <div class="ai-templates" role="group" aria-label="Common asks">
+      <label class="ai-field" for="ai-ask">
+        <span>What would you like?</span>
+      </label>
+      <div class="ai-templates" role="group" aria-label="Common requests">
         {ASK_TEMPLATES.map((t) => (
-          <button key={t.id} class="chip" onClick={() => setAsk(t.ask)}>
+          <button
+            key={t.id}
+            class="chip"
+            aria-pressed={ask === t.ask}
+            onClick={() => {
+              setAsk(t.ask);
+              setCopied('no');
+            }}
+          >
             {t.label}
           </button>
         ))}
       </div>
-      <label class="ai-field">
-        <span>Your request</span>
-        <textarea
-          rows={3}
-          value={ask}
-          placeholder="For example: more flowers in September, and a bench by the back bed"
-          onInput={(e) => setAsk((e.target as HTMLTextAreaElement).value)}
-        />
-      </label>
-      <button
-        class="primary"
-        disabled={!ask.trim()}
-        onClick={async () => {
-          const ok = await copyText(brief, briefRef.current);
-          setCopied(true);
-          toast(
-            ok
-              ? 'Question copied. Paste it into your AI chat.'
-              : 'Select the question below and copy it.',
-          );
+      <textarea
+        id="ai-ask"
+        class="ai-ask"
+        rows={3}
+        value={ask}
+        aria-label="Your request"
+        placeholder="For example: more flowers in September, and a bench by the back bed"
+        onInput={(e) => {
+          setAsk((e.target as HTMLTextAreaElement).value);
+          setCopied('no');
         }}
-      >
-        Copy the question
-      </button>
-      <details class="ai-brief">
-        <summary>See exactly what gets copied</summary>
-        <textarea ref={briefRef} readOnly rows={8} value={brief} data-testid="ai-brief" />
-        <p class="muted small">
-          It describes your beds, plants and sizes in metres. It has no address, name or photos.
-        </p>
-      </details>
+      />
 
-      <h3>2. Paste it into your chat</h3>
-      <ol class="ai-steps small">
-        <li>
-          Start a new chat at{' '}
-          <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">
-            ChatGPT
-          </a>
-          ,{' '}
-          <a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">
-            Claude
-          </a>{' '}
-          or{' '}
-          <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">
-            Gemini
-          </a>
-          .
-        </li>
-        <li>Paste the question and send it.</li>
-        <li>Copy the whole answer (all of it is fine; we find the part we need).</li>
-      </ol>
-      {copied && <p class="ok small">Copied. Now paste the AI’s answer below.</p>}
+      <div class="ai-step">
+        <span class="ai-num" aria-hidden="true">
+          1
+        </span>
+        <div>
+          <div class="ai-row">
+            <button class="primary" disabled={!ask.trim()} onClick={() => void copy()}>
+              Copy my request
+            </button>
+            {copied === 'yes' && (
+              <span class="ai-copied" role="status">
+                ✓ Copied
+              </span>
+            )}
+            {copied === 'select' && (
+              <span class="warn small" role="status">
+                Select the text below and copy it.
+              </span>
+            )}
+          </div>
+          <details class="ai-brief">
+            <summary>See exactly what gets copied</summary>
+            <textarea ref={briefRef} readOnly rows={8} value={brief} data-testid="ai-brief" />
+            <p class="muted small">
+              Your request plus your beds, plants and sizes in metres. No address, name or photos.
+            </p>
+          </details>
+        </div>
+      </div>
 
-      <h3>3. Paste the AI reply</h3>
-      <label class="ai-field">
-        <span class="sr-only">AI reply</span>
-        <textarea
-          rows={5}
-          value={reply}
-          aria-label="Paste the AI reply"
-          placeholder='Paste the answer here. It should contain {"commands": [...]}'
-          onInput={(e) => {
-            setReply((e.target as HTMLTextAreaElement).value);
-            setParsed(null);
-          }}
-        />
-      </label>
-      <button class="primary" disabled={!reply.trim()} onClick={() => check()}>
-        Check the changes
-      </button>
+      <div class="ai-step">
+        <span class="ai-num" aria-hidden="true">
+          2
+        </span>
+        <div>
+          <p class="small ai-step-t">
+            Paste it into a new chat and send it. Then come back here; your plan is saved.
+          </p>
+          <div class="ai-open">
+            {AI_LINKS.map(([name, href]) => (
+              <a key={name} class="btn" href={href} target="_blank" rel="noopener noreferrer">
+                Open {name} <span aria-hidden="true">↗</span>
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-step" ref={step3Ref}>
+        <span class="ai-num" aria-hidden="true">
+          3
+        </span>
+        <div>
+          <label class="small ai-step-t" for="ai-reply">
+            Copy the AI’s whole reply and paste it here.
+          </label>
+          <p class="muted small ai-tip">Tip: most chat apps have a copy button under each reply.</p>
+          <textarea
+            id="ai-reply"
+            class="ai-reply"
+            rows={4}
+            value={reply}
+            aria-label="Paste the AI reply"
+            placeholder="Paste the whole reply here; we find the part we need."
+            onInput={(e) => {
+              setReply((e.target as HTMLTextAreaElement).value);
+              setParsed(null);
+            }}
+          />
+          <button class="primary" disabled={!reply.trim()} onClick={() => check()}>
+            Check the changes
+          </button>
+        </div>
+      </div>
 
       {parsed && !parsed.ok && (
         <div class="ai-errors" role="alert">
@@ -191,14 +254,16 @@ export function AskAI() {
               <li key={i}>{e}</li>
             ))}
           </ul>
-          <button
-            class="ghost"
-            onClick={() =>
-              void copyText(fixMessage).then(() => toast('Copied. Paste it into the same chat.'))
-            }
-          >
-            Copy a fix-it message for the AI
-          </button>
+          <div class="ai-row">
+            <button class="ghost" onClick={() => void copyText(fixMessage).then(setFixCopied)}>
+              Copy a fix-it message for the AI
+            </button>
+            {fixCopied && (
+              <span class="ai-copied" role="status">
+                ✓ Copied. Paste it into the same chat.
+              </span>
+            )}
+          </div>
         </div>
       )}
 
@@ -270,18 +335,21 @@ export function AskAI() {
   );
 }
 
-/** "Adds: a bed, Culver's root drift, bench. Removes: ..." in plain words. */
-function whatChanged(p: AiPreview, before: Project): string {
+type Kind = 'add' | 'del' | 'chg';
+
+/** Every change in plain words, with its colour (no "and N more": nothing is hidden). */
+export function changeList(p: AiPreview, before: Project): { kind: Kind; text: string }[] {
   const label = (proj: Project, id: string): string => {
     const loc = locate(proj, id);
-    if (!loc || loc.where !== 'planting') return id;
+    if (!loc) return id;
+    if (loc.where !== 'planting') return 'part of the site';
     const it = loc.item as { speciesId?: string; typeId?: string; label?: string };
-    const sp = it.speciesId ? speciesById.get(it.speciesId)?.commonName : null;
+    const sp = it.speciesId ? (speciesById.get(it.speciesId)?.commonName ?? it.speciesId) : null;
     switch (loc.collection) {
       case 'objects':
-        return (objectTypeById.get(it.typeId ?? '')?.name ?? 'thing').toLowerCase();
+        return objectTypeById.get(it.typeId ?? '')?.name ?? 'thing';
       case 'planting.beds':
-        return it.label ? `bed “${it.label}”` : 'a bed';
+        return it.label ? `Bed “${it.label}”` : 'Bed';
       case 'planting.drifts':
         return `${sp} drift`;
       case 'planting.matrix':
@@ -292,20 +360,81 @@ function whatChanged(p: AiPreview, before: Project): string {
         return sp ?? id;
     }
   };
-  const parts: string[] = [];
-  const list = (ids: string[], proj: Project) =>
-    ids
-      .slice(0, 6)
-      .map((id) => label(proj, id))
-      .join(', ') + (ids.length > 6 ? ` and ${ids.length - 6} more` : '');
-  if (p.diff.added.length) parts.push(`Adds ${list(p.diff.added, p.project)}.`);
-  if (p.diff.removed.length) parts.push(`Removes ${list(p.diff.removed, before)}.`);
-  if (p.diff.changed.length) parts.push(`Changes ${list(p.diff.changed, p.project)}.`);
-  return parts.join(' ');
+  return [
+    ...p.diff.added.map((id) => ({ kind: 'add' as const, text: label(p.project, id) })),
+    ...p.diff.removed.map((id) => ({ kind: 'del' as const, text: label(before, id) })),
+    ...p.diff.changed.map((id) => ({ kind: 'chg' as const, text: label(p.project, id) })),
+  ];
 }
 
-function sign(n: number): string {
-  return n > 0 ? `+${n}` : String(n);
+const KIND_WORD: Record<Kind, string> = { add: 'Added', del: 'Removed', chg: 'Changed' };
+
+function sign(n: number, f: (x: number) => string = String): string {
+  return n > 0 ? `+${f(n)}` : n < 0 ? `−${f(-n)}` : '±0';
+}
+
+function costDelta(c: [[number, number], [number, number]]): string {
+  const lo = Math.round(c[1][0] - c[0][0]);
+  const hi = Math.round(c[1][1] - c[0][1]);
+  if (!lo && !hi) return '±0';
+  if (lo === hi) return sign(lo, fmtMoney);
+  return `${sign(lo, fmtMoney)} to ${sign(hi, fmtMoney)}`;
+}
+
+/** Before -> after rows for the totals that matter. */
+function DeltaTable({ p }: { p: AiPreview }) {
+  const u = useStore().units;
+  const d = p.diff;
+  const money = (c: [number, number]) => `${fmtMoney(c[0])}–${fmtMoney(c[1])}`;
+  const rows: [string, string, string, string][] = [
+    ['Plants', String(d.plants[0]), String(d.plants[1]), sign(d.plants[1] - d.plants[0])],
+    ['Cost', money(d.cost[0]), money(d.cost[1]), costDelta(d.cost)],
+    [
+      'Planted area',
+      fmtArea(d.area[0], u),
+      fmtArea(d.area[1], u),
+      Math.abs(d.area[1] - d.area[0]) < 0.05
+        ? '±0'
+        : sign(d.area[1] - d.area[0], (x) => fmtArea(x, u)),
+    ],
+    [
+      'Lawn',
+      fmtArea(d.lawn[0], u),
+      fmtArea(d.lawn[1], u),
+      Math.abs(d.lawn[1] - d.lawn[0]) < 0.05
+        ? '±0'
+        : sign(d.lawn[1] - d.lawn[0], (x) => fmtArea(x, u)),
+    ],
+    ['Things to check', String(d.checks[0]), String(d.checks[1]), sign(d.checks[1] - d.checks[0])],
+  ];
+  return (
+    <table class="ai-delta small" data-testid="ai-delta">
+      <thead>
+        <tr>
+          <th scope="col">
+            <span class="sr-only">Total</span>
+          </th>
+          <th scope="col">Now</th>
+          <th scope="col">After</th>
+          <th scope="col">
+            <span class="sr-only">Change</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([k, a, b, c]) => (
+          <tr key={k}>
+            <th scope="row">{k}</th>
+            <td>{a}</td>
+            <td>
+              <strong>{b}</strong>
+            </td>
+            <td class="ai-dd">{c}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }
 
 /** What the pasted reply would change, with Apply / Reject. */
@@ -315,6 +444,7 @@ export function PreviewSummary({ compact = false }: { compact?: boolean }) {
   if (!p) return null;
   const d = p.diff;
   const nothing = !d.added.length && !d.removed.length && !d.changed.length;
+  const changes = changeList(p, st.session!.project);
   return (
     <div
       class={`ai-preview${compact ? ' compact' : ''}`}
@@ -322,57 +452,82 @@ export function PreviewSummary({ compact = false }: { compact?: boolean }) {
       aria-label="AI changes preview"
     >
       <strong>{nothing ? 'No changes suggested' : 'Preview of the AI’s changes'}</strong>
-      {p.note && <p class="ai-note">“{p.note}”</p>}
+      {p.note && !compact && <p class="ai-note">“{p.note}”</p>}
       {p.stale && (
         <p class="warn small">
           This answer was written for an earlier version of your plan. Check it carefully.
         </p>
       )}
-      {!nothing && <p class="ai-what small">{whatChanged(p, st.session!.project)}</p>}
-      {compact && d.newWarnings.length > 0 && (
-        <p class="warn small">
-          {d.newWarnings.length} new thing{d.newWarnings.length === 1 ? '' : 's'} to check (see
-          Details).
-        </p>
-      )}
       {!nothing && (
-        <p class="ai-counts" data-testid="ai-counts">
+        <p class="ai-counts small" data-testid="ai-counts">
           <span class="diff-add">{d.added.length} added</span> ·{' '}
           <span class="diff-del">{d.removed.length} removed</span> ·{' '}
           <span class="diff-chg">{d.changed.length} changed</span>
         </p>
       )}
+      {!nothing && (
+        <p class="ai-legend small" data-testid="ai-legend">
+          On the plan:{' '}
+          <span class="nw">
+            <span class="lg lg-add" /> green = added
+          </span>{' '}
+          <span class="nw">
+            <span class="lg lg-del" /> red = removed
+          </span>{' '}
+          <span class="nw">
+            <span class="lg lg-chg" /> amber = changed
+          </span>
+        </p>
+      )}
+      {!nothing && (
+        <div class="ai-changes small" data-testid="ai-changes">
+          {(['add', 'del', 'chg'] as const).map((k) => {
+            const items = changes.filter((c) => c.kind === k);
+            if (!items.length) return null;
+            return (
+              <p key={k}>
+                <span class={`diff-${k}`}>{KIND_WORD[k]}:</span>{' '}
+                {items.map((c, i) => (
+                  <span key={i} data-change={k}>
+                    {c.text}
+                    {i < items.length - 1 ? ', ' : ''}
+                  </span>
+                ))}
+              </p>
+            );
+          })}
+        </div>
+      )}
+      <DeltaTable p={p} />
       {!compact && (
         <>
-          <p class="small">
-            Plants: {d.plants[0]} → <strong>{d.plants[1]}</strong> (
-            {sign(d.plants[1] - d.plants[0])}). Cost: {fmtMoney(d.cost[0][0])}–
-            {fmtMoney(d.cost[0][1])} →{' '}
-            <strong>
-              {fmtMoney(d.cost[1][0])}–{fmtMoney(d.cost[1][1])}
-            </strong>
-          </p>
           {d.species.length > 0 && (
-            <ul class="ai-species small">
-              {d.species.slice(0, 10).map((x) => (
-                <li key={x.id}>
-                  {x.name}: {x.before} → {x.after}
-                </li>
-              ))}
-            </ul>
+            <details class="small">
+              <summary>Plant counts by species ({d.species.length})</summary>
+              <ul class="ai-species">
+                {d.species.map((x) => (
+                  <li key={x.id}>
+                    {x.name}: {x.before} → {x.after}
+                  </li>
+                ))}
+              </ul>
+            </details>
           )}
           {d.newWarnings.length > 0 && (
             <div class="small">
               <strong>New things to check:</strong>
               <ul>
-                {d.newWarnings.slice(0, 6).map((w, i) => (
+                {d.newWarnings.map((w, i) => (
                   <li key={i}>{w}</li>
                 ))}
               </ul>
             </div>
           )}
           {d.clearedWarnings.length > 0 && (
-            <p class="small ok">Clears {d.clearedWarnings.length} earlier warning(s).</p>
+            <p class="small ok">
+              Clears {d.clearedWarnings.length} earlier thing
+              {d.clearedWarnings.length === 1 ? '' : 's'} to check.
+            </p>
           )}
           {p.fixes.length > 0 && (
             <details class="small">
