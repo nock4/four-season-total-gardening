@@ -759,14 +759,20 @@ function farCrown(
   if (tree) {
     const key = 'trunk';
     let tg = farCache.get(key);
-    if (!tg) farCache.set(key, (tg = new THREE.CylinderGeometry(0.5, 0.7, 1, 6)));
+    if (!tg) {
+      farCache.set(key, (tg = new THREE.CylinderGeometry(0.5, 0.7, 1, 6)));
+      tg.userData.shared = true;
+    }
     const trunk = new THREE.Mesh(tg, mat('#5b4636'));
     trunk.scale.set(Math.max(0.12, height * 0.025), trunkH, Math.max(0.12, height * 0.025));
     trunk.position.y = trunkH / 2;
     g.add(trunk);
   }
   let cg = farCache.get('crown');
-  if (!cg) farCache.set('crown', (cg = new THREE.IcosahedronGeometry(1, 1)));
+  if (!cg) {
+    farCache.set('crown', (cg = new THREE.IcosahedronGeometry(1, 1)));
+    cg.userData.shared = true;
+  }
   const crown = new THREE.Mesh(
     cg,
     new THREE.MeshStandardMaterial({

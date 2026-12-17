@@ -97,8 +97,9 @@ export const QUALITY: Record<QualityName, Quality> = {
     woodyLod: 14,
     shadows: false,
     shadowMap: 512,
-    pixelRatio: 1,
-    antialias: false,
+    pixelRatio: 1.25,
+    // Apple's tile GPUs make MSAA cheap; jagged bed edges looked broken on phones
+    antialias: true,
   },
   medium: {
     name: 'medium',

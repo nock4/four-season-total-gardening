@@ -36,6 +36,7 @@ import {
 import { importFile } from './files';
 import { RestyleDialog } from './Wizard';
 import { PrintSheet } from './Print';
+import { View3D } from './View3D';
 
 const SITE_TOOLS: ToolId[] = [
   'select',
@@ -111,6 +112,8 @@ export function Editor() {
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && g.selected) {
         e.preventDefault();
         deleteSelected();
+      } else if (e.key.startsWith('Arrow') && g.view === '3d') {
+        return; // the 3D view uses arrows to walk
       } else if (e.key.startsWith('Arrow') && g.selected) {
         e.preventDefault();
         const step = (g.units === 'm' ? 0.25 : 0.3048) * (e.shiftKey ? 5 : 1);
@@ -171,7 +174,7 @@ export function Editor() {
   const plant = st.plantId ? speciesById.get(st.plantId) : null;
 
   return (
-    <div class={`editor mode-${st.mode}${st.sheetOpen ? ' sheet-open' : ''}`}>
+    <div class={`editor mode-${st.mode} view-${st.view}${st.sheetOpen ? ' sheet-open' : ''}`}>
       <header class="topbar">
         <button class="ghost home" onClick={closeProject} aria-label="Back to start">
           ←
@@ -187,6 +190,22 @@ export function Editor() {
           </span>
         </div>
         <div class="tb-actions">
+          <div class="seg viewtoggle" role="radiogroup" aria-label="View">
+            <button
+              role="radio"
+              aria-checked={st.view === 'plan'}
+              onClick={() => setState({ view: 'plan' })}
+            >
+              Plan
+            </button>
+            <button
+              role="radio"
+              aria-checked={st.view === '3d'}
+              onClick={() => setState({ view: '3d', draft: [], tool: 'select' })}
+            >
+              3D
+            </button>
+          </div>
           <button onClick={undo} disabled={!canUndo(s)} aria-label="Undo" title="Undo (Ctrl+Z)">
             ↶<span class="wide-only"> Undo</span>
           </button>
@@ -286,9 +305,6 @@ export function Editor() {
                 >
                   Trace over a picture…
                 </button>
-                <a role="menuitem" href="./demo-3d.html">
-                  3D preview (demo)
-                </a>
               </div>
             )}
             <input
@@ -307,7 +323,7 @@ export function Editor() {
         </div>
       </header>
 
-      <nav class="toolbar" aria-label="Tools">
+      <nav class="toolbar" aria-label="Tools" hidden={st.view === '3d'}>
         <div class="seg modes" role="radiogroup" aria-label="Mode">
           <button
             role="radio"
@@ -344,9 +360,9 @@ export function Editor() {
       </nav>
 
       <main class="stage">
-        <PlanCanvas />
-        <ToolBar />
-        <div class="zoom">
+        {st.view === '3d' ? <View3D /> : <PlanCanvas />}
+        {st.view === 'plan' && <ToolBar />}
+        <div class="zoom" hidden={st.view === '3d'}>
           <button
             onClick={() => setState({ fitRev: st.fitRev + 1 })}
             aria-label="Fit the lot in view"
@@ -371,7 +387,7 @@ export function Editor() {
             ◐
           </button>
         </div>
-        {plant && st.mode === 'plant' && (
+        {plant && st.mode === 'plant' && st.view === 'plan' && (
           <button
             class="plant-chip"
             onClick={() => setState({ panel: 'plants', sheetOpen: true })}
