@@ -12,10 +12,15 @@ import { InfoCard, Palette } from './Plants';
 import { Checks, Details, Totals } from './Panels';
 import {
   addRectangle,
+  copySelected,
   deleteSelected,
+  duplicateSelected,
   finishDraft,
   LINE_TOOLS,
-  moveSelected,
+  nudgeSelected,
+  pasteAt,
+  planCursor,
+  selectAll,
   POLY_TOOLS,
   rotateSelected,
   selectTool,
@@ -43,6 +48,7 @@ import { AboutSheet, HelpSheet } from './Welcome';
 import { isDesktop, useDesktop } from './desktop';
 import { DeskToolbar, LayersPanel, Resizer, setShell, showInspector, TOOL_ICON } from './Shell';
 import { shortcutFor, togglePanels } from '../core/shell';
+import { nudgeStep } from '../core/selection';
 
 const SITE_TOOLS: ToolId[] = [
   'select',
@@ -86,6 +92,30 @@ export function Editor() {
       }
       if (typing || getState().infoId) return;
       const g = getState();
+      // Cmd/Ctrl + D duplicate, C copy, V paste (at the cursor), A select all
+      if (mod && !e.altKey && g.view === 'plan' && !g.dialog && !g.draft.length) {
+        const k = e.key.toLowerCase();
+        if (k === 'd' && g.selected) {
+          e.preventDefault();
+          duplicateSelected();
+          return;
+        }
+        if (k === 'c' && g.selected) {
+          e.preventDefault();
+          copySelected();
+          return;
+        }
+        if (k === 'v') {
+          e.preventDefault();
+          pasteAt(isDesktop() ? planCursor.at : null);
+          return;
+        }
+        if (k === 'a') {
+          e.preventDefault();
+          selectAll();
+          return;
+        }
+      }
       const sc = shortcutFor(e, isDesktop());
       if (sc && !g.dialog) {
         if (sc.kind === 'togglePanels') {
@@ -124,14 +154,15 @@ export function Editor() {
         return; // the 3D view uses arrows to walk
       } else if (e.key.startsWith('Arrow') && g.selected) {
         e.preventDefault();
-        const step = (g.units === 'm' ? 0.25 : 0.3048) * (e.shiftKey ? 5 : 1);
+        // 1 in (Shift 1 ft); metric 2 cm (Shift 20 cm). Quick repeats undo as one step.
+        const step = nudgeStep(g.units, e.shiftKey);
         const d: Record<string, Vec2> = {
           ArrowLeft: [-step, 0],
           ArrowRight: [step, 0],
           ArrowUp: [0, -step],
           ArrowDown: [0, step],
         };
-        moveSelected(d[e.key]!, 'Nudge');
+        if (d[e.key]) nudgeSelected(d[e.key]!);
       } else if (e.key === '[' && g.selected) rotateSelected(15);
       else if (e.key === ']' && g.selected) rotateSelected(-15);
     };

@@ -40,6 +40,8 @@ export const AI_COMMANDS = [
   'removeItem',
   'moveItem',
   'rotateItem',
+  'reshapeItem',
+  'resizeObject',
   'placeObject',
   'addBed',
   'applyStyle',
@@ -193,6 +195,8 @@ export const COMMAND_SHAPES = `{"type":"placePlant","id":"<new id>","speciesId":
 {"type":"removeItem","id":"<item id>"}
 {"type":"moveItem","id":"<item id>","by":[dx,dy]}
 {"type":"rotateItem","id":"<item id>","angle":0.5}
+{"type":"reshapeItem","id":"<bed or drift id>","polygon":[[x,y],[x,y],[x,y]]}
+{"type":"resizeObject","id":"<object id>","width":1.8,"depth":0.6}
 {"type":"placeObject","object":{"id":"<new id>","typeId":"<object type>","at":[x,y],"rotation":0}}
 {"type":"addBed","bed":{"id":"<new id>","polygon":[[x,y],[x,y],[x,y]],"label":"Side bed"}}
 {"type":"applyStyle","styleId":"<style id>","beds":["<bed id>"]}

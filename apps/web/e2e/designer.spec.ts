@@ -217,7 +217,8 @@ test('demo yard: palette fit, info card, totals (screenshots)', async ({ page })
   await setMode(page, 'Site', isPhone());
   await page.locator('[data-id="patio"]').focus();
   await page.keyboard.press('Enter');
-  await page.keyboard.press('ArrowRight');
+  // Shift+arrow nudges 1 ft (a plain arrow nudges 1 in)
+  await page.keyboard.press('Shift+ArrowRight');
   let s = await state(page);
   const patio = (
     s.session!.project.site as unknown as { hardscape: { id: string; polygon: Vec2[] }[] }

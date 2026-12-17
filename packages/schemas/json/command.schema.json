@@ -605,6 +605,155 @@
     },
     {
       "additionalProperties": false,
+      "description": "Add a complete item (used by duplicate and paste). The item must match its collection.",
+      "type": "object",
+      "required": [
+        "type",
+        "collection",
+        "item"
+      ],
+      "properties": {
+        "type": {
+          "const": "addItem",
+          "type": "string"
+        },
+        "collection": {
+          "anyOf": [
+            {
+              "const": "planting.beds",
+              "type": "string"
+            },
+            {
+              "const": "planting.drifts",
+              "type": "string"
+            },
+            {
+              "const": "planting.matrix",
+              "type": "string"
+            },
+            {
+              "const": "planting.scatter",
+              "type": "string"
+            },
+            {
+              "const": "planting.plants",
+              "type": "string"
+            },
+            {
+              "const": "planting.woody",
+              "type": "string"
+            },
+            {
+              "const": "planting.lawn",
+              "type": "string"
+            },
+            {
+              "const": "objects",
+              "type": "string"
+            }
+          ]
+        },
+        "item": {
+          "description": "A complete item of that collection, with a new id"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Replace the outline of a bed, drift, matrix or lawn (vertex edits).",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "polygon"
+      ],
+      "properties": {
+        "type": {
+          "const": "reshapeItem",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "polygon": {
+          "minItems": 3,
+          "description": "Closed ring (first point not repeated), metres",
+          "type": "array",
+          "items": {
+            "description": "[x, y] in metres; x east, y south",
+            "type": "array",
+            "items": [
+              {
+                "description": "Length in metres",
+                "type": "number"
+              },
+              {
+                "description": "Length in metres",
+                "type": "number"
+              }
+            ],
+            "additionalItems": false,
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "description": "Resize a placed object (bench, patio...) and optionally move its centre.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "width",
+        "depth"
+      ],
+      "properties": {
+        "type": {
+          "const": "resizeObject",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "maximum": 200,
+          "description": "Along its length, m",
+          "type": "number"
+        },
+        "depth": {
+          "exclusiveMinimum": 0,
+          "maximum": 200,
+          "description": "Across, m",
+          "type": "number"
+        },
+        "at": {
+          "description": "[x, y] in metres; x east, y south",
+          "type": "array",
+          "items": [
+            {
+              "description": "Length in metres",
+              "type": "number"
+            },
+            {
+              "description": "Length in metres",
+              "type": "number"
+            }
+          ],
+          "additionalItems": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
       "description": "Swap species on the given items, or everywhere `from` is used.",
       "type": "object",
       "required": [

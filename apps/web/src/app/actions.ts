@@ -11,6 +11,18 @@ import {
   updateSiteCommand,
 } from '../core/edit';
 import { dist, polyArea, polyCentroid, roundPt, selfIntersects } from '../core/geo';
+import {
+  CLIP_KEY,
+  copyItems,
+  dupOffset,
+  moveManyCommands,
+  parseClip,
+  pasteCommands,
+  plantingIds,
+  removeManyCommands,
+  type Clip,
+  type Lookups,
+} from '../core/selection';
 import { rectPoly } from '../core/projectFile';
 import {
   getState,
@@ -342,13 +354,93 @@ export function addRectangle(width: number, depth: number, centre: Vec2): boolea
   return addPolygon(tool, poly);
 }
 
+/** The pointer's last spot on the plan (metres), for paste-at-cursor. */
+export const planCursor: { at: Vec2 | null } = { at: null };
+
+/** Object footprints and plant spreads for the selection maths. */
+export const LOOKUPS: Lookups = {
+  objectType: (id) => objectTypeById.get(id),
+  spread: (id) => speciesById.get(id)?.size.spread,
+};
+
+const selIds = (): string[] => {
+  const s = getState();
+  return s.multi.length ? s.multi : s.selected ? [s.selected] : [];
+};
+
 export function deleteSelected(): void {
   const s = getState();
   const p = s.session?.project;
-  if (!p || !s.selected) return;
-  const cmds = removeCommands(p, s.selected);
+  const ids = selIds();
+  if (!p || !ids.length) return;
+  const cmds = ids.length === 1 ? removeCommands(p, ids[0]!) : removeManyCommands(p, ids);
   if (!cmds.length) return toast("The lot can't be deleted. Use the Lot tool to redraw it.");
-  if (run(cmds, 'Delete')) setState({ selected: null });
+  if (run(cmds, ids.length > 1 ? `Delete ${ids.length} items` : 'Delete'))
+    setState({ selected: null });
+}
+
+/** Arrow keys: nudge the selection; quick repeats undo as one step. */
+export function nudgeSelected(by: Vec2): void {
+  const p = getState().session?.project;
+  const ids = selIds();
+  if (!p || !ids.length) return;
+  run(moveManyCommands(p, ids, by), 'Nudge', `nudge:${[...ids].sort().join(',')}`);
+}
+
+/** Cmd+A: select everything on the planting layer. */
+export function selectAll(): void {
+  const p = getState().session?.project;
+  if (!p) return;
+  const ids = plantingIds(p);
+  setState({ multi: ids, tool: 'select' });
+  if (ids.length) toast(`${ids.length} selected`);
+}
+
+function pasteClip(clip: Clip, by: Vec2, label: string): boolean {
+  const p = getState().session?.project;
+  if (!p) return false;
+  const r = pasteCommands(p, clip, by, (id) => speciesById.has(id));
+  if (r.skipped) toast(`${r.skipped} plant(s) aren't in this region's list and were skipped.`);
+  if (!r.cmds.length) return false;
+  const ok = run(r.cmds, label);
+  if (ok) setState({ multi: r.ids, tool: 'select' });
+  return ok;
+}
+
+/** Cmd+D (and Alt-drag): copies of the selection, offset by `by`, as one step. */
+export function duplicateSelected(by?: Vec2): boolean {
+  const s = getState();
+  const p = s.session?.project;
+  if (!p) return false;
+  const clip = copyItems(p, selIds(), LOOKUPS);
+  if (!clip) {
+    toast("That can't be duplicated.");
+    return false;
+  }
+  return pasteClip(clip, by ?? dupOffset(s.units), 'Duplicate');
+}
+
+/** Cmd+C: put the selection on this device's clipboard (works across gardens). */
+export function copySelected(): void {
+  const p = getState().session?.project;
+  if (!p) return;
+  const clip = copyItems(p, selIds(), LOOKUPS);
+  if (!clip) return toast('Nothing to copy.');
+  try {
+    localStorage.setItem(CLIP_KEY, JSON.stringify(clip));
+    toast(`Copied ${clip.items.length} item${clip.items.length > 1 ? 's' : ''}`);
+  } catch {
+    toast("Couldn't copy (storage is full).", 'error');
+  }
+}
+
+/** Cmd+V: paste the clipboard centred on `at` (the cursor), or offset from where it was. */
+export function pasteAt(at: Vec2 | null): void {
+  const clip = parseClip(localStorage.getItem(CLIP_KEY));
+  if (!clip) return toast('The clipboard is empty.');
+  const c: Vec2 = [clip.box.x + clip.box.w / 2, clip.box.y + clip.box.h / 2];
+  const by: Vec2 = at ? roundPt([at[0] - c[0], at[1] - c[1]]) : dupOffset(getState().units);
+  pasteClip(clip, by, 'Paste');
 }
 
 export function rotateSelected(deg: number): void {
