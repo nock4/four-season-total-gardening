@@ -222,16 +222,20 @@ function planDrifts(
   let all: Shape = [];
   let placedArea = 0;
   let group = 0;
-  let groupSize = 3 + Math.floor(rng.next() * 3);
+  const groupOf = () =>
+    shape === 'ribbons' ? 2 + Math.floor(rng.next() * 3) : 3 + Math.floor(rng.next() * 3);
+  let groupSize = groupOf();
   let inGroup = 0;
   let fails = 0;
-  for (let tries = 0; placedArea < target && tries < 260; tries++) {
+  // small meadow beds read best as one interlocking pair in the matrix, not a crowd
+  const maxDrifts = shape === 'ribbons' ? (openArea < 8 ? 1 : openArea < 30 ? 2 : 999) : 999;
+  for (let tries = 0; placedArea < target && out.length < maxDrifts && tries < 260; tries++) {
     const newGroup = inGroup === 0 || inGroup >= groupSize || fails > 14;
     if (newGroup && inGroup > 0) {
       group++;
       inGroup = 0;
       fails = 0;
-      groupSize = 3 + Math.floor(rng.next() * 3);
+      groupSize = groupOf();
     }
     const mates = placed.filter((d) => d.group === group);
     const anchor = mates.length ? mates[Math.floor(rng.next() * mates.length)]! : undefined;
@@ -273,8 +277,9 @@ function planDrifts(
       c = best;
       // each group takes its own line: near the main flow, sometimes across it, so a big
       // bed reads as interlocking sweeps rather than a ladder of parallel stripes
-      const cross = !narrow && rng.next() < 0.3;
-      ang = flow + (cross ? -2 * (flow - bedAng) : 0) + (rng.next() - 0.5) * (narrow ? 0.4 : 0.9);
+      // (in wide meadow beds about half the groups take the other diagonal)
+      const cross = !narrow && (shape === 'ribbons' ? group % 2 === 1 : rng.next() < 0.3);
+      ang = flow + (cross ? -2 * (flow - bedAng) : 0) + (rng.next() - 0.5) * (narrow ? 0.4 : 1.2);
     } else {
       ang = anchor.ang + (rng.next() - 0.5) * (narrow ? 0.4 : 0.7);
       const side = rng.next() < 0.5 ? -1 : 1;
@@ -530,32 +535,21 @@ export function planStyle(
       }
     }
     const open = woodyDisks.length ? difference(usable, union(woodyDisks)) : usable;
+    // keep a strip at the top middle of a named bed free of drifts, so the bed's name sits
+    // on the ground layer where it can be read
+    const [tx0, ty0, tx1, ty1] = bbox(bed.polygon);
+    const titleBand =
+      meadow && bed.label && tx1 - tx0 > 3 && ty1 - ty0 > 5
+        ? shapeOf([
+            [tx0 + (tx1 - tx0) * 0.2, ty0 - 0.1],
+            [tx1 - (tx1 - tx0) * 0.2, ty0 - 0.1],
+            [tx1 - (tx1 - tx0) * 0.2, ty0 + 1.2],
+            [tx0 + (tx1 - tx0) * 0.2, ty0 + 1.2],
+          ])
+        : [];
+    const driftOpen = titleBand.length ? difference(open, titleBand) : open;
 
-    // ---- drifts floating in the matrix, in small interlocking groups
-    const drifts = planDrifts(
-      p,
-      ctx,
-      style,
-      open,
-      bed.polygon,
-      driftPool,
-      rng,
-      upkeep,
-      must,
-      planCount,
-    );
-    for (const d of drifts) {
-      used.add(d.speciesId);
-      cmds.push({
-        type: 'drawDrift',
-        id: `${pre}d${d.n}`,
-        speciesId: d.speciesId,
-        polygon: d.ring,
-      });
-    }
-    const driftShapes = union(drifts.map((d) => shapeOf(d.ring)));
-
-    // ---- matrix: the fine grass or sedge everything sits in
+    // ---- the matrix species first, so no drift repeats the ground layer it floats in
     const matrixOk = style.matrixSpecies
       .filter(fits)
       .sort(
@@ -581,6 +575,50 @@ export function planStyle(
       matrixId = ground[0]?.id;
       if (matrixId) notes.push(`${bed.label ?? bedId}: ground layer swapped to suit the spot`);
     }
+    const notMatrix = driftPool.filter((x) => x.id !== matrixId);
+    if (notMatrix.length < 3) {
+      // the style's own list leaves too few drift plants here: borrow fitting natives
+      const more = Object.values(ctx.species)
+        .filter(
+          (s) =>
+            s.unit === 'plug' &&
+            s.regionNative &&
+            s.role !== 'matrix' &&
+            s.id !== matrixId &&
+            fitsHere(s, cond) &&
+            soilOk(s, cond) &&
+            !notMatrix.some((x) => x.id === s.id),
+        )
+        .sort((a, b) => pref(b.id) - pref(a.id) || a.id.localeCompare(b.id))
+        .slice(0, 3 - notMatrix.length);
+      for (const s of more) notMatrix.push({ id: s.id, weight: 0.8 * pref(s.id) });
+    }
+
+    // ---- drifts floating in the matrix, in small interlocking groups
+    const drifts = planDrifts(
+      p,
+      ctx,
+      style,
+      driftOpen,
+      bed.polygon,
+      notMatrix.length ? notMatrix : driftPool,
+      rng,
+      upkeep,
+      notMatrix.length ? must.filter((id) => id !== matrixId) : must,
+      planCount,
+    );
+    for (const d of drifts) {
+      used.add(d.speciesId);
+      cmds.push({
+        type: 'drawDrift',
+        id: `${pre}d${d.n}`,
+        speciesId: d.speciesId,
+        polygon: d.ring,
+      });
+    }
+    const driftShapes = union(drifts.map((d) => shapeOf(d.ring)));
+
+    // ---- matrix: the fine grass or sedge everything sits in (chosen above)
     if (matrixId && sightOk(p, ctx.species[matrixId]!, open)) {
       used.add(matrixId);
       const ms = ctx.species[matrixId]!;
@@ -625,6 +663,14 @@ export function planStyle(
       for (let t = 0; pts.length < wantN && t < wantN * 80; t++) {
         const q = pt3([x0 + rng.next() * (x1 - x0), y0 + rng.next() * (y1 - y0)]);
         if (!contains(inner, q)) continue;
+        // denser along drift edges (where they meet the matrix), sparser in open matrix
+        if (
+          driftShapes.length &&
+          distanceToShape(driftShapes, q) > 1.2 &&
+          rng.next() < 0.6 &&
+          t < wantN * 60
+        )
+          continue;
         if (pts.some((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) < gap)) continue;
         if (taken.some((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) < 0.6)) continue;
         pts.push(q);

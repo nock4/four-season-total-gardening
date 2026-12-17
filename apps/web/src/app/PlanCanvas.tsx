@@ -578,6 +578,7 @@ export function PlanCanvas() {
     keyOpen,
     keyShown,
   ]);
+  const placedKeys = new Set(placed.map((l) => l.key));
   const grid = snapStep(st.units) * (k < 8 ? 10 : k < 25 ? 5 : 1);
 
   return (
@@ -1010,6 +1011,23 @@ export function PlanCanvas() {
         {placed.map((l) => (
           <ScreenLabel key={l.key} l={l} />
         ))}
+        {/* a drift too small for its number at this zoom still gets a marker in its colour,
+            so every drift is marked the same way (zoom in to read the number) */}
+        {project.planting.drifts
+          .filter((d) => !placedKeys.has(d.id))
+          .map((d) => {
+            const q = pointOnSurface(shapeOf(d.polygon));
+            return (
+              <circle
+                key={`dm-${d.id}`}
+                cx={view.tx + q[0] * k}
+                cy={view.ty + q[1] * k}
+                r={4.2}
+                class="drift-dot"
+                stroke={keyOf.get(d.speciesId)?.edge ?? '#555'}
+              />
+            );
+          })}
       </g>
       <MapKey k={k} units={st.units} h={size.h} kinds={pavingKinds} />
       {keyShown && (

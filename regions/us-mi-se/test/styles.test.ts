@@ -1,6 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Command, Project, Vec2 } from '@fstg/schemas';
-import { area, contextFromPack, execute, executeAll, shapeOf, validate } from '@fstg/engine';
+import {
+  area,
+  conditionsAt,
+  contextFromPack,
+  execute,
+  executeAll,
+  FEW_KINDS,
+  fittingNatives,
+  pointOnSurface,
+  shapeOf,
+  validate,
+} from '@fstg/engine';
 import { objects, rules, species, styles } from '../index';
 
 const ctx = contextFromPack(species, rules, styles, objects);
@@ -87,7 +98,13 @@ describe('style generator (applyStyle with beds)', () => {
         const frontKinds = new Set(
           pl.drifts.filter((d) => d.id.startsWith('front.')).map((d) => d.speciesId),
         );
-        expect(frontKinds.size).toBeGreaterThanOrEqual(3);
+        // ...unless the list has almost nothing for the spot (deep shade on wet ground): then
+        // the matrix plus what is left, and Checks says why
+        const front = r.project.planting.beds.find((b) => b.id === 'front')!;
+        const cond = conditionsAt(r.project, pointOnSurface(shapeOf(front.polygon)));
+        const scarce = fittingNatives(ctx, cond).length < FEW_KINDS;
+        expect(frontKinds.size).toBeGreaterThanOrEqual(scarce ? 1 : 3);
+        if (scarce) expect(r.report.issues.some((i) => i.code === 'I_FEW_KINDS')).toBe(true);
         // no light or water mismatches were generated
         const fitWarn = r.report.issues.filter((i) => ['W_LIGHT', 'W_WATER'].includes(i.code));
         expect(fitWarn.map((i) => i.message)).toEqual([]);

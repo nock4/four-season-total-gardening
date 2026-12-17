@@ -783,6 +783,17 @@ input[type='number'] {
 .toast.error {
   background: #7d2c20;
 }
+@media (max-width: 820px) {
+  /* phone: keep clear of the Plant key chip in the plan's top-left corner */
+  .toast {
+    left: auto;
+    right: 8px;
+    transform: none;
+    max-width: calc(100vw - 150px);
+    padding: 8px 12px;
+    font-size: 0.86rem;
+  }
+}
 .modal-back {
   position: fixed;
   inset: 0;
@@ -1705,6 +1716,10 @@ button:disabled {
   fill: rgba(255, 253, 248, 0.95);
   stroke-width: 1.4;
 }
+.drift-dot {
+  fill: rgba(255, 253, 248, 0.95);
+  stroke-width: 2;
+}
 .lbl.lbl-num {
   font-family: var(--sans);
   font-weight: 700;
@@ -1822,7 +1837,7 @@ button:disabled {
   text-anchor: start;
 }
 .plan-print .bedname {
-  text-anchor: start;
+  text-anchor: middle;
   font-weight: 700;
   fill: #6b5536;
   letter-spacing: 0.04em;

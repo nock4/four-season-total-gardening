@@ -194,6 +194,18 @@ test('demo yard: palette fit, info card, totals (screenshots)', async ({ page })
   await shot(page, '4-info-card');
   await page.getByRole('button', { name: 'Close plant info' }).click();
 
+  // safety wording: a checked toxic plant says so; unchecked never reads as "No"
+  await page.getByLabel('Search plants').fill('common milkweed');
+  await page.getByRole('button', { name: 'About Common milkweed' }).click();
+  const card = page.getByRole('dialog');
+  await expect(card).toContainText('Yes, keep away from pets and children');
+  await expect(card).toContainText(/Edible\s*Not checked yet/);
+  await expect(card).not.toContainText(/Edible\s*No\b/);
+  await card.getByText('Toxic', { exact: true }).scrollIntoViewIfNeeded();
+  await shot(page, '4b-info-card-milkweed-toxic');
+  await page.getByRole('button', { name: 'Close plant info' }).click();
+  await page.getByLabel('Search plants').fill('');
+
   // totals + checks
   await openPanel(page, /Totals/);
   await expect(page.getByText('Plant list')).toBeVisible();

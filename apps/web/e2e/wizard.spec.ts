@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { planToPage } from './plan';
 
@@ -172,7 +172,12 @@ test('plan sheet: drawing, plant list with costs, bloom chart, install sheet', a
   await runWizard(page, 'sunny-clay', 'Naturalistic meadow');
   await page.getByRole('button', { name: 'Project menu' }).click();
   await page.getByRole('menuitem', { name: /Plan sheet/ }).click();
-  await expect(page.getByRole('heading', { name: 'Legend and plant list' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Plan key' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Plant list' })).toBeVisible();
+  // the plan is printed at a stated scale, with paving named and drift sizes listed
+  await expect(page.locator('.plan-scale')).toContainText(/Scale 1 in = \d+ ft/);
+  await expect(page.locator('svg.plan-print text.hardname').first()).toBeVisible();
+  await expect(page.locator('table.stake').last()).toContainText(/\d+ ft × \d+ ft/);
   await expect(page.getByRole('heading', { name: 'What blooms when' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Install sheet/ })).toBeVisible();
   await expect(page.locator('svg.plan-print')).toBeVisible();
@@ -194,6 +199,7 @@ test('plan sheet: drawing, plant list with costs, bloom chart, install sheet', a
   if (test.info().project.name === 'desktop') {
     const pdf = await page.pdf({ format: 'Letter' });
     expect(pdf.byteLength).toBeGreaterThan(20_000);
+    if (SHOTS) writeFileSync(join(SHOTS, 'desktop-print-sheet.pdf'), pdf);
   }
   await page.getByRole('button', { name: /Back to the plan/ }).click();
   await expect(page.getByRole('heading', { name: 'Synthetic sunny-clay' })).toBeVisible();

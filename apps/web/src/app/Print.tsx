@@ -4,7 +4,7 @@
  * sheet bed by bed (stake-out rows, ground layer and dotted plants).
  */
 import type { Vec2 } from '@fstg/schemas';
-import { compute, minRotatedRect, pointOnSurface, shapeOf } from '@fstg/engine';
+import { compute, contains, minRotatedRect, pointOnSurface, shapeOf } from '@fstg/engine';
 import { bounds } from '../core/geo';
 import {
   installPlan,
@@ -388,6 +388,26 @@ function PlanDrawing({ entries }: { entries: KeyEntry[] }) {
         </text>
       </g>
     ) : null;
+  // number badges never sit on each other: each takes the first free candidate spot
+  const taken: Vec2[] = [];
+  const spot = (cands: Vec2[], sh?: ReturnType<typeof shapeOf>): Vec2 => {
+    const free = (q: Vec2) => taken.every((t) => Math.hypot(t[0] - q[0], t[1] - q[1]) >= px(16));
+    const q = cands.find((x) => (!sh || contains(sh, x)) && free(x)) ?? cands[0]!;
+    taken.push(q);
+    return q;
+  };
+  /** Candidate badge spots inside an outline: its inner point, then towards each corner. */
+  const inside = (poly: Vec2[], sh: ReturnType<typeof shapeOf>): Vec2[] => {
+    const c0 = pointOnSurface(sh);
+    const out: Vec2[] = [c0];
+    const n = poly.length;
+    for (const f of [0.35, 0.6])
+      for (let i = 0; i < 8; i++) {
+        const v = poly[Math.floor((i * n) / 8)]!;
+        out.push([c0[0] + (v[0] - c0[0]) * f, c0[1] + (v[1] - c0[1]) * f]);
+      }
+    return out;
+  };
   // scale bar: 20 ft or 5 m
   const barLen = ft ? 6.096 : 5;
   const by = lot.y + lot.h + pad * 0.75;
@@ -594,7 +614,7 @@ function PlanDrawing({ entries }: { entries: KeyEntry[] }) {
           return (
             <text
               key={`bl-${b.id}`}
-              x={bb.x + px(4)}
+              x={bb.x + bb.w / 2}
               y={bb.y + px(10)}
               font-size={px(8.5)}
               class="plbl bedname"
@@ -604,16 +624,24 @@ function PlanDrawing({ entries }: { entries: KeyEntry[] }) {
           );
         })}
         {/* plant key numbers */}
-        {p.planting.drifts.map((d) =>
-          num(pointOnSurface(shapeOf(d.polygon)), keyOf.get(d.speciesId), d.id),
-        )}
-        {p.planting.woody.map((w) => num(w.at, keyOf.get(w.speciesId), w.id))}
-        {c.matrix.map((m) =>
-          m.shape.length ? num(pointOnSurface(m.shape), keyOf.get(m.speciesId), m.id, true) : null,
-        )}
+        {p.planting.woody.map((w) => num(spot([w.at]), keyOf.get(w.speciesId), w.id))}
+        {p.planting.drifts.map((d) => {
+          const sh = shapeOf(d.polygon);
+          return num(spot(inside(d.polygon, sh), sh), keyOf.get(d.speciesId), d.id);
+        })}
+        {c.matrix.map((m) => {
+          const it = p.planting.matrix.find((x) => x.id === m.id);
+          return m.shape.length && it
+            ? num(spot(inside(it.polygon, m.shape), m.shape), keyOf.get(m.speciesId), m.id, true)
+            : null;
+        })}
         {p.planting.scatter.map((s) => {
-          const q = s.points[Math.floor(s.points.length / 2)];
-          return q ? num([q[0] + px(12), q[1]], keyOf.get(s.speciesId), s.id) : null;
+          const pts = s.points.length
+            ? [...s.points.slice(Math.floor(s.points.length / 2)), ...s.points]
+            : [];
+          return pts.length
+            ? num(spot(pts.map((q) => [q[0] + px(12), q[1]] as Vec2)), keyOf.get(s.speciesId), s.id)
+            : null;
         })}
         {/* north arrow and scale bar */}
         <g transform={`translate(${lot.x + lot.w + pad * 0.5} ${lot.y - pad * 0.45})`}>
