@@ -1829,6 +1829,10 @@ button:disabled {
   .bed-install + .bed-install {
     break-before: page;
   }
+  /* the total row prints once, at the end, not repeated on every page */
+  .print-sheet tfoot {
+    display: table-row-group;
+  }
   .bed-install h3 {
     break-after: avoid;
   }

@@ -197,8 +197,13 @@ test('plan sheet: drawing, plant list with costs, bloom chart, install sheet', a
     await page.emulateMedia({ media: 'screen' });
   }
   if (test.info().project.name === 'desktop') {
+    await page.emulateMedia({ media: 'print' });
     const pdf = await page.pdf({ format: 'Letter' });
+    await page.emulateMedia({ media: 'screen' });
     expect(pdf.byteLength).toBeGreaterThan(20_000);
+    // plan page, key and list, bloom chart, then one page per bed
+    const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+    expect(pages).toBeGreaterThanOrEqual(5);
     if (SHOTS) writeFileSync(join(SHOTS, 'desktop-print-sheet.pdf'), pdf);
   }
   await page.getByRole('button', { name: /Back to the plan/ }).click();

@@ -283,7 +283,7 @@ function PlantTable({ rows, u }: { rows: ListRow[]; u: 'ft' | 'm' }) {
                 'foliage'
               )}
             </td>
-            <td class="n">{fmtFtIn(r.spacing, u)}</td>
+            <td class="n">{r.bulb ? `${fmtFtIn(0.1, u)} in a cluster` : fmtFtIn(r.spacing, u)}</td>
             <td class="n">
               {r.bulb ? `${r.count} spots × 3 = ${r.buy}` : r.buy.toLocaleString('en-US')}
               {r.per === 'each' || r.per === 'plug' ? '' : ` ${r.per}${r.buy === 1 ? '' : 's'}`}

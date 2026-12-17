@@ -579,6 +579,7 @@ export function PlanCanvas() {
     keyShown,
   ]);
   const placedKeys = new Set(placed.map((l) => l.key));
+  const miniTaken: Vec2[] = [];
   const grid = snapStep(st.units) * (k < 8 ? 10 : k < 25 ? 5 : 1);
 
   return (
@@ -1012,10 +1013,29 @@ export function PlanCanvas() {
         {project.planting.drifts
           .filter((d) => !placedKeys.has(d.id))
           .map((d) => {
-            const q = pointOnSurface(shapeOf(d.polygon));
+            const sh = shapeOf(d.polygon);
+            const c0 = pointOnSurface(sh);
+            // first spot inside the drift that is clear of the other labels and badges
+            const cands: Vec2[] = [c0];
+            for (const f of [0.35, 0.6])
+              d.polygon.forEach((v, i) => {
+                if (i % 2 === 0)
+                  cands.push([c0[0] + (v[0] - c0[0]) * f, c0[1] + (v[1] - c0[1]) * f]);
+              });
+            const free = (q: Vec2) => {
+              const sx = view.tx + q[0] * k;
+              const sy = view.ty + q[1] * k;
+              return (
+                placed.every(
+                  (l) => Math.abs(l.x - sx) > l.w / 2 + 7 || Math.abs(l.y - sy) > l.h / 2 + 7,
+                ) && miniTaken.every((m) => Math.hypot(m[0] - sx, m[1] - sy) >= 14)
+              );
+            };
+            const q = cands.find((c) => contains(sh, c) && free(c)) ?? c0;
             const e = keyOf.get(d.speciesId);
             const x = view.tx + q[0] * k;
             const y = view.ty + q[1] * k;
+            miniTaken.push([x, y]);
             return (
               <g key={`dm-${d.id}`} class="drift-mini">
                 <circle cx={x} cy={y} r={6.5} class="drift-dot" stroke={e?.edge ?? '#555'} />
