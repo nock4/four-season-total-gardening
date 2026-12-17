@@ -2,7 +2,7 @@
  * The new-garden wizard as pure functions: answers -> a site (built with commands) and the
  * planting step (addBed + applyStyle commands) the editor runs as one undoable step.
  */
-import type { Command, Moisture, Project, SoilTexture, Style, Vec2 } from '@fstg/schemas';
+import type { Command, Moisture, Project, SoilTexture, Starter, Style, Vec2 } from '@fstg/schemas';
 import {
   area,
   difference,
@@ -43,6 +43,8 @@ export interface WizardAnswers {
   budget: Level;
   /** The rest of the yard; when unset, a meadow for the flowing and rain looks, else lawn. */
   rest?: RestAnswer;
+  /** Near a salted road or sidewalk: plans weight salt tolerance. */
+  roadSalt?: boolean;
   seed?: number;
 }
 
@@ -163,6 +165,7 @@ export function siteCommands(a: WizardAnswers): Command[] {
         texture: facts.texture,
         drainage: facts.drainage,
         moisture: facts.moisture,
+        ...(a.roadSalt ? { roadSalt: true } : {}),
       },
     },
   ];
@@ -246,6 +249,25 @@ export function wizardPlanting(p: Project, a: WizardAnswers, styleId: string): C
     ...lawn,
     { type: 'applyStyle', styleId, beds: ids, upkeep: a.upkeep, budget: a.budget },
   ];
+}
+
+/** The planting step from a starter plan: the same beds and lawn, then applyStarter. */
+export function wizardStarterPlanting(p: Project, a: WizardAnswers, starterId: string): Command[] {
+  const cmds = wizardPlanting(p, a, 'unused');
+  const last = cmds.pop() as Extract<Command, { type: 'applyStyle' }>;
+  return [
+    ...cmds,
+    { type: 'applyStarter', starterId, beds: last.beds ?? [], upkeep: a.upkeep, budget: a.budget },
+  ];
+}
+
+/** Starter plans in the order to offer them: the ones suiting the sun and soil first. */
+export function rankStarters(starters: readonly Starter[], a: WizardAnswers): Starter[] {
+  const suit = (s: Starter) =>
+    Number(s.suits.light.includes(a.sun)) * 2 +
+    Number(s.suits.moisture.includes(SOIL_FACTS[a.soil].moisture)) +
+    Number(!!a.roadSalt && !!s.salt) * 2;
+  return [...starters].sort((x, y) => suit(y) - suit(x) || x.id.localeCompare(y.id));
 }
 
 /** Yard left over once house, paving and the given beds are placed (square metres). */

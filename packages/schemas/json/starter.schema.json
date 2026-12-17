@@ -1,0 +1,360 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "$id": "https://fstg.dev/schemas/starter.v1.json",
+  "title": "FSTG starter plan v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "id",
+    "name",
+    "summary",
+    "suits",
+    "site",
+    "bed",
+    "layout",
+    "reasons",
+    "notes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "fstg.starter",
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "type": "number"
+    },
+    "id": {
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+      "type": "string"
+    },
+    "name": {
+      "description": "Plain-English title",
+      "type": "string"
+    },
+    "summary": {
+      "description": "One paragraph: what it is and who it suits",
+      "type": "string"
+    },
+    "suits": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "light",
+        "moisture",
+        "textures"
+      ],
+      "properties": {
+        "light": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "full",
+                "type": "string"
+              },
+              {
+                "const": "part",
+                "type": "string"
+              },
+              {
+                "const": "shade",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "moisture": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "dry",
+                "type": "string"
+              },
+              {
+                "const": "medium",
+                "type": "string"
+              },
+              {
+                "const": "wet",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "textures": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "sand",
+                "type": "string"
+              },
+              {
+                "const": "loam",
+                "type": "string"
+              },
+              {
+                "const": "clay",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "site": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "sunHours",
+        "moisture",
+        "texture",
+        "drainage"
+      ],
+      "properties": {
+        "sunHours": {
+          "minimum": 0,
+          "maximum": 16,
+          "type": "number"
+        },
+        "moisture": {
+          "anyOf": [
+            {
+              "const": "dry",
+              "type": "string"
+            },
+            {
+              "const": "medium",
+              "type": "string"
+            },
+            {
+              "const": "wet",
+              "type": "string"
+            }
+          ]
+        },
+        "texture": {
+          "anyOf": [
+            {
+              "const": "sand",
+              "type": "string"
+            },
+            {
+              "const": "loam",
+              "type": "string"
+            },
+            {
+              "const": "clay",
+              "type": "string"
+            }
+          ]
+        },
+        "drainage": {
+          "anyOf": [
+            {
+              "const": "well",
+              "type": "string"
+            },
+            {
+              "const": "moderate",
+              "type": "string"
+            },
+            {
+              "const": "poor",
+              "type": "string"
+            }
+          ]
+        },
+        "roadSalt": {
+          "type": "boolean"
+        }
+      }
+    },
+    "bed": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "width",
+        "depth",
+        "shape",
+        "label"
+      ],
+      "properties": {
+        "width": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        },
+        "depth": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        },
+        "shape": {
+          "anyOf": [
+            {
+              "const": "rect",
+              "type": "string"
+            },
+            {
+              "const": "strip",
+              "type": "string"
+            },
+            {
+              "const": "kidney",
+              "type": "string"
+            },
+            {
+              "const": "basin",
+              "type": "string"
+            }
+          ]
+        },
+        "label": {
+          "type": "string"
+        }
+      }
+    },
+    "layout": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "fractions",
+        "matrixSpecies",
+        "pools",
+        "scatterSpecies",
+        "shape"
+      ],
+      "properties": {
+        "fractions": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "matrix",
+            "drifts",
+            "woody"
+          ],
+          "properties": {
+            "matrix": {
+              "minimum": 0,
+              "maximum": 1,
+              "type": "number"
+            },
+            "drifts": {
+              "minimum": 0,
+              "maximum": 1,
+              "type": "number"
+            },
+            "woody": {
+              "minimum": 0,
+              "maximum": 1,
+              "type": "number"
+            }
+          }
+        },
+        "matrixSpecies": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "type": "string"
+          }
+        },
+        "pools": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "role",
+              "weight",
+              "species"
+            ],
+            "properties": {
+              "role": {
+                "type": "string"
+              },
+              "weight": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "species": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                  "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "scatterSpecies": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "type": "string"
+          }
+        },
+        "shape": {
+          "anyOf": [
+            {
+              "const": "ribbons",
+              "type": "string"
+            },
+            {
+              "const": "bands",
+              "type": "string"
+            },
+            {
+              "const": "clusters",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    "reasons": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z0-9][a-z0-9._-]{0,63}$": {
+          "type": "string"
+        }
+      }
+    },
+    "maxHeight": {
+      "minimum": 0,
+      "description": "Length in metres, >= 0",
+      "type": "number"
+    },
+    "salt": {
+      "type": "boolean"
+    },
+    "drought": {
+      "type": "boolean"
+    },
+    "avoidToxic": {
+      "type": "boolean"
+    },
+    "notes": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

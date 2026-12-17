@@ -68,6 +68,34 @@
       "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
       "type": "string"
     },
+    "starter": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "id",
+        "beds"
+      ],
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "type": "string"
+        },
+        "beds": {
+          "type": "array",
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "type": "string"
+          }
+        },
+        "maxHeight": {
+          "minimum": 0,
+          "description": "Length in metres, >= 0",
+          "type": "number"
+        }
+      }
+    },
     "options": {
       "additionalProperties": false,
       "type": "object",
@@ -848,6 +876,10 @@
                   "type": "string"
                 }
               ]
+            },
+            "roadSalt": {
+              "description": "Near a salted road or sidewalk: plans weight salt tolerance",
+              "type": "boolean"
             }
           }
         }

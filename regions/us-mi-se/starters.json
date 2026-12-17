@@ -1,0 +1,450 @@
+[
+  {
+    "schema": "fstg.starter",
+    "version": 1,
+    "id": "sunny-front-border",
+    "name": "Sunny front-yard border",
+    "summary": "A big, sunny border for the front of the house, about 40 by 30 feet. A low prairie grass holds the ground all year while long drifts of flowers take turns: golden Alexanders and columbine in spring, bergamot and coneflowers in high summer, goldenrod and asters to finish in fall. Seed heads and grass stay up through winter for birds and for something to look at from the window.",
+    "suits": {
+      "light": ["full"],
+      "moisture": ["medium", "dry"],
+      "textures": ["loam", "sand"]
+    },
+    "site": {
+      "sunHours": 8,
+      "moisture": "medium",
+      "texture": "loam",
+      "drainage": "moderate"
+    },
+    "bed": {
+      "width": 12.192,
+      "depth": 9.144,
+      "shape": "kidney",
+      "label": "Front border"
+    },
+    "layout": {
+      "fractions": {
+        "matrix": 0.45,
+        "drifts": 0.55,
+        "woody": 0
+      },
+      "matrixSpecies": ["prairie-dropseed", "fox-sedge"],
+      "pools": [
+        {
+          "role": "tall structure",
+          "weight": 3,
+          "species": ["rattlesnake-master", "culvers-root", "new-england-aster"]
+        },
+        {
+          "role": "summer colour",
+          "weight": 4,
+          "species": [
+            "wild-bergamot",
+            "orange-coneflower",
+            "virginia-mountain-mint",
+            "showy-goldenrod",
+            "smooth-aster",
+            "sky-blue-aster"
+          ]
+        },
+        {
+          "role": "spring and early summer",
+          "weight": 3,
+          "species": [
+            "golden-alexanders",
+            "wild-columbine",
+            "foxglove-beardtongue",
+            "prairie-alumroot"
+          ]
+        }
+      ],
+      "scatterSpecies": ["nodding-onion"],
+      "shape": "ribbons"
+    },
+    "reasons": {
+      "prairie-dropseed": "The fine, fountain-shaped grass that every drift floats in; it smells faintly of popcorn in late summer and stands up through snow.",
+      "fox-sedge": "A tough sedge for the matrix if the ground stays damp after rain.",
+      "rattlesnake-master": "Spiky blue-grey leaves and round white flower balls give the border a sculptural backbone.",
+      "culvers-root": "Tall white candles in July that bees cover; good for the back of the border.",
+      "new-england-aster": "Purple daisies in September and October, the last big feed for migrating monarchs.",
+      "wild-bergamot": "Lavender pom-poms in midsummer, loved by bumblebees, with a minty scent.",
+      "orange-coneflower": "Long-lasting gold daisies that bridge summer into fall.",
+      "virginia-mountain-mint": "Silvery bracts that read from the street and pull in more pollinators than almost anything.",
+      "showy-goldenrod": "Upright gold plumes in fall; it stays in a clump rather than running.",
+      "smooth-aster": "Clean blue-green leaves and sky-blue fall flowers at the front of the border.",
+      "sky-blue-aster": "Clear blue asters for late color on drier spots.",
+      "golden-alexanders": "Yellow umbels in May, the first color of the year and a swallowtail host.",
+      "wild-columbine": "Red and yellow bells for early hummingbirds.",
+      "foxglove-beardtongue": "White spires in early June that fill the gap before summer flowers.",
+      "prairie-alumroot": "A neat, low edging plant with wiry flower stalks.",
+      "nodding-onion": "Dotted through the grass for pink nodding heads in July."
+    },
+    "notes": [
+      "Plant in spring or early fall. Water weekly for the first summer, then only in long droughts.",
+      "Leave stems standing over winter and cut back in April."
+    ]
+  },
+  {
+    "schema": "fstg.starter",
+    "version": 1,
+    "id": "part-sun-foundation",
+    "name": "Part-sun foundation bed",
+    "summary": "A bed along an east- or west-facing house wall that gets about half a day of sun. A low sedge carpets the ground, a few compact native shrubs give it shape all year, and woodland-edge flowers bloom from April to October. Everything stays below most window sills, so it frames the house instead of hiding it.",
+    "suits": {
+      "light": ["part"],
+      "moisture": ["medium"],
+      "textures": ["loam", "clay"]
+    },
+    "site": {
+      "sunHours": 4.5,
+      "moisture": "medium",
+      "texture": "loam",
+      "drainage": "moderate"
+    },
+    "bed": {
+      "width": 9.144,
+      "depth": 2.4384,
+      "shape": "strip",
+      "label": "Foundation bed"
+    },
+    "maxHeight": 1.524,
+    "layout": {
+      "fractions": {
+        "matrix": 0.45,
+        "drifts": 0.43,
+        "woody": 0.12
+      },
+      "matrixSpecies": ["pennsylvania-sedge", "fox-sedge"],
+      "pools": [
+        {
+          "role": "year-round shape",
+          "weight": 2,
+          "species": ["northern-bush-honeysuckle", "black-chokeberry"]
+        },
+        {
+          "role": "spring",
+          "weight": 3,
+          "species": [
+            "wild-geranium",
+            "wild-columbine",
+            "golden-alexanders",
+            "foxglove-beardtongue"
+          ]
+        },
+        {
+          "role": "summer and fall",
+          "weight": 4,
+          "species": [
+            "orange-coneflower",
+            "heart-leaved-aster",
+            "zigzag-goldenrod",
+            "prairie-alumroot",
+            "virginia-mountain-mint"
+          ]
+        }
+      ],
+      "scatterSpecies": ["woodland-phlox"],
+      "shape": "clusters"
+    },
+    "reasons": {
+      "pennsylvania-sedge": "A soft, low sedge that covers the ground like a lawn you never mow and copes with half shade.",
+      "fox-sedge": "A clumping sedge for the matrix where the downspout keeps the soil damp.",
+      "northern-bush-honeysuckle": "A knee-high shrub with yellow summer flowers and red fall leaves; a native, not the invasive honeysuckles.",
+      "black-chokeberry": "White May flowers, glossy black berries and red fall color on a compact shrub.",
+      "wild-geranium": "Pink cups in May that light up the shady side of the bed.",
+      "wild-columbine": "Red bells for hummingbirds in late spring; happy against a wall.",
+      "golden-alexanders": "Early yellow flowers and food for black swallowtail caterpillars.",
+      "foxglove-beardtongue": "White June spires that show up well against siding.",
+      "orange-coneflower": "Gold daisies from July into September, tolerant of half a day of sun.",
+      "heart-leaved-aster": "Clouds of small blue asters in September for the shadier end.",
+      "zigzag-goldenrod": "A well-behaved shade goldenrod with yellow sprays in fall.",
+      "prairie-alumroot": "A tidy low edge at the front of the bed.",
+      "virginia-mountain-mint": "Silver-white summer heads buzzing with pollinators.",
+      "woodland-phlox": "Dotted at the front for blue spring flowers."
+    },
+    "notes": [
+      "Keep plants about 2 ft off the wall so air moves and you can reach the siding.",
+      "Check that downspouts drain away from the foundation."
+    ]
+  },
+  {
+    "schema": "fstg.starter",
+    "version": 1,
+    "id": "dry-shade-side-yard",
+    "name": "Shady side yard under trees",
+    "summary": "For the dim, dry ground under big trees or along a shaded side of the house, where grass gives up. Woodland sedges make a soft green floor, and the few natives that cope with dry shade add spring and fall flowers. It asks for almost no care once it settles in, and it leaves room for tree roots.",
+    "suits": {
+      "light": ["shade"],
+      "moisture": ["dry", "medium"],
+      "textures": ["loam", "sand"]
+    },
+    "site": {
+      "sunHours": 2,
+      "moisture": "dry",
+      "texture": "loam",
+      "drainage": "well"
+    },
+    "bed": {
+      "width": 9.144,
+      "depth": 3.048,
+      "shape": "strip",
+      "label": "Shade bed"
+    },
+    "layout": {
+      "fractions": {
+        "matrix": 0.55,
+        "drifts": 0.45,
+        "woody": 0
+      },
+      "matrixSpecies": ["pennsylvania-sedge", "bristleleaf-sedge"],
+      "pools": [
+        {
+          "role": "woodland flowers",
+          "weight": 4,
+          "species": ["big-leaved-aster", "zigzag-goldenrod", "heart-leaved-aster", "wild-geranium"]
+        },
+        {
+          "role": "texture",
+          "weight": 3,
+          "species": ["bottlebrush-grass", "christmas-fern", "solomons-seal"]
+        }
+      ],
+      "scatterSpecies": ["trout-lily"],
+      "shape": "bands"
+    },
+    "reasons": {
+      "pennsylvania-sedge": "The classic dry-shade groundcover: fine, low and green from spring to frost.",
+      "bristleleaf-sedge": "A wiry little sedge that takes dry, rooty ground.",
+      "big-leaved-aster": "Broad leaves cover the ground under trees, with pale blue asters in late summer.",
+      "zigzag-goldenrod": "Yellow fall sprays in shade, without the running habit of field goldenrods.",
+      "heart-leaved-aster": "Small blue asters that brighten shade in September.",
+      "wild-geranium": "Pink spring cups where the shade is lighter.",
+      "bottlebrush-grass": "A shade grass with seed heads like bottle brushes that stay into winter.",
+      "christmas-fern": "Evergreen fronds that stay green under the snow.",
+      "solomons-seal": "Arching stems with hanging bells in May."
+    },
+    "notes": [
+      "Do not pile soil over tree roots; plant small plugs into pockets between roots.",
+      "Water new plants through the first summer; dry shade is the hardest spot to establish."
+    ]
+  },
+  {
+    "schema": "fstg.starter",
+    "version": 1,
+    "id": "rain-garden",
+    "name": "Backyard rain garden",
+    "summary": "A shallow basin that catches roof or driveway runoff and soaks it in within a day or two, with a slightly raised edge around it. Sedges, irises and rushes hold the wet middle; cardinal flower, blue lobelia and Joe-Pye weed bring late-summer color; the drier edge carries asters, mountain mint and Culver's root. It cuts runoff to the street and feeds a lot of pollinators.",
+    "suits": {
+      "light": ["full", "part"],
+      "moisture": ["wet", "medium"],
+      "textures": ["clay", "loam"]
+    },
+    "site": {
+      "sunHours": 7,
+      "moisture": "medium",
+      "texture": "clay",
+      "drainage": "poor"
+    },
+    "bed": {
+      "width": 7.3152,
+      "depth": 4.2672,
+      "shape": "basin",
+      "label": "Rain garden"
+    },
+    "layout": {
+      "fractions": {
+        "matrix": 0.45,
+        "drifts": 0.5,
+        "woody": 0.05
+      },
+      "matrixSpecies": ["fox-sedge", "grays-sedge", "tussock-sedge"],
+      "pools": [
+        {
+          "role": "wet basin",
+          "weight": 4,
+          "species": [
+            "blue-flag-iris",
+            "soft-rush",
+            "cardinal-flower",
+            "great-blue-lobelia",
+            "spotted-joe-pye",
+            "boneset",
+            "blue-vervain"
+          ]
+        },
+        {
+          "role": "mesic edge",
+          "weight": 4,
+          "species": [
+            "new-england-aster",
+            "virginia-mountain-mint",
+            "culvers-root",
+            "swamp-milkweed",
+            "oswego-tea",
+            "golden-alexanders"
+          ]
+        },
+        {
+          "role": "shrub",
+          "weight": 1,
+          "species": ["winterberry"]
+        }
+      ],
+      "scatterSpecies": ["michigan-lily"],
+      "shape": "bands"
+    },
+    "reasons": {
+      "fox-sedge": "A clumping sedge that knits the basin floor together and slows the water.",
+      "grays-sedge": "Spiky seed heads like little maces; at home in standing water.",
+      "tussock-sedge": "Builds firm tussocks in the wettest spot.",
+      "blue-flag-iris": "Blue irises in June, right in the wet middle.",
+      "soft-rush": "Upright green rush that stays tidy and evergreen-looking into winter.",
+      "cardinal-flower": "Scarlet spikes in August for hummingbirds.",
+      "great-blue-lobelia": "Blue spikes in late summer, a partner to cardinal flower.",
+      "spotted-joe-pye": "Tall dusky-pink heads that butterflies crowd in August.",
+      "boneset": "Flat white flower heads for late-summer wasps and bees.",
+      "blue-vervain": "Thin violet candles that bloom for weeks.",
+      "new-england-aster": "Purple fall asters on the damp edge.",
+      "virginia-mountain-mint": "Silvery summer heads on the edge, a pollinator magnet.",
+      "culvers-root": "White summer spires on the rim where it drains faster.",
+      "swamp-milkweed": "Pink flowers and monarch caterpillar food on damp ground.",
+      "oswego-tea": "Red bee balm for hummingbirds on the moist edge.",
+      "golden-alexanders": "Early yellow flowers on the rim in May.",
+      "winterberry": "Red berries all winter (plant a male nearby for fruit).",
+      "michigan-lily": "Orange lilies that pop up through the sedges in July."
+    },
+    "notes": [
+      "Site it at least 10 ft from the house and away from septic fields; call 811 before digging.",
+      "Make the basin 4 to 8 in deep with a level bottom so water spreads out and soaks in within 48 hours."
+    ]
+  },
+  {
+    "schema": "fstg.starter",
+    "version": 1,
+    "id": "salt-tolerant-hellstrip",
+    "name": "Sidewalk and curb strip (hellstrip)",
+    "summary": "For the hot, dry strip between the sidewalk and the street. Everything stays low, about 30 inches or less, so drivers and people backing out can see over it. The plan picks drought-tolerant natives and leaves out any the data says dislike road salt or are flagged toxic, since dogs and kids pass by. It is the toughest spot in a yard, and the plant list for it is still small.",
+    "suits": {
+      "light": ["full"],
+      "moisture": ["dry"],
+      "textures": ["loam", "sand"]
+    },
+    "site": {
+      "sunHours": 8,
+      "moisture": "dry",
+      "texture": "loam",
+      "drainage": "well",
+      "roadSalt": true
+    },
+    "bed": {
+      "width": 9.144,
+      "depth": 1.8288,
+      "shape": "strip",
+      "label": "Curb strip"
+    },
+    "maxHeight": 0.762,
+    "salt": true,
+    "drought": true,
+    "avoidToxic": true,
+    "layout": {
+      "fractions": {
+        "matrix": 0.5,
+        "drifts": 0.5,
+        "woody": 0
+      },
+      "matrixSpecies": ["june-grass", "prairie-dropseed"],
+      "pools": [
+        {
+          "role": "low flowers",
+          "weight": 4,
+          "species": [
+            "prairie-alumroot",
+            "hairy-beardtongue",
+            "prairie-smoke",
+            "lance-leaved-coreopsis",
+            "wild-strawberry"
+          ]
+        }
+      ],
+      "scatterSpecies": ["nodding-onion"],
+      "shape": "clusters"
+    },
+    "reasons": {
+      "june-grass": "A short, tough bunchgrass that greens up early and takes heat and dry soil.",
+      "prairie-dropseed": "A fine fountain grass, used only if the salt data allows.",
+      "prairie-alumroot": "Low rosettes and wiry stalks; stays well under the height limit.",
+      "hairy-beardtongue": "Lavender spikes in June on dry, lean soil.",
+      "prairie-smoke": "Pink feathery seed heads in spring, if salt allows.",
+      "lance-leaved-coreopsis": "Yellow daisies in early summer, if salt allows.",
+      "wild-strawberry": "A creeping groundcover for the edges where soil is better.",
+      "nodding-onion": "Pink nodding heads dotted through the grass."
+    },
+    "notes": [
+      "Winter road salt: plow spray and meltwater carry salt into the strip each winter. Flush it with a deep watering in early spring once the ground thaws, and never pile salty snow from the walk or driveway onto the plants.",
+      "Snow piles: plows and shovels dump snow here. Keep plants low and flexible, mark the bed corners with stakes before the first snowfall, and expect some broken stems in spring.",
+      "Check your city's rules for planting between the sidewalk and the street, and call 811 before digging; utility lines often run here."
+    ]
+  },
+  {
+    "schema": "fstg.starter",
+    "version": 1,
+    "id": "small-pollinator-patch",
+    "name": "Small pollinator patch",
+    "summary": "A 10 by 6 foot patch for renters, small yards or a corner of lawn. It holds a few kinds of easy, long-blooming natives in small groups so something is flowering from May to October. It costs little, fits in a weekend, and can be dug up and moved if you do.",
+    "suits": {
+      "light": ["full", "part"],
+      "moisture": ["medium"],
+      "textures": ["loam", "clay"]
+    },
+    "site": {
+      "sunHours": 7,
+      "moisture": "medium",
+      "texture": "loam",
+      "drainage": "moderate"
+    },
+    "bed": {
+      "width": 3.048,
+      "depth": 1.8288,
+      "shape": "rect",
+      "label": "Pollinator patch"
+    },
+    "layout": {
+      "fractions": {
+        "matrix": 0.35,
+        "drifts": 0.65,
+        "woody": 0
+      },
+      "matrixSpecies": ["prairie-dropseed"],
+      "pools": [
+        {
+          "role": "long bloom",
+          "weight": 4,
+          "species": [
+            "wild-bergamot",
+            "orange-coneflower",
+            "smooth-aster",
+            "golden-alexanders",
+            "swamp-milkweed",
+            "virginia-mountain-mint"
+          ]
+        }
+      ],
+      "scatterSpecies": ["nodding-onion"],
+      "shape": "clusters"
+    },
+    "reasons": {
+      "prairie-dropseed": "A low grass that fills the gaps between flower groups and keeps weeds out.",
+      "wild-bergamot": "Midsummer bee magnet with a long bloom.",
+      "orange-coneflower": "Gold daisies from July to September.",
+      "smooth-aster": "Blue fall asters to finish the season.",
+      "golden-alexanders": "Spring yellow and food for swallowtail caterpillars.",
+      "swamp-milkweed": "Monarch caterpillar food that stays in a clump in garden soil.",
+      "virginia-mountain-mint": "One of the best plants for pollinator variety.",
+      "nodding-onion": "A few bulbs for July."
+    },
+    "notes": [
+      "Renting? Ask first, and grow it where it can be dug up and moved if you leave.",
+      "Water twice a week for the first month, then weekly through the first summer."
+    ]
+  }
+]

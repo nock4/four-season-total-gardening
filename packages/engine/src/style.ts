@@ -9,7 +9,7 @@
  * curved edge (they interlock) rather than standing as parallel stripes. Emergents and
  * bulbs are dotted through the matrix.
  */
-import type { Command, Project, Style, Vec2 } from '@fstg/schemas';
+import type { Command, Project, Starter, Style, Vec2 } from '@fstg/schemas';
 import {
   area,
   bbox,
@@ -41,6 +41,129 @@ export interface StyleOptions {
   upkeep?: Level | undefined;
   /** Spend: fewer shrubs and scattered extras when low. */
   budget?: Level | undefined;
+  /** Tallest plant allowed (metres, tallest in flower). */
+  maxHeight?: number | undefined;
+  /**
+   * Weight salt tolerance (near a salted road). Defaults to the site's `roadSalt`. Plants
+   * with a sourced high/medium tolerance rank up, ones known to have low tolerance rank down.
+   */
+  salt?: boolean | undefined;
+  /** Leave out plants whose salt tolerance is sourced as low (curb strips). */
+  avoidLowSalt?: boolean | undefined;
+  /** Rank drought-tolerant plants up. */
+  drought?: boolean | undefined;
+  /** Leave out plants the data flags as toxic. */
+  avoidToxic?: boolean | undefined;
+  /** Soil must fit too (starter plans never borrow off-soil plants). */
+  strictSoil?: boolean | undefined;
+  /** Let drifts shrink to fit small or narrow beds (down to the minimum drift width). */
+  compact?: boolean | undefined;
+  /**
+   * Prefer plants made for exactly this bed's moisture (a rain garden's wet basin gets the
+   * wet-ground plants, its edge the average-ground ones).
+   */
+  matchMoisture?: boolean | undefined;
+}
+
+/** Multiplier for salt tolerance when the site is near a salted road. */
+export function saltWeight(s: SpeciesTraits): number {
+  return s.salt === 'high' ? 1.8 : s.salt === 'medium' ? 1.4 : s.salt === 'low' ? 0.3 : 1;
+}
+
+/** Hard filter from the options: height cap, toxic flags, known-low salt tolerance. */
+export function allowedBy(opts: StyleOptions, s: SpeciesTraits): boolean {
+  if (opts.maxHeight !== undefined && s.maxHeight > opts.maxHeight + 1e-6) return false;
+  if (opts.avoidToxic && s.toxic === true) return false;
+  if (opts.avoidLowSalt && s.salt === 'low') return false;
+  return true;
+}
+
+/** Ranking multiplier from the options (salt, drought). */
+export function optionWeight(opts: StyleOptions, s: SpeciesTraits): number {
+  let w = 1;
+  if (opts.salt) w *= saltWeight(s);
+  if (opts.drought) w *= s.drought === 'high' ? 1.5 : s.drought === 'low' ? 0.5 : 1;
+  return w;
+}
+
+/** A starter plan as a style, so the same generator plants it. */
+export function styleFromStarter(st: Starter): Style {
+  return {
+    schema: 'fstg.style',
+    version: 1,
+    id: `starter.${st.id}`,
+    name: st.name,
+    promise: st.summary,
+    eligible: { light: st.suits.light, moisture: st.suits.moisture, textures: st.suits.textures },
+    fractions: { ...st.layout.fractions, basis: 'bed-area' },
+    matrixSpecies: st.layout.matrixSpecies,
+    pools: st.layout.pools,
+    scatterSpecies: st.layout.scatterSpecies,
+    drifts: {
+      minPlants: 6,
+      maxPlants: 30,
+      rowSpacing: 1.8,
+      rowWidth: 1.2,
+      shape: st.layout.shape,
+    },
+    pathWidth: 0.9,
+    maintenance: 'low',
+    keyPlants: [],
+    exclusions: [],
+  };
+}
+
+/** Options a starter plan plants with (the site's road-salt toggle still applies). */
+export function starterOptions(
+  p: Project,
+  st: Starter,
+  over: {
+    maxHeight?: number | undefined;
+    upkeep?: Level | undefined;
+    budget?: Level | undefined;
+  } = {},
+): StyleOptions {
+  const cap = over.maxHeight ?? st.maxHeight;
+  return {
+    upkeep: over.upkeep,
+    budget: over.budget,
+    ...(cap !== undefined ? { maxHeight: cap } : {}),
+    salt: !!st.salt || !!p.site.defaults.roadSalt,
+    avoidLowSalt: !!st.salt,
+    drought: !!st.drought,
+    avoidToxic: !!st.avoidToxic,
+    strictSoil: true,
+    compact: true,
+    matchMoisture: true,
+  };
+}
+
+/**
+ * Natives in the list that suit a bed for a starter plan: light, water and soil fit, under
+ * the height cap and past the hazard and salt filters. Used for the "too few" check.
+ */
+export function starterFits(
+  p: Project,
+  ctx: EngineContext,
+  st: Starter,
+  bedId: string,
+  maxHeight?: number,
+): string[] {
+  const usable = plantableArea(p, ctx, bedId);
+  if (area(usable) < 0.01) return [];
+  const cond = conditionsAt(p, pointOnSurface(usable));
+  const opts = starterOptions(p, st, { maxHeight });
+  return Object.values(ctx.species)
+    .filter(
+      (s) =>
+        s.regionNative &&
+        (s.unit === 'plug' || s.unit === 'bulb' || s.unit === 'shrub') &&
+        fitsHere(s, cond) &&
+        soilOk(s, cond) &&
+        allowedBy(opts, s),
+    )
+    .map((s) => s.id)
+    .sort();
 }
 
 /** Prefix used for ids of generated items, so restyling a bed can replace them. */
@@ -179,6 +302,7 @@ function planDrifts(
   upkeep: Level,
   must: string[] = [],
   planCount: Map<string, number> = new Map(),
+  compact = false,
 ): PlannedDrift[] {
   const out: PlannedDrift[] = [];
   if (!pool.length || !open.length) return out;
@@ -255,8 +379,13 @@ function planDrifts(
     const T = minT + rng.next() * (maxT - minT);
     const A = T * s.spacing * s.spacing;
     const aspect = aMin + rng.next() * (aMax - aMin);
-    const w = Math.max(1.3, Math.min(Math.sqrt(A / (0.85 * aspect)), bedShort * 0.6));
-    const l = Math.max(2.1 * w, Math.min(A / (0.85 * w), bedLong * 0.6));
+    // small beds (compact): drifts may narrow to just over the minimum drift width
+    const wMin = compact
+      ? Math.max(2 * K.HALF_MIN_WIDTH + 0.08, Math.min(1.3, bedShort * 0.6))
+      : 1.3;
+    const w = Math.max(wMin, Math.min(Math.sqrt(A / (0.85 * aspect)), bedShort * 0.6));
+    const lMin = compact ? Math.min(2.1 * w, Math.max(1.9 * w, bedLong * 0.7)) : 2.1 * w;
+    const l = Math.max(lMin, Math.min(A / (0.85 * w), bedLong * 0.6));
     let c: Vec2;
     let ang: number;
     if (!anchor) {
@@ -362,6 +491,8 @@ export function planStyle(
   const planCount = new Map<string, number>();
   const upkeep = opts.upkeep ?? 'medium';
   const budget = opts.budget ?? 'medium';
+  const o: StyleOptions = { ...opts, salt: opts.salt ?? !!p.site.defaults.roadSalt };
+  const ow = (s: SpeciesTraits) => optionWeight(o, s);
   // remove what an earlier run generated in these beds
   const prefixes = bedIds.map(genPrefix);
   const generated = (id: string) => prefixes.some((pre) => id.startsWith(pre));
@@ -389,9 +520,24 @@ export function planStyle(
       return;
     }
     const cond = conditionsAt(p, pointOnSurface(usable));
+    // option filters; with strictSoil the soil must fit as well as light and water
+    const ok = (s: SpeciesTraits) => allowedBy(o, s) && (!o.strictSoil || soilOk(s, cond));
+    // plants made for exactly this moisture rank up (starter plans)
+    const mw = (s: SpeciesTraits) =>
+      o.matchMoisture && cond.moisture && s.waterLevels?.length
+        ? s.waterLevels.length === 1 && s.waterLevels[0] === cond.moisture
+          ? 2
+          : cond.moisture === 'wet' && s.waterLevels.includes('dry')
+            ? 0.5
+            : cond.moisture !== 'wet' &&
+                s.waterLevels.includes('wet') &&
+                !s.waterLevels.includes('dry')
+              ? 0.6
+              : 1
+        : 1;
     const fits = (id: string) => {
       const s = ctx.species[id];
-      return !!s && fitsHere(s, cond);
+      return !!s && fitsHere(s, cond) && ok(s);
     };
     const isWoody = (id: string) => {
       const u = ctx.species[id]?.unit;
@@ -411,7 +557,10 @@ export function planStyle(
     for (const pool of style.pools) {
       for (const id of pool.species.filter(fits)) {
         const s = ctx.species[id]!;
-        const pick = { id, weight: pool.weight * pref(id) * (soilOk(s, cond) ? 1 : 0.12) };
+        const pick = {
+          id,
+          weight: pool.weight * pref(id) * (soilOk(s, cond) ? 1 : 0.12) * ow(s) * mw(s),
+        };
         if (isWoody(id)) woodyPool.push(pick);
         else if (s.unit === 'plug' && !cands.has(id)) cands.set(id, pick);
       }
@@ -428,11 +577,12 @@ export function planStyle(
             s.role !== 'matrix' &&
             fitsHere(s, cond) &&
             soilOk(s, cond) &&
+            ok(s) &&
             !cands.has(s.id),
         )
-        .sort((a, b) => pref(b.id) - pref(a.id) || a.id.localeCompare(b.id))
+        .sort((a, b) => pref(b.id) * ow(b) - pref(a.id) * ow(a) || a.id.localeCompare(b.id))
         .slice(0, want - soilFit.length);
-      for (const s of extra) cands.set(s.id, { id: s.id, weight: 0.8 * pref(s.id) });
+      for (const s of extra) cands.set(s.id, { id: s.id, weight: 0.8 * pref(s.id) * ow(s) });
       if (extra.length)
         notes.push(`${bed.label ?? bedId}: added fitting natives from the plant list`);
     }
@@ -458,6 +608,7 @@ export function planStyle(
             s.role !== 'matrix' &&
             s.bloomMonths.includes(m) &&
             fitsHere(s, cond) &&
+            ok(s) &&
             (soilOk(s, cond) || (cands.has(s.id) && offSoil < (m <= 6 ? 3 : 1))) &&
             !driftPool.some((x) => x.id === s.id),
         )
@@ -465,6 +616,7 @@ export function planStyle(
           (a, b) =>
             Number(soilOk(b, cond)) - Number(soilOk(a, cond)) ||
             Number(cands.has(b.id)) - Number(cands.has(a.id)) ||
+            ow(b) - ow(a) ||
             b.bloomMonths.length - a.bloomMonths.length ||
             a.id.localeCompare(b.id),
         )[0];
@@ -555,6 +707,7 @@ export function planStyle(
       .sort(
         (a, b) =>
           Number(soilOk(ctx.species[b]!, cond)) - Number(soilOk(ctx.species[a]!, cond)) ||
+          ow(ctx.species[b]!) - ow(ctx.species[a]!) ||
           style.matrixSpecies.indexOf(a) - style.matrixSpecies.indexOf(b),
       );
     let matrixId = matrixOk[0];
@@ -562,11 +715,13 @@ export function planStyle(
       // no matrix grass suits the spot: use a fitting sedge/fern/groundcover instead
       const ground = Object.values(ctx.species)
         .filter(
-          (s) => s.unit === 'plug' && s.regionNative && fitsHere(s, cond) && s.spacing <= 0.65,
+          (s) =>
+            s.unit === 'plug' && s.regionNative && fitsHere(s, cond) && ok(s) && s.spacing <= 0.65,
         )
         .sort(
           (a, b) =>
             Number(b.role === 'matrix') - Number(a.role === 'matrix') ||
+            ow(b) - ow(a) ||
             Number(soilOk(b, cond)) - Number(soilOk(a, cond)) ||
             Number(!used.has(b.id)) - Number(!used.has(a.id)) ||
             a.height - b.height ||
@@ -587,9 +742,10 @@ export function planStyle(
             s.id !== matrixId &&
             fitsHere(s, cond) &&
             soilOk(s, cond) &&
+            ok(s) &&
             !notMatrix.some((x) => x.id === s.id),
         )
-        .sort((a, b) => pref(b.id) - pref(a.id) || a.id.localeCompare(b.id))
+        .sort((a, b) => pref(b.id) * ow(b) - pref(a.id) * ow(a) || a.id.localeCompare(b.id))
         .slice(0, 3 - notMatrix.length);
       for (const s of more) notMatrix.push({ id: s.id, weight: 0.8 * pref(s.id) });
     }
@@ -606,6 +762,7 @@ export function planStyle(
       upkeep,
       notMatrix.length ? must.filter((id) => id !== matrixId) : must,
       planCount,
+      !!o.compact,
     );
     for (const d of drifts) {
       used.add(d.speciesId);
@@ -649,6 +806,45 @@ export function planStyle(
     const inner = difference(buffer(open, -0.15), buffer(driftShapes, 0.15));
     const innerRings = outerRings(inner);
     const taken: Vec2[] = [];
+
+    // ---- small beds (compact): too little room for drifts, so the other plants go in as
+    // clumps of three, the way a small patch is planted by hand
+    if (o.compact && drifts.length < 3 && innerRings.length) {
+      const pool = (notMatrix.length ? notMatrix : driftPool)
+        .filter((x) => !used.has(x.id))
+        .sort((a, b) => b.weight - a.weight || a.id.localeCompare(b.id))
+        .slice(0, Math.max(0, maxKinds - used.size));
+      const [x0, y0, x1, y1] = bbox(innerRings.flat());
+      let n = 0;
+      for (const x of pool) {
+        const sp = ctx.species[x.id]!;
+        const r = sp.spacing / Math.sqrt(3);
+        let placed = false;
+        for (let t = 0; t < 120 && !placed; t++) {
+          const c: Vec2 = [x0 + rng.next() * (x1 - x0), y0 + rng.next() * (y1 - y0)];
+          const a0 = rng.next() * Math.PI * 2;
+          const pts = [0, 1, 2].map((k) =>
+            pt3([
+              c[0] + r * Math.cos(a0 + (k * 2 * Math.PI) / 3),
+              c[1] + r * Math.sin(a0 + (k * 2 * Math.PI) / 3),
+            ]),
+          );
+          if (!pts.every((q) => contains(inner, q))) continue;
+          if (
+            taken.some((o2) => pts.some((q) => Math.hypot(o2[0] - q[0], o2[1] - q[1]) < sp.spacing))
+          )
+            continue;
+          if (!sightOk(p, sp, disk(c, r + sp.spacing / 2))) continue;
+          for (const q of pts) {
+            n++;
+            cmds.push({ type: 'placePlant', id: `${pre}p${n}`, speciesId: x.id, at: q });
+          }
+          taken.push(...pts);
+          used.add(x.id);
+          placed = true;
+        }
+      }
+    }
     scatterOk.forEach((sid, k) => {
       if (!innerRings.length) return;
       const s = ctx.species[sid]!;

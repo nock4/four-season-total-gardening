@@ -20,7 +20,22 @@ import { MONTHS } from '../core/plants';
 import { crownPath, polyPath, sketchPath } from '../core/sketch';
 import { fmtArea, fmtFtIn } from '../core/units';
 import { ObjectShape } from './PlanCanvas';
-import { allStyles, ctx, objectTypeById, setState, speciesById, useStore } from './store';
+import {
+  allStarters,
+  allStyles,
+  ctx,
+  objectTypeById,
+  setState,
+  speciesById,
+  useStore,
+} from './store';
+import { StarterSummary } from './Starters';
+
+/** Printed when the site is near a salted road (the hellstrip plan carries its own). */
+export const SALT_NOTES = [
+  'This garden is next to a salted road or sidewalk. Plants marked "salt tolerance not checked yet" may struggle where plow spray lands; flush the bed with a deep watering in early spring.',
+  'Never pile salty snow from the walk or drive onto the beds, and use sand or calcium magnesium acetate on paths next to plants where you can.',
+];
 
 const FULL_MONTHS = [
   'January',
@@ -77,6 +92,7 @@ export function PrintSheet() {
   const key = plantKey(p, t, speciesById);
   const rows = t ? plantList(p, t, c, speciesById, key) : [];
   const style = allStyles.find((s) => s.id === p.styleId);
+  const plan = p.starter ? allStarters.find((x) => x.id === p.starter!.id) : undefined;
   const beds = installPlan(p, c, key, u, (tid) => objectTypeById.get(tid)?.name ?? tid);
   const lot = bounds(p.site.lot);
   const close = () => setState({ dialog: null });
@@ -163,6 +179,23 @@ export function PrintSheet() {
           )}
         </ul>
       </section>
+      {plan && (
+        <section class="sheet" data-testid="print-starter">
+          <h2>About this plan: {plan.name}</h2>
+          <p class="small">{plan.summary}</p>
+          <StarterSummary p={p} st={plan} report={st.session!.report} u={u} print />
+        </section>
+      )}
+      {p.site.defaults.roadSalt && !plan?.salt && (
+        <section class="sheet">
+          <h2>Winter road salt and snow</h2>
+          <ul class="small notes">
+            {SALT_NOTES.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section class="sheet">
         <h2>What blooms when</h2>
         <BloomChart rows={rows} />
@@ -597,7 +630,12 @@ function PlanDrawing({ entries }: { entries: KeyEntry[] }) {
         {/* paving names */}
         {p.site.hardscape.map((h) => {
           const [long, short] = minRotatedRect(shapeOf(h.polygon));
-          const label = HARD[h.kind] ?? 'PAVING';
+          const label =
+            h.id === 'street'
+              ? 'STREET'
+              : h.id === 'sidewalk'
+                ? 'SIDEWALK'
+                : (HARD[h.kind] ?? 'PAVING');
           if (short < px(9) || long < px(label.length * 6)) return null;
           const at = pointOnSurface(shapeOf(h.polygon));
           const bb = bounds(h.polygon);

@@ -4,7 +4,7 @@ import type { Command, Drainage, LightLevel, Moisture, Project, SoilTexture } fr
 
 type HardscapeKindT = Project['site']['hardscape'][number]['kind'];
 import { contextFromPack } from '@fstg/engine';
-import { objects, rules, species, styles } from '@fstg/region-us-mi-se';
+import { objects, rules, species, starters, styles } from '@fstg/region-us-mi-se';
 import {
   applyCommands,
   canRedo,
@@ -18,7 +18,8 @@ import { saveProject } from '../core/storage';
 import type { PlanDiff } from '../core/ai';
 import type { UnitSystem } from '../core/units';
 
-export const ctx = contextFromPack(species, rules, styles, objects);
+export const ctx = contextFromPack(species, rules, styles, objects, starters);
+export const allStarters = starters;
 export const objectTypes = objects;
 export const objectTypeById = new Map(objects.map((o) => [o.id, o]));
 export const allStyles = styles;
@@ -84,7 +85,7 @@ export interface AiPreview {
 }
 
 export interface State {
-  screen: 'start' | 'editor' | 'wizard';
+  screen: 'start' | 'editor' | 'wizard' | 'starters';
   session: Session | null;
   units: UnitSystem;
   mode: 'site' | 'plant';

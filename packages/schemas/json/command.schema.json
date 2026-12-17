@@ -782,6 +782,83 @@
     },
     {
       "additionalProperties": false,
+      "description": "Plant beds from a starter plan (sunny border, hellstrip, rain garden...). Undo removes everything it added.",
+      "type": "object",
+      "required": [
+        "type",
+        "starterId"
+      ],
+      "properties": {
+        "type": {
+          "const": "applyStarter",
+          "type": "string"
+        },
+        "starterId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "beds": {
+          "description": "Beds to plant from the starter plan, fitted to each bed: drift sizes and counts follow the bed. Items an earlier run generated in these beds are replaced.",
+          "type": "array",
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "type": "string"
+          }
+        },
+        "maxHeight": {
+          "minimum": 0,
+          "description": "Tallest plant allowed, metres (defaults to the plan)",
+          "type": "number"
+        },
+        "upkeep": {
+          "anyOf": [
+            {
+              "const": "low",
+              "type": "string"
+            },
+            {
+              "const": "medium",
+              "type": "string"
+            },
+            {
+              "const": "high",
+              "type": "string"
+            }
+          ]
+        },
+        "budget": {
+          "anyOf": [
+            {
+              "const": "low",
+              "type": "string"
+            },
+            {
+              "const": "medium",
+              "type": "string"
+            },
+            {
+              "const": "high",
+              "type": "string"
+            }
+          ]
+        },
+        "plant": {
+          "description": "false = only record which plan the beds follow (used by undo)",
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
       "description": "Add a note.",
       "type": "object",
       "required": [

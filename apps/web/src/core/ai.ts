@@ -11,6 +11,7 @@ import {
   type ObjectType,
   type Project,
   type Species,
+  type Starter,
   type Style,
   type ValidationReport,
   type Vec2,
@@ -24,6 +25,8 @@ export interface AiData {
   species: readonly Species[];
   objectTypes: readonly ObjectType[];
   styles: readonly Style[];
+  /** Starter plans (sunny border, hellstrip, rain garden...). */
+  starters?: readonly Starter[];
   ctx: EngineContext;
 }
 
@@ -40,6 +43,7 @@ export const AI_COMMANDS = [
   'placeObject',
   'addBed',
   'applyStyle',
+  'applyStarter',
   'addNote',
 ] as const;
 export const MAX_AI_COMMANDS = 60;
@@ -192,6 +196,7 @@ export const COMMAND_SHAPES = `{"type":"placePlant","id":"<new id>","speciesId":
 {"type":"placeObject","object":{"id":"<new id>","typeId":"<object type>","at":[x,y],"rotation":0}}
 {"type":"addBed","bed":{"id":"<new id>","polygon":[[x,y],[x,y],[x,y]],"label":"Side bed"}}
 {"type":"applyStyle","styleId":"<style id>","beds":["<bed id>"]}
+{"type":"applyStarter","starterId":"<starter plan id>","beds":["<bed id>"]}
 {"type":"addNote","note":{"id":"<new id>","text":"<short note>","at":[x,y]}}`;
 
 /** The whole text a gardener pastes into ChatGPT, Claude or Gemini. */
@@ -221,6 +226,7 @@ ${COMMAND_SHAPES}
 
 OBJECT TYPES: ${data.objectTypes.map((o) => `${o.id} (${o.name})`).join(', ')}
 STYLE IDS: ${data.styles.map((s) => `${s.id} (${s.name})`).join(', ')}
+STARTER PLAN IDS: ${(data.starters ?? []).map((s) => `${s.id} (${s.name})`).join(', ') || 'none'}
 
 SPECIES (id | name | form | light | water | soil | height | bloom months | deer resistance)
 ${speciesLines(data)}
@@ -448,6 +454,21 @@ export function parseReply(text: string, p: Project, data: AiData): ParsedReply 
         .sort((a, b) => b.v - a.v)[0];
       if (best && best.v >= 0.6) c.styleId = best.s.id;
       else return void out.errors.push(`${where}: unknown style “${c.styleId}”.`);
+    }
+    if (type === 'applyStarter' && typeof c.starterId === 'string') {
+      const list = data.starters ?? [];
+      if (!list.some((s) => s.id === c.starterId)) {
+        const q = normName(c.starterId);
+        const best = list
+          .map((s) => ({
+            s,
+            v: Math.max(similarity(q, normName(s.name)), similarity(q, normName(s.id))),
+          }))
+          .sort((a, b) => b.v - a.v)[0];
+        if (best && best.v >= 0.6) c.starterId = best.s.id;
+        else return void out.errors.push(`${where}: unknown starter plan “${c.starterId}”.`);
+      }
+      delete c.plant;
     }
     const errs = check(CommandSchema, c);
     if (errs.length)

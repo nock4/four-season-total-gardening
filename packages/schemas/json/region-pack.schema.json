@@ -209,6 +209,9 @@
         },
         "objects": {
           "type": "string"
+        },
+        "starters": {
+          "type": "string"
         }
       }
     }

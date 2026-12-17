@@ -9,6 +9,7 @@ A region pack is data only: no scripts. The first pack is `regions/us-mi-se`.
 | `styles.json`   | `style` (array)       | garden styles as data                            |
 | `rules.json`    | `region-rule` (array) | local "check your city" rules                    |
 | `objects.json`  | `object-type` (array) | benches, bird baths, patios...                   |
+| `starters.json` | `starter` (array)     | ready-made plans (sunny border, hellstrip...)    |
 
 ## Species traits and sources
 

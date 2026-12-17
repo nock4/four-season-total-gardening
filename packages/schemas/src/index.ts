@@ -1,7 +1,7 @@
 import { FormatRegistry, type TSchema } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import { Command, ValidationReport } from './command';
-import { ObjectType, RegionPack, RegionRule, Style } from './pack';
+import { ObjectType, RegionPack, RegionRule, Starter, Style } from './pack';
 import { Project } from './project';
 import { Species } from './species';
 
@@ -42,6 +42,7 @@ export const SCHEMAS: Record<string, TSchema> = {
   'validation-report': ValidationReport,
   species: Species,
   style: Style,
+  starter: Starter,
   'object-type': ObjectType,
   'region-pack': RegionPack,
   'region-rule': RegionRule,

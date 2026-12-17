@@ -9,12 +9,25 @@ import {
   rankStyles,
   restDefault,
   restPlanting,
+  rankStarters,
   styleSuit,
   wizardPlanting,
+  wizardStarterPlanting,
   wizardSite,
   type WizardAnswers,
 } from '../core/wizard';
-import { allStyles, ctx, openProject, run, setState, speciesById, toast, useStore } from './store';
+import {
+  allStarters,
+  allStyles,
+  ctx,
+  openProject,
+  run,
+  setState,
+  speciesById,
+  toast,
+  useStore,
+} from './store';
+import { suitsText } from './Starters';
 
 interface Choice<T extends string> {
   value: T;
@@ -57,6 +70,7 @@ export function Wizard() {
   const [a, setA] = useState<WizardAnswers>(DEFAULT_ANSWERS);
   const [step, setStep] = useState(0);
   const [styleId, setStyleId] = useState<string | null>(null);
+  const [starterId, setStarterId] = useState<string | null>(null);
   const [err, setErr] = useState('');
   const set = (patch: Partial<WizardAnswers>) => setA({ ...a, ...patch });
   const ranked = rankStyles(allStyles, a);
@@ -67,13 +81,15 @@ export function Wizard() {
     const site = wizardSite(a, ctx);
     await saveProject(site);
     openProject(site);
+    const starter = starterId ? allStarters.find((s) => s.id === starterId) : undefined;
     const style = allStyles.find((s) => s.id === chosen)!;
-    const ok = run(wizardPlanting(site, a, chosen), `Plant in ${style.name}`);
+    const name = starter?.name ?? style.name;
+    const ok = starter
+      ? run(wizardStarterPlanting(site, a, starter.id), `Plant from ${starter.name}`)
+      : run(wizardPlanting(site, a, chosen), `Plant in ${style.name}`);
     setState({ mode: 'plant', panel: 'totals' });
     if (ok)
-      toast(
-        `Planted your beds: ${style.name}. Tap anything to change it; Undo takes the planting away.`,
-      );
+      toast(`Planted your beds: ${name}. Tap anything to change it; Undo takes the planting away.`);
   };
 
   return (
@@ -201,9 +217,32 @@ export function Wizard() {
                   s={s}
                   best={i === 0}
                   suit={styleSuit(s, a)}
-                  on={chosen === s.id}
-                  onPick={() => setStyleId(s.id)}
+                  on={!starterId && chosen === s.id}
+                  onPick={() => (setStyleId(s.id), setStarterId(null))}
                 />
+              ))}
+            </div>
+            <h3 id="wiz-starters-h">Or start from a plan</h3>
+            <p class="muted small">
+              A ready-made plan, fitted to the beds above and checked against your sun and soil.
+            </p>
+            <div class="cards styles compact" role="radiogroup" aria-labelledby="wiz-starters-h">
+              {rankStarters(allStarters, a).map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  role="radio"
+                  class="choice"
+                  data-starter={s.id}
+                  aria-checked={starterId === s.id}
+                  onClick={() => setStarterId(starterId === s.id ? null : s.id)}
+                >
+                  <span class="pick-mark" aria-hidden="true">
+                    {starterId === s.id ? '✓' : ''}
+                  </span>
+                  <strong>{s.name}</strong>
+                  <span>{suitsText(s)}</span>
+                </button>
               ))}
             </div>
             <RestOfYard a={a} set={set} units={st.units} />
@@ -359,6 +398,18 @@ function Basics(props: {
         />{' '}
         There is a driveway beside the house
       </label>
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={!!a.roadSalt}
+          onChange={(e) => set({ roadSalt: (e.target as HTMLInputElement).checked })}
+        />{' '}
+        Near a salted road or sidewalk
+        <span class="muted small">
+          {' '}
+          (plans then favour salt-tolerant plants and say which ones aren't checked yet)
+        </span>
+      </label>
       <fieldset class="where">
         <legend>Where do you want to plant?</legend>
         <Cards
@@ -387,11 +438,28 @@ export function RestyleDialog() {
   const st = useStore();
   const p = st.session!.project;
   const [styleId, setStyleId] = useState(p.styleId ?? allStyles[0]!.id);
+  const [kind, setKind] = useState<'style' | 'starter'>(p.starter ? 'starter' : 'style');
+  const [starterId, setStarterId] = useState(p.starter?.id ?? allStarters[0]!.id);
   const [beds, setBeds] = useState<string[]>(p.planting.beds.map((b) => b.id));
   const [upkeep, setUpkeep] = useState<WizardAnswers['upkeep']>('medium');
   const [budget, setBudget] = useState<WizardAnswers['budget']>('medium');
   const close = () => setState({ dialog: null });
   const apply = () => {
+    if (kind === 'starter') {
+      const sp = allStarters.find((x) => x.id === starterId)!;
+      if (
+        run(
+          [{ type: 'applyStarter', starterId, beds, upkeep, budget }],
+          `Plant beds from ${sp.name}`,
+        )
+      ) {
+        close();
+        toast(
+          `Planted ${beds.length} bed${beds.length === 1 ? '' : 's'} from ${sp.name}, fitted to each bed.`,
+        );
+      }
+      return;
+    }
     const s = allStyles.find((x) => x.id === styleId)!;
     if (run([{ type: 'applyStyle', styleId, beds, upkeep, budget }], `Restyle beds as ${s.name}`)) {
       close();
@@ -410,7 +478,7 @@ export function RestyleDialog() {
   return (
     <div class="modal-back" onClick={(e) => e.target === e.currentTarget && close()}>
       <div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="rs-title">
-        <h2 id="rs-title">Plant beds in a style</h2>
+        <h2 id="rs-title">Plant beds in a style or from a plan</h2>
         {!p.planting.beds.length ? (
           <p>Draw a bed first (Plant mode, Bed tool), then come back here.</p>
         ) : (
@@ -419,20 +487,50 @@ export function RestyleDialog() {
               Replaces what a style planted before in the chosen beds. Plants you placed by hand
               stay. Undo puts everything back.
             </p>
-            <div class="cards styles compact" role="radiogroup" aria-label="Style">
-              {allStyles.map((s) => (
-                <button
-                  key={s.id}
-                  role="radio"
-                  class="choice"
-                  aria-checked={styleId === s.id}
-                  onClick={() => setStyleId(s.id)}
-                >
-                  <strong>{s.name}</strong>
-                  <span>{s.promise}</span>
-                </button>
-              ))}
+            <div class="seg" role="radiogroup" aria-label="Plant from">
+              <button role="radio" aria-checked={kind === 'style'} onClick={() => setKind('style')}>
+                A style
+              </button>
+              <button
+                role="radio"
+                aria-checked={kind === 'starter'}
+                onClick={() => setKind('starter')}
+              >
+                A starter plan
+              </button>
             </div>
+            {kind === 'starter' && (
+              <div class="cards styles compact" role="radiogroup" aria-label="Starter plan">
+                {allStarters.map((s) => (
+                  <button
+                    key={s.id}
+                    role="radio"
+                    class="choice"
+                    aria-checked={starterId === s.id}
+                    onClick={() => setStarterId(s.id)}
+                  >
+                    <strong>{s.name}</strong>
+                    <span>{suitsText(s)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {kind === 'style' && (
+              <div class="cards styles compact" role="radiogroup" aria-label="Style">
+                {allStyles.map((s) => (
+                  <button
+                    key={s.id}
+                    role="radio"
+                    class="choice"
+                    aria-checked={styleId === s.id}
+                    onClick={() => setStyleId(s.id)}
+                  >
+                    <strong>{s.name}</strong>
+                    <span>{s.promise}</span>
+                  </button>
+                ))}
+              </div>
+            )}
             <fieldset>
               <legend>Beds</legend>
               {p.planting.beds.map((b) => (

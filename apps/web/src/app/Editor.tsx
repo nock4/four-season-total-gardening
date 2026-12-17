@@ -278,7 +278,7 @@ export function Editor() {
                     setState({ dialog: 'restyle', mode: 'plant' });
                   }}
                 >
-                  Plant beds in a style…
+                  Plant beds in a style or plan…
                 </button>
                 <button
                   role="menuitem"

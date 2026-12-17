@@ -2722,3 +2722,105 @@ a.btn:hover {
   color: #8a4b00;
   margin-top: 2px;
 }
+
+/* ---- starter plans and goes well with */
+.starter-card .small {
+  color: var(--muted, #5b6150);
+}
+.starter-detail .row {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.starter-detail select {
+  font: inherit;
+  padding: 0.4rem;
+}
+.starter-summary h3 {
+  margin: 1rem 0 0.4rem;
+  font-size: 1rem;
+}
+.starter-summary .stat-line {
+  margin: 0.5rem 0;
+}
+.starter-summary .seasons {
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.starter-summary .seasons div {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.5rem;
+}
+.starter-summary .seasons dt {
+  font-weight: 600;
+}
+.starter-summary .seasons dd {
+  margin: 0;
+}
+.starter-rows {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.starter-rows .tag {
+  margin-left: 0.4rem;
+}
+.starter-warn {
+  list-style: none;
+  padding: 0;
+}
+.starter-panel {
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #ddd8c8;
+  padding-bottom: 0.5rem;
+}
+.starter-panel > summary {
+  cursor: pointer;
+  padding: 0.25rem 0;
+}
+.goes-with {
+  padding: 0 1rem 0.5rem;
+}
+.goes-with h3 {
+  font-size: 1rem;
+  margin: 0.75rem 0 0.4rem;
+}
+.goes-with ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.goes-with li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.goes-with .gw-text {
+  flex: 1;
+}
+.goes-with .dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  flex: none;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+.goes-with button.ghost.small {
+  min-height: 32px;
+}
+.starter-card .see-plan {
+  color: var(--accent, #3d5a2a);
+  font-weight: 600;
+}
+.goes-with li button.ghost.small {
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 0.15rem 0.6rem;
+  min-width: 44px;
+  min-height: 44px;
+}
