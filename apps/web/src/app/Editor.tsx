@@ -405,7 +405,7 @@ export function Editor() {
         {st.view === 'plan' && <ToolBar />}
         <div class="zoom" hidden={st.view === '3d'}>
           <button
-            onClick={() => setState({ fitRev: st.fitRev + 1 })}
+            onClick={() => setState({ fitRev: st.fitRev + 1, fitTo: 'lot' })}
             aria-label="Fit the lot in view"
             title="Fit lot"
           >

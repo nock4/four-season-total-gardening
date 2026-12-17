@@ -23,6 +23,8 @@ import {
   shapeOf,
   union,
   type Shape,
+  bbox,
+  outerRings,
 } from './geom';
 import { compute, pathStones, speciesOf, totals, type Computed } from './compute';
 import { K } from './constants';
@@ -267,7 +269,14 @@ export function validate(p: Project, ctx: EngineContext): ValidationReport {
     const aspect = long / Math.max(K.MIN_RECT_SIDE, short);
     aspects.push(aspect);
     const ring = exterior(g);
-    const others = union(c.drifts.filter((o) => o !== d).map((o) => o.shape));
+    // only drifts whose box comes within the shared-edge buffer can share an edge
+    const [bx0, by0, bx1, by1] = bbox(outerRings(g).flat());
+    const near = (o: (typeof c.drifts)[number]) => {
+      const [ox0, oy0, ox1, oy1] = bbox(outerRings(o.shape).flat());
+      const m = K.SHARED_BUFFER + 0.01;
+      return ox0 <= bx1 + m && ox1 >= bx0 - m && oy0 <= by1 + m && oy1 >= by0 - m;
+    };
+    const others = union(c.drifts.filter((o) => o !== d && near(o)).map((o) => o.shape));
     const len = ringLength(ring);
     const shared =
       others.length && len ? ringLengthInside(ring, buffer(others, K.SHARED_BUFFER)) / len : 0;

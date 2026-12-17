@@ -258,3 +258,42 @@ test('applyStarter: a tap and a pasted AI reply plant the same thing', async ({ 
   expect(w.errors).toEqual([]);
   expect(w.outside).toEqual([]);
 });
+
+test('returning user: a newly opened plan is framed on the planted beds', async ({ page }) => {
+  test.setTimeout(150_000);
+  const w = watch(page);
+  // a returning gardener: older settings saved, and an older garden zoomed and panned away
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('fstg.units')) localStorage.setItem('fstg.units', 'm');
+    localStorage.setItem('fstg.quality3d', 'low');
+  });
+  if (!phone()) await page.setViewportSize({ width: 1200, height: 1279 });
+  await openStarter(page, 'small-pollinator-patch');
+  const box = (await page.locator('svg.plan').boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, -300);
+  await page.getByRole('button', { name: 'Back to start' }).click();
+  await page.reload();
+  await openStarter(page, 'salt-tolerant-hellstrip');
+  const framed = async () =>
+    page.evaluate(() => {
+      const svg = document.querySelector('svg.plan')!.getBoundingClientRect();
+      const bed = document.querySelector('svg.plan [data-id="strip"]')!.getBoundingClientRect();
+      const inside =
+        bed.left >= svg.left - 1 &&
+        bed.top >= svg.top - 1 &&
+        bed.right <= svg.right + 1 &&
+        bed.bottom <= svg.bottom + 1;
+      return { inside, share: bed.width / svg.width };
+    });
+  await expect.poll(async () => (await framed()).inside, { timeout: 5000 }).toBe(true);
+  // fitted to the strip, not the whole made-up lot: the strip spans most of the stage
+  expect((await framed()).share).toBeGreaterThan(0.6);
+  await shot(page, 'returning-user-fit');
+  // and again once the phone sheet is hidden (the stage grows)
+  await hideSheet(page);
+  await settlePlan(page);
+  await expect.poll(async () => (await framed()).inside, { timeout: 5000 }).toBe(true);
+  expect(w.errors).toEqual([]);
+  expect(w.outside).toEqual([]);
+});

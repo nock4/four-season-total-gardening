@@ -15,7 +15,7 @@ import {
   sizeText,
   type ListRow,
 } from '../core/install';
-import { plantKey, type KeyEntry } from '../core/key';
+import { matrixSpacingText, plantKey, type KeyEntry } from '../core/key';
 import { MONTHS } from '../core/plants';
 import { crownPath, polyPath, sketchPath } from '../core/sketch';
 import { fmtArea, fmtFtIn } from '../core/units';
@@ -140,7 +140,7 @@ export function PrintSheet() {
                 ? ' (ground layer)'
                 : e.layer === 'scatter'
                   ? e.bulb
-                    ? ' (dots of 3)'
+                    ? ` (${e.count} groups of 3: ${e.buy} plants)`
                     : ' (dotted)'
                   : ''}
             </li>
@@ -157,8 +157,8 @@ export function PrintSheet() {
           )}
           {rows.some((r) => r.layer === 'matrix') && (
             <li>
-              The ground layer (matrix) is planted as plugs about 12 in apart, roughly 1 plant per
-              sq ft, so it closes over in the second year. Drifts use each plant's own spacing.
+              The ground layer (matrix) is planted as plugs {matrixSpacingText(p, speciesById)}, so
+              it closes over in the second or third year. Drifts use each plant's own spacing.
             </li>
           )}
           <li>
@@ -318,7 +318,7 @@ function PlantTable({ rows, u }: { rows: ListRow[]; u: 'ft' | 'm' }) {
             </td>
             <td class="n">{r.bulb ? `${fmtFtIn(0.1, u)} in a cluster` : fmtFtIn(r.spacing, u)}</td>
             <td class="n">
-              {r.bulb ? `${r.count} spots × 3 = ${r.buy}` : r.buy.toLocaleString('en-US')}
+              {r.bulb ? `${r.count} groups (${r.buy} plants)` : r.buy.toLocaleString('en-US')}
               {r.per === 'each' || r.per === 'plug' ? '' : ` ${r.per}${r.buy === 1 ? '' : 's'}`}
             </td>
             <td class="n">

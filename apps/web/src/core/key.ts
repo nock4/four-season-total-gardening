@@ -200,3 +200,29 @@ export function plantKey(
     };
   });
 }
+
+/**
+ * How far apart the ground layer (matrix) goes in, in plain words: the plug-meadow 12 in, or
+ * the species' own spacing (starter plans use it, up to 18 in).
+ */
+export function matrixSpacingText(p: Project, species: Map<string, Species>): string {
+  const inches = [
+    ...new Set(
+      p.planting.matrix.map((m) => {
+        const s = species.get(m.speciesId);
+        const d = m.density ?? (s ? 1 / (s.size.spacing * s.size.spacing) : 0);
+        return d > 0 ? Math.round(1 / Math.sqrt(d) / 0.0254) : 0;
+      }),
+    ),
+  ]
+    .filter((n) => n > 0)
+    .sort((a, b) => a - b);
+  if (!inches.length) return 'about 12 in apart, roughly one per sq ft';
+  const lo = inches[0]!;
+  const hi = inches[inches.length - 1]!;
+  const perSqFt = (n: number) => 144 / (n * n);
+  const fmt = (v: number) => (v >= 0.95 ? 'about one' : `about ${Math.round(v * 10) / 10}`);
+  return lo === hi
+    ? `about ${lo} in apart, ${fmt(perSqFt(lo))} per sq ft`
+    : `${lo} to ${hi} in apart, by plant`;
+}

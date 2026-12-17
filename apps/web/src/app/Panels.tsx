@@ -13,7 +13,7 @@ import {
   WATER_LABEL,
 } from '../core/plants';
 import { fmtArea, fmtLen, localizeMessage, parseLen, toDisplay } from '../core/units';
-import { plantKey } from '../core/key';
+import { matrixSpacingText, plantKey } from '../core/key';
 import { deleteSelected, moveSelected, rotateSelected, updateSelectedSite } from './actions';
 import { allSpecies, objectTypeById, run, setState, speciesById, useStore } from './store';
 import { FitBadge, BloomStrip } from './Plants';
@@ -586,7 +586,9 @@ export function Totals() {
                       {e.name}
                     </button>
                     <span class="n">
-                      {e.bulb ? `${e.count} spots × 3 = ${e.buy}` : e.buy.toLocaleString('en-US')}
+                      {e.bulb
+                        ? `${e.count} groups (${e.buy} plants)`
+                        : e.buy.toLocaleString('en-US')}
                     </span>
                   </li>
                 ))}
@@ -598,8 +600,8 @@ export function Totals() {
               </ul>
               {key.some((e) => e.layer === 'matrix') && (
                 <p class="muted small">
-                  The ground layer (matrix) goes in as plugs about 12 in apart, roughly one per sq
-                  ft; drifts use each plant's own spacing.
+                  The ground layer (matrix) goes in as plugs {matrixSpacingText(p, speciesById)};
+                  drifts use each plant's own spacing.
                 </p>
               )}
             </>

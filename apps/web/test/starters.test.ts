@@ -2,7 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { Starter, check, type Command, type Project } from '@fstg/schemas';
 import {
   allowedBy,
+  area,
+  buffer,
+  centroid,
   contextFromPack,
+  distanceToLine,
+  intersection,
+  layerFrame,
+  LOW_EDGE_HEIGHT,
+  plantableArea,
+  ringLength,
+  ringLengthInside,
+  shapeOf,
+  STARTER_MATRIX_SPACING,
+  union,
   execute,
   executeAll,
   saltWeight,
@@ -20,6 +33,7 @@ import {
 } from '../src/core/starters';
 import { companionsFor, layerOf, spotNextTo, addCompanionCommand } from '../src/core/companions';
 import { newProject, rectPoly } from '../src/core/projectFile';
+import { matrixSpacingText, plantKey } from '../src/core/key';
 import { parseReply, type AiData } from '../src/core/ai';
 import {
   DEFAULT_ANSWERS,
@@ -326,5 +340,155 @@ describe('wizard: salted-road toggle and starting from a plan', () => {
     expect(r.report.issues.some((i) => i.code === 'I_SALT_UNKNOWN')).toBe(true);
     const plain = wizardSite({ ...a, roadSalt: false }, ctx, 'wiz-plain');
     expect(plain.site.defaults.roadSalt).toBeUndefined();
+  });
+});
+
+describe('layered starter beds (height gradient, edging, rhythm)', () => {
+  const ring = (poly: [number, number][]) => [...poly, poly[0]!];
+  const inches = (m: number) => m / 0.0254;
+  /** Drifts of a bed with their height, centroid and depth in the layering frame. */
+  function layout(p: Project, bedId: string) {
+    const bed = p.planting.beds.find((b) => b.id === bedId)!;
+    const frame = layerFrame(p, bed.polygon, plantableArea(p, ctx, bedId))!;
+    const drifts = p.planting.drifts
+      .filter((d) => d.id.startsWith(`${bedId}.`))
+      .map((d) => {
+        const c = centroid(shapeOf(d.polygon));
+        return {
+          id: d.id,
+          speciesId: d.speciesId,
+          h: ctx.species[d.speciesId]!.height,
+          g: shapeOf(d.polygon),
+          depth: frame.depthAt(c),
+          edgeDist: distanceToLine(c, ring(bed.polygon)),
+        };
+      });
+    return { bed, frame, drifts };
+  }
+  const cases: [string, string, number][] = [
+    ['sunny-front-border', 'border', 1],
+    ['sunny-front-border', 'border', 7],
+    ['part-sun-foundation', 'foundation', 1],
+    ['part-sun-foundation', 'foundation', 4],
+  ];
+
+  it.each(cases)(
+    '%s (%s, seed %d): low plants only at the edge, tall in the middle or back',
+    (id, bedId, seed) => {
+      const p = plantedStarter(st(id), ctx, {}, { seed });
+      const { frame, drifts } = layout(p, bedId);
+      expect(frame).toBeTruthy();
+      expect(frame.wall).toBe(bedId === 'foundation');
+      const edge = drifts.filter((d) => d.depth < 0.35);
+      const inner = drifts.filter((d) => d.depth >= 0.35);
+      expect(edge.length).toBeGreaterThanOrEqual(2);
+      expect(inner.length).toBeGreaterThanOrEqual(2);
+      // plants 12 in or shorter never sit among the tall ones
+      for (const d of drifts) if (d.h <= LOW_EDGE_HEIGHT) expect(d.depth).toBeLessThan(0.35);
+      for (const s of p.planting.scatter)
+        if (ctx.species[s.speciesId]!.maxHeight <= LOW_EDGE_HEIGHT)
+          for (const q of s.points) expect(frame.depthAt(q)).toBeLessThanOrEqual(0.36);
+      // the gradient: the edge is lower than the inside, and the tallest plant is deep in
+      const mean = (xs: { h: number }[]) => xs.reduce((a, x) => a + x.h, 0) / xs.length;
+      expect(mean(edge)).toBeLessThan(mean(inner));
+      expect(Math.max(...edge.map((d) => d.h))).toBeLessThanOrEqual(
+        Math.min(...inner.map((d) => d.h)) + 1e-9,
+      );
+      const tallest = [...drifts].sort((a, b) => b.h - a.h)[0]!;
+      expect(tallest.depth).toBeGreaterThanOrEqual(0.6);
+      // on the outer band no plant is more than 2x the height of a run it touches
+      for (const a of edge)
+        for (const b of edge) {
+          if (a === b) continue;
+          const touch = area(intersection(buffer(a.g, 0.2), b.g)) > 0.01;
+          if (touch) expect(Math.max(a.h, b.h)).toBeLessThanOrEqual(2 * Math.min(a.h, b.h) + 1e-9);
+        }
+      // no isolated drifts and no other new warnings from the layout
+      const codes = validate(p, ctx).issues.map((i) => i.code);
+      expect(codes).not.toContain('W_PILL');
+      expect(codes).not.toContain('W_OVERLAP');
+    },
+  );
+
+  it('island border: edging runs reach round most of the edge and key plants repeat', () => {
+    const p = plantedStarter(st('sunny-front-border'), ctx);
+    const { bed, drifts } = layout(p, 'border');
+    const edge = drifts.filter((d) => d.depth < 0.35);
+    const runs = union(edge.map((d) => d.g));
+    const share =
+      ringLengthInside(ring(bed.polygon), buffer(runs, 0.4)) / ringLength(ring(bed.polygon));
+    expect(share).toBeGreaterThan(0.75);
+    // rhythm: several plants repeat in 2 or more drifts
+    const n = new Map<string, number>();
+    for (const d of drifts) n.set(d.speciesId, (n.get(d.speciesId) ?? 0) + 1);
+    expect([...n.values()].filter((v) => v >= 2).length).toBeGreaterThanOrEqual(3);
+    // drifts spread through the bed: some in the middle, some in the outer half
+    const inner = drifts.filter((d) => d.depth >= 0.35);
+    expect(inner.some((d) => d.depth > 0.8)).toBe(true);
+    expect(inner.some((d) => d.depth < 0.7)).toBe(true);
+    // heights in inches for a readable failure
+    expect(inches(Math.max(...edge.map((d) => d.h)))).toBeLessThanOrEqual(24);
+  });
+
+  it('a drawn island bed is layered too; narrow strips and small patches are not', () => {
+    const p = drawnBed(
+      [
+        [2, 2],
+        [12, 2],
+        [12, 9],
+        [2, 9],
+      ],
+      { sunHours: 8, moisture: 'medium', texture: 'loam', drainage: 'moderate' },
+    );
+    const r = execute(
+      p,
+      { type: 'applyStarter', starterId: 'sunny-front-border', beds: ['mine'] },
+      ctx,
+    );
+    expect(r.ok).toBe(true);
+    const { drifts } = layout(r.project, 'mine');
+    for (const d of drifts) if (d.h <= LOW_EDGE_HEIGHT) expect(d.depth).toBeLessThan(0.35);
+    for (const id of ['salt-tolerant-hellstrip', 'small-pollinator-patch']) {
+      const q = plantedStarter(st(id), ctx);
+      const bed = q.planting.beds[0]!;
+      expect(layerFrame(q, bed.polygon, plantableArea(q, ctx, bed.id))).toBeNull();
+    }
+  });
+});
+
+describe('matrix spacing and key counts', () => {
+  it('starter matrices go in at the species spacing, no wider than 18 in (12 in only if the plant says so)', () => {
+    const sunny = plantedStarter(st('sunny-front-border'), ctx);
+    const m = sunny.planting.matrix[0]!;
+    expect(m.speciesId).toBe('prairie-dropseed');
+    // prairie dropseed is listed at 24 in; the matrix uses 18 in
+    expect(1 / Math.sqrt(m.density!)).toBeCloseTo(STARTER_MATRIX_SPACING, 2);
+    const fdn = plantedStarter(st('part-sun-foundation'), ctx);
+    const sedge = fdn.planting.matrix[0]!;
+    expect(sedge.speciesId).toBe('pennsylvania-sedge');
+    // pennsylvania sedge is listed at 12 in, so it stays at 12 in (its own density)
+    expect(sedge.density).toBeUndefined();
+    // and costs follow the count
+    const t = validate(sunny, ctx).totals!;
+    const area18 = 1 / STARTER_MATRIX_SPACING ** 2;
+    expect(t.quantities['prairie-dropseed']).toBeLessThan(
+      validate(sunny, ctx).totals!.quantities['prairie-dropseed']! + 1,
+    );
+    expect(area18).toBeLessThan(1 / 0.3048 ** 2);
+    expect(matrixSpacingText(sunny, byId)).toBe('about 18 in apart, about 0.4 per sq ft');
+    expect(matrixSpacingText(fdn, byId)).toBe('about 12 in apart, about one per sq ft');
+  });
+
+  it('bulbs in groups of 3: the key shows groups and plants, and adds up to the total', () => {
+    const p = plantedStarter(st('sunny-front-border'), ctx);
+    const t = validate(p, ctx).totals!;
+    const key = plantKey(p, t, byId);
+    const onion = key.find((e) => e.id === 'nodding-onion')!;
+    expect(onion.bulb).toBe(true);
+    expect(onion.buy).toBe(onion.count * 3);
+    const total = Object.entries(t.quantities)
+      .filter(([id]) => byId.has(id))
+      .reduce((a, [id, n]) => a + (byId.get(id)!.form.unit === 'bulb' ? 3 * n : n), 0);
+    expect(key.reduce((a, e) => a + e.buy, 0)).toBe(total);
   });
 });

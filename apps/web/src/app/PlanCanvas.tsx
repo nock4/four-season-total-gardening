@@ -40,6 +40,30 @@ export function driftColour(sid: string): string {
 }
 const leafOf = (sid: string) => speciesById.get(sid)?.render.summerColour ?? '#6f8f4e';
 
+/**
+ * What a fit frames: a planted project's beds with a margin round them (so a small plan,
+ * like a curb strip or a patch, fills the screen instead of sitting tiny in its lot), or the
+ * whole lot when nothing is planted yet or the gardener asked for the lot.
+ */
+export function fitBounds(
+  p: Project,
+  to: 'auto' | 'lot',
+): { x: number; y: number; w: number; h: number } {
+  const lot = bounds(p.site.lot);
+  const pl = p.planting;
+  const planted =
+    pl.drifts.length + pl.matrix.length + pl.plants.length + pl.scatter.length + pl.woody.length >
+    0;
+  if (to === 'lot' || !planted || !pl.beds.length || !lot.w) return lot;
+  const b = bounds(pl.beds.flatMap((x) => x.polygon));
+  const m = Math.max(1.5, 0.12 * Math.max(b.w, b.h));
+  const x0 = Math.max(lot.x, b.x - m);
+  const y0 = Math.max(lot.y, b.y - m);
+  const x1 = Math.min(lot.x + lot.w, b.x + b.w + m);
+  const y1 = Math.min(lot.y + lot.h, b.y + b.h + m);
+  return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : lot;
+}
+
 export function PlanCanvas() {
   const st = useStore();
   // while an AI reply is being previewed the plan shows the proposed version (read-only)
@@ -75,14 +99,18 @@ export function PlanCanvas() {
   const lastFit = useRef(0);
   const lotRef = useRef(project.site.lot);
   lotRef.current = project.site.lot;
+  const projRef = useRef(project);
+  projRef.current = project;
   /** Set when a fit was skipped because the stage was too small (phone sheet open). */
   const fitPending = useRef(false);
+  /** When a fit was last asked for (open, apply, Fit button). */
+  const fitAsked = useRef(0);
   /** Fit the whole lot in view (on open, after the lot is redrawn, and from the Fit button). */
   const fitNow = () => {
     const el = svgRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    const b = bounds(lotRef.current);
+    const b = fitBounds(projRef.current, getState().fitTo);
     // leave room for the tool hint (top), zoom buttons (right) and scale bar (bottom)
     const phone = r.width < 700;
     // top: room for the tool hint card, so the lot corners stay tappable while drawing
@@ -116,7 +144,10 @@ export function PlanCanvas() {
       const dy = (r.height - last.height) / 2;
       last = r;
       if (!dx && !dy) return;
-      if (fitPending.current && getState().draft.length === 0) {
+      // a fit asked for moments ago (a plan just opened, then its panel or sheet slid in)
+      // is redone for the new stage size rather than shifted
+      const settling = performance.now() - fitAsked.current < 900;
+      if ((fitPending.current || settling) && getState().draft.length === 0) {
         queueMicrotask(fitNow);
         return;
       }
@@ -147,9 +178,17 @@ export function PlanCanvas() {
 
   // fit lot in view when asked (project opened, lot redrawn, Fit button)
   useLayoutEffect(() => {
+    fitAsked.current = performance.now();
     fitNow();
     const t = requestAnimationFrame(() => requestAnimationFrame(fitNow));
-    return () => cancelAnimationFrame(t);
+    // once more after the side panel / bottom sheet has settled
+    const t2 = setTimeout(() => {
+      if (getState().draft.length === 0 && !getState().aiPreview) fitNow();
+    }, 350);
+    return () => {
+      cancelAnimationFrame(t);
+      clearTimeout(t2);
+    };
   }, [st.fitRev, project.id]);
 
   // AI preview: pan/zoom so every changed item sits in the clear area above the preview
@@ -1473,7 +1512,7 @@ function PlanKey({
       ? 'ground'
       : e.layer === 'scatter'
         ? e.bulb
-          ? 'dots of 3'
+          ? `${e.count} groups of 3`
           : 'dotted'
         : e.layer === 'single'
           ? 'single'
@@ -1528,7 +1567,7 @@ function PlanKey({
                 {note(e) && <tspan class="plankey-note"> {note(e)}</tspan>}
               </text>
               <text x={W - 8} y="4" text-anchor="end" class="plankey-count">
-                {e.count}
+                {e.buy}
               </text>
             </g>
           ))}
