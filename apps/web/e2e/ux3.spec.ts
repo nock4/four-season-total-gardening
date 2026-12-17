@@ -520,6 +520,12 @@ for (const vp of [
         await expect(
           menu.getByRole('menuitem', { name: new RegExp(`^${item}`) }).first(),
         ).toBeVisible();
+      // the menu stays inside the plan (never under the Inspector)
+      const mb = (await menu.boundingBox())!;
+      const pb = (await page.locator('svg.plan').boundingBox())!;
+      expect(mb.x + mb.width).toBeLessThanOrEqual(pb.x + pb.width);
+      expect(mb.y + mb.height).toBeLessThanOrEqual(pb.y + pb.height);
+      await page.waitForTimeout(200); // let the bar's 120 ms fade-in finish for the picture
       if (big) await shot(page, 'ux3-1440x900-context-menu.png');
       await menu.getByRole('menuitem', { name: 'Copy', exact: true }).click();
       await expect(menu).toHaveCount(0);
