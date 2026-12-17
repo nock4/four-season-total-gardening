@@ -38,7 +38,7 @@ into ChatGPT, Claude or Gemini → 3 Paste the reply here**.
   curly quotes and trailing commas are tolerated.
 - Only these commands are allowed: `placePlant`, `drawDrift`, `fillMatrix`, `scatter`,
   `swapSpecies`, `removeItem`, `moveItem`, `rotateItem`, `reshapeItem`, `resizeObject`,
-  `placeObject`, `addBed`,
+  `updateItem`, `reorderItem`, `placeObject`, `addBed`,
   `applyStyle`, `applyStarter`, `addNote`. Site facts (your lot, house, sun and soil) can't be changed by
   an AI reply. At most 60 commands.
 - Plant names are resolved like the **Name a plant** search: exact ids, common names,

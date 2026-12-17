@@ -100,7 +100,8 @@ test('How to, About and credits, empty states', async ({ page }) => {
   await page.getByRole('button', { name: 'Create garden' }).click();
   await expect(page.getByRole('heading', { name: 'My garden' })).toBeVisible();
   await expect(page.getByTestId('plan-empty')).toContainText('Nothing planted yet');
-  await page.getByRole('tab', { name: /Totals/ }).click();
+  // desktop: the totals are the Inspector's Garden view
+  await page.getByRole('tab', { name: isPhone() ? /Totals/ : /Garden/ }).click();
   await expect(page.getByTestId('totals-empty')).toContainText('No plants yet');
   await shot(page, 'empty-garden');
   await page.getByRole('button', { name: 'Project menu' }).click();

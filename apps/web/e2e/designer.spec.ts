@@ -117,7 +117,8 @@ test('create, draw, plant, undo/redo, reload, export/import', async ({ page }) =
   const drift = s.session!.project.planting.drifts[0]!;
   expect(drift.speciesId).toBe('wild-bergamot');
   expect(drift.count).toBeGreaterThan(0);
-  // the drift carries its plant-key number
+  // the drift carries its plant-key number (desktop: numbers are a view setting, off by default)
+  if (!isPhone()) await page.getByTestId('numbers-toggle').click();
   await expect(page.locator('text.lbl-num', { hasText: /^1$/ })).toBeVisible();
 
   // undo / redo
@@ -209,7 +210,13 @@ test('demo yard: palette fit, info card, totals (screenshots)', async ({ page })
   await page.getByLabel('Search plants').fill('');
 
   // totals + checks
-  await openPanel(page, /Totals/);
+  // desktop: the totals are the Inspector's Garden view (nothing selected)
+  if (isPhone()) await openPanel(page, /Totals/);
+  else {
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
+    await page.keyboard.press('Escape');
+    await openPanel(page, /Garden/);
+  }
   await expect(page.getByText('Plant list')).toBeVisible();
   await shot(page, '5-totals');
 

@@ -1,6 +1,10 @@
 /** Plant palette (search + filters + fit badge) and the plant info card. */
-import { useMemo, useState } from 'preact/hooks';
-import type { Species, Vec2 } from '@fstg/schemas';
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import type { Project, Species, Vec2 } from '@fstg/schemas';
+import { useDesktop } from './desktop';
+import { onPlanHover } from './planBus';
+import { startLibDrag } from './libDrag';
+import { Thumb } from './Inspector';
 import { pointOnSurface, shapeOf } from '@fstg/engine';
 import { locate, itemPoints } from '../core/edit';
 import { addSuggestion, resolveName, type Resolution } from '../core/names';
@@ -162,12 +166,42 @@ function NameHelp(props: { query: string; res: Resolution; onPick: (name: string
   );
 }
 
+/** Desktop: the bed under the pointer on the plan (its fit shows in the library rows). */
+function useHoverBed(): string | null {
+  const [id, setId] = useState<string | null>(null);
+  useEffect(
+    () =>
+      onPlanHover((h) => {
+        const p = getState().session?.project;
+        const bed = h.id && p?.planting.beds.some((b) => b.id === h.id) ? h.id : null;
+        setId((cur) => (cur === bed ? cur : bed));
+      }),
+    [],
+  );
+  return id;
+}
+
+/** The bed a fit is shown for: one being dropped on, else hovered on the plan. */
+function bedSpot(p: Project | undefined, id: string | null) {
+  const bed = id ? p?.planting.beds.find((b) => b.id === id) : undefined;
+  if (!p || !bed) return null;
+  return {
+    name: bed.label ?? 'this bed',
+    cond: spotConditions(p, pointOnSurface(shapeOf(bed.polygon))),
+  };
+}
+
 export function Palette() {
   const st = useStore();
+  const desk = useDesktop();
   const [f, setF] = useState<PlantFilters>(EMPTY_FILTERS);
   const [showFilters, setShowFilters] = useState(false);
   const [openWhy, setOpenWhy] = useState<string | null>(null);
-  const spot = useFitSpot();
+  const selSpot = useFitSpot();
+  const hoverBed = useHoverBed();
+  // order by the selected spot; badges follow a bed being dropped on or hovered
+  const live = desk ? bedSpot(st.session?.project, st.dropBed ?? hoverBed) : null;
+  const spot = live ?? selSpot;
   const list = useMemo(() => searchPlants(allSpecies, f), [f]);
   // "Name a plant": typos, plurals and other names when the plain search finds nothing
   const named = useMemo(
@@ -180,10 +214,11 @@ export function Palette() {
     [list, spot?.cond.sunHours, spot?.cond.moisture, spot?.cond.texture, spot?.cond.drainage, spot],
   );
   const ordered = useMemo(() => {
-    if (!fits) return list;
+    if (!selSpot) return list;
     const rank = { good: 0, ok: 1, poor: 2 };
-    return [...list].sort((a, b) => rank[fits.get(a.id)!.level] - rank[fits.get(b.id)!.level]);
-  }, [list, fits]);
+    const lv = new Map(list.map((s) => [s.id, rank[plantFit(s, selSpot.cond).level]]));
+    return [...list].sort((a, b) => lv.get(a.id)! - lv.get(b.id)!);
+  }, [list, selSpot?.cond.sunHours, selSpot?.cond.moisture, selSpot?.cond.texture, selSpot]);
   const active =
     (f.light !== 'any' ? 1 : 0) +
     (f.water !== 'any' ? 1 : 0) +
@@ -332,16 +367,38 @@ export function Palette() {
         {ordered.map((s) => {
           const fit = fits?.get(s.id);
           return (
-            <li key={s.id} class={st.plantId === s.id ? 'active' : ''}>
-              <span class="swatch" style={{ background: s.bloom.colour }} aria-hidden="true" />
+            <li
+              key={s.id}
+              class={`${st.plantId === s.id ? 'active' : ''}${desk ? ' draggable' : ''}`}
+              data-sid={s.id}
+              onPointerDown={desk ? (e) => startLibDrag(e, s.id) : undefined}
+              title={desk ? `Drag ${s.commonName} onto a bed or drift` : undefined}
+            >
+              {desk ? (
+                <Thumb s={s} />
+              ) : (
+                <span class="swatch" style={{ background: s.bloom.colour }} aria-hidden="true" />
+              )}
               <div class="pl-names">
                 <strong>{s.commonName}</strong>
                 <em>{s.scientificName}</em>
-                <span class="pl-meta">
-                  {s.light.levels.map((l) => LIGHT_LABEL[l]).join(' / ')} ·{' '}
-                  {fmtLen(s.size.height, st.units)} tall
-                  {!s.nativity.regionNative && <span class="tag warn"> {s.nativity.label}</span>}
-                </span>
+                {desk ? (
+                  <span class="pl-chips">
+                    {s.light.levels.map((l) => (
+                      <span key={l} class={`chip-s sun-${l}`}>
+                        {LIGHT_LABEL[l]}
+                      </span>
+                    ))}
+                    <span class="chip-s">{fmtLen(s.size.height, st.units)}</span>
+                    {!s.nativity.regionNative && <span class="tag warn">{s.nativity.label}</span>}
+                  </span>
+                ) : (
+                  <span class="pl-meta">
+                    {s.light.levels.map((l) => LIGHT_LABEL[l]).join(' / ')} ·{' '}
+                    {fmtLen(s.size.height, st.units)} tall
+                    {!s.nativity.regionNative && <span class="tag warn"> {s.nativity.label}</span>}
+                  </span>
+                )}
                 {lookAlike(s) && (
                   <span class="pl-lookalike small" data-testid="lookalike">
                     <span aria-hidden="true">⚠</span> {lookAlike(s)}
@@ -374,7 +431,7 @@ export function Palette() {
                   Info<span class="sr-only"> about {s.commonName}</span>
                 </button>
                 <button
-                  class="primary"
+                  class={desk ? 'ghost use-quiet' : 'primary'}
                   onClick={() => usePlant(s.id)}
                   aria-label={`Use ${s.commonName}`}
                   aria-pressed={st.plantId === s.id}

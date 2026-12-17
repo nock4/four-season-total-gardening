@@ -4,6 +4,7 @@ import {
   addOpeningCommand,
   addSiteCommand,
   HOUSE_ID,
+  locate,
   moveCommands,
   nextId,
   removeCommands,
@@ -24,6 +25,7 @@ import {
   type Lookups,
 } from '../core/selection';
 import { rectPoly } from '../core/projectFile';
+import { expandLayerIds, idsOfSpecies, pickable } from '../core/layers';
 import {
   getState,
   objectTypeById,
@@ -391,7 +393,8 @@ export function nudgeSelected(by: Vec2): void {
 export function selectAll(): void {
   const p = getState().session?.project;
   if (!p) return;
-  const ids = plantingIds(p);
+  const g = getState();
+  const ids = pickable(plantingIds(p), expandLayerIds(p, [...g.hidden, ...g.locked]));
   setState({ multi: ids, tool: 'select' });
   if (ids.length) toast(`${ids.length} selected`);
 }
@@ -441,6 +444,69 @@ export function pasteAt(at: Vec2 | null): void {
   const c: Vec2 = [clip.box.x + clip.box.w / 2, clip.box.y + clip.box.h / 2];
   const by: Vec2 = at ? roundPt([at[0] - c[0], at[1] - c[1]]) : dupOffset(getState().units);
   pasteClip(clip, by, 'Paste');
+}
+
+/** Select every planting of the primary selection's species (legend / "Select same"). */
+export function selectSameSpecies(speciesId?: string): void {
+  const s = getState();
+  const p = s.session?.project;
+  if (!p) return;
+  let sid = speciesId;
+  if (!sid && s.selected) {
+    const loc = locate(p, s.selected);
+    sid = loc && 'item' in loc ? (loc.item.speciesId as string | undefined) : undefined;
+  }
+  if (!sid) return toast('Select a plant first.');
+  const blocked = expandLayerIds(p, [...s.hidden, ...s.locked]);
+  const ids = pickable(idsOfSpecies(p, sid), blocked);
+  if (!ids.length) return;
+  setState({ multi: ids, tool: 'select', panel: 'details' });
+  toast(`${ids.length} ${speciesById.get(sid)?.commonName ?? 'plants'} selected`);
+}
+
+/** Lock (or unlock) the selection: locked things are drawn but can't be picked. */
+export function toggleLock(ids: readonly string[] = selIds()): void {
+  const s = getState();
+  if (!ids.length) return;
+  const all = ids.every((id) => s.locked.includes(id));
+  const locked = all
+    ? s.locked.filter((x) => !ids.includes(x))
+    : [...s.locked, ...ids.filter((x) => !s.locked.includes(x))];
+  setState({ locked, ...(all ? {} : { multi: s.multi.filter((x) => !ids.includes(x)) }) });
+  toast(all ? 'Unlocked' : `Locked ${ids.length > 1 ? `${ids.length} items` : ''}`.trim());
+}
+
+/** Hide (or show) items: hidden things are not drawn and can't be picked. */
+export function toggleHidden(ids: readonly string[]): void {
+  const s = getState();
+  if (!ids.length) return;
+  const all = ids.every((id) => s.hidden.includes(id));
+  const hidden = all
+    ? s.hidden.filter((x) => !ids.includes(x))
+    : [...s.hidden, ...ids.filter((x) => !s.hidden.includes(x))];
+  setState({ hidden, ...(all ? {} : { multi: s.multi.filter((x) => !ids.includes(x)) }) });
+}
+
+/** Bring forward (+1) or send back (-1) within its own kind: one reorderItem command. */
+export function reorderSelected(by: number): void {
+  const s = getState();
+  const p = s.session?.project;
+  if (!p || !s.selected) return;
+  run([{ type: 'reorderItem', id: s.selected, by }], by > 0 ? 'Bring forward' : 'Send back');
+}
+
+/** Whether draw order means anything for an item (several of its kind that can overlap). */
+export function canReorder(id: string | null): boolean {
+  const p = getState().session?.project;
+  if (!p || !id) return false;
+  const loc = locate(p, id);
+  if (!loc || loc.where !== 'planting') return false;
+  const c = loc.collection;
+  const n =
+    c === 'objects'
+      ? p.objects.length
+      : (p.planting[c.slice('planting.'.length) as keyof typeof p.planting] as unknown[]).length;
+  return n > 1 && ['planting.drifts', 'planting.matrix', 'planting.beds', 'objects'].includes(c);
 }
 
 export function rotateSelected(deg: number): void {

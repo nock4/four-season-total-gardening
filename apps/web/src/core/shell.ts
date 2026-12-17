@@ -197,6 +197,8 @@ export interface PanelPrefs {
   rOpen: boolean;
   labels: boolean;
   minimap: boolean;
+  /** Plant key numbers on the plan (desktop; off by default, names show on hover). */
+  numbers: boolean;
 }
 export const PANEL_LIMITS = { l: [180, 420], r: [300, 560] } as const;
 export const PANEL_DEFAULTS: PanelPrefs = {
@@ -206,6 +208,7 @@ export const PANEL_DEFAULTS: PanelPrefs = {
   rOpen: true,
   labels: false,
   minimap: false,
+  numbers: false,
 };
 
 export function clampPanel(side: 'l' | 'r', w: number): number {
@@ -227,6 +230,7 @@ export function parsePanelPrefs(raw: string | null | undefined, winW = 1440): Pa
       rOpen: typeof o.rOpen === 'boolean' ? o.rOpen : base.rOpen,
       labels: typeof o.labels === 'boolean' ? o.labels : base.labels,
       minimap: typeof o.minimap === 'boolean' ? o.minimap : base.minimap,
+      numbers: typeof o.numbers === 'boolean' ? o.numbers : base.numbers,
     };
   } catch {
     return base;

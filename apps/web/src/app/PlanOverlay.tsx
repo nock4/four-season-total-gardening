@@ -11,7 +11,7 @@ import { locate } from '../core/edit';
 import { bounds, polyArea } from '../core/geo';
 import { midpoints, itemBox, outlineOf, unionBox, type SnapLine } from '../core/selection';
 import type { Box } from '../core/shell';
-import { fmtArea, fmtLen, type UnitSystem } from '../core/units';
+import { dimsText, type UnitSystem } from '../core/units';
 import { polyPath } from '../core/sketch';
 import { LOOKUPS } from './actions';
 import { objectTypeById } from './store';
@@ -26,8 +26,11 @@ export interface OverlayLive {
   preview: Vec2[] | null;
   /** The drag would take planting out of its bed. */
   bad: boolean;
+  /** Several ids outlined at once (a legend row: every instance of one plant). */
+  hiIds: string[];
 }
 export const LIVE_NONE: OverlayLive = {
+  hiIds: [],
   hoverId: null,
   dragBy: null,
   guides: [],
@@ -71,7 +74,7 @@ export function dimsOf(
   p: Project,
   ids: readonly string[],
   preview: Vec2[] | null,
-): { w: number; d: number; area: number | null } | null {
+): { w: number; d: number; area: number | null; rect?: boolean } | null {
   if (preview && preview.length >= 3) {
     const b = bounds(preview);
     return { w: b.w, d: b.h, area: polyArea(preview) };
@@ -81,8 +84,12 @@ export function dimsOf(
     const loc = locate(p, id);
     if (loc?.where === 'planting' && loc.collection === 'objects') {
       const o = loc.item as unknown as PlacedObject;
-      const s = objectSize(o, objectTypeById.get(o.typeId));
-      return { w: s.w, d: s.d, area: s.w * s.d };
+      const t = objectTypeById.get(o.typeId);
+      const s = objectSize(o, t);
+      const round = t?.footprint.shape === 'circle';
+      return round
+        ? { w: s.w, d: s.d, area: (Math.PI * s.w * s.w) / 4 }
+        : { w: s.w, d: s.d, area: s.w * s.d, rect: true };
     }
     const pts = outlinePoints(p, id);
     if (pts.length >= 3) {
@@ -130,21 +137,33 @@ export function PlanOverlay(props: {
   const dims = ids.length ? dimsOf(p, ids, live.preview) : null;
 
   // hover outline: what a click would pick (not while dragging or if already selected)
-  let hover = null;
-  if (live.hoverId && !moving && !ids.includes(live.hoverId)) {
-    const pts = outlineOf(p, live.hoverId, LOOKUPS);
-    const b = itemBox(p, live.hoverId, LOOKUPS);
-    const loc = locate(p, live.hoverId);
+  const hovered = moving
+    ? []
+    : (live.hiIds.length ? live.hiIds : live.hoverId ? [live.hoverId] : []).filter(
+        (h) => !ids.includes(h),
+      );
+  const hover = hovered.map((h) => hoverShape(h));
+  function hoverShape(hid: string) {
+    const pts = outlineOf(p, hid, LOOKUPS);
+    const b = itemBox(p, hid, LOOKUPS);
+    const loc = locate(p, hid);
     const poly =
       loc?.where === 'planting' && loc.collection === 'objects'
         ? pts
         : pts.length >= 3 && loc && (loc.where !== 'planting' || 'polygon' in loc.item)
           ? pts
           : null;
-    hover = poly ? (
-      <path class="hover-ol" d={polyPath(poly)} stroke-width={px(2)} data-testid="hover-outline" />
+    return poly ? (
+      <path
+        key={hid}
+        class="hover-ol"
+        d={polyPath(poly)}
+        stroke-width={px(2)}
+        data-testid="hover-outline"
+      />
     ) : b ? (
       <rect
+        key={hid}
         class="hover-ol"
         x={b.x - pad}
         y={b.y - pad}
@@ -252,15 +271,13 @@ export function PlanOverlay(props: {
           const pb = live.preview ? bounds(live.preview) : null;
           const b = pb ? { x: pb.x, y: pb.y, w: pb.w, h: pb.h } : group;
           const off = by && !pb ? by : [0, 0];
-          const text = `${fmtLen(dims.w, props.units)} × ${fmtLen(dims.d, props.units)}${
-            dims.area !== null ? ` · ${fmtArea(dims.area, props.units)}` : ''
-          }`;
+          const text = dimsText(dims, props.units);
           return (
             <text
               class="sel-dims"
               data-testid="sel-dims"
               x={b.x + b.w / 2 + off[0]!}
-              y={b.y + b.h + off[1]! + px(22)}
+              y={b.y + b.h + off[1]! + pad + px(14)}
               font-size={px(11.5)}
               stroke-width={px(3.5)}
               text-anchor="middle"
@@ -280,10 +297,11 @@ function OutlineHandles({ pts, r, k }: { pts: Vec2[]; r: number; k: number }) {
     <g class="handles">
       {mids.map((m, i) => (
         <g key={`m${i}`} class="h-mid" data-handle={`m:${i}`}>
-          <circle cx={m[0]} cy={m[1]} r={px(5)} stroke-width={px(1)} />
+          {/* 12 px across, with a 7 px "+" so it reads at any zoom */}
+          <circle cx={m[0]} cy={m[1]} r={px(6)} stroke-width={px(1)} />
           <path
-            d={`M${m[0] - px(2.5)} ${m[1]}H${m[0] + px(2.5)}M${m[0]} ${m[1] - px(2.5)}V${m[1] + px(2.5)}`}
-            stroke-width={px(1.2)}
+            d={`M${m[0] - px(3.5)} ${m[1]}H${m[0] + px(3.5)}M${m[0]} ${m[1] - px(3.5)}V${m[1] + px(3.5)}`}
+            stroke-width={px(1.4)}
           />
         </g>
       ))}
@@ -347,21 +365,23 @@ function ObjectHandles({ p, id, k }: { p: Project; id: string; k: number }) {
         r={px(6)}
         stroke-width={px(1.2)}
       />
-      {corners.map((c) => {
-        const q = place((c[0] * w) / 2, (c[1] * d) / 2);
-        return (
-          <rect
-            key={c.join(',')}
-            class={`h-corner h-c${c[0] * c[1] > 0 ? 'a' : 'b'}`}
-            data-handle={`c:${c[0]},${c[1]}`}
-            x={q[0] - r}
-            y={q[1] - r}
-            width={2 * r}
-            height={2 * r}
-            stroke-width={px(1.2)}
-          />
-        );
-      })}
+      {/* under ~30 px on screen the corners would crowd the thing: keep the box and rotate */}
+      {Math.max(w, d) * k >= 30 &&
+        corners.map((c) => {
+          const q = place((c[0] * w) / 2, (c[1] * d) / 2);
+          return (
+            <rect
+              key={c.join(',')}
+              class={`h-corner h-c${c[0] * c[1] > 0 ? 'a' : 'b'}`}
+              data-handle={`c:${c[0]},${c[1]}`}
+              x={q[0] - r}
+              y={q[1] - r}
+              width={2 * r}
+              height={2 * r}
+              stroke-width={px(1.2)}
+            />
+          );
+        })}
     </g>
   );
 }

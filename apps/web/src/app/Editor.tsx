@@ -10,6 +10,7 @@ import { LIGHT_DEFAULT_HOURS, LIGHT_LABEL } from '../core/plants';
 import { PlanCanvas } from './PlanCanvas';
 import { InfoCard, Palette } from './Plants';
 import { Checks, Details, Totals } from './Panels';
+import { Inspector } from './Inspector';
 import {
   addRectangle,
   copySelected,
@@ -578,38 +579,43 @@ export function Editor() {
           <span />
         </button>
         <div class="tabs" role="tablist">
-          {(
-            [
-              ['plants', 'Plants'],
-              ['details', 'Details'],
-              ['totals', 'Totals'],
-              ['checks', 'Checks'],
-              ['ai', 'Ask AI'],
-            ] as [Panel, string][]
-          )
-            // desktop: Checks lives in the top bar badge
-            .filter(([k]) => !(desk && k === 'checks'))
-            .map(([k, label]) => (
-              <button
-                key={k}
-                role="tab"
-                aria-selected={st.panel === k}
-                onClick={() => setState({ panel: k, sheetOpen: true })}
-              >
-                {label}
-                {k === 'checks' && countIssues(st) > 0 && (
-                  <span class="count" aria-label={`, ${countIssues(st)} things to check`}>
-                    {countIssues(st)}
-                  </span>
-                )}
-              </button>
-            ))}
+          {(desk
+            ? // desktop: the Inspector follows the selection (Garden when nothing is
+              // selected); Checks lives in the top bar badge
+              ([
+                ['details', st.multi.length ? 'Details' : 'Garden'],
+                ['plants', 'Plants'],
+                ['ai', 'Ask AI'],
+              ] as [Panel, string][])
+            : ([
+                ['plants', 'Plants'],
+                ['details', 'Details'],
+                ['totals', 'Totals'],
+                ['checks', 'Checks'],
+                ['ai', 'Ask AI'],
+              ] as [Panel, string][])
+          ).map(([k, label]) => (
+            <button
+              key={k}
+              role="tab"
+              aria-selected={st.panel === k || (desk && k === 'details' && st.panel === 'totals')}
+              onClick={() => setState({ panel: k, sheetOpen: true })}
+            >
+              {label}
+              {k === 'checks' && countIssues(st) > 0 && (
+                <span class="count" aria-label={`, ${countIssues(st)} things to check`}>
+                  {countIssues(st)}
+                </span>
+              )}
+            </button>
+          ))}
         </div>
         <div class="panel-body" role="tabpanel">
           {desk && st.panel === 'checks' && <h2 class="pane-title">Checks</h2>}
           {st.panel === 'plants' && <Palette />}
-          {st.panel === 'details' && <Details />}
-          {st.panel === 'totals' && <Totals />}
+          {desk && (st.panel === 'details' || st.panel === 'totals') && <Inspector />}
+          {!desk && st.panel === 'details' && <Details />}
+          {!desk && st.panel === 'totals' && <Totals />}
           {st.panel === 'checks' && <Checks />}
           {st.panel === 'ai' && <AskAI />}
         </div>

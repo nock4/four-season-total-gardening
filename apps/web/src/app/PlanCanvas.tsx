@@ -49,6 +49,10 @@ import { finishDraft, LINE_TOOLS, POLY_TOOLS, tapPoint, addPolygon } from './act
 import { moveCommands } from '../core/edit';
 import { ctx, getState, objectTypeById, run, setState, speciesById, useStore } from './store';
 import { useDesktop } from './desktop';
+import { expandLayerIds, pickable, withoutIds } from '../core/layers';
+import { planApi, publishPlanHover } from './planBus';
+import { PlanTip } from './PlanTip';
+import { ActionBar } from './ActionBar';
 import {
   BASE_K,
   classifyWheel,
@@ -212,7 +216,19 @@ export function PlanCanvas() {
   const deskRef = useRef(desk);
   deskRef.current = desk;
   // while an AI reply is being previewed the plan shows the proposed version (read-only)
-  const project = st.aiPreview?.project ?? st.session!.project;
+  const fullProject = st.aiPreview?.project ?? st.session!.project;
+  // Layers panel: hidden things are not drawn (nor picked); locked ones are drawn only
+  const hiddenSet = useMemo(
+    () => (desk ? expandLayerIds(fullProject, st.hidden) : new Set<string>()),
+    [fullProject, st.hidden, desk],
+  );
+  const blocked = useMemo(
+    () => (desk ? expandLayerIds(fullProject, [...st.hidden, ...st.locked]) : new Set<string>()),
+    [fullProject, st.hidden, st.locked, desk],
+  );
+  const blockedRef = useRef(blocked);
+  blockedRef.current = blocked;
+  const project = useMemo(() => withoutIds(fullProject, hiddenSet), [fullProject, hiddenSet]);
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 800, h: 600 });
   const [view, setView] = useState<View>({ tx: 40, ty: 40, k: 20 });
@@ -527,7 +543,8 @@ export function PlanCanvas() {
       const id = el.closest('[data-id]')?.getAttribute('data-id');
       if (id && !out.includes(id)) out.push(id);
     }
-    return out;
+    // hidden and locked things (Layers panel) can't be picked
+    return pickable(out, blockedRef.current);
   };
   const deskSelect = desk && st.tool === 'select' && !spacePan && !st.aiPreview;
 
@@ -814,7 +831,7 @@ export function PlanCanvas() {
         return;
       }
       const p = getState().session!.project;
-      const hits = marqueeHits(p, m, LOOKUPS);
+      const hits = pickable(marqueeHits(p, m, LOOKUPS), blockedRef.current);
       const cur = getState().multi;
       setState({ multi: d.shift ? [...cur, ...hits.filter((x) => !cur.includes(x))] : hits });
       return;
@@ -930,6 +947,7 @@ export function PlanCanvas() {
           const onHandle = document.elementFromPoint(cx, cy)?.closest('[data-handle]');
           const id = onHandle ? null : pickFrom(orderHits(p, idsAt(cx, cy)), { deep });
           if (ovl.current.get().hoverId !== id) ovl.current.set({ hoverId: id });
+          publishPlanHover({ id, x: cx, y: cy });
         });
       }
       return;
@@ -1062,6 +1080,50 @@ export function PlanCanvas() {
         : '';
     },
   };
+  // the panels around the plan (Layers rows, library drag) reach it through planBus
+  planApi.setHover = (id) =>
+    ovl.current?.set(
+      Array.isArray(id)
+        ? { hoverId: null, hiIds: [...id] }
+        : { hoverId: id as string | null, hiIds: [] },
+    );
+  planApi.toWorld = (cx, cy) => {
+    const r = svgRef.current?.getBoundingClientRect();
+    if (!r || cx < r.left || cy < r.top || cx > r.right || cy > r.bottom) return null;
+    return toWorld(cx - r.left, cy - r.top);
+  };
+  planApi.previewSwap = (id, colour) => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    svg.querySelectorAll<SVGElement>('[data-swap-preview]').forEach((el) => {
+      el.setAttribute('fill', el.getAttribute('data-swap-preview')!);
+      el.removeAttribute('data-swap-preview');
+    });
+    if (!id || !colour) return;
+    const g = svg.querySelector(`.world [data-id="${CSS.escape(id)}"]`);
+    g?.querySelectorAll<SVGElement>('path.drift, path.matrix-ground, circle.single, .dot').forEach(
+      (el) => {
+        el.setAttribute('data-swap-preview', el.getAttribute('fill') ?? '');
+        el.setAttribute('fill', colour);
+      },
+    );
+  };
+  planApi.reveal = (id) => {
+    const b = itemBox(projRef.current, id, LOOKUPS);
+    if (!b) return;
+    const x0 = view.tx + b.x * view.k;
+    const y0 = view.ty + b.y * view.k;
+    const x1 = x0 + b.w * view.k;
+    const y1 = y0 + b.h * view.k;
+    const m = 60;
+    if (x0 >= m && y0 >= m && x1 <= size.w - m && y1 <= size.h - m) return;
+    userMoved.current = performance.now();
+    setView((v) => ({
+      ...v,
+      tx: size.w / 2 - (b.x + b.w / 2) * v.k,
+      ty: size.h / 2 - (b.y + b.h / 2) * v.k,
+    }));
+  };
   // where the selection sits on the page, for UI anchored to it (UX-3's action bar)
   useLayoutEffect(() => {
     if (!desk || st.aiPreview) return publishSelectionAnchor(null);
@@ -1117,6 +1179,7 @@ export function PlanCanvas() {
         : []),
     ]),
   ];
+  const showNums = !desk || st.shell.numbers;
   const placed = useMemo(() => {
     const L: LabelSpec[] = [];
     const W = (x: number, y: number): Vec2 => [(x - view.tx) / k, (y - view.ty) / k];
@@ -1171,23 +1234,25 @@ export function PlanCanvas() {
     const drifts = computed.drifts
       .map((d) => ({ d, it: pl.drifts.find((x) => x.id === d.id)! }))
       .sort((a, b) => b.d.area - a.d.area);
-    // every drift gets its key number in a circle, kept inside the drift itself
-    drifts.forEach(({ d, it }, i) => {
-      const e = keyOf.get(d.speciesId);
-      L.push({
-        key: d.id,
-        text: `${e?.n ?? '?'}`,
-        cls: 'lbl-num',
-        fs: 10.5,
-        at: shift(d.id, S(pointOnSurface(shapeOf(it.polygon)))),
-        priority: 3 + i / 1000,
-        inside: sbox(it.polygon),
-        strict: true,
-        test: drag ? undefined : inShape(d.shape),
-        colour: e?.edge,
+    // every drift gets its key number in a circle, kept inside the drift itself (desktop:
+    // only with "Show plant numbers"; names show on hover instead)
+    if (showNums)
+      drifts.forEach(({ d, it }, i) => {
+        const e = keyOf.get(d.speciesId);
+        L.push({
+          key: d.id,
+          text: `${e?.n ?? '?'}`,
+          cls: 'lbl-num',
+          fs: 10.5,
+          at: shift(d.id, S(pointOnSurface(shapeOf(it.polygon)))),
+          priority: 3 + i / 1000,
+          inside: sbox(it.polygon),
+          strict: true,
+          test: drag ? undefined : inShape(d.shape),
+          colour: e?.edge,
+        });
       });
-    });
-    for (const m of computed.matrix) {
+    for (const m of showNums ? computed.matrix : []) {
       const it = pl.matrix.find((x) => x.id === m.id)!;
       const e = keyOf.get(m.speciesId);
       if (!m.shape.length) continue;
@@ -1204,7 +1269,7 @@ export function PlanCanvas() {
         colour: e?.edge,
       });
     }
-    for (const sc of pl.scatter)
+    for (const sc of showNums ? pl.scatter : [])
       if (sc.points.length) {
         const e = keyOf.get(sc.speciesId);
         const q = sc.points[Math.floor(sc.points.length / 2)]!;
@@ -1319,6 +1384,7 @@ export function PlanCanvas() {
     desk,
     st.shell.minimap,
     st.multi,
+    showNums,
   ]);
   const placedKeys = new Set(placed.map((l) => l.key));
   const miniTaken: Vec2[] = [];
@@ -1339,6 +1405,7 @@ export function PlanCanvas() {
           setHover(null);
           cancelAnimationFrame(hoverRaf.current);
           if (ovl.current?.get().hoverId) ovl.current.set({ hoverId: null });
+          publishPlanHover({ id: null, x: 0, y: 0 });
         }}
       >
         <defs>
@@ -1806,7 +1873,7 @@ export function PlanCanvas() {
           {/* a drift with no room for a full-size number still gets its number, in a small
             badge drawn under the other labels, so every drift is marked the same way */}
           {project.planting.drifts
-            .filter((d) => !placedKeys.has(d.id))
+            .filter((d) => showNums && !placedKeys.has(d.id))
             .map((d) => {
               const sh = shapeOf(d.polygon);
               const c0 = pointOnSurface(sh);
@@ -1891,6 +1958,8 @@ export function PlanCanvas() {
           {st.multi.length} selected
         </div>
       )}
+      {desk && !st.aiPreview && <PlanTip />}
+      {desk && !st.aiPreview && st.tool === 'select' && <ActionBar />}
       {desk && (
         <NavControls
           k={k}
@@ -1971,6 +2040,15 @@ function NavControls(props: {
         aria-label="Show zones"
       >
         ◐
+      </button>
+      <button
+        aria-pressed={st.shell.numbers}
+        onClick={() => setState({ shell: { ...st.shell, numbers: !st.shell.numbers } })}
+        title="Show plant numbers (names show on hover)"
+        aria-label="Show plant numbers"
+        data-testid="numbers-toggle"
+      >
+        №
       </button>
       <button
         aria-pressed={st.shell.minimap}

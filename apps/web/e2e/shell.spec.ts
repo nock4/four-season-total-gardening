@@ -92,9 +92,10 @@ for (const vp of [
       // the plant key moved off the plan into the Layers panel
       await expect(page.locator('.plankey')).toHaveCount(0);
       await expect(page.getByRole('list', { name: 'Plants in this garden' })).toBeVisible();
-      // four Inspector tabs that fit: nothing truncated
+      // Inspector tabs that fit, nothing truncated: Garden (the selection, or the summary when
+      // nothing is selected), the plant library and Ask AI
       const tabs = page.getByRole('tab');
-      await expect(tabs).toHaveText(['Plants', 'Details', 'Totals', 'Ask AI']);
+      await expect(tabs).toHaveText(['Garden', 'Plants', 'Ask AI']);
       for (const t of await tabs.all())
         expect(await t.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
       // scrolling over a panel scrolls the panel, never the page

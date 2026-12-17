@@ -411,6 +411,9 @@ for (const vp of [
       await page.keyboard.press('Escape');
       const bq = await spotFor(page, 'bench-t');
       await page.mouse.click(bq[0], bq[1]);
+      // corner handles show once the bench is 30 px or more on screen (UX-3): zoom to it
+      await page.getByRole('button', { name: 'Zoom to selection' }).click();
+      await settlePlan(page);
       const c = await page.locator('[data-handle="c:1,1"]').boundingBox();
       await drag(page, [c!.x + c!.width / 2, c!.y + c!.height / 2], [30, 10]);
       const bench = (await project(page)).objects.find((o: Any) => o.id === 'bench-t');
