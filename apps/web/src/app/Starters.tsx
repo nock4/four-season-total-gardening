@@ -194,7 +194,7 @@ function StarterDetail({ st, u }: { st: Starter; u: UnitSystem }) {
             checked={gaps}
             onChange={(e) => setGaps((e.target as HTMLInputElement).checked)}
           />
-          Leave 2 ft step-out gaps along the curb (every 15 to 20 ft) for car doors
+          Leave 2 ft step-out gaps along the curb (every 8 to 10 ft) for car doors
         </label>
       )}
       <StarterSummary p={view.project} st={st} report={view.report} u={u} />

@@ -217,3 +217,50 @@
 .layers .ltool:hover {
   background: #e9e3d4;
 }
+
+/* ---------- plan labels: halo text instead of boxes (phones too) ---------- */
+.lbl.halo {
+  paint-order: stroke;
+  stroke: rgba(253, 250, 242, 0.94);
+  stroke-width: 3.2px;
+  stroke-linejoin: round;
+}
+.lbl.halo.lbl-zone {
+  font-style: italic;
+  font-weight: 600;
+  fill: #5d5132;
+}
+.lbl.halo.lbl-bed {
+  font-weight: 600;
+  fill: #5c4527;
+}
+.lbl.halo.lbl-tiny {
+  fill: #4a4e45;
+}
+/* a ground-layer number reads like the others (it was a dashed empty ring) */
+.lbl-num-ground .num-ring {
+  stroke-dasharray: none;
+  stroke-width: 1.4;
+}
+
+/* ---------- selection size readout on a plate ---------- */
+.sel-dims-plate {
+  fill: rgba(255, 255, 255, 0.95);
+  stroke: rgba(37, 99, 235, 0.35);
+}
+
+/* ---------- toasts: bottom left on desktop, away from the selection ---------- */
+.desk .toast,
+.desk .stage:has(.toolhint) .toast {
+  top: auto;
+  bottom: 80px; /* above the bottom toolbar */
+  left: 16px;
+  transform: none;
+  max-width: 380px;
+  padding: 8px 14px;
+  font-size: 0.88rem;
+}
+.desk .toast.toast-up {
+  bottom: auto;
+  top: 60px;
+}

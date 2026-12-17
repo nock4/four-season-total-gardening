@@ -272,18 +272,33 @@ export function PlanOverlay(props: {
           const b = pb ? { x: pb.x, y: pb.y, w: pb.w, h: pb.h } : group;
           const off = by && !pb ? by : [0, 0];
           const text = dimsText(dims, props.units);
+          const cx = b.x + b.w / 2 + off[0]!;
+          const cy = b.y + b.h + off[1]! + pad + px(14);
+          // a white plate behind the readout, so it reads over any planting
+          const tw = px(text.length * 11.5 * 0.56 + 14);
           return (
-            <text
-              class="sel-dims"
-              data-testid="sel-dims"
-              x={b.x + b.w / 2 + off[0]!}
-              y={b.y + b.h + off[1]! + pad + px(14)}
-              font-size={px(11.5)}
-              stroke-width={px(3.5)}
-              text-anchor="middle"
-            >
-              {text}
-            </text>
+            <g>
+              <rect
+                class="sel-dims-plate"
+                x={cx - tw / 2}
+                y={cy - px(13)}
+                width={tw}
+                height={px(18)}
+                rx={px(9)}
+                stroke-width={px(1)}
+              />
+              <text
+                class="sel-dims"
+                data-testid="sel-dims"
+                x={cx}
+                y={cy}
+                font-size={px(11.5)}
+                stroke-width={px(0)}
+                text-anchor="middle"
+              >
+                {text}
+              </text>
+            </g>
           );
         })()}
     </g>

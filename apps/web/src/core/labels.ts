@@ -29,6 +29,28 @@ export interface LabelSpec {
   onWalls?: boolean;
   /** Extra test for strict labels: is this screen point inside the item (not just its box)? */
   test?: ((x: number, y: number) => boolean) | undefined;
+  /** A strict label that finds no room inside may sit just outside with a leader line. */
+  leaderFallback?: boolean;
+}
+
+/** Clear space kept between two labels, px. */
+export const LABEL_GAP = 3;
+
+/**
+ * Which labels a zoom level can carry (k = screen px per metre; 20 is 100%). Zoomed far
+ * out only bed and house names stay; then plant numbers and tree names come back; small
+ * notes (things, wires, condition tags) only from about 70%.
+ */
+export function declutterLabels<T extends Pick<LabelSpec, 'cls'>>(
+  specs: readonly T[],
+  k: number,
+): T[] {
+  return specs.filter((s) => {
+    const c = s.cls;
+    if (c.includes('lbl-bed') || c.includes('lbl-site')) return true;
+    if (c.includes('lbl-num') || c.includes('lbl-woody')) return k >= 9;
+    return k >= 14;
+  });
 }
 
 export interface PlacedLabel extends LabelSpec {
@@ -42,7 +64,13 @@ export interface PlacedLabel extends LabelSpec {
 
 /** Text width estimate (no DOM): serif at ~0.5 em per character, small caps wider. */
 export function textWidth(text: string, fs: number, cls: string): number {
-  const per = cls.includes('lbl-bed') || cls.includes('lbl-site') ? 0.62 : 0.5;
+  // small caps with letter spacing run wide; the sans condition tags a little wider than serif
+  const per =
+    cls.includes('lbl-bed') || cls.includes('lbl-site')
+      ? 0.7
+      : cls.includes('lbl-zone')
+        ? 0.56
+        : 0.52;
   return Math.ceil(text.length * fs * per) + 8;
 }
 
@@ -56,6 +84,7 @@ export function layoutLabels(
 ): PlacedLabel[] {
   const placed: PlacedLabel[] = [];
   const taken: Box[] = [...(opts.obstacles ?? [])];
+  const nObs = taken.length;
   const sorted = [...specs].sort((a, b) => a.priority - b.priority);
   for (const s of sorted) {
     const num = s.cls.includes('lbl-num');
@@ -85,7 +114,7 @@ export function layoutLabels(
     const free = (b: Box) =>
       within(b, opts.viewport) &&
       (!opts.bounds || within(b, opts.bounds)) &&
-      !taken.some((t) => overlaps(b, t)) &&
+      !taken.some((t, i) => overlaps(b, t, i < nObs ? 1 : -LABEL_GAP)) &&
       (s.onWalls || !(opts.walls ?? []).some((t) => overlaps(b, t)));
     let pick: [number, number] | null = null;
     // first try spots inside the item's own outline, then anywhere near (with a leader)
@@ -116,9 +145,11 @@ export function layoutLabels(
           if (fitsIn(boxAt(dx, dy)) && free(boxAt(dx, dy))) pick = [dx, dy];
         }
     }
-    if (!pick && !s.strict) {
-      const near = s.leader === false ? cands.slice(0, 3) : cands;
+    let fellBack = false;
+    if (!pick && (!s.strict || s.leaderFallback)) {
+      const near = s.leader === false && !s.leaderFallback ? cands.slice(0, 3) : cands.slice(1);
       pick = near.find(([dx, dy]) => free(boxAt(dx, dy))) ?? null;
+      fellBack = !!pick && !!s.strict;
     }
     if (!pick) continue;
     const b = boxAt(pick[0], pick[1]);
@@ -130,7 +161,7 @@ export function layoutLabels(
       y: (b[1] + b[3]) / 2,
       w,
       h,
-      ...(moved && s.leader !== false && !s.strict ? { leaderFrom: s.at } : {}),
+      ...((moved && s.leader !== false && !s.strict) || fellBack ? { leaderFrom: s.at } : {}),
     });
   }
   return placed;

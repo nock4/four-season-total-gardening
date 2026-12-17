@@ -11,6 +11,7 @@ import { newProject, rectPoly } from '../src/core/projectFile';
 import { formText } from '../src/core/card';
 import { layerTree, uniqueNames } from '../src/core/layers';
 import { barPlace } from '../src/app/ActionBar';
+import { declutterLabels, LABEL_GAP, layoutLabels, type LabelSpec } from '../src/core/labels';
 
 const ctx = contextFromPack(species, rules, styles, objects, starters);
 const sp = (id: string) => species.find((s) => s.id === id)!;
@@ -124,5 +125,74 @@ describe('floating action bar placement', () => {
     expect(r.x).toBeGreaterThanOrEqual(stage.x + 8);
     const right = barPlace({ x: 1080, y: 400, w: 30, h: 30 }, bar, stage);
     expect(right.x + bar.w).toBeLessThanOrEqual(stage.x + stage.w - 8);
+  });
+});
+
+describe('plan label layout', () => {
+  const vp: [number, number, number, number] = [0, 0, 800, 600];
+  const spec = (o: Partial<LabelSpec> & { key: string }): LabelSpec => ({
+    text: 'Label',
+    cls: 'lbl-tiny',
+    fs: 10,
+    at: [200, 200],
+    priority: 5,
+    ...o,
+  });
+  const gapBetween = (a: { x: number; y: number; w: number; h: number }, b: typeof a) =>
+    Math.max(Math.abs(a.x - b.x) - (a.w + b.w) / 2, Math.abs(a.y - b.y) - (a.h + b.h) / 2);
+  it('keeps clear space between labels anchored at the same spot', () => {
+    const out = layoutLabels(
+      [
+        spec({ key: 'a', text: 'Shade garden', cls: 'lbl-bed', priority: 1 }),
+        spec({ key: 'b', text: 'Shade · 2 h', cls: 'lbl-zone', priority: 7 }),
+        spec({ key: 'c', text: 'existing red maple', cls: 'lbl-woody', priority: 2, leader: true }),
+      ],
+      { viewport: vp },
+    );
+    expect(out).toHaveLength(3);
+    for (let i = 0; i < out.length; i++)
+      for (let j = i + 1; j < out.length; j++)
+        expect(gapBetween(out[i]!, out[j]!)).toBeGreaterThanOrEqual(LABEL_GAP - 0.01);
+  });
+  it('a badge with no room inside its drift sits beside it with a leader', () => {
+    const inside: [number, number, number, number] = [195, 195, 205, 205]; // too small
+    const strict = layoutLabels(
+      [spec({ key: 'n', cls: 'lbl-num', text: '12', inside, strict: true })],
+      {
+        viewport: vp,
+      },
+    );
+    expect(strict).toHaveLength(0);
+    const out = layoutLabels(
+      [spec({ key: 'n', cls: 'lbl-num', text: '12', inside, strict: true, leaderFallback: true })],
+      { viewport: vp },
+    );
+    expect(out).toHaveLength(1);
+    expect(out[0]!.leaderFrom).toEqual([200, 200]);
+  });
+  it('a badge avoids a bed title box', () => {
+    const out = layoutLabels(
+      [
+        spec({ key: 't', text: 'Front meadow', cls: 'lbl-bed', priority: 1 }),
+        spec({ key: 'n', text: '3', cls: 'lbl-num', priority: 3, leader: true }),
+      ],
+      { viewport: vp },
+    );
+    expect(out).toHaveLength(2);
+    expect(gapBetween(out[0]!, out[1]!)).toBeGreaterThanOrEqual(LABEL_GAP - 0.01);
+    expect(out[1]!.leaderFrom).toBeDefined();
+  });
+  it('declutters by zoom: names of beds and the house always, notes only up close', () => {
+    const all = ['lbl-bed', 'lbl-site', 'lbl-num', 'lbl-woody', 'lbl-tiny', 'lbl-zone'].map(
+      (cls) => ({ cls }),
+    );
+    expect(declutterLabels(all, 6).map((x) => x.cls)).toEqual(['lbl-bed', 'lbl-site']);
+    expect(declutterLabels(all, 10).map((x) => x.cls)).toEqual([
+      'lbl-bed',
+      'lbl-site',
+      'lbl-num',
+      'lbl-woody',
+    ]);
+    expect(declutterLabels(all, 20)).toHaveLength(6);
   });
 });

@@ -40,7 +40,13 @@ import { getSelectionAnchor, publishSelectionAnchor } from './anchor';
 import { rotateCommands } from '../core/edit';
 import { toast } from './store';
 import { plantKey, baseColour, type KeyEntry } from '../core/key';
-import { layoutLabels, type Box, type LabelSpec, type PlacedLabel } from '../core/labels';
+import {
+  declutterLabels,
+  layoutLabels,
+  type Box,
+  type LabelSpec,
+  type PlacedLabel,
+} from '../core/labels';
 import { HOUSE_ID, itemPoints, locate } from '../core/edit';
 import { blobPath, crownPath, polyPath, sketchPath } from '../core/sketch';
 import { fmtFtIn, snapStep } from '../core/units';
@@ -1210,6 +1216,8 @@ export function PlanCanvas() {
           inside: bb,
           leader: false,
           strict: true,
+          // zoomed out a small bed's name may not fit inside: set it beside, with a leader
+          leaderFallback: true,
         });
       }
     for (const w of pl.woody)
@@ -1249,6 +1257,7 @@ export function PlanCanvas() {
           priority: 3 + i / 1000,
           inside: sbox(it.polygon),
           strict: true,
+          leaderFallback: true,
           test: drag ? undefined : inShape(d.shape),
           colour: e?.edge,
         });
@@ -1293,6 +1302,8 @@ export function PlanCanvas() {
       const t = objectTypeById.get(o.typeId);
       // a selected thing shows its handles and size instead of its name
       if (!t || (desk && st.multi.includes(o.id))) continue;
+      // paths and step-out gaps read from their fill and the map key
+      if (t.category === 'path') continue;
       L.push({
         key: o.id,
         text: t.name.toLowerCase(),
@@ -1310,10 +1321,13 @@ export function PlanCanvas() {
           text: `overhead wire${u.height ? ' · ' + fmtFtIn(u.height, st.units) : ''}`,
           cls: 'lbl-tiny',
           fs: 10,
-          at: shift(u.id, S(u.line[0]!)),
+          at: (() => {
+            const a = S(u.line[0]!);
+            const b = S(u.line[u.line.length - 1]!);
+            return shift(u.id, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 9]);
+          })(),
           priority: 6,
           leader: false,
-          align: 'start',
         });
     if (st.showZones) {
       const tag = (id: string, poly: Vec2[], text: string, row: number) => {
@@ -1363,7 +1377,7 @@ export function PlanCanvas() {
     }
     if (keyShown) obstacles.push([0, 0, keyOpen ? 262 : 120, keyOpen ? 48 + key.length * 19 : 42]); // plant key
     const lot = sbox(site.lot);
-    return layoutLabels(L, {
+    return layoutLabels(declutterLabels(L, k), {
       viewport: [4, 4, size.w - 4, size.h - 4],
       bounds: [lot[0] - 2, lot[1] - 2, lot[2] + 2, lot[3] + 2],
       obstacles,
@@ -2419,17 +2433,10 @@ function ScreenLabel({ l }: { l: PlacedLabel }) {
         </text>
       </g>
     );
+  // halo text (a soft outline in the paper colour), not a white box over the plan
   return (
     <g class={`lblg ${l.cls}`}>
-      <rect
-        x={l.x - l.w / 2}
-        y={l.y - l.h / 2}
-        width={l.w}
-        height={l.h}
-        rx={l.h / 2.4}
-        class="pill"
-      />
-      <text x={l.x} y={l.y + l.fs * 0.36} font-size={l.fs} class={`lbl ${l.cls}`}>
+      <text x={l.x} y={l.y + l.fs * 0.36} font-size={l.fs} class={`lbl halo ${l.cls}`}>
         {l.text}
       </text>
     </g>

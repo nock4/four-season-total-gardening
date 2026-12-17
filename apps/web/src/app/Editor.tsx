@@ -49,6 +49,7 @@ import { AboutSheet, HelpSheet } from './Welcome';
 import { isDesktop, useDesktop } from './desktop';
 import { DeskToolbar, LayersPanel, Resizer, setShell, showInspector, TOOL_ICON } from './Shell';
 import { Icon } from './icons';
+import { getSelectionAnchor } from './anchor';
 import { shortcutFor, togglePanels } from '../core/shell';
 import { nudgeStep } from '../core/selection';
 
@@ -509,7 +510,7 @@ export function Editor() {
             a plain notice never covers an open plant card */}
         {st.toast && !(st.toast.kind === 'info' && st.infoId) && (
           <div
-            class={`toast ${st.toast.kind}`}
+            class={`toast ${st.toast.kind}${desk && toastUp() ? ' toast-up' : ''}`}
             role={st.toast.kind === 'error' ? 'alert' : 'status'}
           >
             {st.toast.text}
@@ -638,6 +639,13 @@ function countIssues(st: ReturnType<typeof getState>): number {
 }
 
 /** Empty plan: say what to do next, in plain words. */
+/** Desktop toasts sit bottom left; they move up when the selection is down there. */
+function toastUp(): boolean {
+  const a = getSelectionAnchor();
+  const r = document.querySelector('.stage')?.getBoundingClientRect();
+  return !!a && !!r && a.y + a.h + 40 > r.bottom - 70 && a.x < r.left + 400;
+}
+
 function EmptyHint() {
   const st = useStore();
   const desk = useDesktop();
