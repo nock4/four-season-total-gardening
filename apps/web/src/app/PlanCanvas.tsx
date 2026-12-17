@@ -7,6 +7,7 @@ import {
   objectFootprint,
   objectSize,
   pointOnSurface,
+  ringToVecs,
   shapeOf,
   type Shape,
 } from '@fstg/engine';
@@ -40,6 +41,63 @@ export function driftColour(sid: string): string {
 }
 const leafOf = (sid: string) => speciesById.get(sid)?.render.summerColour ?? '#6f8f4e';
 
+/**
+ * What a fit frames: a planted project's beds with a margin round them (so a small plan,
+ * like a curb strip or a patch, fills the screen instead of sitting tiny in its lot), or the
+ * whole lot when nothing is planted yet or the gardener asked for the lot.
+ */
+/** Plug spots for a matrix: a staggered grid at the given spacing inside the shape. */
+export function matrixPlugs(shape: Shape, spacing: number): Vec2[] {
+  const pts: Vec2[] = [];
+  if (!shape.length || !(spacing > 0)) return pts;
+  const all = shape.flatMap(ringToVecs);
+  const xs = all.map((q) => q[0]);
+  const ys = all.map((q) => q[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const dy = spacing * 0.866;
+  for (let row = 0, y = y0 + dy / 2; y < y1; row++, y += dy)
+    for (let x = x0 + (row % 2 ? spacing : spacing / 2); x < x1; x += spacing)
+      if (contains(shape, [x, y])) pts.push([x, y]);
+  return pts;
+}
+
+/** The word "Street" along a street's long side, sized to the plan. */
+function streetLabel(poly: Vec2[], px: (v: number) => number) {
+  const b = bounds(poly);
+  if (b.h < px(16) || b.w < px(60)) return null;
+  return (
+    <text
+      class="street-label"
+      x={b.x + b.w / 2}
+      y={b.y + b.h / 2 + px(5)}
+      font-size={px(14)}
+      text-anchor="middle"
+      pointer-events="none"
+    >
+      Street
+    </text>
+  );
+}
+
+export function fitBounds(
+  p: Project,
+  to: 'auto' | 'lot',
+): { x: number; y: number; w: number; h: number } {
+  const lot = bounds(p.site.lot);
+  const pl = p.planting;
+  const planted =
+    pl.drifts.length + pl.matrix.length + pl.plants.length + pl.scatter.length + pl.woody.length >
+    0;
+  if (to === 'lot' || !planted || !pl.beds.length || !lot.w) return lot;
+  const b = bounds(pl.beds.flatMap((x) => x.polygon));
+  const m = Math.max(1.5, 0.12 * Math.max(b.w, b.h));
+  const x0 = Math.max(lot.x, b.x - m);
+  const y0 = Math.max(lot.y, b.y - m);
+  const x1 = Math.min(lot.x + lot.w, b.x + b.w + m);
+  const y1 = Math.min(lot.y + lot.h, b.y + b.h + m);
+  return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : lot;
+}
+
 export function PlanCanvas() {
   const st = useStore();
   // while an AI reply is being previewed the plan shows the proposed version (read-only)
@@ -62,6 +120,28 @@ export function PlanCanvas() {
   const pinch = useRef<{ d: number; mid: { x: number; y: number }; view: View } | null>(null);
 
   const computed = useMemo(() => compute(project, ctx), [project]);
+  // the matrix drawn as its plugs (a staggered grid at its spacing), so a planted strip
+  // reads as plants, not just a texture; skipped for very big meadows
+  const plugDots = useMemo(() => {
+    const out = new Map<string, string>();
+    let budget = 2500;
+    for (const m of computed.matrix) {
+      if (!m.density || m.count > budget || m.count === 0) continue;
+      const pts = matrixPlugs(m.shape, 1 / Math.sqrt(m.density));
+      budget -= pts.length;
+      const r = 0.22 / Math.sqrt(m.density);
+      out.set(
+        m.id,
+        pts
+          .map(
+            ([x, y]) =>
+              `M${(x - r).toFixed(3)} ${y.toFixed(3)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`,
+          )
+          .join(''),
+      );
+    }
+    return out;
+  }, [computed]);
   const report = st.aiPreview?.report ?? st.session!.report;
   const key = useMemo(() => plantKey(project, report.totals, speciesById), [project, report]);
   const keyOf = useMemo(() => new Map(key.map((e) => [e.id, e])), [key]);
@@ -75,14 +155,18 @@ export function PlanCanvas() {
   const lastFit = useRef(0);
   const lotRef = useRef(project.site.lot);
   lotRef.current = project.site.lot;
+  const projRef = useRef(project);
+  projRef.current = project;
   /** Set when a fit was skipped because the stage was too small (phone sheet open). */
   const fitPending = useRef(false);
+  /** When a fit was last asked for (open, apply, Fit button). */
+  const fitAsked = useRef(0);
   /** Fit the whole lot in view (on open, after the lot is redrawn, and from the Fit button). */
   const fitNow = () => {
     const el = svgRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    const b = bounds(lotRef.current);
+    const b = fitBounds(projRef.current, getState().fitTo);
     // leave room for the tool hint (top), zoom buttons (right) and scale bar (bottom)
     const phone = r.width < 700;
     // top: room for the tool hint card, so the lot corners stay tappable while drawing
@@ -116,7 +200,10 @@ export function PlanCanvas() {
       const dy = (r.height - last.height) / 2;
       last = r;
       if (!dx && !dy) return;
-      if (fitPending.current && getState().draft.length === 0) {
+      // a fit asked for moments ago (a plan just opened, then its panel or sheet slid in)
+      // is redone for the new stage size rather than shifted
+      const settling = performance.now() - fitAsked.current < 900;
+      if ((fitPending.current || settling) && getState().draft.length === 0) {
         queueMicrotask(fitNow);
         return;
       }
@@ -147,9 +234,17 @@ export function PlanCanvas() {
 
   // fit lot in view when asked (project opened, lot redrawn, Fit button)
   useLayoutEffect(() => {
+    fitAsked.current = performance.now();
     fitNow();
     const t = requestAnimationFrame(() => requestAnimationFrame(fitNow));
-    return () => cancelAnimationFrame(t);
+    // once more after the side panel / bottom sheet has settled
+    const t2 = setTimeout(() => {
+      if (getState().draft.length === 0 && !getState().aiPreview) fitNow();
+    }, 350);
+    return () => {
+      cancelAnimationFrame(t);
+      clearTimeout(t2);
+    };
   }, [st.fitRev, project.id]);
 
   // AI preview: pan/zoom so every changed item sits in the clear area above the preview
@@ -786,11 +881,23 @@ export function PlanCanvas() {
               <path
                 d={polyPath(h.polygon)}
                 fill="url(#stipple)"
-                opacity={h.kind === 'drive' ? 0.7 : 0.35}
+                opacity={h.kind === 'drive' ? 0.7 : h.kind === 'street' ? 0.2 : 0.35}
                 pointer-events="none"
               />
+              {h.kind === 'street' && streetLabel(h.polygon, px)}
             </g>
           ))}
+          {/* the curb: where the street meets the strip */}
+          {site.roadEdge &&
+            site.roadEdge.length > 1 &&
+            site.hardscape.some((h) => h.kind === 'street') && (
+              <path
+                class="curb"
+                d={`M${site.roadEdge.map((q) => q.join(' ')).join('L')}`}
+                stroke-width={px(4)}
+                pointer-events="none"
+              />
+            )}
           {site.house && (
             <g transform={off(HOUSE_ID)} {...a11y(HOUSE_ID, 'House', siteSel)}>
               <path
@@ -858,6 +965,15 @@ export function PlanCanvas() {
                   opacity="0.45"
                   pointer-events="none"
                 />
+                {plugDots.get(m.id) && (
+                  <path
+                    d={plugDots.get(m.id)}
+                    fill={ke(m.speciesId)}
+                    opacity="0.55"
+                    class="matrix-plugs"
+                    pointer-events="none"
+                  />
+                )}
               </g>
             );
           })}
@@ -1332,6 +1448,7 @@ function Selection(props: {
 }
 
 const PAVING: Record<string, [string, string]> = {
+  street: ['Street', 'hard-street'],
   drive: ['Driveway', 'hard-drive'],
   walk: ['Walk', 'hard-walk'],
   patio: ['Patio', 'hard-patio'],
@@ -1473,7 +1590,7 @@ function PlanKey({
       ? 'ground'
       : e.layer === 'scatter'
         ? e.bulb
-          ? 'dots of 3'
+          ? `${e.count} groups of 3`
           : 'dotted'
         : e.layer === 'single'
           ? 'single'
@@ -1528,7 +1645,7 @@ function PlanKey({
                 {note(e) && <tspan class="plankey-note"> {note(e)}</tspan>}
               </text>
               <text x={W - 8} y="4" text-anchor="end" class="plankey-count">
-                {e.count}
+                {e.buy}
               </text>
             </g>
           ))}

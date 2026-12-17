@@ -402,10 +402,20 @@ export function Editor() {
 
       <main class="stage">
         {st.view === '3d' ? <View3D /> : <PlanCanvas />}
+        {/* inside the stage, so on a phone it sits at the foot of the plan, above the panel;
+            a plain notice never covers an open plant card */}
+        {st.toast && !(st.toast.kind === 'info' && st.infoId) && (
+          <div
+            class={`toast ${st.toast.kind}`}
+            role={st.toast.kind === 'error' ? 'alert' : 'status'}
+          >
+            {st.toast.text}
+          </div>
+        )}
         {st.view === 'plan' && <ToolBar />}
         <div class="zoom" hidden={st.view === '3d'}>
           <button
-            onClick={() => setState({ fitRev: st.fitRev + 1 })}
+            onClick={() => setState({ fitRev: st.fitRev + 1, fitTo: 'lot' })}
             aria-label="Fit the lot in view"
             title="Fit lot"
           >
@@ -499,11 +509,6 @@ export function Editor() {
       {st.dialog === 'export' && <ExportDialog />}
       {st.dialog === 'help' && <HelpSheet />}
       {st.dialog === 'about' && <AboutSheet />}
-      {st.toast && (
-        <div class={`toast ${st.toast.kind}`} role={st.toast.kind === 'error' ? 'alert' : 'status'}>
-          {st.toast.text}
-        </div>
-      )}
     </div>
   );
 }

@@ -58,7 +58,7 @@ test.describe('first visit', () => {
     expect(w.outside).toEqual([]);
   });
 
-  test('welcome -> start my yard opens the 5 questions', async ({ page }) => {
+  test('welcome -> start my yard opens the 6 questions', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Start my yard' }).click();
     await expect(page.getByLabel('Name')).toBeVisible();

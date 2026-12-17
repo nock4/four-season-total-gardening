@@ -107,6 +107,11 @@ export interface State {
     null | 'dims' | 'underlay' | 'newProject' | 'restyle' | 'print' | 'export' | 'help' | 'about';
   /** Bumps to ask the canvas to fit the lot in view. */
   fitRev: number;
+  /**
+   * What the next fit shows: 'auto' frames the planted beds when there are any (a newly
+   * opened or applied plan), else the lot; 'lot' always shows the whole lot (Fit button).
+   */
+  fitTo: 'auto' | 'lot';
   /** Plan (2D) or the 3D view. */
   view: 'plan' | '3d';
   /** 3D look: season and plant age. */
@@ -168,6 +173,7 @@ const initial: State = {
   draft: [],
   dialog: null,
   fitRev: 0,
+  fitTo: 'auto',
   view: 'plan',
   season: 'summer',
   age: 'year3',
@@ -204,7 +210,7 @@ let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export function toast(text: string, kind: 'info' | 'error' = 'info'): void {
   setState({ toast: { text, kind } });
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => setState({ toast: null }), kind === 'error' ? 5000 : 1800);
+  toastTimer = setTimeout(() => setState({ toast: null }), kind === 'error' ? 4500 : 1300);
 }
 
 /** The one write path: run commands as a single undoable step. */
@@ -262,6 +268,7 @@ export function openProject(p: Project): void {
     draft: [],
     dialog: null,
     fitRev: state.fitRev + 1,
+    fitTo: 'auto',
   });
   if (location.hash !== `#/p/${p.id}`) history.replaceState(null, '', `#/p/${p.id}`);
 }

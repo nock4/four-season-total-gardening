@@ -458,6 +458,7 @@ input[type='number'] {
   border: 0;
   border-radius: 0;
   background: none;
+  white-space: nowrap;
   border-bottom: 3px solid transparent;
   min-height: 46px;
   font-weight: 500;
@@ -539,6 +540,20 @@ input[type='number'] {
 }
 .hard-drive {
   fill: #dcd6ca;
+}
+.hard-street {
+  fill: #5d6064;
+  stroke: #45484c;
+}
+.curb {
+  fill: none;
+  stroke: #d9d4ca;
+  stroke-linecap: square;
+}
+.street-label {
+  fill: #eceae4;
+  font-weight: 600;
+  letter-spacing: 0.08em;
 }
 .hard-patio,
 .hard-deck {
@@ -632,6 +647,9 @@ input[type='number'] {
 }
 .key-swatch.hard-drive {
   fill: #cfc8ba;
+}
+.key-swatch.hard-street {
+  fill: #5d6064;
 }
 .key-swatch.hard-walk {
   fill: #e9e3d6;
@@ -766,9 +784,9 @@ input[type='number'] {
   font-family: var(--serif);
 }
 .toast {
-  position: fixed;
+  position: absolute;
   left: 50%;
-  top: 66px;
+  top: 12px;
   transform: translateX(-50%);
   background: #2c3a27;
   color: #fff;
@@ -784,14 +802,18 @@ input[type='number'] {
   background: #7d2c20;
 }
 @media (max-width: 820px) {
-  /* phone: keep clear of the Plant key chip in the plan's top-left corner */
+  /* phone: a slim bar inside the plan, under the plant key chip and clear of the north
+     arrow, so it never covers the title, the panel or a plant's name (and stays off the
+     lower plan where people tap to draw) */
   .toast {
-    left: auto;
-    right: 52px;
+    top: 52px;
+    left: 12px;
+    right: 56px;
     transform: none;
-    max-width: calc(100vw - 196px);
-    padding: 8px 12px;
-    font-size: 0.86rem;
+    max-width: none;
+    padding: 7px 12px;
+    font-size: 0.84rem;
+    text-align: center;
   }
 }
 .modal-back {
@@ -2782,11 +2804,31 @@ a.btn:hover {
   padding: 0.25rem 0;
 }
 .goes-with {
-  padding: 0 1rem 0.5rem;
+  padding: 0 0 0.5rem;
 }
 .goes-with h3 {
   font-size: 1rem;
   margin: 0.75rem 0 0.4rem;
+}
+.goes-with .gw-own {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted, #5b6157);
+  margin-top: 0.1rem;
+}
+.goes-with .gw-legend {
+  margin-top: 0.5rem;
+}
+.goes-with .gw-legend .dot {
+  display: inline-block;
+  vertical-align: -0.1em;
+  background: conic-gradient(#c44a7a 0 33%, #e0b02a 0 66%, #5a7bd0 0);
+}
+.goes-with li .gw-text button.linkish {
+  padding-left: 0;
+  margin-left: 0;
+  text-align: left;
 }
 .goes-with ul {
   list-style: none;
@@ -2797,8 +2839,11 @@ a.btn:hover {
 }
 .goes-with li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
+}
+.goes-with li .dot {
+  margin-top: 0.4rem;
 }
 .goes-with .gw-text {
   flex: 1;

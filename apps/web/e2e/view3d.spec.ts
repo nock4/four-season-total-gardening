@@ -64,7 +64,7 @@ const hook = <T>(page: Page, fn: string, ...args: unknown[]) =>
 
 async function oudolfYard(page: Page) {
   await page.goto('/');
-  await page.getByRole('button', { name: /Plan my garden with 5 questions/ }).click();
+  await page.getByRole('button', { name: /Plan my garden with 6 questions/ }).click();
   await page.getByLabel('Name').fill('Sunny clay garden');
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('radio', { name: /^Full sun/ }).click();

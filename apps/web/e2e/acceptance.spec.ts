@@ -114,7 +114,7 @@ test('(a) no AI: wizard -> plan -> touch edit -> 3D walk -> print; touch and pas
   test.setTimeout(240_000);
   const w = watch(page);
   await page.goto('/');
-  await page.getByRole('button', { name: /Plan my garden with 5 questions/ }).click();
+  await page.getByRole('button', { name: /Plan my garden with 6 questions/ }).click();
   await page.getByLabel('Name').fill('Front yard meadow');
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('radio', { name: /^Full sun/ }).click();

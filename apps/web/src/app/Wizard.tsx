@@ -1,4 +1,4 @@
-/** New-garden wizard: site basics -> 5 plain questions -> pick a style -> generated plan. */
+/** New-garden wizard: site basics -> 6 plain questions -> pick a style -> generated plan. */
 import { useState } from 'preact/hooks';
 import type { Style } from '@fstg/schemas';
 import { saveProject } from '../core/storage';
@@ -22,6 +22,7 @@ import {
   ctx,
   openProject,
   run,
+  getState,
   setState,
   speciesById,
   toast,
@@ -454,6 +455,7 @@ export function RestyleDialog() {
         )
       ) {
         close();
+        setState({ fitRev: getState().fitRev + 1, fitTo: 'auto' });
         toast(
           `Planted ${beds.length} bed${beds.length === 1 ? '' : 's'} from ${sp.name}, fitted to each bed.`,
         );
@@ -463,6 +465,7 @@ export function RestyleDialog() {
     const s = allStyles.find((x) => x.id === styleId)!;
     if (run([{ type: 'applyStyle', styleId, beds, upkeep, budget }], `Restyle beds as ${s.name}`)) {
       close();
+      setState({ fitRev: getState().fitRev + 1, fitTo: 'auto' });
       toast(`Re-planted ${beds.length} bed${beds.length === 1 ? '' : 's'} as ${s.name}.`);
     }
   };

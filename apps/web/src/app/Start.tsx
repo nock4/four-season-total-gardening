@@ -38,7 +38,7 @@ export function Start() {
         ) : (
           <div class="start-actions">
             <button class="card-btn primary" onClick={() => setState({ screen: 'wizard' })}>
-              <strong>Plan my garden with 5 questions</strong>
+              <strong>Plan my garden with 6 questions</strong>
               <span>Yard size, sun, soil, look, upkeep and budget; then pick a style.</span>
             </button>
             <button class="card-btn" onClick={() => setState({ screen: 'starters' })}>
@@ -57,7 +57,7 @@ export function Start() {
             </button>
             <button class="card-btn" onClick={() => fileRef.current?.click()}>
               <strong>Open a project file</strong>
-              <span>A .fstg.json file you saved earlier.</span>
+              <span>A garden file you saved earlier.</span>
             </button>
             <input
               ref={fileRef}

@@ -49,6 +49,15 @@ export async function planToPage(page: Page, w: Vec2): Promise<Vec2> {
     ([x, y]) => !!document.elementFromPoint(x, y)?.closest('svg.plan'),
     p,
   );
-  if (!hit) throw new Error(`plan point ${w.join(',')} is covered at ${p.join(',')}`);
+  if (!hit) {
+    // say what covers it, so a failure on CI can be read from the log alone
+    const by = await page.evaluate(([x, y]) => {
+      const e = document.elementFromPoint(x, y);
+      return e
+        ? `${e.tagName}.${e.getAttribute('class') ?? ''} "${(e.textContent ?? '').slice(0, 60)}"`
+        : 'nothing';
+    }, p);
+    throw new Error(`plan point ${w.join(',')} is covered at ${p.join(',')} by ${by}`);
+  }
   return p;
 }

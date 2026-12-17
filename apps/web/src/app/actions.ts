@@ -232,7 +232,8 @@ export function addPolygon(tool: ToolId, polygon: Vec2[]): boolean {
   }
   const ok = run(cmds, label);
   if (ok) {
-    if (tool === 'lot') setState({ draft: [], tool: 'select', fitRev: getState().fitRev + 1 });
+    if (tool === 'lot')
+      setState({ draft: [], tool: 'select', fitRev: getState().fitRev + 1, fitTo: 'lot' });
     else doneSelect(tool === 'house' ? HOUSE_ID : id);
   }
   return ok;
