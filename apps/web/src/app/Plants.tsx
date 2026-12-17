@@ -22,6 +22,23 @@ import {
   type SpotConditions,
 } from '../core/plants';
 import { fmtLen } from '../core/units';
+import {
+  AFFINITY,
+  availabilityText,
+  distributionText,
+  firstUrl,
+  lifespanText,
+  partlyEstimated,
+  shadeText,
+  sortedCautions,
+  sourceName,
+  spreadText,
+  synonymSummary,
+  tallerText,
+  textOn,
+  vinePlaceholderNote,
+  yearThreeText,
+} from '../core/card';
 import { usePlant } from './actions';
 import { allSpecies, getState, setState, speciesById, useStore } from './store';
 
@@ -280,12 +297,14 @@ export function Palette() {
   );
 }
 
-const SRC_NAME: Record<string, string> = {
-  'fstg-kit': 'FSTG plant list',
-  'michigan-flora': 'Michigan Flora',
-  powo: 'Plants of the World Online',
-  'usda-plants': 'USDA PLANTS',
-};
+/** "not checked" chip for a safety value nobody has checked (never "estimate"). */
+function NotChecked() {
+  return (
+    <span class="src nc" title="Nobody has checked this against a source yet">
+      not checked
+    </span>
+  );
+}
 
 /** Source chip: only shown when it differs from the default plant list, or is an estimate. */
 function Src({ s, group, field }: { s: Species; group: keyof Species; field?: string }) {
@@ -297,8 +316,24 @@ function Src({ s, group, field }: { s: Species; group: keyof Species; field?: st
         estimate
       </span>
     );
-  if (!g.src || g.src === 'fstg-kit') return null;
-  return <span class="src">{SRC_NAME[g.src] ?? g.src}</span>;
+  const partly = !field && partlyEstimated(s, String(group));
+  const name = g.src && g.src !== 'fstg-kit' ? sourceName(g.src) : null;
+  return (
+    <>
+      {name && <span class="src">{name}</span>}
+      {partly && (
+        <span
+          class="src est partly"
+          title={`Some values here are estimates: ${s.estimated
+            .filter((x) => x.startsWith(`${String(group)}.`))
+            .map((x) => x.split('.').slice(1).join('.'))
+            .join(', ')}`}
+        >
+          partly estimated
+        </span>
+      )}
+    </>
+  );
 }
 
 /** Estimate chip for one value inside a group (e.g. soil pH), when that value is flagged. */
@@ -331,6 +366,14 @@ const KIND_PLAIN: Record<string, string> = {
   groundcover: 'perennial',
   berry: 'fruiting shrub',
 };
+const ROLE_PLAIN: Record<string, string> = { climber: 'climbs a fence or trellis' };
+const CAUTION_ICON: Record<string, string> = {
+  toxicity: '⚠',
+  'look-alike': '👁',
+  spread: '↔',
+  dioecious: '⚥',
+  other: '•',
+};
 const DRAIN: Record<string, string> = { well: 'well', moderate: 'moderately', poor: 'poorly' };
 const listJoin = (xs: string[]) =>
   xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} to ${xs[xs.length - 1]}`;
@@ -341,10 +384,24 @@ export function InfoCard() {
   const st = useStore();
   const s = st.infoId ? speciesById.get(st.infoId) : null;
   const spot = useFitSpot();
+  const [allNames, setAllNames] = useState(false);
   if (!s) return null;
   const fit = spot ? plantFit(s, spot.cond) : null;
   const u = st.units;
-  const close = () => setState({ infoId: null });
+  const fmt = (m: number) => fmtLen(m, u);
+  const close = () => {
+    setAllNames(false);
+    setState({ infoId: null });
+  };
+  const syn = synonymSummary(s.synonyms);
+  const yr3 = yearThreeText(s, fmt);
+  const dist = distributionText(s);
+  const avail = availabilityText(s);
+  const availUrl = firstUrl(s.availability?.note);
+  const cautions = sortedCautions(s);
+  const vineNote = vinePlaceholderNote(s, st.weeds3d);
+  const shade = shadeText(s);
+  const cites = Object.entries(s.fieldCitations ?? {});
   return (
     <div class="modal-back" onClick={(e) => e.target === e.currentTarget && close()}>
       <article
@@ -355,24 +412,60 @@ export function InfoCard() {
         onKeyDown={(e) => e.key === 'Escape' && close()}
       >
         <header style={{ borderColor: s.bloom.colour }}>
-          <div>
+          <div class="title-row">
             <h2 id="info-title">{s.commonName}</h2>
-            <p class="latin">
-              <em>{s.scientificName}</em>
-              {s.synonyms.length > 0 && <span class="muted"> · also {s.synonyms.join(', ')}</span>}
-            </p>
-            <p>
-              <span class={`tag ${s.nativity.regionNative ? 'native' : 'warn'}`}>
-                {s.nativity.label}
-              </span>{' '}
-              {s.review === 'unreviewed' && <span class="tag">Facts not yet reviewed</span>}
-            </p>
+            <button class="ghost close" onClick={close} aria-label="Close plant info" autoFocus>
+              ✕
+            </button>
           </div>
-          <button class="ghost close" onClick={close} aria-label="Close plant info" autoFocus>
-            ✕
-          </button>
+          <p class="latin">
+            <em>{s.scientificName}</em>
+            {syn.shown.length > 0 && (
+              <span class="muted">
+                {' '}
+                · also {(allNames ? s.synonyms : syn.shown).join(', ')}
+                {!allNames && syn.more > 0 && (
+                  <>
+                    {' '}
+                    <button
+                      class="linkish"
+                      onClick={() => setAllNames(true)}
+                      title={s.synonyms.slice(syn.shown.length).join(', ')}
+                    >
+                      +{syn.more} other {syn.more === 1 ? 'name' : 'names'}
+                    </button>
+                  </>
+                )}
+              </span>
+            )}
+          </p>
+          <p>
+            <span class={`tag ${s.nativity.regionNative ? 'native' : 'warn'}`}>
+              {s.nativity.label}
+            </span>{' '}
+            {s.review === 'unreviewed' && <span class="tag">Facts not yet reviewed</span>}
+          </p>
         </header>
         <BloomStrip s={s} />
+        {cautions.length > 0 && (
+          <section class="cautions" aria-label="Cautions">
+            <ul>
+              {cautions.map((c, i) => (
+                <li key={i} class={`caution c-${c.kind}`}>
+                  <span class="ci" aria-hidden="true">
+                    {CAUTION_ICON[c.kind] ?? '•'}
+                  </span>{' '}
+                  {c.text}{' '}
+                  {c.src === 'estimate' ? (
+                    <span class="src est">estimate</span>
+                  ) : c.src !== 'fstg-kit' ? (
+                    <span class="src">{sourceName(c.src)}</span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {fit && spot && (
           <section class={`fitbox fit-${fit.level}`}>
             <h3>
@@ -395,40 +488,54 @@ export function InfoCard() {
         <dl class="traits">
           <dt>Form</dt>
           <dd>
-            {s.form.role} ({KIND_PLAIN[s.form.kind] ?? s.form.kind})
+            {ROLE_PLAIN[s.form.role] ?? s.form.role} ({KIND_PLAIN[s.form.kind] ?? s.form.kind})
             {s.form.evergreen ? ', evergreen' : ''} <Src s={s} group="form" />
-          </dd>
-          <dt>Size</dt>
-          <dd>
-            {fmtLen(s.size.height, u)} tall
-            {s.size.maxHeight > s.size.height + 0.01
-              ? ` (${fmtLen(s.size.maxHeight, u)} when flowering)`
-              : ''}
-            , {fmtLen(s.size.spread, u)} wide; plant {fmtLen(s.size.spacing, u)} apart{' '}
-            <Src s={s} group="size" />
-            {(Math.abs(s.size.heightYr3 - s.size.height) > 0.01 ||
-              Math.abs(s.size.spreadYr3 - s.size.spread) > 0.01) && (
+            {vineNote && (
               <>
                 <br />
-                <span class="muted">
-                  Year 3: about {fmtLen(s.size.heightYr3, u)} tall, {fmtLen(s.size.spreadYr3, u)}{' '}
-                  wide{' '}
+                <span class="muted" data-testid="vine-note">
+                  {vineNote}
                 </span>
+              </>
+            )}
+          </dd>
+          <dt>Lives</dt>
+          <dd data-testid="lifespan">{lifespanText(s)}</dd>
+          <dt>Size</dt>
+          <dd data-testid="size-row">
+            {fmt(s.size.height)} tall{tallerText(s, fmt)}, {fmt(s.size.spread)} wide; plant about{' '}
+            {fmt(s.size.spacing)} apart <Src s={s} group="size" />
+            {yr3 && (
+              <>
+                <br />
+                <span class="muted">{yr3} </span>
                 {s.size.yr3Src === 'estimate' ? (
                   <span class="src est">estimate</span>
                 ) : s.size.yr3Src !== 'fstg-kit' ? (
-                  <span class="src">{SRC_NAME[s.size.yr3Src] ?? s.size.yr3Src}</span>
+                  <span class="src">{sourceName(s.size.yr3Src)}</span>
                 ) : null}
+                {s.size.yr3Note && !/planting size/i.test(s.size.yr3Note) && (
+                  <>
+                    <br />
+                    <span class="muted small">{s.size.yr3Note}</span>
+                  </>
+                )}
               </>
             )}
           </dd>
           <dt>Light</dt>
-          <dd>
+          <dd data-testid="light-row">
             {s.light.levels.map((l) => LIGHT_LABEL[l]).join(', ')};{' '}
             {s.light.minSunHours > 0
               ? `at least ${s.light.minSunHours} hours of sun`
               : 'no minimum sun'}{' '}
             <Src s={s} group="light" />
+            {shade && (
+              <>
+                <br />
+                {shade}
+              </>
+            )}
           </dd>
           <dt>Water</dt>
           <dd>
@@ -450,9 +557,10 @@ export function InfoCard() {
             {s.soil.textures.map((t) => SOIL_LABEL[t].toLowerCase()).join(', ')};{' '}
             {listJoin(s.soil.drainage.map((d) => DRAIN[d] ?? d))} drained <Src s={s} group="soil" />
             <br />
-            pH {s.soil.ph ? `${s.soil.ph[0]} to ${s.soil.ph[1]}` : 'unknown'}{' '}
-            {s.soil.ph && <Est s={s} path="soil.ph" />}; salt tolerance{' '}
-            {s.soil.salt === null ? 'unknown' : s.soil.salt}{' '}
+            pH {s.soil.ph ? `${s.soil.ph[0]} to ${s.soil.ph[1]}` : 'not checked yet'}{' '}
+            {s.soil.ph && <Est s={s} path="soil.ph" />}
+            {s.soil.affinity && ` (${AFFINITY[s.soil.affinity] ?? s.soil.affinity})`}; salt
+            tolerance {s.soil.salt === null ? 'not checked yet' : s.soil.salt}{' '}
             {s.soil.salt !== null && <Est s={s} path="soil.salt" />}
           </dd>
           <dt>Bloom</dt>
@@ -464,7 +572,11 @@ export function InfoCard() {
           </dd>
           <dt>Winter</dt>
           <dd>
-            {s.appearance.winterInterest ?? 'No special winter interest noted'}
+            {s.appearance.winterInterest && !/^not checked/i.test(s.appearance.winterInterest)
+              ? s.appearance.winterInterest
+              : s.appearance.winterInterest
+                ? 'Not checked yet'
+                : 'No special winter interest noted'}
             {s.appearance.fruit ? `; fruit: ${s.appearance.fruit.name}` : ''}{' '}
             <Src s={s} group="appearance" />
           </dd>
@@ -485,24 +597,53 @@ export function InfoCard() {
             Resistance {s.deer.resistance} <Src s={s} group="deer" />
           </dd>
           <dt>Spread</dt>
-          <dd>
-            {s.spreadHabit.aggressiveness === 'high'
-              ? 'Spreads quickly'
-              : s.spreadHabit.aggressiveness === 'medium'
-                ? 'Spreads moderately'
-                : 'Stays put'}{' '}
-            ({s.spreadHabit.mode}) <Src s={s} group="spreadHabit" />
+          <dd data-testid="spread-row">
+            {spreadText(s)} <Src s={s} group="spreadHabit" />
           </dd>
           <dt>Edible</dt>
-          <dd>
+          <dd data-testid="edible-row">
             {edibleText(s.edible.edible)}
-            {safetyNote(s.edible.note)} <Src s={s} group="edible" />
+            {safetyNote(s.edible.note)}{' '}
+            {s.edible.edible === null ? <NotChecked /> : <Src s={s} group="edible" />}
           </dd>
           <dt>Toxic</dt>
-          <dd>
+          <dd data-testid="toxic-row">
             {toxicText(s.toxic.toxic)}
-            {safetyNote(s.toxic.note)} <Src s={s} group="toxic" />
+            {safetyNote(s.toxic.note)}{' '}
+            {s.toxic.toxic === null ? <NotChecked /> : <Src s={s} group="toxic" />}
           </dd>
+          {dist && (
+            <>
+              <dt>Where</dt>
+              <dd data-testid="where-row">
+                <span title={s.distribution?.note}>{dist.text}</span>{' '}
+                {dist.chips.map((c) => (
+                  <span key={c} class="badge b-place">
+                    {c}
+                  </span>
+                ))}{' '}
+                <span class="src">{sourceName(s.distribution!.src)}</span>
+              </dd>
+            </>
+          )}
+          {avail && (
+            <>
+              <dt>Buying</dt>
+              <dd data-testid="buy-row">
+                {avail}
+                {availUrl && (
+                  <>
+                    {' '}
+                    (
+                    <a href={availUrl} target="_blank" rel="noopener noreferrer">
+                      see the list
+                    </a>
+                    ; check stock before buying)
+                  </>
+                )}
+              </dd>
+            </>
+          )}
           <dt>Cost</dt>
           <dd>
             ${s.cost.low} to ${s.cost.high} per {s.cost.per} <Src s={s} group="cost" />
@@ -516,7 +657,7 @@ export function InfoCard() {
                 {e.claim}{' '}
                 {e.url && (
                   <a href={e.url} target="_blank" rel="noopener noreferrer">
-                    See the {SRC_NAME[e.source] ?? e.source} record
+                    See the {sourceName(e.source)} record
                   </a>
                 )}
               </li>
@@ -531,7 +672,27 @@ export function InfoCard() {
               </li>
             )}
           </ul>
-          {s.render.proxy && (
+          {cites.length > 0 && (
+            <details class="research">
+              <summary>Research behind {cites.length} values</summary>
+              <ul>
+                {cites.map(([path, c]) => (
+                  <li key={path}>
+                    <strong>{path}</strong>: {c.text}{' '}
+                    <span class={`src${c.confidence === 'medium' ? ' est' : ''}`}>
+                      {c.confidence === 'high' ? 'research' : 'research, estimate'}
+                    </span>{' '}
+                    {c.citations.map((ci, i) => (
+                      <a key={i} href={ci.url} target="_blank" rel="noopener noreferrer">
+                        [{i + 1}]
+                      </a>
+                    ))}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {s.render.proxy && !vineNote && (
             <p class="muted small">
               3D model: {s.render.proxyNote ?? 'a stand-in for a similar plant'}.
             </p>
@@ -587,11 +748,15 @@ export function BloomStrip({ s }: { s: Species }) {
               class={on ? 'on' : ''}
               style={
                 on
-                  ? { background: s.bloom.colour }
+                  ? { background: s.bloom.colour, color: textOn(s.bloom.colour) }
                   : { background: s.appearance.winterColour + '40' }
               }
             >
-              {m[0]}
+              <span aria-hidden="true">{m[0]}</span>
+              <span class="sr-only">
+                {FULL_MONTHS[i]}
+                {on ? ', in bloom' : ''}
+              </span>
             </span>
           );
         })}

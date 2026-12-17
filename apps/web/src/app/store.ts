@@ -93,6 +93,30 @@ export interface State {
   dialog: null | 'dims' | 'underlay' | 'newProject' | 'restyle' | 'print';
   /** Bumps to ask the canvas to fit the lot in view. */
   fitRev: number;
+  /** Plan (2D) or the 3D view. */
+  view: 'plan' | '3d';
+  /** 3D look: season and plant age. */
+  season: Season3d;
+  age: Age3d;
+  /** 3D quality preset; 'auto' picks from the device. */
+  quality: Quality3d;
+  /** WeedsJS grass/flower/vine models in 3D (trial, behind a flag). */
+  weeds3d: boolean;
+}
+
+export type Season3d = 'spring' | 'summer' | 'fall' | 'winter';
+export type Age3d = 'year1' | 'year3' | 'mature';
+export type Quality3d = 'auto' | 'low' | 'medium' | 'high';
+
+/** WeedsJS flag: ?weeds=1 / ?weeds=0 overrides the default (see WEEDS_DEFAULT). */
+export const WEEDS_DEFAULT = false;
+function weedsFlag(): boolean {
+  const q = globalThis.location?.search ?? '';
+  const m = q.match(/[?&]weeds=(0|1)/);
+  if (m) return m[1] === '1';
+  const ls = globalThis.localStorage?.getItem('fstg.weeds3d');
+  if (ls === '1' || ls === '0') return ls === '1';
+  return WEEDS_DEFAULT;
 }
 
 const initial: State = {
@@ -128,6 +152,11 @@ const initial: State = {
   draft: [],
   dialog: null,
   fitRev: 0,
+  view: 'plan',
+  season: 'summer',
+  age: 'year3',
+  quality: (globalThis.localStorage?.getItem('fstg.quality3d') as Quality3d) || 'auto',
+  weeds3d: weedsFlag(),
 };
 
 let state: State = initial;
@@ -138,6 +167,9 @@ export function setState(patch: Partial<State> | ((s: State) => Partial<State>))
   const p = typeof patch === 'function' ? patch(state) : patch;
   state = { ...state, ...p };
   if (p.units) globalThis.localStorage?.setItem('fstg.units', p.units);
+  if (p.quality) globalThis.localStorage?.setItem('fstg.quality3d', p.quality);
+  if (p.weeds3d !== undefined)
+    globalThis.localStorage?.setItem('fstg.weeds3d', p.weeds3d ? '1' : '0');
   subs.forEach((f) => f());
 }
 export function subscribe(f: () => void): () => void {
@@ -218,7 +250,7 @@ export function openProject(p: Project): void {
 
 export function closeProject(): void {
   flushSave();
-  setState({ screen: 'start', session: null, selected: null, underlay: null });
+  setState({ screen: 'start', session: null, selected: null, underlay: null, view: 'plan' });
   history.replaceState(null, '', '#/');
 }
 

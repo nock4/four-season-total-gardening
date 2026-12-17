@@ -1889,3 +1889,69 @@ button:disabled {
     padding: 0 4px;
   }
 }
+
+/* plant card (1C) */
+.infocard header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+.infocard .title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.infocard .title-row .close {
+  flex: none;
+  margin: -6px -8px 0 0;
+}
+.linkish {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  color: var(--ink-2);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.src.nc {
+  background: #eceae4;
+  color: var(--ink-2);
+  border: 1px dashed #b9b3a5;
+}
+.cautions ul {
+  list-style: none;
+  margin: 6px 0 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fbf3e4;
+  border: 1px solid #ecd6ae;
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+.cautions .c-toxicity {
+  color: #7a2a12;
+  font-weight: 600;
+}
+.badge.b-place {
+  background: #e3efe4;
+  color: #2d5a35;
+}
+.research summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.research ul {
+  font-size: 0.85rem;
+}
