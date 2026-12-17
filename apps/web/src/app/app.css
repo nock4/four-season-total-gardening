@@ -1236,7 +1236,7 @@ input[type='number'] {
   .side {
     border-left: 0;
     border-top: 1px solid var(--line);
-    max-height: 68px;
+    max-height: 48px;
     overflow: hidden;
   }
   .sheet-open .side {
@@ -1245,14 +1245,19 @@ input[type='number'] {
   .side {
     position: relative;
   }
-  /* full-width grab row above the tabs (a big, separate tap target) */
+  /* centred grab bar along the top edge of the tab row; it overlays the tabs, so the
+     collapsed sheet keeps its height and the plan above does not move */
   .sheet-handle {
     display: block;
-    width: 100%;
-    height: 24px;
-    min-height: 24px;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    width: 72px;
+    height: 12px;
+    min-height: 0;
     border: 0;
-    border-radius: 0;
     background: none;
     padding: 0;
   }
@@ -1262,10 +1267,7 @@ input[type='number'] {
     height: 4px;
     border-radius: 2px;
     background: #b9b09c;
-    margin: 10px auto 0;
-  }
-  .tabs [role='tab'] {
-    min-height: 44px;
+    margin: 4px auto 0;
   }
   .tabs [role='tab'] {
     flex: 1;
@@ -2582,6 +2584,12 @@ a.btn:hover {
 .ai-delta .ai-dd {
   color: var(--muted);
   text-align: right;
+  white-space: normal;
+  padding-right: 0;
+}
+.ai-delta .ai-dd.warn {
+  color: #8a4b00;
+  font-weight: 600;
 }
 .ai-preview.compact {
   padding: 8px 10px;

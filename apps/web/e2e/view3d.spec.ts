@@ -150,7 +150,8 @@ async function tapAt(page: Page, at: Vec2) {
 }
 
 test('3D: toggle, orbit, walk, tap plant -> card, nudge + undo, season', async ({ page }) => {
-  test.setTimeout(240_000);
+  // CI renders WebGL on the CPU (SwiftShader): this long tour can take ~4 min there
+  test.setTimeout(420_000);
   const errors = watchErrors(page);
   const phone = test.info().project.name === 'phone';
   await oudolfYard(page);

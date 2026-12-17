@@ -32,7 +32,7 @@ import type { Project } from '@fstg/schemas';
 import { locate } from '../core/edit';
 import { objectTypeById, speciesById, type AiPreview } from './store';
 
-import { fmtArea } from '../core/units';
+import { fmtArea, localizeMessage } from '../core/units';
 
 const fmtMoney = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
@@ -370,13 +370,13 @@ export function changeList(p: AiPreview, before: Project): { kind: Kind; text: s
 const KIND_WORD: Record<Kind, string> = { add: 'Added', del: 'Removed', chg: 'Changed' };
 
 function sign(n: number, f: (x: number) => string = String): string {
-  return n > 0 ? `+${f(n)}` : n < 0 ? `−${f(-n)}` : '±0';
+  return n > 0 ? `+${f(n)}` : n < 0 ? `−${f(-n)}` : '—';
 }
 
 function costDelta(c: [[number, number], [number, number]]): string {
   const lo = Math.round(c[1][0] - c[0][0]);
   const hi = Math.round(c[1][1] - c[0][1]);
-  if (!lo && !hi) return '±0';
+  if (!lo && !hi) return '—';
   if (lo === hi) return sign(lo, fmtMoney);
   return `${sign(lo, fmtMoney)} to ${sign(hi, fmtMoney)}`;
 }
@@ -395,7 +395,7 @@ function DeltaTable({ p }: { p: AiPreview }) {
       fmtArea(d.area[0], u),
       fmtArea(d.area[1], u),
       Math.abs(d.area[1] - d.area[0]) < 0.05
-        ? '±0'
+        ? '—'
         : sign(d.area[1] - d.area[0], (x) => fmtArea(x, u)),
     ],
     [
@@ -403,7 +403,7 @@ function DeltaTable({ p }: { p: AiPreview }) {
       fmtArea(d.lawn[0], u),
       fmtArea(d.lawn[1], u),
       Math.abs(d.lawn[1] - d.lawn[0]) < 0.05
-        ? '±0'
+        ? '—'
         : sign(d.lawn[1] - d.lawn[0], (x) => fmtArea(x, u)),
     ],
     ['Things to check', String(d.checks[0]), String(d.checks[1]), sign(d.checks[1] - d.checks[0])],
@@ -504,48 +504,6 @@ export function PreviewSummary({ compact = false }: { compact?: boolean }) {
         </div>
       )}
       <DeltaTable p={p} />
-      {!compact && (
-        <>
-          {d.species.length > 0 && (
-            <details class="small">
-              <summary>Plant counts by species ({d.species.length})</summary>
-              <ul class="ai-species">
-                {d.species.map((x) => (
-                  <li key={x.id}>
-                    {x.name}: {x.before} → {x.after}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-          {d.newWarnings.length > 0 && (
-            <div class="small">
-              <strong>New things to check:</strong>
-              <ul>
-                {d.newWarnings.map((w, i) => (
-                  <li key={i}>{w}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {d.clearedWarnings.length > 0 && (
-            <p class="small ok">
-              Clears {d.clearedWarnings.length} earlier thing
-              {d.clearedWarnings.length === 1 ? '' : 's'} to check.
-            </p>
-          )}
-          {p.fixes.length > 0 && (
-            <details class="small">
-              <summary>How we read the reply ({p.fixes.length})</summary>
-              <ul>
-                {p.fixes.map((f, i) => (
-                  <li key={i}>{f}</li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </>
-      )}
       <div class="ai-actions">
         <button
           class="primary"
@@ -573,6 +531,48 @@ export function PreviewSummary({ compact = false }: { compact?: boolean }) {
           </button>
         )}
       </div>
+      {!compact && (
+        <>
+          {d.species.length > 0 && (
+            <details class="small">
+              <summary>Plant counts by species ({d.species.length})</summary>
+              <ul class="ai-species">
+                {d.species.map((x) => (
+                  <li key={x.id}>
+                    {x.name}: {x.before} → {x.after}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {d.newWarnings.length > 0 && (
+            <div class="small">
+              <strong>New things to check:</strong>
+              <ul>
+                {d.newWarnings.map((w, i) => (
+                  <li key={i}>{localizeMessage(w, st.units)}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {d.clearedWarnings.length > 0 && (
+            <p class="small ok">
+              Clears {d.clearedWarnings.length} earlier thing
+              {d.clearedWarnings.length === 1 ? '' : 's'} to check.
+            </p>
+          )}
+          {p.fixes.length > 0 && (
+            <details class="small">
+              <summary>How we read the reply ({p.fixes.length})</summary>
+              <ul>
+                {p.fixes.map((f, i) => (
+                  <li key={i}>{f}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
+      )}
     </div>
   );
 }
