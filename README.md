@@ -84,3 +84,8 @@ by SamG-Coder and contributors, MIT licensed. The optional grass, flower and cli
 models in the 3D trial come from [WeedsJS](https://github.com/maxliebscher/WeedsJS) by Max
 Liebscher, MIT licensed (off by default; the default 3D view draws grass matrices and
 climbing vines with our own small procedural models). See `THIRD_PARTY.md`.
+
+Plant photos on the info cards are by iNaturalist and Wikimedia Commons contributors, used
+only under CC0, CC BY or public-domain terms (never NC, ND or SA). Each card credits its
+photographer, licence and source page; the full list is in the app's About sheet and in
+`regions/us-mi-se/photos/credits.json`.

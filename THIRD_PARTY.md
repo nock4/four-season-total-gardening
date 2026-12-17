@@ -50,6 +50,23 @@
 - Source: https://github.com/sinclairzx81/typebox
 - License: MIT
 
+## Plant photos
+
+- Files: `regions/us-mi-se/photos/<species-id>/{1,2}.webp` (+ `-thumb.webp`), resized and
+  centre-cropped by us (640x480 and 160x120 WebP, metadata stripped).
+- Credits: `regions/us-mi-se/photos/credits.json` lists, per photo, the author, the exact
+  attribution string, the licence and licence URL, the observation or file page, the
+  original image URL, the retrieval date and the sha256 of our file. The app shows
+  "Photo: author, licence via source" under each photo (linked to the source page) and the
+  full list in About.
+- Sources: iNaturalist research-grade observation photos (CC0 or CC BY 4.0, per photo) and,
+  as a fallback, Wikimedia Commons files (CC0, CC BY 2.0/3.0/4.0 or public domain).
+  NC, ND and SA licences are never used. Licences: CC0
+  https://creativecommons.org/publicdomain/zero/1.0/, CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/ (and the 3.0 / 2.0 equivalents).
+- Changes: resized and cropped; no other edits. Tool: `pnpm data:photos`
+  (`docs/data/RUNBOOK.md`, "Plant photos").
+
 ## Plant data sources
 
 - USDA PLANTS Database (https://plants.usda.gov): public domain (US government work).
