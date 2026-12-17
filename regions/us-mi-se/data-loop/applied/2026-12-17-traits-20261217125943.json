@@ -1,0 +1,422 @@
+{
+  "schema": "fstg.data-loop.apply-log",
+  "version": 1,
+  "file": "regions/us-mi-se/data-loop/proposals/2026-12-17.json",
+  "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+  "auto": true,
+  "at": "2026-12-17T12:59:43.508Z",
+  "counts": { "applied": 33, "alreadyApplied": 0, "skipped": 11 },
+  "outcomes": [
+    {
+      "kind": "trait",
+      "speciesId": "lance-leaved-coreopsis",
+      "field": "soil.ph",
+      "claimId": "080e0948ef20a866",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [6, 7]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "lance-leaved-coreopsis",
+      "field": "water.drought",
+      "claimId": "e4512d7ec51cc926",
+      "result": "skipped",
+      "reason": "held: opposing-category: drought tolerance high vs Low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "lance-leaved-coreopsis",
+      "field": "soil.salt",
+      "claimId": "0d216d60b07d6b60",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "lance-leaved-coreopsis",
+      "field": "soil.textureClasses",
+      "claimId": "82185a2c0bf1f0e9",
+      "result": "skipped",
+      "reason": "held: opposing-category: pack estimate lists sand (coarse class) but USDA says not adapted to coarse-textured soils"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "lance-leaved-coreopsis",
+      "field": "water.wetlandIndicator",
+      "claimId": "8cde604a663f45ed",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACU",
+      "after": "FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "northern-bush-honeysuckle",
+      "field": "soil.ph",
+      "claimId": "1b04094f8428b58d",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [4.8, 7]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "northern-bush-honeysuckle",
+      "field": "water.drought",
+      "claimId": "479137dd3b0ac0c5",
+      "result": "applied",
+      "reason": "water.drought",
+      "before": "high",
+      "after": "high"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "northern-bush-honeysuckle",
+      "field": "soil.salt",
+      "claimId": "08bdf81cb4200290",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "northern-bush-honeysuckle",
+      "field": "soil.textureClasses",
+      "claimId": "6be2e377218e6d6e",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["coarse", "medium"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "northern-bush-honeysuckle",
+      "field": "light.shadeTolerance",
+      "claimId": "227de30d2b06200c",
+      "result": "applied",
+      "reason": "light.shadeTolerance",
+      "after": "medium"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "prairie-dropseed",
+      "field": "soil.ph",
+      "claimId": "b679c59d122ff758",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [6, 7.2]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "prairie-dropseed",
+      "field": "water.drought",
+      "claimId": "5cfaf8b6accf82b0",
+      "result": "skipped",
+      "reason": "held: different-category: drought tolerance high vs Medium"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "prairie-dropseed",
+      "field": "soil.salt",
+      "claimId": "22e9d8f0cd27b8f5",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "prairie-dropseed",
+      "field": "soil.textureClasses",
+      "claimId": "04dd027292cd79a1",
+      "result": "skipped",
+      "reason": "held: opposing-category: pack estimate lists sand (coarse class) but USDA says not adapted to coarse-textured soils"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "prairie-dropseed",
+      "field": "water.wetlandIndicator",
+      "claimId": "f1cf1c57137951c1",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACU",
+      "after": "FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "rattlesnake-master",
+      "field": "water.wetlandIndicator",
+      "claimId": "fbb94c149887e4f2",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FAC",
+      "after": "FAC"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "rattlesnake-master",
+      "field": "conservation.miStateRank",
+      "claimId": "209b5e8de179132a",
+      "result": "skipped",
+      "reason": "held: human-gate: conservation.miStateRank always needs a named reviewer"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "fox-sedge",
+      "field": "soil.ph",
+      "claimId": "38374f67af8aa8b8",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [6.8, 8.9]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "fox-sedge",
+      "field": "water.drought",
+      "claimId": "d20c37db0fc80375",
+      "result": "skipped",
+      "reason": "held: different-category: drought tolerance medium vs Low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "fox-sedge",
+      "field": "soil.salt",
+      "claimId": "024352c8689da895",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "fox-sedge",
+      "field": "soil.textureClasses",
+      "claimId": "393335b61047f915",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["medium", "fine"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "fox-sedge",
+      "field": "water.wetlandIndicator",
+      "claimId": "93fb2beb0317983b",
+      "result": "skipped",
+      "reason": "held: regional-ratings-differ: MW FACW vs NCNE OBL; Michigan spans both regions; subregion check needed; different-category: wetland indicator OBL vs FACW"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "gray-dogwood",
+      "field": "soil.ph",
+      "claimId": "b6620bff5174584b",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [5.8, 7.2]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "gray-dogwood",
+      "field": "water.drought",
+      "claimId": "bbec04218e8f7c11",
+      "result": "skipped",
+      "reason": "held: different-category: drought tolerance medium vs Low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "gray-dogwood",
+      "field": "soil.salt",
+      "claimId": "b1621d2d568ffa22",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "gray-dogwood",
+      "field": "soil.textureClasses",
+      "claimId": "9cbaeb9bac5dff06",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["medium", "fine"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "gray-dogwood",
+      "field": "water.wetlandIndicator",
+      "claimId": "d835b04626ccff76",
+      "result": "skipped",
+      "reason": "held: different-category: wetland indicator FAC vs FACW"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "wild-geranium",
+      "field": "water.wetlandIndicator",
+      "claimId": "634a2c2a3f20ea47",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACU",
+      "after": "FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "wild-geranium",
+      "field": "conservation.miStateRank",
+      "claimId": "b12f5e42b847890a",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "prairie-smoke",
+      "field": "soil.ph",
+      "claimId": "80ef16b74150282e",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [6, 7.5]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "prairie-smoke",
+      "field": "water.drought",
+      "claimId": "9629d3f5989b582d",
+      "result": "applied",
+      "reason": "water.drought",
+      "before": "high",
+      "after": "high"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "prairie-smoke",
+      "field": "soil.salt",
+      "claimId": "3c21dfaee294b912",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "prairie-smoke",
+      "field": "soil.textureClasses",
+      "claimId": "52f019100f328d3e",
+      "result": "skipped",
+      "reason": "held: opposing-category: pack estimate lists sand (coarse class) but USDA says not adapted to coarse-textured soils"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "prairie-smoke",
+      "field": "water.wetlandIndicator",
+      "claimId": "69c3de3817c1ccb9",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACU",
+      "after": "FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-hazelnut",
+      "field": "soil.ph",
+      "claimId": "f1c4f8afd388cd8d",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [5, 7]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-hazelnut",
+      "field": "water.drought",
+      "claimId": "d6ac13ded0e30184",
+      "result": "applied",
+      "reason": "water.drought",
+      "before": "medium",
+      "after": "medium"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-hazelnut",
+      "field": "soil.salt",
+      "claimId": "aa84129872de2561",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-hazelnut",
+      "field": "soil.textureClasses",
+      "claimId": "cd451a080aaf8603",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["medium", "fine"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-hazelnut",
+      "field": "water.wetlandIndicator",
+      "claimId": "74fbb17ae79576a4",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACU",
+      "after": "FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "heart-leaved-aster",
+      "field": "soil.ph",
+      "claimId": "bb2b3d8a4a41e9cf",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [5.7, 7.5]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "heart-leaved-aster",
+      "field": "water.drought",
+      "claimId": "eee7323031e7d1a1",
+      "result": "applied",
+      "reason": "water.drought",
+      "before": "medium",
+      "after": "medium"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "heart-leaved-aster",
+      "field": "soil.salt",
+      "claimId": "9250ed94e5e34956",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "heart-leaved-aster",
+      "field": "soil.textureClasses",
+      "claimId": "bcac5ce3289b9ca8",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["coarse", "medium"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "heart-leaved-aster",
+      "field": "light.shadeTolerance",
+      "claimId": "ebc0522f03c40f0b",
+      "result": "skipped",
+      "reason": "held: USDA shade \"High\" (Low/High wording) disagrees with Silvics shade classes for checked trees; needs a second source"
+    }
+  ]
+}

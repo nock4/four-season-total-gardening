@@ -1,0 +1,1015 @@
+{
+  "schema": "fstg.data-loop.proposals",
+  "version": 1,
+  "runId": "2026-12-17-us-mi-se",
+  "date": "2026-12-17",
+  "pack": "us-mi-se",
+  "note": "Proposed provenance changes only. species.json is not modified by the nightly run; accepted items reach it only through data:apply after the review pack check (docs/data/RUNBOOK.md).",
+  "counts": {
+    "taxa": 10,
+    "claims": 44,
+    "estimateToSourced": 4,
+    "unknownToSourced": 23,
+    "kitToSourced": 6,
+    "held": 11,
+    "conflicts": 10,
+    "rightsHolds": 0,
+    "verifierDisagreements": 0
+  },
+  "byTrait": {
+    "soil.ph": {
+      "proposed": 8,
+      "held": 0
+    },
+    "water.drought": {
+      "proposed": 4,
+      "held": 4
+    },
+    "soil.salt": {
+      "proposed": 8,
+      "held": 0
+    },
+    "soil.textureClasses": {
+      "proposed": 5,
+      "held": 3
+    },
+    "water.wetlandIndicator": {
+      "proposed": 6,
+      "held": 2
+    },
+    "light.shadeTolerance": {
+      "proposed": 1,
+      "held": 1
+    },
+    "conservation.miStateRank": {
+      "proposed": 1,
+      "held": 1
+    }
+  },
+  "items": [
+    {
+      "speciesId": "lance-leaved-coreopsis",
+      "taxon": "Coreopsis lanceolata",
+      "field": "soil.ph",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": [6, 7],
+        "provenance": "sourced"
+      },
+      "found": [6, 7],
+      "claimId": "080e0948ef20a866",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=33940;characteristic=pH, Minimum+pH, Maximum",
+      "url": "https://plants.usda.gov/plant-profile/COLA5/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "lance-leaved-coreopsis",
+      "taxon": "Coreopsis lanceolata",
+      "field": "water.drought",
+      "change": "held",
+      "from": {
+        "value": "high",
+        "provenance": "estimate"
+      },
+      "checkedAgainst": null,
+      "to": null,
+      "found": "low",
+      "claimId": "e4512d7ec51cc926",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=33940;characteristic=Drought Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/COLA5/characteristics",
+      "holdReasons": ["opposing-category: drought tolerance high vs Low"]
+    },
+    {
+      "speciesId": "lance-leaved-coreopsis",
+      "taxon": "Coreopsis lanceolata",
+      "field": "soil.salt",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "none",
+        "provenance": "sourced"
+      },
+      "found": "none",
+      "claimId": "0d216d60b07d6b60",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=33940;characteristic=Salinity Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/COLA5/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "lance-leaved-coreopsis",
+      "taxon": "Coreopsis lanceolata",
+      "field": "soil.textureClasses",
+      "change": "held",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": {
+        "field": "soil.textures",
+        "value": ["sand", "loam"],
+        "provenance": "estimate"
+      },
+      "to": null,
+      "found": ["medium", "fine"],
+      "claimId": "82185a2c0bf1f0e9",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=33940;characteristic=Adapted to Coarse/Medium/Fine Textured Soils",
+      "url": "https://plants.usda.gov/plant-profile/COLA5/characteristics",
+      "holdReasons": [
+        "opposing-category: pack estimate lists sand (coarse class) but USDA says not adapted to coarse-textured soils"
+      ]
+    },
+    {
+      "speciesId": "lance-leaved-coreopsis",
+      "taxon": "Coreopsis lanceolata",
+      "field": "water.wetlandIndicator",
+      "change": "kit->sourced",
+      "from": {
+        "value": "FACU",
+        "provenance": "fstg-kit"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "FACU",
+        "provenance": "sourced"
+      },
+      "found": "FACU",
+      "claimId": "8cde604a663f45ed",
+      "source": "usace-nwpl-2022",
+      "recordId": "sheet1:row=1797;Scientific Name=Coreopsis lanceolata;columns=MW,NCNE",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "northern-bush-honeysuckle",
+      "taxon": "Diervilla lonicera",
+      "field": "soil.ph",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": [4.8, 7],
+        "provenance": "sourced"
+      },
+      "found": [4.8, 7],
+      "claimId": "1b04094f8428b58d",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=42692;characteristic=pH, Minimum+pH, Maximum",
+      "url": "https://plants.usda.gov/plant-profile/DILO/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "northern-bush-honeysuckle",
+      "taxon": "Diervilla lonicera",
+      "field": "water.drought",
+      "change": "estimate->sourced",
+      "from": {
+        "value": "high",
+        "provenance": "estimate"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "high",
+        "provenance": "sourced"
+      },
+      "found": "high",
+      "claimId": "479137dd3b0ac0c5",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=42692;characteristic=Drought Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/DILO/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "northern-bush-honeysuckle",
+      "taxon": "Diervilla lonicera",
+      "field": "soil.salt",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "none",
+        "provenance": "sourced"
+      },
+      "found": "none",
+      "claimId": "08bdf81cb4200290",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=42692;characteristic=Salinity Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/DILO/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "northern-bush-honeysuckle",
+      "taxon": "Diervilla lonicera",
+      "field": "soil.textureClasses",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": {
+        "field": "soil.textures",
+        "value": ["sand", "loam"],
+        "provenance": "estimate"
+      },
+      "to": {
+        "value": ["coarse", "medium"],
+        "provenance": "sourced"
+      },
+      "found": ["coarse", "medium"],
+      "claimId": "6be2e377218e6d6e",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=42692;characteristic=Adapted to Coarse/Medium/Fine Textured Soils",
+      "url": "https://plants.usda.gov/plant-profile/DILO/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "northern-bush-honeysuckle",
+      "taxon": "Diervilla lonicera",
+      "field": "light.shadeTolerance",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": {
+        "field": "light.levels",
+        "value": ["full", "part"],
+        "provenance": "fstg-kit"
+      },
+      "to": {
+        "value": "medium",
+        "provenance": "sourced"
+      },
+      "found": "medium",
+      "claimId": "227de30d2b06200c",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=42692;characteristic=Shade Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/DILO/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "prairie-dropseed",
+      "taxon": "Sporobolus heterolepis",
+      "field": "soil.ph",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": [6, 7.2],
+        "provenance": "sourced"
+      },
+      "found": [6, 7.2],
+      "claimId": "b679c59d122ff758",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=25851;characteristic=pH, Minimum+pH, Maximum",
+      "url": "https://plants.usda.gov/plant-profile/SPHE/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "prairie-dropseed",
+      "taxon": "Sporobolus heterolepis",
+      "field": "water.drought",
+      "change": "held",
+      "from": {
+        "value": "high",
+        "provenance": "estimate"
+      },
+      "checkedAgainst": null,
+      "to": null,
+      "found": "medium",
+      "claimId": "5cfaf8b6accf82b0",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=25851;characteristic=Drought Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/SPHE/characteristics",
+      "holdReasons": ["different-category: drought tolerance high vs Medium"]
+    },
+    {
+      "speciesId": "prairie-dropseed",
+      "taxon": "Sporobolus heterolepis",
+      "field": "soil.salt",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "none",
+        "provenance": "sourced"
+      },
+      "found": "none",
+      "claimId": "22e9d8f0cd27b8f5",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=25851;characteristic=Salinity Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/SPHE/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "prairie-dropseed",
+      "taxon": "Sporobolus heterolepis",
+      "field": "soil.textureClasses",
+      "change": "held",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": {
+        "field": "soil.textures",
+        "value": ["sand", "loam"],
+        "provenance": "estimate"
+      },
+      "to": null,
+      "found": ["medium"],
+      "claimId": "04dd027292cd79a1",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=25851;characteristic=Adapted to Coarse/Medium/Fine Textured Soils",
+      "url": "https://plants.usda.gov/plant-profile/SPHE/characteristics",
+      "holdReasons": [
+        "opposing-category: pack estimate lists sand (coarse class) but USDA says not adapted to coarse-textured soils"
+      ]
+    },
+    {
+      "speciesId": "prairie-dropseed",
+      "taxon": "Sporobolus heterolepis",
+      "field": "water.wetlandIndicator",
+      "change": "kit->sourced",
+      "from": {
+        "value": "FACU",
+        "provenance": "fstg-kit"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "FACU",
+        "provenance": "sourced"
+      },
+      "found": "FACU",
+      "claimId": "f1cf1c57137951c1",
+      "source": "usace-nwpl-2022",
+      "recordId": "sheet1:row=7237;Scientific Name=Sporobolus heterolepis;columns=MW,NCNE",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "rattlesnake-master",
+      "taxon": "Eryngium yuccifolium",
+      "field": "water.wetlandIndicator",
+      "change": "kit->sourced",
+      "from": {
+        "value": "FAC",
+        "provenance": "fstg-kit"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "FAC",
+        "provenance": "sourced"
+      },
+      "found": "FAC",
+      "claimId": "fbb94c149887e4f2",
+      "source": "usace-nwpl-2022",
+      "recordId": "sheet1:row=2761;Scientific Name=Eryngium yuccifolium;columns=MW,NCNE",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "rattlesnake-master",
+      "taxon": "Eryngium yuccifolium",
+      "field": "conservation.miStateRank",
+      "change": "held",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": null,
+      "found": "S2",
+      "claimId": "209b5e8de179132a",
+      "source": "natureserve-explorer",
+      "recordId": "elementGlobalId=137869;nation=US;subnation=MI",
+      "url": "https://explorer.natureserve.org/Taxon/ELEMENT_GLOBAL.2.137869/Eryngium_yuccifolium",
+      "holdReasons": ["human-gate: conservation.miStateRank always needs a named reviewer"]
+    },
+    {
+      "speciesId": "fox-sedge",
+      "taxon": "Carex vulpinoidea",
+      "field": "soil.ph",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": [6.8, 8.9],
+        "provenance": "sourced"
+      },
+      "found": [6.8, 8.9],
+      "claimId": "38374f67af8aa8b8",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=18058;characteristic=pH, Minimum+pH, Maximum",
+      "url": "https://plants.usda.gov/plant-profile/CAVU2/characteristics",
+      "holdReasons": ["vivi-auto visual review 2026-12-17: held, see recheck.json"]
+    },
+    {
+      "speciesId": "fox-sedge",
+      "taxon": "Carex vulpinoidea",
+      "field": "water.drought",
+      "change": "held",
+      "from": {
+        "value": "medium",
+        "provenance": "estimate"
+      },
+      "checkedAgainst": null,
+      "to": null,
+      "found": "low",
+      "claimId": "d20c37db0fc80375",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=18058;characteristic=Drought Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/CAVU2/characteristics",
+      "holdReasons": ["different-category: drought tolerance medium vs Low"]
+    },
+    {
+      "speciesId": "fox-sedge",
+      "taxon": "Carex vulpinoidea",
+      "field": "soil.salt",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "none",
+        "provenance": "sourced"
+      },
+      "found": "none",
+      "claimId": "024352c8689da895",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=18058;characteristic=Salinity Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/CAVU2/characteristics",
+      "holdReasons": ["vivi-auto visual review 2026-12-17: held, see recheck.json"]
+    },
+    {
+      "speciesId": "fox-sedge",
+      "taxon": "Carex vulpinoidea",
+      "field": "soil.textureClasses",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": {
+        "field": "soil.textures",
+        "value": ["loam", "clay"],
+        "provenance": "estimate"
+      },
+      "to": {
+        "value": ["medium", "fine"],
+        "provenance": "sourced"
+      },
+      "found": ["medium", "fine"],
+      "claimId": "393335b61047f915",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=18058;characteristic=Adapted to Coarse/Medium/Fine Textured Soils",
+      "url": "https://plants.usda.gov/plant-profile/CAVU2/characteristics",
+      "holdReasons": ["vivi-auto visual review 2026-12-17: held, see recheck.json"]
+    },
+    {
+      "speciesId": "fox-sedge",
+      "taxon": "Carex vulpinoidea",
+      "field": "water.wetlandIndicator",
+      "change": "held",
+      "from": {
+        "value": "OBL",
+        "provenance": "fstg-kit"
+      },
+      "checkedAgainst": null,
+      "to": null,
+      "found": {
+        "MW": "FACW",
+        "NCNE": "OBL"
+      },
+      "claimId": "93fb2beb0317983b",
+      "source": "usace-nwpl-2022",
+      "recordId": "sheet1:row=1368;Scientific Name=Carex vulpinoidea;columns=MW,NCNE",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "holdReasons": [
+        "regional-ratings-differ: MW FACW vs NCNE OBL; Michigan spans both regions; subregion check needed",
+        "different-category: wetland indicator OBL vs FACW"
+      ]
+    },
+    {
+      "speciesId": "gray-dogwood",
+      "taxon": "Cornus foemina",
+      "field": "soil.ph",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": [5.8, 7.2],
+        "provenance": "sourced"
+      },
+      "found": [5.8, 7.2],
+      "claimId": "b6620bff5174584b",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=75174;characteristic=pH, Minimum+pH, Maximum",
+      "url": "https://plants.usda.gov/plant-profile/COFO/characteristics",
+      "holdReasons": ["vivi-auto visual review 2026-12-17: held, see recheck.json"]
+    },
+    {
+      "speciesId": "gray-dogwood",
+      "taxon": "Cornus foemina",
+      "field": "water.drought",
+      "change": "held",
+      "from": {
+        "value": "medium",
+        "provenance": "estimate"
+      },
+      "checkedAgainst": null,
+      "to": null,
+      "found": "low",
+      "claimId": "bbec04218e8f7c11",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=75174;characteristic=Drought Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/COFO/characteristics",
+      "holdReasons": ["different-category: drought tolerance medium vs Low"]
+    },
+    {
+      "speciesId": "gray-dogwood",
+      "taxon": "Cornus foemina",
+      "field": "soil.salt",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "none",
+        "provenance": "sourced"
+      },
+      "found": "none",
+      "claimId": "b1621d2d568ffa22",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=75174;characteristic=Salinity Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/COFO/characteristics",
+      "holdReasons": ["vivi-auto visual review 2026-12-17: held, see recheck.json"]
+    },
+    {
+      "speciesId": "gray-dogwood",
+      "taxon": "Cornus foemina",
+      "field": "soil.textureClasses",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": {
+        "field": "soil.textures",
+        "value": ["loam"],
+        "provenance": "estimate"
+      },
+      "to": {
+        "value": ["medium", "fine"],
+        "provenance": "sourced"
+      },
+      "found": ["medium", "fine"],
+      "claimId": "9cbaeb9bac5dff06",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=75174;characteristic=Adapted to Coarse/Medium/Fine Textured Soils",
+      "url": "https://plants.usda.gov/plant-profile/COFO/characteristics",
+      "holdReasons": ["vivi-auto visual review 2026-12-17: held, see recheck.json"]
+    },
+    {
+      "speciesId": "gray-dogwood",
+      "taxon": "Cornus foemina",
+      "field": "water.wetlandIndicator",
+      "change": "held",
+      "from": {
+        "value": "FAC",
+        "provenance": "fstg-kit"
+      },
+      "checkedAgainst": null,
+      "to": null,
+      "found": {
+        "MW": "FACW"
+      },
+      "claimId": "d835b04626ccff76",
+      "source": "usace-nwpl-2022",
+      "recordId": "sheet1:row=1815;Scientific Name=Cornus foemina;columns=MW,NCNE",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "holdReasons": ["different-category: wetland indicator FAC vs FACW"]
+    },
+    {
+      "speciesId": "wild-geranium",
+      "taxon": "Geranium maculatum",
+      "field": "water.wetlandIndicator",
+      "change": "kit->sourced",
+      "from": {
+        "value": "FACU",
+        "provenance": "fstg-kit"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "FACU",
+        "provenance": "sourced"
+      },
+      "found": "FACU",
+      "claimId": "634a2c2a3f20ea47",
+      "source": "usace-nwpl-2022",
+      "recordId": "sheet1:row=3058;Scientific Name=Geranium maculatum;columns=MW,NCNE",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "wild-geranium",
+      "taxon": "Geranium maculatum",
+      "field": "conservation.miStateRank",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "SNR",
+        "provenance": "sourced"
+      },
+      "found": "SNR",
+      "claimId": "b12f5e42b847890a",
+      "source": "natureserve-explorer",
+      "recordId": "elementGlobalId=128506;nation=US;subnation=MI",
+      "url": "https://explorer.natureserve.org/Taxon/ELEMENT_GLOBAL.2.128506/Geranium_maculatum",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "prairie-smoke",
+      "taxon": "Geum triflorum",
+      "field": "soil.ph",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": [6, 7.5],
+        "provenance": "sourced"
+      },
+      "found": [6, 7.5],
+      "claimId": "80ef16b74150282e",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=89830;characteristic=pH, Minimum+pH, Maximum",
+      "url": "https://plants.usda.gov/plant-profile/GETR/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "prairie-smoke",
+      "taxon": "Geum triflorum",
+      "field": "water.drought",
+      "change": "estimate->sourced",
+      "from": {
+        "value": "high",
+        "provenance": "estimate"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "high",
+        "provenance": "sourced"
+      },
+      "found": "high",
+      "claimId": "9629d3f5989b582d",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=89830;characteristic=Drought Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/GETR/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "prairie-smoke",
+      "taxon": "Geum triflorum",
+      "field": "soil.salt",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "none",
+        "provenance": "sourced"
+      },
+      "found": "none",
+      "claimId": "3c21dfaee294b912",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=89830;characteristic=Salinity Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/GETR/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "prairie-smoke",
+      "taxon": "Geum triflorum",
+      "field": "soil.textureClasses",
+      "change": "held",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": {
+        "field": "soil.textures",
+        "value": ["sand", "loam"],
+        "provenance": "estimate"
+      },
+      "to": null,
+      "found": ["medium"],
+      "claimId": "52f019100f328d3e",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=89830;characteristic=Adapted to Coarse/Medium/Fine Textured Soils",
+      "url": "https://plants.usda.gov/plant-profile/GETR/characteristics",
+      "holdReasons": [
+        "opposing-category: pack estimate lists sand (coarse class) but USDA says not adapted to coarse-textured soils"
+      ]
+    },
+    {
+      "speciesId": "prairie-smoke",
+      "taxon": "Geum triflorum",
+      "field": "water.wetlandIndicator",
+      "change": "kit->sourced",
+      "from": {
+        "value": "FACU",
+        "provenance": "fstg-kit"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "FACU",
+        "provenance": "sourced"
+      },
+      "found": "FACU",
+      "claimId": "69c3de3817c1ccb9",
+      "source": "usace-nwpl-2022",
+      "recordId": "sheet1:row=3076;Scientific Name=Geum triflorum;columns=MW,NCNE",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "american-hazelnut",
+      "taxon": "Corylus americana",
+      "field": "soil.ph",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": [5, 7],
+        "provenance": "sourced"
+      },
+      "found": [5, 7],
+      "claimId": "f1c4f8afd388cd8d",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=70074;characteristic=pH, Minimum+pH, Maximum",
+      "url": "https://plants.usda.gov/plant-profile/COAM3/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "american-hazelnut",
+      "taxon": "Corylus americana",
+      "field": "water.drought",
+      "change": "estimate->sourced",
+      "from": {
+        "value": "medium",
+        "provenance": "estimate"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "medium",
+        "provenance": "sourced"
+      },
+      "found": "medium",
+      "claimId": "d6ac13ded0e30184",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=70074;characteristic=Drought Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/COAM3/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "american-hazelnut",
+      "taxon": "Corylus americana",
+      "field": "soil.salt",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "none",
+        "provenance": "sourced"
+      },
+      "found": "none",
+      "claimId": "aa84129872de2561",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=70074;characteristic=Salinity Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/COAM3/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "american-hazelnut",
+      "taxon": "Corylus americana",
+      "field": "soil.textureClasses",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": {
+        "field": "soil.textures",
+        "value": ["loam"],
+        "provenance": "estimate"
+      },
+      "to": {
+        "value": ["medium", "fine"],
+        "provenance": "sourced"
+      },
+      "found": ["medium", "fine"],
+      "claimId": "cd451a080aaf8603",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=70074;characteristic=Adapted to Coarse/Medium/Fine Textured Soils",
+      "url": "https://plants.usda.gov/plant-profile/COAM3/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "american-hazelnut",
+      "taxon": "Corylus americana",
+      "field": "water.wetlandIndicator",
+      "change": "kit->sourced",
+      "from": {
+        "value": "FACU",
+        "provenance": "fstg-kit"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "FACU",
+        "provenance": "sourced"
+      },
+      "found": "FACU",
+      "claimId": "74fbb17ae79576a4",
+      "source": "usace-nwpl-2022",
+      "recordId": "sheet1:row=1829;Scientific Name=Corylus americana;columns=MW,NCNE",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "heart-leaved-aster",
+      "taxon": "Symphyotrichum cordifolium",
+      "field": "soil.ph",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": [5.7, 7.5],
+        "provenance": "sourced"
+      },
+      "found": [5.7, 7.5],
+      "claimId": "bb2b3d8a4a41e9cf",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=40483;characteristic=pH, Minimum+pH, Maximum",
+      "url": "https://plants.usda.gov/plant-profile/SYCO4/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "heart-leaved-aster",
+      "taxon": "Symphyotrichum cordifolium",
+      "field": "water.drought",
+      "change": "estimate->sourced",
+      "from": {
+        "value": "medium",
+        "provenance": "estimate"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "medium",
+        "provenance": "sourced"
+      },
+      "found": "medium",
+      "claimId": "eee7323031e7d1a1",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=40483;characteristic=Drought Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/SYCO4/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "heart-leaved-aster",
+      "taxon": "Symphyotrichum cordifolium",
+      "field": "soil.salt",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": null,
+      "to": {
+        "value": "none",
+        "provenance": "sourced"
+      },
+      "found": "none",
+      "claimId": "9250ed94e5e34956",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=40483;characteristic=Salinity Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/SYCO4/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "heart-leaved-aster",
+      "taxon": "Symphyotrichum cordifolium",
+      "field": "soil.textureClasses",
+      "change": "unknown->sourced",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": {
+        "field": "soil.textures",
+        "value": ["loam"],
+        "provenance": "estimate"
+      },
+      "to": {
+        "value": ["coarse", "medium"],
+        "provenance": "sourced"
+      },
+      "found": ["coarse", "medium"],
+      "claimId": "bcac5ce3289b9ca8",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=40483;characteristic=Adapted to Coarse/Medium/Fine Textured Soils",
+      "url": "https://plants.usda.gov/plant-profile/SYCO4/characteristics",
+      "holdReasons": []
+    },
+    {
+      "speciesId": "heart-leaved-aster",
+      "taxon": "Symphyotrichum cordifolium",
+      "field": "light.shadeTolerance",
+      "change": "held",
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": {
+        "field": "light.levels",
+        "value": ["part", "shade"],
+        "provenance": "fstg-kit"
+      },
+      "to": null,
+      "found": "high",
+      "claimId": "ebc0522f03c40f0b",
+      "source": "usda-plants-characteristics",
+      "recordId": "plantId=40483;characteristic=Shade Tolerance",
+      "url": "https://plants.usda.gov/plant-profile/SYCO4/characteristics",
+      "holdReasons": [
+        "USDA shade \"High\" (Low/High wording) disagrees with Silvics shade classes for checked trees; needs a second source"
+      ]
+    }
+  ],
+  "rightsHolds": [],
+  "sourceFailures": [],
+  "rollback": {
+    "sidecarsWritten": [
+      "regions/us-mi-se/evidence/lance-leaved-coreopsis.json",
+      "regions/us-mi-se/evidence/northern-bush-honeysuckle.json",
+      "regions/us-mi-se/evidence/prairie-dropseed.json",
+      "regions/us-mi-se/evidence/rattlesnake-master.json",
+      "regions/us-mi-se/evidence/fox-sedge.json",
+      "regions/us-mi-se/evidence/gray-dogwood.json",
+      "regions/us-mi-se/evidence/wild-geranium.json",
+      "regions/us-mi-se/evidence/prairie-smoke.json",
+      "regions/us-mi-se/evidence/american-hazelnut.json",
+      "regions/us-mi-se/evidence/heart-leaved-aster.json"
+    ],
+    "manifest": "~/.cache/fstg-data/runs/2026-12-17-us-mi-se/manifest.json"
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "runId": "2026-12-17-us-mi-se",
+  "date": "2026-12-17",
+  "taxa": [
+    "lance-leaved-coreopsis",
+    "northern-bush-honeysuckle",
+    "prairie-dropseed",
+    "rattlesnake-master",
+    "fox-sedge",
+    "gray-dogwood",
+    "wild-geranium",
+    "prairie-smoke",
+    "american-hazelnut",
+    "heart-leaved-aster"
+  ],
+  "joinCounts": { "exact": 10, "synonym": 0, "ambiguous": 0, "missing": 0 },
+  "joins": {
+    "lance-leaved-coreopsis": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Coreopsis lanceolata",
+      "usdaSymbol": "COLA5"
+    },
+    "northern-bush-honeysuckle": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Diervilla lonicera",
+      "usdaSymbol": "DILO"
+    },
+    "prairie-dropseed": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Sporobolus heterolepis",
+      "usdaSymbol": "SPHE"
+    },
+    "rattlesnake-master": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Eryngium yuccifolium",
+      "usdaSymbol": "ERYU"
+    },
+    "fox-sedge": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Carex vulpinoidea",
+      "usdaSymbol": "CAVU2"
+    },
+    "gray-dogwood": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Cornus foemina",
+      "usdaSymbol": "COFO"
+    },
+    "wild-geranium": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Geranium maculatum",
+      "usdaSymbol": "GEMA"
+    },
+    "prairie-smoke": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Geum triflorum",
+      "usdaSymbol": "GETR"
+    },
+    "american-hazelnut": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Corylus americana",
+      "usdaSymbol": "COAM3"
+    },
+    "heart-leaved-aster": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Symphyotrichum cordifolium",
+      "usdaSymbol": "SYCO4"
+    }
+  },
+  "claimsAdded": 44,
+  "claimsChanged": 0,
+  "sourceFailures": [],
+  "requests": { "plantsservices.sc.egov.usda.gov": 18, "explorer.natureserve.org": 10 },
+  "note": "Counts only. No locations are logged."
+}

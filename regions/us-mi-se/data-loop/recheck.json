@@ -147,6 +147,21 @@
       "why": "'medium' likely generous; usually low drought tolerance.",
       "flaggedBy": "vivi-auto visual review 2026-12-16 (new species)",
       "status": "open"
+    },
+    {
+      "speciesId": "fox-sedge",
+      "field": "soil.ph",
+      "value": [6.8, 8.9],
+      "why": "USDA range 6.8-8.9 looks wrong for fox sedge (grows readily on slightly acidic wet sites; 8.9 extreme). Held, not applied.",
+      "flaggedBy": "vivi-auto visual review 2026-12-17",
+      "status": "open"
+    },
+    {
+      "speciesId": "gray-dogwood",
+      "field": "*",
+      "why": "USDA record keyed on Cornus foemina, which USDA treats as stiff dogwood (SE wetland species); gray dogwood is C. racemosa. All USDA values for this plant held until the taxon join is verified.",
+      "flaggedBy": "vivi-auto visual review 2026-12-17",
+      "status": "open"
     }
   ]
 }
