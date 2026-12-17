@@ -100,6 +100,8 @@ export function PlanOverlay(props: {
   k: number;
   units: UnitSystem;
   apiRef: { current: OverlayApi | null };
+  /** Shaping handles only with the Select tool (other tools tap through to the plan). */
+  handles: boolean;
 }) {
   const [live, setLive] = useState<OverlayLive>(LIVE_NONE);
   let cur = live;
@@ -123,7 +125,7 @@ export function PlanOverlay(props: {
   const boxes = ids.map((id) => itemBox(p, id, LOOKUPS));
   const group = unionBox(boxes);
   const single = ids.length === 1 ? ids[0]! : null;
-  const shaping = single && !moving ? shapingOf(p, single) : null;
+  const shaping = single && !moving && props.handles ? shapingOf(p, single) : null;
   const pad = px(5);
   const dims = ids.length ? dimsOf(p, ids, live.preview) : null;
 

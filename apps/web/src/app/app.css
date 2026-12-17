@@ -3546,9 +3546,8 @@ body.resizing * {
 }
 .sel-count {
   position: absolute;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 18px;
+  right: 64px;
   background: var(--sel);
   color: #fff;
   font-weight: 600;
@@ -3562,7 +3561,7 @@ body.resizing * {
 @keyframes sel-in {
   from {
     opacity: 0;
-    transform: translate(-50%, -4px);
+    transform: translateY(-4px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

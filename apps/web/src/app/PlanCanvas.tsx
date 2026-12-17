@@ -1225,7 +1225,8 @@ export function PlanCanvas() {
       }
     for (const o of project.objects) {
       const t = objectTypeById.get(o.typeId);
-      if (!t) continue;
+      // a selected thing shows its handles and size instead of its name
+      if (!t || (desk && st.multi.includes(o.id))) continue;
       L.push({
         key: o.id,
         text: t.name.toLowerCase(),
@@ -1317,6 +1318,7 @@ export function PlanCanvas() {
     keyShown,
     desk,
     st.shell.minimap,
+    st.multi,
   ]);
   const placedKeys = new Set(placed.map((l) => l.key));
   const miniTaken: Vec2[] = [];
@@ -1815,6 +1817,11 @@ export function PlanCanvas() {
                   if (i % 2 === 0)
                     cands.push([c0[0] + (v[0] - c0[0]) * f, c0[1] + (v[1] - c0[1]) * f]);
                 });
+              // then a finer grid over the drift, so a badge doesn't land on a bed title
+              const db = bounds(d.polygon);
+              for (let gy = 1; gy < 6; gy++)
+                for (let gx = 1; gx < 8; gx++)
+                  cands.push([db.x + (db.w * gx) / 8, db.y + (db.h * gy) / 6]);
               const free = (q: Vec2) => {
                 const sx = view.tx + q[0] * k;
                 const sy = view.ty + q[1] * k;
@@ -1868,7 +1875,14 @@ export function PlanCanvas() {
           onPointerCancel={onPointerUp}
         >
           <g transform={`translate(${view.tx} ${view.ty}) scale(${k})`}>
-            <PlanOverlay project={project} ids={st.multi} k={k} units={st.units} apiRef={ovl} />
+            <PlanOverlay
+              project={project}
+              ids={st.multi}
+              k={k}
+              units={st.units}
+              apiRef={ovl}
+              handles={deskSelect}
+            />
           </g>
         </svg>
       )}
