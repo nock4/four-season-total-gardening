@@ -113,7 +113,16 @@ export interface State {
   /** Points of the shape being drawn (metres). */
   draft: [number, number][];
   dialog:
-    null | 'dims' | 'underlay' | 'newProject' | 'restyle' | 'print' | 'export' | 'help' | 'about';
+    | null
+    | 'dims'
+    | 'underlay'
+    | 'newProject'
+    | 'restyle'
+    | 'print'
+    | 'export'
+    | 'help'
+    | 'about'
+    | 'shortcuts';
   /** Bumps to ask the canvas to fit the lot in view. */
   fitRev: number;
   /**

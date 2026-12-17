@@ -51,6 +51,8 @@ import { HOUSE_ID, itemPoints, locate } from '../core/edit';
 import { blobPath, crownPath, polyPath, sketchPath } from '../core/sketch';
 import { fmtFtIn, snapStep } from '../core/units';
 import { Icon } from './icons';
+import { CheckPins } from './Pins';
+import { checkPins } from '../core/pins';
 import { lightLevelOf, LIGHT_LABEL, SOIL_LABEL, WATER_LABEL } from '../core/plants';
 import { finishDraft, LINE_TOOLS, POLY_TOOLS, tapPoint, addPolygon } from './actions';
 import { moveCommands } from '../core/edit';
@@ -1187,6 +1189,19 @@ export function PlanCanvas() {
     ]),
   ];
   const showNums = !desk || st.shell.numbers;
+  // check pins (desktop): one per item with a problem; labels keep clear of them
+  const showPins = desk && !st.aiPreview && st.shell.pins;
+  const pins = useMemo(
+    () =>
+      showPins
+        ? checkPins(
+            report.issues,
+            (id) => (st.hidden.includes(id) ? null : selectionBounds(project, id)),
+            22 / Math.max(k, 1),
+          )
+        : [],
+    [showPins, report, project, st.hidden, k],
+  );
   const placed = useMemo(() => {
     const L: LabelSpec[] = [];
     const W = (x: number, y: number): Vec2 => [(x - view.tx) / k, (y - view.ty) / k];
@@ -1376,6 +1391,10 @@ export function PlanCanvas() {
       obstacles.push([q[0] - 5, q[1] - 5, q[0] + 5, q[1] + 5]);
     }
     if (keyShown) obstacles.push([0, 0, keyOpen ? 262 : 120, keyOpen ? 48 + key.length * 19 : 42]); // plant key
+    for (const pn of pins) {
+      const q = S(pn.at);
+      obstacles.push([q[0] - 12, q[1] - 26, q[0] + 12, q[1] + 2]);
+    }
     const lot = sbox(site.lot);
     return layoutLabels(declutterLabels(L, k), {
       viewport: [4, 4, size.w - 4, size.h - 4],
@@ -1400,6 +1419,7 @@ export function PlanCanvas() {
     st.shell.minimap,
     st.multi,
     showNums,
+    pins,
   ]);
   const placedKeys = new Set(placed.map((l) => l.key));
   const miniTaken: Vec2[] = [];
@@ -1974,6 +1994,7 @@ export function PlanCanvas() {
         </div>
       )}
       {desk && !st.aiPreview && <PlanTip />}
+      {showPins && <CheckPins pins={pins} view={view} size={size} />}
       {desk && !st.aiPreview && st.tool === 'select' && <ActionBar />}
       {desk && (
         <NavControls
@@ -2060,6 +2081,15 @@ function NavControls(props: {
         data-testid="numbers-toggle"
       >
         <Icon name="numbers" />
+      </button>
+      <button
+        aria-pressed={st.shell.pins}
+        onClick={() => setState({ shell: { ...st.shell, pins: !st.shell.pins } })}
+        title="Problem pins on the plan"
+        aria-label="Show problem pins"
+        data-testid="pins-toggle"
+      >
+        <Icon name="pins" />
       </button>
       <button
         aria-pressed={st.shell.minimap}

@@ -11,6 +11,8 @@ import { newProject, rectPoly } from '../src/core/projectFile';
 import { formText } from '../src/core/card';
 import { layerTree, uniqueNames } from '../src/core/layers';
 import { barPlace } from '../src/app/ActionBar';
+import { matchItems, scoreItem } from '../src/core/palette';
+import { checkPins } from '../src/core/pins';
 import { declutterLabels, LABEL_GAP, layoutLabels, type LabelSpec } from '../src/core/labels';
 
 const ctx = contextFromPack(species, rules, styles, objects, starters);
@@ -194,5 +196,83 @@ describe('plan label layout', () => {
       'lbl-woody',
     ]);
     expect(declutterLabels(all, 20)).toHaveLength(6);
+  });
+});
+
+describe('quick actions matching', () => {
+  const items = [
+    { id: 'fit', title: 'Fit garden', group: 'View', keywords: ['zoom', 'frame'] },
+    { id: 'zones', title: 'Show sun, soil and wet zones', group: 'View' },
+    { id: 'swap-fox', title: 'Swap to Fox sedge', group: 'Swap' },
+    { id: 'plant-fox', title: 'Plant Fox sedge', group: 'Plant' },
+    { id: 'add-bench', title: 'Add bench', group: 'Add', keywords: ['thing'] },
+    { id: 'tool-bed', title: 'Bed tool', group: 'Tool', key: 'B' },
+  ];
+  it('empty query lists everything in order', () => {
+    expect(matchItems('', items).map((x) => x.id)).toEqual(items.map((x) => x.id));
+  });
+  it('word starts win; every word must match', () => {
+    expect(matchItems('swap fox', items).map((x) => x.id)).toEqual(['swap-fox']);
+    expect(
+      matchItems('fox', items)
+        .map((x) => x.id)
+        .sort(),
+    ).toEqual(['plant-fox', 'swap-fox']);
+    expect(matchItems('bench', items)[0]!.id).toBe('add-bench');
+    expect(matchItems('zones', items)[0]!.id).toBe('zones');
+  });
+  it('keywords and letters in order also find things', () => {
+    expect(matchItems('zoom', items)[0]!.id).toBe('fit');
+    expect(matchItems('thing', items)[0]!.id).toBe('add-bench');
+    expect(matchItems('fxsdg', items).map((x) => x.id)).toContain('swap-fox');
+    expect(matchItems('qqq', items)).toEqual([]);
+  });
+  it('scores a title prefix above a word inside', () => {
+    expect(scoreItem('fit', items[0]!)).toBeGreaterThan(scoreItem('garden', items[0]!));
+  });
+});
+
+describe('check pins', () => {
+  const box = (x: number, y: number) => ({ x, y, w: 2, h: 1 });
+  const where: Record<string, ReturnType<typeof box>> = {
+    a: box(0, 0),
+    b: box(10, 10),
+    c: box(0, 0),
+  };
+  const boundsOf = (id: string) => where[id] ?? null;
+  it('one pin per item at its top-right corner, worst severity, info skipped', () => {
+    const pins = checkPins(
+      [
+        { code: 'W', severity: 'warning', message: 'Too tight', itemId: 'a' },
+        { code: 'E', severity: 'error', message: 'Under the wire', itemId: 'a' },
+        { code: 'I', severity: 'info', message: 'fyi', itemId: 'b' },
+        { code: 'G', severity: 'warning', message: 'no item' },
+        { code: 'X', severity: 'warning', message: 'gone', itemId: 'zz' },
+      ],
+      boundsOf,
+    );
+    expect(pins).toHaveLength(1);
+    expect(pins[0]).toMatchObject({ itemId: 'a', at: [2, 0], severity: 'error' });
+    expect(pins[0]!.messages).toEqual(['Too tight', 'Under the wire']);
+  });
+  it('pins that would overlap are fanned out', () => {
+    const pins = checkPins(
+      [
+        { code: 'W', severity: 'warning', message: 'm', itemId: 'a' },
+        { code: 'W', severity: 'warning', message: 'm', itemId: 'c' },
+      ],
+      boundsOf,
+      0.5,
+    );
+    expect(pins).toHaveLength(2);
+    const d = Math.hypot(pins[0]!.at[0] - pins[1]!.at[0], pins[0]!.at[1] - pins[1]!.at[1]);
+    expect(d).toBeGreaterThanOrEqual(0.5);
+  });
+});
+
+describe('quick actions: loose matches stay out', () => {
+  it('scattered letters across a long title do not match', () => {
+    const items = [{ id: 'mm', title: 'Show minimap', group: 'View' }];
+    expect(matchItems('swap', items)).toEqual([]);
   });
 });

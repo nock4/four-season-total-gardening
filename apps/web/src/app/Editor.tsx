@@ -50,6 +50,7 @@ import { isDesktop, useDesktop } from './desktop';
 import { DeskToolbar, LayersPanel, Resizer, setShell, showInspector, TOOL_ICON } from './Shell';
 import { Icon } from './icons';
 import { getSelectionAnchor } from './anchor';
+import { QuickActionsHost, ShortcutSheet } from './Palette';
 import { shortcutFor, togglePanels } from '../core/shell';
 import { nudgeStep } from '../core/selection';
 
@@ -95,6 +96,12 @@ export function Editor() {
       }
       if (typing || getState().infoId) return;
       const g = getState();
+      // "?" opens the keyboard shortcut sheet (desktop)
+      if (e.key === '?' && !mod && isDesktop() && !g.dialog) {
+        e.preventDefault();
+        setState({ dialog: 'shortcuts' });
+        return;
+      }
       // Cmd/Ctrl + D duplicate, C copy, V paste (at the cursor), A select all
       if (mod && !e.altKey && g.view === 'plan' && !g.dialog && !g.draft.length) {
         const k = e.key.toLowerCase();
@@ -417,6 +424,17 @@ export function Editor() {
                     {st.shell.labels ? '✓ ' : ''}Show tool labels
                   </button>
                 )}
+                {desk && (
+                  <button
+                    role="menuitem"
+                    onClick={() => {
+                      setMenu(false);
+                      setState({ dialog: 'shortcuts' });
+                    }}
+                  >
+                    Keyboard shortcuts <kbd>?</kbd>
+                  </button>
+                )}
                 <button role="menuitem" onClick={exportFile}>
                   Save a copy to a file
                 </button>
@@ -630,6 +648,8 @@ export function Editor() {
       {st.dialog === 'export' && <ExportDialog />}
       {st.dialog === 'help' && <HelpSheet />}
       {st.dialog === 'about' && <AboutSheet />}
+      {st.dialog === 'shortcuts' && <ShortcutSheet />}
+      {desk && <QuickActionsHost />}
     </div>
   );
 }
@@ -638,7 +658,6 @@ function countIssues(st: ReturnType<typeof getState>): number {
   return st.session?.report.issues.filter((i) => i.severity !== 'info').length ?? 0;
 }
 
-/** Empty plan: say what to do next, in plain words. */
 /** Desktop toasts sit bottom left; they move up when the selection is down there. */
 function toastUp(): boolean {
   const a = getSelectionAnchor();
@@ -646,9 +665,19 @@ function toastUp(): boolean {
   return !!a && !!r && a.y + a.h + 40 > r.bottom - 70 && a.x < r.left + 400;
 }
 
+const HINT_OFF = 'fstg.hint.off';
+
+/** Empty plan: say what to do next, in plain words (desktop: dismissible, remembered). */
 function EmptyHint() {
   const st = useStore();
   const desk = useDesktop();
+  const [off, setOff] = useState(() => {
+    try {
+      return localStorage.getItem(HINT_OFF) === '1';
+    } catch {
+      return false;
+    }
+  });
   const p = st.session!.project;
   const pl = p.planting;
   const empty =
@@ -662,15 +691,31 @@ function EmptyHint() {
   const fresh = !p.site.house && !p.site.hardscape.length && !beds;
   const relevant = fresh || ((desk || st.mode === 'plant') && !pl.drifts.length);
   if (!empty || !relevant || st.tool !== 'select' || st.aiPreview || st.draft.length) return null;
+  if (desk && off) return null;
+  const dismiss = () => {
+    try {
+      localStorage.setItem(HINT_OFF, '1');
+    } catch {
+      /* private mode: hide for this visit only */
+    }
+    setOff(true);
+  };
   return (
-    <div class="plan-empty" role="note" data-testid="plan-empty">
+    <div class={`plan-empty${desk ? ' first-run' : ''}`} role="note" data-testid="plan-empty">
+      {desk && (
+        <button class="ghost icon hint-x" aria-label="Dismiss this hint" onClick={dismiss}>
+          ✕
+        </button>
+      )}
       <strong>Nothing planted yet.</strong>{' '}
       {beds
-        ? 'Next: pick a plant in the Plants tab and tap or draw in a bed, or '
+        ? desk
+          ? 'Drag a plant from the library onto a bed, or press D to draw a drift. Or '
+          : 'Next: pick a plant in the Plants tab and tap or draw in a bed, or '
         : desk
           ? p.site.house
-            ? 'Next: press B (Bed) to draw a bed. Or '
-            : 'Next: Site ▾ → House to draw your house, then B (Bed) for a bed. Or '
+            ? 'Press B to draw a bed, then drag a plant from the library onto it. Or '
+            : 'Press B to draw a bed (Site ▾ → House adds your house first). Or '
           : p.site.house
             ? 'Next: Plant → Bed to draw a bed. Or '
             : 'Next: Site → House to draw your house, then Plant → Bed. Or '}
