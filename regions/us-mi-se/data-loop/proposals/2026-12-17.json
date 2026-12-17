@@ -17,13 +17,34 @@
     "verifierDisagreements": 0
   },
   "byTrait": {
-    "soil.ph": { "proposed": 8, "held": 0 },
-    "water.drought": { "proposed": 4, "held": 4 },
-    "soil.salt": { "proposed": 8, "held": 0 },
-    "soil.textureClasses": { "proposed": 5, "held": 3 },
-    "water.wetlandIndicator": { "proposed": 6, "held": 2 },
-    "light.shadeTolerance": { "proposed": 1, "held": 1 },
-    "conservation.miStateRank": { "proposed": 1, "held": 1 }
+    "soil.ph": {
+      "proposed": 8,
+      "held": 0
+    },
+    "water.drought": {
+      "proposed": 4,
+      "held": 4
+    },
+    "soil.salt": {
+      "proposed": 8,
+      "held": 0
+    },
+    "soil.textureClasses": {
+      "proposed": 5,
+      "held": 3
+    },
+    "water.wetlandIndicator": {
+      "proposed": 6,
+      "held": 2
+    },
+    "light.shadeTolerance": {
+      "proposed": 1,
+      "held": 1
+    },
+    "conservation.miStateRank": {
+      "proposed": 1,
+      "held": 1
+    }
   },
   "items": [
     {
@@ -31,9 +52,15 @@
       "taxon": "Coreopsis lanceolata",
       "field": "soil.ph",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": [6, 7], "provenance": "sourced" },
+      "to": {
+        "value": [6, 7],
+        "provenance": "sourced"
+      },
       "found": [6, 7],
       "claimId": "080e0948ef20a866",
       "source": "usda-plants-characteristics",
@@ -46,7 +73,10 @@
       "taxon": "Coreopsis lanceolata",
       "field": "water.drought",
       "change": "held",
-      "from": { "value": "high", "provenance": "estimate" },
+      "from": {
+        "value": "high",
+        "provenance": "estimate"
+      },
       "checkedAgainst": null,
       "to": null,
       "found": "low",
@@ -61,9 +91,15 @@
       "taxon": "Coreopsis lanceolata",
       "field": "soil.salt",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": "none", "provenance": "sourced" },
+      "to": {
+        "value": "none",
+        "provenance": "sourced"
+      },
       "found": "none",
       "claimId": "0d216d60b07d6b60",
       "source": "usda-plants-characteristics",
@@ -76,7 +112,10 @@
       "taxon": "Coreopsis lanceolata",
       "field": "soil.textureClasses",
       "change": "held",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": {
         "field": "soil.textures",
         "value": ["sand", "loam"],
@@ -97,9 +136,15 @@
       "taxon": "Coreopsis lanceolata",
       "field": "water.wetlandIndicator",
       "change": "kit->sourced",
-      "from": { "value": "FACU", "provenance": "fstg-kit" },
+      "from": {
+        "value": "FACU",
+        "provenance": "fstg-kit"
+      },
       "checkedAgainst": null,
-      "to": { "value": "FACU", "provenance": "sourced" },
+      "to": {
+        "value": "FACU",
+        "provenance": "sourced"
+      },
       "found": "FACU",
       "claimId": "8cde604a663f45ed",
       "source": "usace-nwpl-2022",
@@ -112,9 +157,15 @@
       "taxon": "Diervilla lonicera",
       "field": "soil.ph",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": [4.8, 7], "provenance": "sourced" },
+      "to": {
+        "value": [4.8, 7],
+        "provenance": "sourced"
+      },
       "found": [4.8, 7],
       "claimId": "1b04094f8428b58d",
       "source": "usda-plants-characteristics",
@@ -127,9 +178,15 @@
       "taxon": "Diervilla lonicera",
       "field": "water.drought",
       "change": "estimate->sourced",
-      "from": { "value": "high", "provenance": "estimate" },
+      "from": {
+        "value": "high",
+        "provenance": "estimate"
+      },
       "checkedAgainst": null,
-      "to": { "value": "high", "provenance": "sourced" },
+      "to": {
+        "value": "high",
+        "provenance": "sourced"
+      },
       "found": "high",
       "claimId": "479137dd3b0ac0c5",
       "source": "usda-plants-characteristics",
@@ -142,9 +199,15 @@
       "taxon": "Diervilla lonicera",
       "field": "soil.salt",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": "none", "provenance": "sourced" },
+      "to": {
+        "value": "none",
+        "provenance": "sourced"
+      },
       "found": "none",
       "claimId": "08bdf81cb4200290",
       "source": "usda-plants-characteristics",
@@ -157,13 +220,19 @@
       "taxon": "Diervilla lonicera",
       "field": "soil.textureClasses",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": {
         "field": "soil.textures",
         "value": ["sand", "loam"],
         "provenance": "estimate"
       },
-      "to": { "value": ["coarse", "medium"], "provenance": "sourced" },
+      "to": {
+        "value": ["coarse", "medium"],
+        "provenance": "sourced"
+      },
       "found": ["coarse", "medium"],
       "claimId": "6be2e377218e6d6e",
       "source": "usda-plants-characteristics",
@@ -176,13 +245,19 @@
       "taxon": "Diervilla lonicera",
       "field": "light.shadeTolerance",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": {
         "field": "light.levels",
         "value": ["full", "part"],
         "provenance": "fstg-kit"
       },
-      "to": { "value": "medium", "provenance": "sourced" },
+      "to": {
+        "value": "medium",
+        "provenance": "sourced"
+      },
       "found": "medium",
       "claimId": "227de30d2b06200c",
       "source": "usda-plants-characteristics",
@@ -195,9 +270,15 @@
       "taxon": "Sporobolus heterolepis",
       "field": "soil.ph",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": [6, 7.2], "provenance": "sourced" },
+      "to": {
+        "value": [6, 7.2],
+        "provenance": "sourced"
+      },
       "found": [6, 7.2],
       "claimId": "b679c59d122ff758",
       "source": "usda-plants-characteristics",
@@ -210,7 +291,10 @@
       "taxon": "Sporobolus heterolepis",
       "field": "water.drought",
       "change": "held",
-      "from": { "value": "high", "provenance": "estimate" },
+      "from": {
+        "value": "high",
+        "provenance": "estimate"
+      },
       "checkedAgainst": null,
       "to": null,
       "found": "medium",
@@ -225,9 +309,15 @@
       "taxon": "Sporobolus heterolepis",
       "field": "soil.salt",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": "none", "provenance": "sourced" },
+      "to": {
+        "value": "none",
+        "provenance": "sourced"
+      },
       "found": "none",
       "claimId": "22e9d8f0cd27b8f5",
       "source": "usda-plants-characteristics",
@@ -240,7 +330,10 @@
       "taxon": "Sporobolus heterolepis",
       "field": "soil.textureClasses",
       "change": "held",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": {
         "field": "soil.textures",
         "value": ["sand", "loam"],
@@ -261,9 +354,15 @@
       "taxon": "Sporobolus heterolepis",
       "field": "water.wetlandIndicator",
       "change": "kit->sourced",
-      "from": { "value": "FACU", "provenance": "fstg-kit" },
+      "from": {
+        "value": "FACU",
+        "provenance": "fstg-kit"
+      },
       "checkedAgainst": null,
-      "to": { "value": "FACU", "provenance": "sourced" },
+      "to": {
+        "value": "FACU",
+        "provenance": "sourced"
+      },
       "found": "FACU",
       "claimId": "f1cf1c57137951c1",
       "source": "usace-nwpl-2022",
@@ -276,9 +375,15 @@
       "taxon": "Eryngium yuccifolium",
       "field": "water.wetlandIndicator",
       "change": "kit->sourced",
-      "from": { "value": "FAC", "provenance": "fstg-kit" },
+      "from": {
+        "value": "FAC",
+        "provenance": "fstg-kit"
+      },
       "checkedAgainst": null,
-      "to": { "value": "FAC", "provenance": "sourced" },
+      "to": {
+        "value": "FAC",
+        "provenance": "sourced"
+      },
       "found": "FAC",
       "claimId": "fbb94c149887e4f2",
       "source": "usace-nwpl-2022",
@@ -291,7 +396,10 @@
       "taxon": "Eryngium yuccifolium",
       "field": "conservation.miStateRank",
       "change": "held",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
       "to": null,
       "found": "S2",
@@ -306,22 +414,31 @@
       "taxon": "Carex vulpinoidea",
       "field": "soil.ph",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": [6.8, 8.9], "provenance": "sourced" },
+      "to": {
+        "value": [6.8, 8.9],
+        "provenance": "sourced"
+      },
       "found": [6.8, 8.9],
       "claimId": "38374f67af8aa8b8",
       "source": "usda-plants-characteristics",
       "recordId": "plantId=18058;characteristic=pH, Minimum+pH, Maximum",
       "url": "https://plants.usda.gov/plant-profile/CAVU2/characteristics",
-      "holdReasons": []
+      "holdReasons": ["vivi-auto visual review 2026-12-17: held, see recheck.json"]
     },
     {
       "speciesId": "fox-sedge",
       "taxon": "Carex vulpinoidea",
       "field": "water.drought",
       "change": "held",
-      "from": { "value": "medium", "provenance": "estimate" },
+      "from": {
+        "value": "medium",
+        "provenance": "estimate"
+      },
       "checkedAgainst": null,
       "to": null,
       "found": "low",
@@ -336,44 +453,62 @@
       "taxon": "Carex vulpinoidea",
       "field": "soil.salt",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": "none", "provenance": "sourced" },
+      "to": {
+        "value": "none",
+        "provenance": "sourced"
+      },
       "found": "none",
       "claimId": "024352c8689da895",
       "source": "usda-plants-characteristics",
       "recordId": "plantId=18058;characteristic=Salinity Tolerance",
       "url": "https://plants.usda.gov/plant-profile/CAVU2/characteristics",
-      "holdReasons": []
+      "holdReasons": ["vivi-auto visual review 2026-12-17: held, see recheck.json"]
     },
     {
       "speciesId": "fox-sedge",
       "taxon": "Carex vulpinoidea",
       "field": "soil.textureClasses",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": {
         "field": "soil.textures",
         "value": ["loam", "clay"],
         "provenance": "estimate"
       },
-      "to": { "value": ["medium", "fine"], "provenance": "sourced" },
+      "to": {
+        "value": ["medium", "fine"],
+        "provenance": "sourced"
+      },
       "found": ["medium", "fine"],
       "claimId": "393335b61047f915",
       "source": "usda-plants-characteristics",
       "recordId": "plantId=18058;characteristic=Adapted to Coarse/Medium/Fine Textured Soils",
       "url": "https://plants.usda.gov/plant-profile/CAVU2/characteristics",
-      "holdReasons": []
+      "holdReasons": ["vivi-auto visual review 2026-12-17: held, see recheck.json"]
     },
     {
       "speciesId": "fox-sedge",
       "taxon": "Carex vulpinoidea",
       "field": "water.wetlandIndicator",
       "change": "held",
-      "from": { "value": "OBL", "provenance": "fstg-kit" },
+      "from": {
+        "value": "OBL",
+        "provenance": "fstg-kit"
+      },
       "checkedAgainst": null,
       "to": null,
-      "found": { "MW": "FACW", "NCNE": "OBL" },
+      "found": {
+        "MW": "FACW",
+        "NCNE": "OBL"
+      },
       "claimId": "93fb2beb0317983b",
       "source": "usace-nwpl-2022",
       "recordId": "sheet1:row=1368;Scientific Name=Carex vulpinoidea;columns=MW,NCNE",
@@ -388,22 +523,31 @@
       "taxon": "Cornus foemina",
       "field": "soil.ph",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": [5.8, 7.2], "provenance": "sourced" },
+      "to": {
+        "value": [5.8, 7.2],
+        "provenance": "sourced"
+      },
       "found": [5.8, 7.2],
       "claimId": "b6620bff5174584b",
       "source": "usda-plants-characteristics",
       "recordId": "plantId=75174;characteristic=pH, Minimum+pH, Maximum",
       "url": "https://plants.usda.gov/plant-profile/COFO/characteristics",
-      "holdReasons": []
+      "holdReasons": ["vivi-auto visual review 2026-12-17: held, see recheck.json"]
     },
     {
       "speciesId": "gray-dogwood",
       "taxon": "Cornus foemina",
       "field": "water.drought",
       "change": "held",
-      "from": { "value": "medium", "provenance": "estimate" },
+      "from": {
+        "value": "medium",
+        "provenance": "estimate"
+      },
       "checkedAgainst": null,
       "to": null,
       "found": "low",
@@ -418,40 +562,61 @@
       "taxon": "Cornus foemina",
       "field": "soil.salt",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": "none", "provenance": "sourced" },
+      "to": {
+        "value": "none",
+        "provenance": "sourced"
+      },
       "found": "none",
       "claimId": "b1621d2d568ffa22",
       "source": "usda-plants-characteristics",
       "recordId": "plantId=75174;characteristic=Salinity Tolerance",
       "url": "https://plants.usda.gov/plant-profile/COFO/characteristics",
-      "holdReasons": []
+      "holdReasons": ["vivi-auto visual review 2026-12-17: held, see recheck.json"]
     },
     {
       "speciesId": "gray-dogwood",
       "taxon": "Cornus foemina",
       "field": "soil.textureClasses",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
-      "checkedAgainst": { "field": "soil.textures", "value": ["loam"], "provenance": "estimate" },
-      "to": { "value": ["medium", "fine"], "provenance": "sourced" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": {
+        "field": "soil.textures",
+        "value": ["loam"],
+        "provenance": "estimate"
+      },
+      "to": {
+        "value": ["medium", "fine"],
+        "provenance": "sourced"
+      },
       "found": ["medium", "fine"],
       "claimId": "9cbaeb9bac5dff06",
       "source": "usda-plants-characteristics",
       "recordId": "plantId=75174;characteristic=Adapted to Coarse/Medium/Fine Textured Soils",
       "url": "https://plants.usda.gov/plant-profile/COFO/characteristics",
-      "holdReasons": []
+      "holdReasons": ["vivi-auto visual review 2026-12-17: held, see recheck.json"]
     },
     {
       "speciesId": "gray-dogwood",
       "taxon": "Cornus foemina",
       "field": "water.wetlandIndicator",
       "change": "held",
-      "from": { "value": "FAC", "provenance": "fstg-kit" },
+      "from": {
+        "value": "FAC",
+        "provenance": "fstg-kit"
+      },
       "checkedAgainst": null,
       "to": null,
-      "found": { "MW": "FACW" },
+      "found": {
+        "MW": "FACW"
+      },
       "claimId": "d835b04626ccff76",
       "source": "usace-nwpl-2022",
       "recordId": "sheet1:row=1815;Scientific Name=Cornus foemina;columns=MW,NCNE",
@@ -463,9 +628,15 @@
       "taxon": "Geranium maculatum",
       "field": "water.wetlandIndicator",
       "change": "kit->sourced",
-      "from": { "value": "FACU", "provenance": "fstg-kit" },
+      "from": {
+        "value": "FACU",
+        "provenance": "fstg-kit"
+      },
       "checkedAgainst": null,
-      "to": { "value": "FACU", "provenance": "sourced" },
+      "to": {
+        "value": "FACU",
+        "provenance": "sourced"
+      },
       "found": "FACU",
       "claimId": "634a2c2a3f20ea47",
       "source": "usace-nwpl-2022",
@@ -478,9 +649,15 @@
       "taxon": "Geranium maculatum",
       "field": "conservation.miStateRank",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": "SNR", "provenance": "sourced" },
+      "to": {
+        "value": "SNR",
+        "provenance": "sourced"
+      },
       "found": "SNR",
       "claimId": "b12f5e42b847890a",
       "source": "natureserve-explorer",
@@ -493,9 +670,15 @@
       "taxon": "Geum triflorum",
       "field": "soil.ph",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": [6, 7.5], "provenance": "sourced" },
+      "to": {
+        "value": [6, 7.5],
+        "provenance": "sourced"
+      },
       "found": [6, 7.5],
       "claimId": "80ef16b74150282e",
       "source": "usda-plants-characteristics",
@@ -508,9 +691,15 @@
       "taxon": "Geum triflorum",
       "field": "water.drought",
       "change": "estimate->sourced",
-      "from": { "value": "high", "provenance": "estimate" },
+      "from": {
+        "value": "high",
+        "provenance": "estimate"
+      },
       "checkedAgainst": null,
-      "to": { "value": "high", "provenance": "sourced" },
+      "to": {
+        "value": "high",
+        "provenance": "sourced"
+      },
       "found": "high",
       "claimId": "9629d3f5989b582d",
       "source": "usda-plants-characteristics",
@@ -523,9 +712,15 @@
       "taxon": "Geum triflorum",
       "field": "soil.salt",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": "none", "provenance": "sourced" },
+      "to": {
+        "value": "none",
+        "provenance": "sourced"
+      },
       "found": "none",
       "claimId": "3c21dfaee294b912",
       "source": "usda-plants-characteristics",
@@ -538,7 +733,10 @@
       "taxon": "Geum triflorum",
       "field": "soil.textureClasses",
       "change": "held",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": {
         "field": "soil.textures",
         "value": ["sand", "loam"],
@@ -559,9 +757,15 @@
       "taxon": "Geum triflorum",
       "field": "water.wetlandIndicator",
       "change": "kit->sourced",
-      "from": { "value": "FACU", "provenance": "fstg-kit" },
+      "from": {
+        "value": "FACU",
+        "provenance": "fstg-kit"
+      },
       "checkedAgainst": null,
-      "to": { "value": "FACU", "provenance": "sourced" },
+      "to": {
+        "value": "FACU",
+        "provenance": "sourced"
+      },
       "found": "FACU",
       "claimId": "69c3de3817c1ccb9",
       "source": "usace-nwpl-2022",
@@ -574,9 +778,15 @@
       "taxon": "Corylus americana",
       "field": "soil.ph",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": [5, 7], "provenance": "sourced" },
+      "to": {
+        "value": [5, 7],
+        "provenance": "sourced"
+      },
       "found": [5, 7],
       "claimId": "f1c4f8afd388cd8d",
       "source": "usda-plants-characteristics",
@@ -589,9 +799,15 @@
       "taxon": "Corylus americana",
       "field": "water.drought",
       "change": "estimate->sourced",
-      "from": { "value": "medium", "provenance": "estimate" },
+      "from": {
+        "value": "medium",
+        "provenance": "estimate"
+      },
       "checkedAgainst": null,
-      "to": { "value": "medium", "provenance": "sourced" },
+      "to": {
+        "value": "medium",
+        "provenance": "sourced"
+      },
       "found": "medium",
       "claimId": "d6ac13ded0e30184",
       "source": "usda-plants-characteristics",
@@ -604,9 +820,15 @@
       "taxon": "Corylus americana",
       "field": "soil.salt",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": "none", "provenance": "sourced" },
+      "to": {
+        "value": "none",
+        "provenance": "sourced"
+      },
       "found": "none",
       "claimId": "aa84129872de2561",
       "source": "usda-plants-characteristics",
@@ -619,9 +841,19 @@
       "taxon": "Corylus americana",
       "field": "soil.textureClasses",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
-      "checkedAgainst": { "field": "soil.textures", "value": ["loam"], "provenance": "estimate" },
-      "to": { "value": ["medium", "fine"], "provenance": "sourced" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": {
+        "field": "soil.textures",
+        "value": ["loam"],
+        "provenance": "estimate"
+      },
+      "to": {
+        "value": ["medium", "fine"],
+        "provenance": "sourced"
+      },
       "found": ["medium", "fine"],
       "claimId": "cd451a080aaf8603",
       "source": "usda-plants-characteristics",
@@ -634,9 +866,15 @@
       "taxon": "Corylus americana",
       "field": "water.wetlandIndicator",
       "change": "kit->sourced",
-      "from": { "value": "FACU", "provenance": "fstg-kit" },
+      "from": {
+        "value": "FACU",
+        "provenance": "fstg-kit"
+      },
       "checkedAgainst": null,
-      "to": { "value": "FACU", "provenance": "sourced" },
+      "to": {
+        "value": "FACU",
+        "provenance": "sourced"
+      },
       "found": "FACU",
       "claimId": "74fbb17ae79576a4",
       "source": "usace-nwpl-2022",
@@ -649,9 +887,15 @@
       "taxon": "Symphyotrichum cordifolium",
       "field": "soil.ph",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": [5.7, 7.5], "provenance": "sourced" },
+      "to": {
+        "value": [5.7, 7.5],
+        "provenance": "sourced"
+      },
       "found": [5.7, 7.5],
       "claimId": "bb2b3d8a4a41e9cf",
       "source": "usda-plants-characteristics",
@@ -664,9 +908,15 @@
       "taxon": "Symphyotrichum cordifolium",
       "field": "water.drought",
       "change": "estimate->sourced",
-      "from": { "value": "medium", "provenance": "estimate" },
+      "from": {
+        "value": "medium",
+        "provenance": "estimate"
+      },
       "checkedAgainst": null,
-      "to": { "value": "medium", "provenance": "sourced" },
+      "to": {
+        "value": "medium",
+        "provenance": "sourced"
+      },
       "found": "medium",
       "claimId": "eee7323031e7d1a1",
       "source": "usda-plants-characteristics",
@@ -679,9 +929,15 @@
       "taxon": "Symphyotrichum cordifolium",
       "field": "soil.salt",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": null,
-      "to": { "value": "none", "provenance": "sourced" },
+      "to": {
+        "value": "none",
+        "provenance": "sourced"
+      },
       "found": "none",
       "claimId": "9250ed94e5e34956",
       "source": "usda-plants-characteristics",
@@ -694,9 +950,19 @@
       "taxon": "Symphyotrichum cordifolium",
       "field": "soil.textureClasses",
       "change": "unknown->sourced",
-      "from": { "value": null, "provenance": "unknown" },
-      "checkedAgainst": { "field": "soil.textures", "value": ["loam"], "provenance": "estimate" },
-      "to": { "value": ["coarse", "medium"], "provenance": "sourced" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
+      "checkedAgainst": {
+        "field": "soil.textures",
+        "value": ["loam"],
+        "provenance": "estimate"
+      },
+      "to": {
+        "value": ["coarse", "medium"],
+        "provenance": "sourced"
+      },
       "found": ["coarse", "medium"],
       "claimId": "bcac5ce3289b9ca8",
       "source": "usda-plants-characteristics",
@@ -709,7 +975,10 @@
       "taxon": "Symphyotrichum cordifolium",
       "field": "light.shadeTolerance",
       "change": "held",
-      "from": { "value": null, "provenance": "unknown" },
+      "from": {
+        "value": null,
+        "provenance": "unknown"
+      },
       "checkedAgainst": {
         "field": "light.levels",
         "value": ["part", "shade"],
