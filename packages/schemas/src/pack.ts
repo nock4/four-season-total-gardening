@@ -46,6 +46,72 @@ export const Style = Obj(
 );
 export type Style = Static<typeof Style>;
 
+/**
+ * A starter plan: a ready-made design for one kind of spot (sunny border, hellstrip, rain
+ * garden...). It is planted through `applyStarter`, which runs the same style generator as
+ * `applyStyle` on the gardener's own bed, so drift sizes and counts follow that bed's size.
+ */
+export const Starter = Obj(
+  {
+    ...schemaHeader('fstg.starter'),
+    id: Id,
+    name: Type.String({ description: 'Plain-English title' }),
+    summary: Type.String({ description: 'One paragraph: what it is and who it suits' }),
+    suits: Obj({
+      light: Type.Array(LightLevel, { minItems: 1 }),
+      moisture: Type.Array(Moisture, { minItems: 1 }),
+      textures: Type.Array(SoilTexture, { minItems: 1 }),
+    }),
+    /** Conditions of the made-up spot the plan is shown on when opened on its own. */
+    site: Obj({
+      sunHours: Type.Number({ minimum: 0, maximum: 16 }),
+      moisture: Moisture,
+      texture: SoilTexture,
+      drainage: Type.Union([Type.Literal('well'), Type.Literal('moderate'), Type.Literal('poor')]),
+      roadSalt: Type.Optional(Type.Boolean()),
+    }),
+    /** Reference bed (metres): width along the street or wall, depth front to back. */
+    bed: Obj({
+      width: NonNegMetres,
+      depth: NonNegMetres,
+      shape: Type.Union(['rect', 'strip', 'kidney', 'basin'].map((k) => Type.Literal(k))),
+      label: Type.String(),
+    }),
+    layout: Obj({
+      fractions: Obj({
+        matrix: Type.Number({ minimum: 0, maximum: 1 }),
+        drifts: Type.Number({ minimum: 0, maximum: 1 }),
+        woody: Type.Number({ minimum: 0, maximum: 1 }),
+      }),
+      matrixSpecies: Type.Array(Id, { minItems: 1 }),
+      pools: Type.Array(
+        Obj({
+          role: Type.String(),
+          weight: Type.Number({ minimum: 0 }),
+          species: Type.Array(Id, { minItems: 1 }),
+        }),
+        { minItems: 1 },
+      ),
+      scatterSpecies: Type.Array(Id, { default: [] }),
+      shape: Type.Union([Type.Literal('ribbons'), Type.Literal('bands'), Type.Literal('clusters')]),
+    }),
+    /** Why each plant is in the plan, by species id (one plain sentence). */
+    reasons: Type.Record(Id, Type.String()),
+    /** Tallest plant allowed (metres), e.g. a curb strip kept low for sight lines. */
+    maxHeight: Type.Optional(NonNegMetres),
+    /** Prefer plants with a sourced salt tolerance and leave out ones known to dislike salt. */
+    salt: Type.Optional(Type.Boolean()),
+    /** Prefer drought-tolerant plants. */
+    drought: Type.Optional(Type.Boolean()),
+    /** Leave out plants the data flags as toxic (pets and people walk past). */
+    avoidToxic: Type.Optional(Type.Boolean()),
+    /** Printed notes (care, winter salt, snow). */
+    notes: Type.Array(Type.String(), { default: [] }),
+  },
+  { $id: 'https://fstg.dev/schemas/starter.v1.json', title: 'FSTG starter plan v1' },
+);
+export type Starter = Static<typeof Starter>;
+
 export const ObjectCategory = Type.Union(
   [
     'bench',
@@ -175,6 +241,7 @@ export const RegionPack = Obj(
       styles: Type.String(),
       rules: Type.String(),
       objects: Type.Optional(Type.String()),
+      starters: Type.Optional(Type.String()),
     }),
   },
   { $id: 'https://fstg.dev/schemas/region-pack.v1.json', title: 'FSTG region pack manifest v1' },

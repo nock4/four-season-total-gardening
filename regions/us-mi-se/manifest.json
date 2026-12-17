@@ -292,7 +292,8 @@
     "species": "species.json",
     "styles": "styles.json",
     "rules": "rules.json",
-    "objects": "objects.json"
+    "objects": "objects.json",
+    "starters": "starters.json"
   },
   "aliases": ["us-mi"]
 }

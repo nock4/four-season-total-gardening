@@ -97,6 +97,11 @@ export const Site = Obj({
     texture: Type.Optional(SoilTexture),
     drainage: Type.Optional(Drainage),
     moisture: Type.Optional(Moisture),
+    roadSalt: Type.Optional(
+      Type.Boolean({
+        description: 'Near a salted road or sidewalk: plans weight salt tolerance',
+      }),
+    ),
   }),
 });
 export type Site = Static<typeof Site>;
@@ -178,6 +183,10 @@ export const Project = Obj(
     region: Obj({ packId: Id, packVersion: Type.String() }),
     seed: Type.Integer({ minimum: 0, maximum: 2 ** 31 - 1 }),
     styleId: Type.Optional(Id),
+    /** The starter plan the given beds were planted from (see applyStarter). */
+    starter: Type.Optional(
+      Obj({ id: Id, beds: Type.Array(Id), maxHeight: Type.Optional(NonNegMetres) }),
+    ),
     options: Obj({
       bulbTrios: Type.Boolean({ description: 'Each bulb point is planted as a trio of 3' }),
     }),

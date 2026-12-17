@@ -18,7 +18,7 @@ import { area, bbox, contains, shapeOf } from './geom';
 import { validate, conditionsAt, fitIssues } from './check';
 import { createRng, hashString, roundHalfEven } from './rng';
 import type { EngineContext } from './traits';
-import { planStyle } from './style';
+import { planStyle, starterOptions, styleFromStarter } from './style';
 
 export interface CommandResult {
   ok: boolean;
@@ -319,6 +319,65 @@ export function execute(project: Project, cmd: Command, ctx: EngineContext): Com
       if (cmd.styleId === null) delete p.styleId;
       else p.styleId = cmd.styleId;
       inverse = [...gen, { type: 'applyStyle', styleId: old }];
+      break;
+    }
+    case 'applyStarter': {
+      const old = p.starter ? structuredClone(p.starter) : null;
+      let gen: Command[] = [];
+      const st = cmd.starterId ? ctx.starters?.[cmd.starterId] : undefined;
+      if (cmd.starterId && !st)
+        return fail(project, ctx, `unknown starter plan "${cmd.starterId}"`);
+      const beds = cmd.beds ?? [];
+      if (cmd.plant !== false && beds.length && st) {
+        for (const b of beds)
+          if (!p.planting.beds.some((x) => x.id === b)) return fail(project, ctx, `no bed "${b}"`);
+        // one bed at a time, so a later bed (a rain garden's edge) plants around an
+        // earlier one (its basin)
+        const style = styleFromStarter(st);
+        let added = 0;
+        const notes: string[] = [];
+        for (const b of beds) {
+          const plan = planStyle(
+            p,
+            ctx,
+            style,
+            [b],
+            starterOptions(p, st, {
+              maxHeight: cmd.maxHeight,
+              upkeep: cmd.upkeep,
+              budget: cmd.budget,
+            }),
+          );
+          const r = executeAll(p, plan.cmds, ctx);
+          if (!r.ok) return fail(project, ctx, `starter plan failed: ${r.error}`);
+          gen = [...r.inverse, ...gen];
+          Object.assign(p, r.project);
+          added += plan.cmds.filter((c) => c.type !== 'removeItem').length;
+          notes.push(...plan.notes);
+        }
+        result = { added, notes };
+      }
+      if (!st) delete p.starter;
+      else {
+        const cap = cmd.maxHeight ?? st.maxHeight;
+        p.starter = {
+          id: st.id,
+          beds: [...beds],
+          ...(cap !== undefined ? { maxHeight: cap } : {}),
+        };
+      }
+      inverse = [
+        ...gen,
+        old
+          ? {
+              type: 'applyStarter',
+              starterId: old.id,
+              beds: old.beds,
+              ...(old.maxHeight !== undefined ? { maxHeight: old.maxHeight } : {}),
+              plant: false,
+            }
+          : { type: 'applyStarter', starterId: null, plant: false },
+      ];
       break;
     }
     case 'query': {

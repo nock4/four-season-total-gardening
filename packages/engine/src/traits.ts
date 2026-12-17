@@ -1,4 +1,4 @@
-import type { ObjectType, RegionRule, Species, Style } from '@fstg/schemas';
+import type { ObjectType, RegionRule, Species, Starter, Style } from '@fstg/schemas';
 
 /** The subset of species data the engine needs. All lengths in metres. */
 export interface SpeciesTraits {
@@ -24,6 +24,11 @@ export interface SpeciesTraits {
   nativityLabel?: string;
   /** Design role from the species form (matrix, structure, groundcover...). */
   role?: string;
+  /** Salt tolerance (null = not checked yet). */
+  salt?: 'low' | 'medium' | 'high' | null;
+  drought?: 'low' | 'medium' | 'high';
+  /** Toxic per the data (null = not checked yet). */
+  toxic?: boolean | null;
 }
 
 export interface EngineContext {
@@ -35,6 +40,8 @@ export interface EngineContext {
   styles?: Record<string, Style>;
   /** Region object types by id (footprints for placed objects). */
   objects?: Record<string, ObjectType>;
+  /** Region starter plans by id (needed for applyStarter). */
+  starters?: Record<string, Starter>;
 }
 
 export function traitsFromSpecies(s: Species): SpeciesTraits {
@@ -58,6 +65,9 @@ export function traitsFromSpecies(s: Species): SpeciesTraits {
     nativityStatus: s.nativity.status,
     nativityLabel: s.nativity.label,
     role: s.form.role,
+    salt: s.soil.salt,
+    drought: s.water.drought,
+    toxic: s.toxic.toxic,
   };
 }
 
@@ -66,11 +76,13 @@ export function contextFromPack(
   rules: RegionRule[],
   styles: Style[] = [],
   objects: ObjectType[] = [],
+  starters: Starter[] = [],
 ): EngineContext {
   return {
     species: Object.fromEntries(species.map((s) => [s.id, traitsFromSpecies(s)])),
     rules,
     styles: Object.fromEntries(styles.map((s) => [s.id, s])),
     objects: Object.fromEntries(objects.map((o) => [o.id, o])),
+    starters: Object.fromEntries(starters.map((o) => [o.id, o])),
   };
 }

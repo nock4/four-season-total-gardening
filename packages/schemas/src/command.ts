@@ -137,6 +137,32 @@ export const ApplyStyle = Cmd(
   },
   'Set the project style; with `beds`, also plant those beds in it (drifts, matrix, scatter, shrubs). Undo removes everything it added.',
 );
+export const ApplyStarter = Cmd(
+  'applyStarter',
+  {
+    starterId: Type.Union([Id, Type.Null()]),
+    beds: Type.Optional(
+      Type.Array(Id, {
+        description:
+          'Beds to plant from the starter plan, fitted to each bed: drift sizes and counts follow the bed. Items an earlier run generated in these beds are replaced.',
+      }),
+    ),
+    maxHeight: Type.Optional(
+      Type.Number({
+        minimum: 0,
+        description: 'Tallest plant allowed, metres (defaults to the plan)',
+      }),
+    ),
+    upkeep: Type.Optional(Level),
+    budget: Type.Optional(Level),
+    plant: Type.Optional(
+      Type.Boolean({
+        description: 'false = only record which plan the beds follow (used by undo)',
+      }),
+    ),
+  },
+  'Plant beds from a starter plan (sunny border, hellstrip, rain garden...). Undo removes everything it added.',
+);
 export const AddNote = Cmd('addNote', { note: Note }, 'Add a note.');
 export const Query = Cmd(
   'query',
@@ -163,6 +189,7 @@ export const Command = Type.Union(
     SwapSpecies,
     SetSiteFact,
     ApplyStyle,
+    ApplyStarter,
     AddNote,
     Query,
   ],

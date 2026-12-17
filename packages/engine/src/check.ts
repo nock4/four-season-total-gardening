@@ -26,6 +26,7 @@ import {
 } from './geom';
 import { compute, pathStones, speciesOf, totals, type Computed } from './compute';
 import { K } from './constants';
+import { starterFits } from './style';
 import type { EngineContext, SpeciesTraits } from './traits';
 
 const f1 = (n: number) => n.toFixed(1);
@@ -82,6 +83,9 @@ export function fitsHere(s: SpeciesTraits, c: SiteConditions): boolean {
 
 /** Fewer fitting natives than this in the list for a bed's light and water: say so. */
 export const FEW_KINDS = 8;
+
+/** A starter plan with fewer fitting natives than this says so in Checks. */
+export const STARTER_MIN_KINDS = 6;
 
 /** Natives in the list that suit a spot's light and water (any soil). */
 export function fittingNatives(ctx: EngineContext, c: SiteConditions): SpeciesTraits[] {
@@ -414,5 +418,64 @@ export function validate(p: Project, ctx: EngineContext): ValidationReport {
       'I_SWEEPS',
       `mean drift aspect ${f1(aspects.reduce((a, b) => a + b, 0) / aspects.length)}, mean shared edge ${Math.round((100 * shares.reduce((a, b) => a + b, 0)) / shares.length)}%`,
     );
+  // near a salted road: say which plants have low or unchecked salt tolerance
+  if (p.site.defaults.roadSalt) {
+    const low: string[] = [];
+    const unknown: string[] = [];
+    for (const id of [...used].sort()) {
+      const s = speciesOf(ctx, id);
+      if (s.salt === 'low') low.push(s.commonName);
+      else if (s.salt === null || s.salt === undefined) unknown.push(s.commonName);
+    }
+    for (const n of low)
+      W(
+        'W_SALT_LOW',
+        `${n} is listed as having low salt tolerance; keep it back from the salted edge or swap it`,
+      );
+    if (unknown.length)
+      I('I_SALT_UNKNOWN', `Salt tolerance not checked yet: ${unknown.join(', ')}`);
+  }
+  // starter plans: say when the list has too few plants that fit, and flag tall plants
+  if (p.starter) {
+    const st = ctx.starters?.[p.starter.id];
+    if (st) {
+      const cap = p.starter.maxHeight;
+      for (const bedId of p.starter.beds) {
+        const bed = p.planting.beds.find((b) => b.id === bedId);
+        if (!bed) continue;
+        const fits = starterFits(p, ctx, st, bedId, cap);
+        if (fits.length < STARTER_MIN_KINDS)
+          W(
+            'W_STARTER_FEW',
+            `${st.name}: only ${fits.length} Michigan native${fits.length === 1 ? '' : 's'} in the plant list suit ${bed.label ?? bedId} (light, water and soil${cap !== undefined ? `, under ${f2(cap)} m` : ''}${st.salt ? ', not salt-sensitive' : ''}${st.avoidToxic ? ', not flagged toxic' : ''}). The plan uses only those; more species are being added to the list.`,
+            bedId,
+          );
+        if (cap !== undefined) {
+          const shape = shapeOf(bed.polygon);
+          const items = [
+            ...p.planting.drifts.map((d) => ({
+              id: d.id,
+              sid: d.speciesId,
+              at: pointOnSurface(shapeOf(d.polygon)),
+            })),
+            ...p.planting.plants.map((x) => ({ id: x.id, sid: x.speciesId, at: x.at })),
+            ...p.planting.woody.map((x) => ({ id: x.id, sid: x.speciesId, at: x.at })),
+            ...p.planting.scatter.flatMap((x) =>
+              x.points.length ? [{ id: x.id, sid: x.speciesId, at: x.points[0]! }] : [],
+            ),
+          ];
+          for (const it of items) {
+            const s = speciesOf(ctx, it.sid);
+            if (s.maxHeight > cap + 1e-6 && contains(shape, it.at))
+              W(
+                'W_STARTER_TALL',
+                `${s.commonName} (${f2(s.maxHeight)} m in flower) is taller than the ${f2(cap)} m limit for ${bed.label ?? bedId}`,
+                it.id,
+              );
+          }
+        }
+      }
+    }
+  }
   return { ok: !issues.some((i) => i.severity === 'error'), issues, totals: t };
 }
