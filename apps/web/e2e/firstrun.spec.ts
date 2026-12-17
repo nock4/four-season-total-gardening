@@ -43,6 +43,13 @@ test.describe('first visit', () => {
     await welcome.getByRole('button', { name: 'Try the demo yard' }).click();
     await expect(page.getByRole('heading', { name: 'Demo yard' })).toBeVisible();
     await expect(page.locator('body')).not.toContainText(/synthetic|\btest\b/i);
+    // look-alike cautions show in the plant list, not only on the card
+    await page.getByRole('radio', { name: 'Plant' }).click();
+    await page.getByRole('tab', { name: /Plants/ }).click();
+    await page.getByLabel('Search plants').fill('virginia creeper');
+    await expect(page.getByTestId('lookalike').first()).toContainText('poison ivy');
+    if (test.info().project.name === 'phone')
+      await page.getByRole('button', { name: 'Hide panel' }).click();
     await page.getByRole('button', { name: 'Back to start' }).click();
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Four Season Total Gardening' })).toBeVisible();

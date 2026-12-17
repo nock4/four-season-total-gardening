@@ -1236,7 +1236,7 @@ input[type='number'] {
   .side {
     border-left: 0;
     border-top: 1px solid var(--line);
-    max-height: 48px;
+    max-height: 68px;
     overflow: hidden;
   }
   .sheet-open .side {
@@ -1245,19 +1245,14 @@ input[type='number'] {
   .side {
     position: relative;
   }
-  /* centred grab bar along the top edge of the tab row; it overlays the tabs, so the
-     collapsed sheet keeps its height and the plan above does not move */
+  /* full-width grab row above the tabs (a big, separate tap target) */
   .sheet-handle {
     display: block;
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 2;
-    width: 72px;
-    height: 12px;
-    min-height: 0;
+    width: 100%;
+    height: 24px;
+    min-height: 24px;
     border: 0;
+    border-radius: 0;
     background: none;
     padding: 0;
   }
@@ -1267,7 +1262,10 @@ input[type='number'] {
     height: 4px;
     border-radius: 2px;
     background: #b9b09c;
-    margin: 4px auto 0;
+    margin: 10px auto 0;
+  }
+  .tabs [role='tab'] {
+    min-height: 44px;
   }
   .tabs [role='tab'] {
     flex: 1;
@@ -2688,7 +2686,12 @@ a.btn:hover {
   color: var(--moss-2);
   min-height: 32px;
 }
+.plan-empty button {
+  pointer-events: auto;
+}
 .plan-empty {
+  /* taps and drags pass through to the plan, except on its links */
+  pointer-events: none;
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -2704,4 +2707,9 @@ a.btn:hover {
 }
 .ai-tip {
   margin: 0 0 4px;
+}
+.pl-lookalike {
+  display: block;
+  color: #8a4b00;
+  margin-top: 2px;
 }

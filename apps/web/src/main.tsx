@@ -3,7 +3,7 @@ import { useEffect } from 'preact/hooks';
 import { Start } from './app/Start';
 import { Editor } from './app/Editor';
 import { Wizard } from './app/Wizard';
-import { openSaved } from './app/files';
+import { openDemo, openSaved } from './app/files';
 import { flushSave, getState, run, useStore } from './app/store';
 import './app/app.css';
 
@@ -26,6 +26,9 @@ async function boot() {
   const m = location.hash.match(/^#\/p\/([a-z0-9][a-z0-9._-]{0,63})$/);
   if (m) await openSaved(m[1]!).catch(() => false);
   render(<App />, document.getElementById('app')!);
+  // #/demo opens the demo yard straight away (a link you can share); after the first paint,
+  // so building it doesn't hold up the page
+  if (!m && location.hash === '#/demo') setTimeout(() => void openDemo().catch(() => false), 0);
   (window as unknown as { __fstgApp: unknown }).__fstgApp = { ready: true, getState, run };
 }
 

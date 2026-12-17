@@ -451,14 +451,14 @@ export function Editor() {
       </main>
 
       <aside class="side" aria-label="Panels">
+        <button
+          class="sheet-handle"
+          aria-label={st.sheetOpen ? 'Hide panel' : 'Show panel'}
+          onClick={() => setState({ sheetOpen: !st.sheetOpen })}
+        >
+          <span />
+        </button>
         <div class="tabs" role="tablist">
-          <button
-            class="sheet-handle"
-            aria-label={st.sheetOpen ? 'Hide panel' : 'Show panel'}
-            onClick={() => setState({ sheetOpen: !st.sheetOpen })}
-          >
-            <span />
-          </button>
           {(
             [
               ['plants', 'Plants'],
@@ -523,8 +523,11 @@ function EmptyHint() {
     !pl.plants.length &&
     !pl.woody.length &&
     !pl.scatter.length;
-  if (!empty || st.tool !== 'select' || st.aiPreview || st.draft.length) return null;
   const beds = pl.beds.length > 0;
+  // only on a fresh lot, or in Plant mode before the first bed: not while drawing the site
+  const fresh = !p.site.house && !p.site.hardscape.length && !beds;
+  const relevant = fresh || (st.mode === 'plant' && !pl.drifts.length);
+  if (!empty || !relevant || st.tool !== 'select' || st.aiPreview || st.draft.length) return null;
   return (
     <div class="plan-empty" role="note" data-testid="plan-empty">
       <strong>Nothing planted yet.</strong>{' '}

@@ -2,7 +2,7 @@
  * First-run welcome, the short "How to" sheet and the About / credits sheet.
  * Plain words for a first-time gardener on a phone; no network, no tracking.
  */
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { openDemo } from './files';
 import { setState } from './store';
@@ -34,7 +34,8 @@ function Sheet(props: {
   wide?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  // layout effect: the Escape handler is live as soon as the sheet is on screen
+  useLayoutEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     ref.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && props.onClose();
