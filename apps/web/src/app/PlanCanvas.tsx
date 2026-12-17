@@ -205,6 +205,8 @@ export function PlanCanvas() {
   const fitPending = useRef(false);
   /** When a fit was last asked for (open, apply, Fit button). */
   const fitAsked = useRef(0);
+  /** When the gardener last zoomed or panned by hand. */
+  const userMoved = useRef(0);
   /** Fit the whole lot in view (on open, after the lot is redrawn, and from the Fit button). */
   const fitNow = () => {
     const el = svgRef.current;
@@ -214,14 +216,13 @@ export function PlanCanvas() {
     const sb = g.fitTo === 'selection' ? selectionBounds(projRef.current, g.selected) : null;
     const b = sb ?? fitBounds(projRef.current, g.fitTo === 'selection' ? 'lot' : g.fitTo);
     const phone = r.width < 700;
-    const drawingTool = g.tool !== 'select' && g.tool !== 'hand';
     // Desktop: the side panels are grid columns, so the stage is already clear of them;
     // leave room for the scale bar and north arrow (top), the tool hint while drawing,
     // and the bottom toolbar, plant chip and zoom controls.
     // Phone: room for the tool hint (top), zoom buttons (right; touch taps snap to nearby
     // buttons) and scale bar (bottom), so the lot corners stay tappable while drawing.
     const pad = deskRef.current
-      ? { l: 32, r: 64, t: drawingTool ? 120 : 60, b: 116 }
+      ? { l: 32, r: 64, t: 120, b: 116 }
       : { l: phone ? 16 : 28, r: 70, t: phone ? 172 : 116, b: 48 };
     // A stage squeezed by the phone sheet gives a useless zoomed-out fit (and with it a
     // huge snapping reach in plan units). Fit later, once the stage is big enough again.
@@ -290,6 +291,8 @@ export function PlanCanvas() {
     const t = requestAnimationFrame(() => requestAnimationFrame(fitNow));
     // once more after the side panel / bottom sheet has settled
     const t2 = setTimeout(() => {
+      // not if the gardener has already zoomed or panned since the fit was asked for
+      if (userMoved.current > fitAsked.current) return;
       if (getState().draft.length === 0 && !getState().aiPreview) fitNow();
     }, 350);
     return () => {
@@ -374,6 +377,7 @@ export function PlanCanvas() {
   const freehandOn = st.tool === 'drift' && st.opts.freehand;
 
   function zoomAt(sx: number, sy: number, factor: number) {
+    userMoved.current = performance.now();
     setView((v) =>
       deskRef.current ? zoomAround(v, sx, sy, factor) : zoomAround(v, sx, sy, factor, PHONE_ZOOM),
     );
@@ -383,7 +387,7 @@ export function PlanCanvas() {
   // Space held (desktop) pans with any tool, like the Hand tool
   const spaceRef = useRef(false);
   const [spacePan, setSpacePan] = useState(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!desk) return;
     const busy = (t: EventTarget | null) => {
       const el = t as HTMLElement | null;
@@ -502,8 +506,10 @@ export function PlanCanvas() {
     const dy = pt.y - g.start.y;
     if (!g.moved && Math.hypot(dx, dy) > TAP_SLOP) g.moved = true;
     if (!g.moved) return;
-    if (g.kind === 'pan') setView({ k: g.view.k, tx: g.view.tx + dx, ty: g.view.ty + dy });
-    else if (g.kind === 'move' && g.id) {
+    if (g.kind === 'pan') {
+      userMoved.current = performance.now();
+      setView({ k: g.view.k, tx: g.view.tx + dx, ty: g.view.ty + dy });
+    } else if (g.kind === 'move' && g.id) {
       const w = toWorld(pt.x, pt.y, g.view);
       const raw: Vec2 = [w[0] - g.world[0], w[1] - g.world[1]];
       const s = st.snap ? snapStep(st.units) : 0.001;
@@ -558,6 +564,7 @@ export function PlanCanvas() {
   function onWheel(e: WheelEvent) {
     e.preventDefault();
     const now = performance.now();
+    userMoved.current = now;
     if (classifyWheel(e, now, lastPanAt.current) === 'pan') {
       lastPanAt.current = now;
       const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;

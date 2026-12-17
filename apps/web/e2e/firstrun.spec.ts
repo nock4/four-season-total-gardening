@@ -3,8 +3,11 @@
  * and offline use (service worker caches the app and the Michigan plant data).
  */
 import { expect, test, type Page } from '@playwright/test';
+import { setMode } from './plan';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+
+const isPhone = () => test.info().project.name === 'phone';
 
 const SHOTS = process.env.SHOTS_DIR;
 async function shot(page: Page, name: string) {
@@ -44,7 +47,7 @@ test.describe('first visit', () => {
     await expect(page.getByRole('heading', { name: 'Demo yard' })).toBeVisible();
     await expect(page.locator('body')).not.toContainText(/synthetic|\btest\b/i);
     // look-alike cautions show in the plant list, not only on the card
-    await page.getByRole('radio', { name: 'Plant' }).click();
+    await setMode(page, 'Plant', isPhone());
     await page.getByRole('tab', { name: /Plants/ }).click();
     await page.getByLabel('Search plants').fill('virginia creeper');
     await expect(page.getByTestId('lookalike').first()).toContainText('poison ivy');
@@ -133,7 +136,7 @@ test('works offline once loaded: app, plant data and the demo yard', async ({ pa
   await page.getByRole('button', { name: /Explore the demo yard/ }).click();
   await expect(page.getByRole('heading', { name: 'Demo yard' })).toBeVisible();
   // the Michigan plant list (bundled region pack) is there
-  await page.getByRole('radio', { name: 'Plant' }).click();
+  await setMode(page, 'Plant', isPhone());
   await page.getByRole('tab', { name: /Plants/ }).click();
   await page.getByLabel('Search plants').fill('wild bergamot');
   await expect(page.locator('.palette')).toContainText('Wild bergamot');

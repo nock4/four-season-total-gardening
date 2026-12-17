@@ -61,3 +61,34 @@ export async function planToPage(page: Page, w: Vec2): Promise<Vec2> {
   }
   return p;
 }
+
+const SITE_TOOLS = [
+  'lot',
+  'house',
+  'door',
+  'window',
+  'hardscape',
+  'tree',
+  'wire',
+  'sun',
+  'soil',
+  'moisture',
+];
+
+/** Phones have a Site/Plant switch; on desktop the tools decide, so this is a no-op there. */
+export async function setMode(page: Page, mode: 'Site' | 'Plant', phone: boolean): Promise<void> {
+  if (phone) await page.getByRole('radio', { name: mode }).click();
+}
+
+/**
+ * Pick a tool: on phones from the tool strip, on desktop from the bottom toolbar, where the
+ * site tools sit in the "Site" fly-out.
+ */
+export async function pickTool(page: Page, t: string, phone: boolean): Promise<void> {
+  if (!phone && SITE_TOOLS.includes(t)) {
+    await page.locator('.site-btn').click();
+    await page.locator(`.site-menu [data-tool="${t}"]`).click();
+    return;
+  }
+  await page.locator(`[data-tool="${t}"]`).first().click();
+}

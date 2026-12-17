@@ -1,5 +1,5 @@
 /** Editor screen: top bar, tools, plan, side panel / bottom sheet, dialogs. */
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Vec2 } from '@fstg/schemas';
 import { canRedo, canUndo } from '../core/session';
 import { exportProjectText, fileNameFor } from '../core/projectFile';
@@ -65,8 +65,8 @@ export function Editor() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState(false);
 
-  // keyboard shortcuts
-  useEffect(() => {
+  // keyboard shortcuts (a layout effect, so they work from the first frame after a reload)
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       const typing =

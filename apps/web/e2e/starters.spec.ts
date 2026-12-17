@@ -6,7 +6,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { planToPage, settlePlan } from './plan';
+import { planToPage, settlePlan, pickTool } from './plan';
+
+const isPhone = () => test.info().project.name === 'phone';
 
 type Vec2 = [number, number];
 const STARTERS = [
@@ -172,7 +174,7 @@ test('plant card: goes well with -> see its card, add one next to the plant', as
   test.setTimeout(180_000);
   const w = watch(page);
   await openStarter(page, 'sunny-front-border');
-  await page.locator('[data-tool="select"]').first().click();
+  await pickTool(page, 'select', isPhone());
   await hideSheet(page);
   const s0 = await snap(page);
   // tap the middle of the biggest drift to select it

@@ -4,7 +4,7 @@
  * panel resizers. Every tool still goes through selectTool / usePlant and the same
  * commands as on phones; this file only arranges them.
  */
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { plantKey } from '../core/key';
 import { clampPanel, TOOL_KEYS, isSiteTool, type PanelPrefs } from '../core/shell';
 import { selectTool, TOOL_INFO } from './actions';
@@ -131,18 +131,24 @@ export function showInspector(panel: ReturnType<typeof getState>['panel']): void
 
 export function DeskToolbar() {
   const st = useStore();
-  const [siteOpen, setSiteOpen] = useState(false);
+  const [siteOpen, setOpen] = useState(false);
+  // read by the key listener, which may outlive the menu by a frame
+  const openRef = useRef(false);
+  const setSiteOpen = (v: boolean) => {
+    openRef.current = v;
+    setOpen(v);
+  };
   const wrap = useRef<HTMLDivElement>(null);
   const siteActive = isSiteTool(st.tool);
   const labels = st.shell.labels;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!siteOpen) return;
     const onDown = (e: PointerEvent) => {
       if (!wrap.current?.contains(e.target as Node)) setSiteOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && openRef.current) {
         e.stopPropagation();
         setSiteOpen(false);
       }

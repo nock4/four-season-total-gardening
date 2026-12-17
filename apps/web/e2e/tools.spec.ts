@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { planToPage } from './plan';
+import { planToPage, pickTool, setMode } from './plan';
+
+const isPhone = () => test.info().project.name === 'phone';
 
 type Vec2 = [number, number];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -32,7 +34,7 @@ async function poly(page: Page, pts: Vec2[]) {
   }
   await page.getByRole('button', { name: 'Done', exact: true }).click();
 }
-const tool = (page: Page, t: string) => page.locator(`[data-tool="${t}"]`).click();
+const tool = (page: Page, t: string) => pickTool(page, t, isPhone());
 const rect = (x: number, y: number, w: number, h: number): Vec2[] => [
   [x, y],
   [x + w, y],
@@ -112,7 +114,7 @@ test('site layer and planting tools all write through commands', async ({ page }
   expect(s.session.project.site.sun[0].sunHours).toBe(4.5);
 
   // drag the drive 2 m east with the Select tool
-  await page.getByRole('radio', { name: 'Site' }).click();
+  await setMode(page, 'Site', isPhone());
   await page.locator('[data-id="drive-1"]').focus();
   await page.keyboard.press('Enter');
   if (test.info().project.name === 'phone') {
@@ -141,7 +143,7 @@ test('site layer and planting tools all write through commands', async ({ page }
   expect(s.session.project.site.house.footprint[0]).toEqual([4, 8]);
 
   // planting: bed, freehand drift, matrix, scatter, single plant and a shrub
-  await page.getByRole('radio', { name: 'Plant' }).click();
+  await setMode(page, 'Plant', isPhone());
   await tool(page, 'bed');
   // kept clear of the floating "Planting …" chip at the plan's lower left (CI fonts make the phone sheet taller)
   await poly(page, rect(4, 15, 8, 5));

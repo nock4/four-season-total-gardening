@@ -8,7 +8,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { planToPage, settlePlan } from './plan';
+import { planToPage, settlePlan, pickTool, setMode } from './plan';
+
+const isPhone = () => test.info().project.name === 'phone';
 
 type Vec2 = [number, number];
 interface Totals {
@@ -128,13 +130,13 @@ test('(a) no AI: wizard -> plan -> touch edit -> 3D walk -> print; touch and pas
   const s0 = await snap(page);
 
   // edit by touch: pick Culver's root by a misspelt name, then tap the biggest bed
-  await page.getByRole('radio', { name: 'Plant' }).click();
+  await setMode(page, 'Plant', isPhone());
   await openTab(page, /Plants/);
   await page.getByLabel('Search plants').fill('culvrs root');
   await expect(page.getByTestId('name-help')).toContainText('Did you mean');
   await page.getByTestId('name-help').getByRole('button', { name: "Culver's root" }).click();
   await page.getByRole('button', { name: "Use Culver's root" }).click();
-  await page.locator('[data-tool="plant"]').click();
+  await pickTool(page, 'plant', isPhone());
   if (phone() && (await page.getByRole('button', { name: 'Hide panel' }).isVisible()))
     await closeSheetOnPhone(page);
   const bed = [...s0.beds].sort(
@@ -243,8 +245,8 @@ test('(b) prompt only: new garden -> copy question -> paste reply -> preview -> 
     'green = added red = removed amber = changed',
   );
   const badge = Number(
-    (await page
-      .getByRole('tab', { name: /Checks/ })
+    // desktop: Checks is a badge button in the top bar; phones keep the tab
+    (await (isPhone() ? page.getByRole('tab', { name: /Checks/ }) : page.locator('.checks-badge'))
       .locator('.count')
       .textContent()) ?? '0',
   );
@@ -320,7 +322,7 @@ test('name a plant: not in the list -> suggest it -> export dialog files', async
   const w = watch(page);
   await page.goto('/');
   await page.getByRole('button', { name: /Explore the demo yard/ }).click();
-  await page.getByRole('radio', { name: 'Plant' }).click();
+  await setMode(page, 'Plant', isPhone());
   await openTab(page, /Plants/);
   await page.getByLabel('Search plants').fill('Japanese barberry');
   await expect(page.getByTestId('name-help')).toContainText('isn’t in the Michigan list yet');

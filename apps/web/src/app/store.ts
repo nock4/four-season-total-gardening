@@ -1,5 +1,5 @@
 /** App state: one small observable store. Project edits only go through `run()` (commands). */
-import { useEffect, useState } from 'preact/hooks';
+import { useLayoutEffect, useState } from 'preact/hooks';
 import type { Command, Drainage, LightLevel, Moisture, Project, SoilTexture } from '@fstg/schemas';
 
 type HardscapeKindT = Project['site']['hardscape'][number]['kind'];
@@ -218,7 +218,14 @@ export function subscribe(f: () => void): () => void {
 
 export function useStore(): State {
   const [, force] = useState(0);
-  useEffect(() => subscribe(() => force((n) => n + 1)), []);
+  const seen = state;
+  // subscribe synchronously after mount (a plain effect runs a frame later, and a change in
+  // between, like a key pressed straight after a reload, was never drawn)
+  useLayoutEffect(() => {
+    const off = subscribe(() => force((n) => n + 1));
+    if (state !== seen) force((n) => n + 1);
+    return off;
+  }, []);
   return state;
 }
 
