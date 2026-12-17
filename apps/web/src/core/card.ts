@@ -150,9 +150,9 @@ export function isVinePlaceholder(s: Species): boolean {
 export function vinePlaceholderNote(s: Species, climbing3d: boolean): string | null {
   if (s.form.kind !== 'vine') return null;
   if (climbing3d && isVinePlaceholder(s))
-    return '3D: with the WeedsJS trial on, drawn as a vine model on a nearby fence (a trial; it does not yet fully cover the fence). Otherwise a low shrub placeholder.';
+    return '3D: with the WeedsJS trial on, a fence gets the trial vine model; walls get a simple leafy vine.';
   if (isVinePlaceholder(s))
-    return '3D: shown as a low shrub placeholder for now; it will not climb in the 3D view.';
+    return '3D: drawn as a simple leafy vine climbing the nearest fence or house wall (within about 2 m). With nothing to climb, it sprawls on the ground.';
   return null;
 }
 

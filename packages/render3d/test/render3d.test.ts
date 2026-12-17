@@ -16,6 +16,7 @@ import {
   seasonLook,
   type PickInfo,
 } from '../src/index';
+import { CARPET_MAX } from '../src/procedural';
 import { treegenPlant, treegenPresetNames } from '../src/treegen';
 import demo from '../../../apps/web/src/demo-yard.json';
 
@@ -87,7 +88,8 @@ describe('3D layer (pass 1C)', () => {
     const { group, stats } = build();
     const inst: THREE.InstancedMesh[] = [];
     group.traverse((o) => {
-      if ((o as THREE.InstancedMesh).isInstancedMesh) inst.push(o as THREE.InstancedMesh);
+      if ((o as THREE.InstancedMesh).isInstancedMesh && /^plant:/.test(o.name))
+        inst.push(o as THREE.InstancedMesh);
     });
     expect(inst.length).toBe(stats.instancedMeshes);
     expect(inst.length).toBeGreaterThan(3);
@@ -190,6 +192,75 @@ describe('3D layer (pass 1C)', () => {
       extras: { vine: () => null },
     });
     expect(none.stats.extras).toEqual([]);
+  });
+
+  it('vines climb a fence or a house wall with the built-in model, else sprawl', () => {
+    const vine = species.find((x) => x.form.kind === 'vine')!;
+    const p = structuredClone(project);
+    p.objects.push({ id: 'fence-t', typeId: 'fence', at: [5, 2], rotation: 0 });
+    p.planting.plants.push({ id: 'vine-t', speciesId: vine.id, at: [5, 2.3] });
+    const fp = p.site.house!.footprint;
+    const e = nearestEdge(fp, [fp[0]![0] + 0.5, fp[0]![1] + 0.5]);
+    const wallAt: [number, number] = [
+      e.a[0] + e.dir[0] * (e.len / 2) + e.normal[0] * 0.4,
+      e.a[1] + e.dir[1] * (e.len / 2) + e.normal[1] * 0.4,
+    ];
+    p.planting.plants.push({ id: 'vine-w', speciesId: vine.id, at: wallAt });
+    p.planting.plants.push({ id: 'vine-s', speciesId: vine.id, at: [-50, -50] });
+    const { group, stats } = buildYard(p, species, objects, { createPlant: stub });
+    expect(stats.vines).toBe(3);
+    const vines: THREE.Object3D[] = [];
+    group.traverse((o) => /^vine(-sprawl)?:/.test(o.name) && vines.push(o));
+    expect(vines.map((v) => v.name.split(':')[0]).sort()).toEqual(['vine', 'vine', 'vine-sprawl']);
+    // the fence vine stands up against the fence: leaves within 0.4 m of its face, up to ~fence height
+    group.updateMatrixWorld(true);
+    const fenceVine = vines.find(
+      (v) => v.name.startsWith('vine:') && Math.abs(v.position.z - 2) < 0.5,
+    )!;
+    const box = new THREE.Box3().setFromObject(fenceVine);
+    expect(box.max.y).toBeGreaterThan(0.9);
+    expect(box.max.z - box.min.z).toBeLessThan(0.45);
+    expect(box.min.z).toBeGreaterThan(2 - 0.05);
+    // the wall vine sits outside the house on the planting side
+    const wall = vines.find((v) => v !== fenceVine && v.name.startsWith('vine:'))!;
+    const wb = new THREE.Box3().setFromObject(wall);
+    expect(wb.max.y).toBeGreaterThan(1.5);
+    // every vine part is pickable back to its plant
+    for (const v of vines) expect((v.userData.pick as PickInfo).kind).toBe('plant');
+    // no columnar far-LOD placeholder for vines any more
+    const lods: string[] = [];
+    group.traverse((o) => (o as THREE.LOD).isLOD && lods.push(o.name));
+    expect(lods.filter((n) => n === `plant:${vine.id}`)).toEqual([]);
+  });
+
+  it('grass and sedge matrix fills draw as a closed carpet at species height', () => {
+    const sedge = species.find((x) => x.form.kind === 'sedge')!;
+    const p = structuredClone(project);
+    p.planting.matrix = [
+      {
+        id: 'mx-t',
+        speciesId: sedge.id,
+        polygon: [
+          [0, 0],
+          [6, 0],
+          [6, 4],
+          [0, 4],
+        ],
+      },
+    ];
+    const { group, stats } = buildYard(p, species, objects, {
+      createPlant: stub,
+      quality: QUALITY.low,
+    });
+    expect(stats.carpets).toBe(1);
+    const carpet = group.getObjectByName(`carpet:${sedge.id}`) as THREE.InstancedMesh;
+    expect(carpet.count).toBeGreaterThan(24 / (sedge.size.spacing * sedge.size.spacing) / 2);
+    expect(carpet.count).toBeLessThanOrEqual(CARPET_MAX.low);
+    const box = new THREE.Box3().setFromObject(carpet);
+    const h = plantHeight(sedge, 'year3');
+    expect(box.max.y).toBeGreaterThan(h * 0.8);
+    expect(box.max.y).toBeLessThan(h * 1.25);
+    expect((carpet.userData.picks as PickInfo[])[0]!.itemId).toBe('mx-t');
   });
 
   it('nearestEdge gives an outward normal', () => {

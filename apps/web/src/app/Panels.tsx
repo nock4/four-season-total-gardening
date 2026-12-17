@@ -507,6 +507,7 @@ export function Totals() {
   const key = plantKey(p, t, speciesById).filter((e) => e.count > 0);
   const buyTotal = key.reduce((a, e) => a + e.buy, 0);
   const maxBloom = t ? Math.max(1, ...t.bloomMonths) : 1;
+  const keptTrees = p.site.existingTrees.filter((x) => !x.remove).length;
   return (
     <section class="totals" aria-label="Totals">
       {t && (
@@ -543,8 +544,10 @@ export function Totals() {
             </p>
           )}
           <p class="muted small">
-            {t.units.plug} plugs, {t.units.bulb} bulbs, {t.units.shrub} shrubs, {t.units.tree}{' '}
+            {t.units.plug} plugs, {t.units.bulb} bulbs, {t.units.shrub} shrubs, {t.units.tree} new
             trees.
+            {keptTrees > 0 &&
+              ` Plus ${keptTrees} existing tree${keptTrees === 1 ? '' : 's'} you're keeping (not bought, so not counted).`}
           </p>
           <h3>Bloom through the year</h3>
           <div

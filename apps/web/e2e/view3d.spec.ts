@@ -251,6 +251,15 @@ test('3D: toggle, orbit, walk, tap plant -> card, nudge + undo, season', async (
   await page.getByRole('radio', { name: 'Walk' }).click();
   await expect.poll(() => hook<{ y: number }>(page, 'camera').then((c) => c.y)).toBeCloseTo(1.6, 2);
   const w0 = await hook<{ x: number; z: number }>(page, 'camera');
+  // walk starts on open ground with 1 m clear all round (never pressed against a wall)
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    expect(
+      await hook<boolean>(page, 'free', [w0.x + Math.cos(a), w0.z + Math.sin(a)]),
+      `clear 1 m at ${k}`,
+    ).toBe(true);
+  }
+  await shot(page, '3d-walk-spawn');
   if (phone) {
     const stick = (await page.getByTestId('joystick').boundingBox())!;
     const c: Vec2 = [stick.x + stick.width / 2, stick.y + stick.height / 2];

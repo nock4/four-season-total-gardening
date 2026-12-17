@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { ObjectType, Project, Species, Vec2 } from '@fstg/schemas';
-import { bbox, contains, shapeOf } from '@fstg/engine';
+import { area, bbox, contains, shapeOf } from '@fstg/engine';
 import {
   QUALITY,
   buildYard,
@@ -126,11 +126,13 @@ export class Viewer {
       powerPreference: 'high-performance',
     });
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.scene.add(this.hemi, this.sun, this.sun.target, this.highlight);
     this.sun.castShadow = true;
-    this.sun.shadow.bias = -0.0005;
-    this.sun.shadow.normalBias = 0.04;
+    // enough bias that sun-facing walls don't band (shadow acne), little enough that
+    // plants stay grounded
+    this.sun.shadow.bias = -0.0006;
+    this.sun.shadow.normalBias = 0.06;
     this.ground = new THREE.Mesh(
       new THREE.CircleGeometry(160, 48).rotateX(-Math.PI / 2),
       new THREE.MeshStandardMaterial({ color: '#86a866', roughness: 1 }),
@@ -343,16 +345,10 @@ export class Viewer {
   }
 
   private enterWalk() {
-    const b = this.lotBox();
-    // start near the street edge (south, +z) looking into the yard
-    const candidates: Vec2[] = [];
-    for (let dz = 1.5; dz < b.z1 - b.z0; dz += 1)
-      for (const fx of [0.5, 0.35, 0.65, 0.2, 0.8])
-        candidates.push([b.x0 + (b.x1 - b.x0) * fx, b.z1 - dz]);
-    const start = candidates.find((c) => this.free(c)) ?? [b.cx, b.cz];
-    this.walkPos.set(start[0], start[1]);
-    this.yaw = 0; // facing -z (north, into the yard)
-    this.pitch = 0;
+    const s = spawnPoint(this.project, (p) => this.free(p));
+    this.walkPos.set(s.at[0], s.at[1]);
+    this.yaw = s.yaw;
+    this.pitch = s.pitch;
     this.applyWalkCamera();
   }
 
@@ -601,6 +597,88 @@ export class Viewer {
       },
     };
   }
+}
+
+/**
+ * Where Walk starts: a few metres off the biggest bed, standing on open ground at least
+ * 1 m from the house and the lot edge, with a clear view of the bed (the house is not in
+ * the way), facing the bed's middle and looking slightly down.
+ */
+export function spawnPoint(
+  p: Project | null,
+  free: (q: Vec2) => boolean,
+): { at: Vec2; yaw: number; pitch: number } {
+  const lot = p?.site.lot ?? [
+    [0, 0],
+    [20, 0],
+    [20, 30],
+    [0, 30],
+  ];
+  const [x0, z0, x1, z1] = bbox(lot);
+  const house = p?.site.house?.footprint;
+  const houseShape = house ? shapeOf(grow(house, 1)) : null;
+  const clear = (q: Vec2) => {
+    if (!free(q) || (houseShape && contains(houseShape, q))) return false;
+    // 1 m clearance all round: inside the lot and off the house
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      const r: Vec2 = [q[0] + Math.cos(a), q[1] + Math.sin(a)];
+      if (!free(r)) return false;
+    }
+    return true;
+  };
+  const beds = (p?.planting.beds ?? []).map((b) => b.polygon);
+  const areas = beds.map((b) => area(shapeOf(b)));
+  let target: Vec2 = [(x0 + x1) / 2, (z0 + z1) / 2];
+  let radius = 3;
+  if (beds.length) {
+    const i = areas.indexOf(Math.max(...areas));
+    const [bx0, bz0, bx1, bz1] = bbox(beds[i]!);
+    target = [(bx0 + bx1) / 2, (bz0 + bz1) / 2];
+    radius = Math.max(1.5, Math.min(bx1 - bx0, bz1 - bz0) / 2);
+  }
+  const bedShapes = beds.map((b) => shapeOf(b));
+  const nearHouse = house ? shapeOf(grow(house, 3)) : null;
+  const viewBlocked = (q: Vec2) => {
+    if (!house) return false;
+    const hs = shapeOf(house);
+    for (let t = 0.05; t < 1; t += 0.05)
+      if (contains(hs, [q[0] + (target[0] - q[0]) * t, q[1] + (target[1] - q[1]) * t])) return true;
+    return false;
+  };
+  let best: { at: Vec2; score: number } | null = null;
+  for (const d of [3, 4.5, 6, 8, 2, 10])
+    for (let k = 0; k < 24; k++) {
+      const a = (k / 24) * Math.PI * 2;
+      const q: Vec2 = [
+        target[0] + Math.sin(a) * (radius + d),
+        target[1] + Math.cos(a) * (radius + d),
+      ];
+      if (!clear(q) || viewBlocked(q)) continue;
+      let score = 10 - Math.abs(d - 4.5);
+      if (!bedShapes.some((s) => contains(s, q))) score += 3; // stand on lawn or paving
+      if (nearHouse && contains(nearHouse, q)) score -= 4; // keep the wall out of the view
+      if (house) {
+        // and out of the edges of the view: look along +-25 degrees for the house
+        const hs = shapeOf(house);
+        const yaw0 = Math.atan2(target[0] - q[0], target[1] - q[1]);
+        for (const off of [-0.45, 0.45])
+          for (let r = 1; r <= 8; r += 1) {
+            const a2 = yaw0 + off;
+            if (contains(hs, [q[0] + Math.sin(a2) * r, q[1] + Math.cos(a2) * r])) {
+              score -= 3;
+              break;
+            }
+          }
+      }
+      score += Math.cos(a) * 0.5; // slight preference for the street (south) side
+      if (!best || score > best.score) best = { at: q, score };
+    }
+  const at: Vec2 = best?.at ?? [(x0 + x1) / 2, z1 - 1.5];
+  const dx = target[0] - at[0];
+  const dz = target[1] - at[1];
+  const yaw = best ? Math.atan2(-dx, -dz) : 0;
+  return { at, yaw, pitch: -0.12 };
 }
 
 /** Dispose geometries/materials created for one build (TreeGen cache entries are shared). */
