@@ -257,11 +257,28 @@ test('3D: toggle, orbit, walk, tap plant -> card, nudge + undo, season', async (
     await page.mouse.move(c[0], c[1]);
     await page.mouse.down();
     await page.mouse.move(c[0], c[1] - 40, { steps: 4 });
-    await page.waitForTimeout(1200);
+    // slow (software-rendered) runners take fewer, clamped steps: hold until we have moved
+    await expect
+      .poll(
+        async () => {
+          const c = await hook<{ x: number; z: number }>(page, 'camera');
+          return Math.hypot(c.x - w0.x, c.z - w0.z);
+        },
+        { timeout: 15_000 },
+      )
+      .toBeGreaterThan(0.3);
     await page.mouse.up();
   } else {
     await page.keyboard.down('w');
-    await page.waitForTimeout(1200);
+    await expect
+      .poll(
+        async () => {
+          const c = await hook<{ x: number; z: number }>(page, 'camera');
+          return Math.hypot(c.x - w0.x, c.z - w0.z);
+        },
+        { timeout: 15_000 },
+      )
+      .toBeGreaterThan(0.3);
     await page.keyboard.up('w');
   }
   const w1 = await hook<{ x: number; y: number; z: number }>(page, 'camera');
