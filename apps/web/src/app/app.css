@@ -2567,7 +2567,8 @@ a.btn:hover {
 .ai-delta th,
 .ai-delta td {
   text-align: left;
-  padding: 1px 6px 1px 0;
+  padding: 1px 10px 1px 0;
+  font-variant-numeric: tabular-nums;
   font-weight: normal;
   white-space: nowrap;
 }

@@ -385,7 +385,8 @@ function costDelta(c: [[number, number], [number, number]]): string {
 function DeltaTable({ p }: { p: AiPreview }) {
   const u = useStore().units;
   const d = p.diff;
-  const money = (c: [number, number]) => `${fmtMoney(c[0])}–${fmtMoney(c[1])}`;
+  const money = (c: [number, number]) =>
+    Math.round(c[0]) === Math.round(c[1]) ? fmtMoney(c[0]) : `${fmtMoney(c[0])}–${fmtMoney(c[1])}`;
   const rows: [string, string, string, string][] = [
     ['Plants', String(d.plants[0]), String(d.plants[1]), sign(d.plants[1] - d.plants[0])],
     ['Cost', money(d.cost[0]), money(d.cost[1]), costDelta(d.cost)],
@@ -416,8 +417,8 @@ function DeltaTable({ p }: { p: AiPreview }) {
           </th>
           <th scope="col">Now</th>
           <th scope="col">After</th>
-          <th scope="col">
-            <span class="sr-only">Change</span>
+          <th scope="col" class="ai-dd">
+            Change
           </th>
         </tr>
       </thead>
@@ -429,7 +430,11 @@ function DeltaTable({ p }: { p: AiPreview }) {
             <td>
               <strong>{b}</strong>
             </td>
-            <td class="ai-dd">{c}</td>
+            <td
+              class={`ai-dd${k === 'Things to check' && d.checks[1] > d.checks[0] ? ' warn' : ''}`}
+            >
+              {c}
+            </td>
           </tr>
         ))}
       </tbody>
