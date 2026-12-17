@@ -74,7 +74,7 @@ export function nextId(p: Project, prefix: string, taken: Set<string> = allIds(p
   }
 }
 
-function mapItemGeometry(item: Item, f: (v: Vec2) => Vec2): Item {
+export function mapItemGeometry(item: Item, f: (v: Vec2) => Vec2): Item {
   const out: Item = { ...item };
   for (const k of ['polygon', 'line', 'points', 'footprint'] as const)
     if (Array.isArray(item[k])) out[k] = (item[k] as Vec2[]).map((v) => roundPt(f(v)));

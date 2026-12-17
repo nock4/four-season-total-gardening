@@ -19,6 +19,9 @@ command, ctx)` returns:
 | `placePlant`                             | one plant; shrubs and trees go to the woody layer              |
 | `placeObject`                            | bench, bird bath, etc.                                         |
 | `moveItem` / `rotateItem` / `removeItem` | edit any item by id                                            |
+| `reshapeItem`                            | new outline for a bed, drift, matrix or lawn (vertex edits)    |
+| `resizeObject`                           | new width/depth (and centre) for a bench, patio, etc.          |
+| `addItem`                                | add a complete, schema-checked item (duplicate and paste)      |
 | `restoreItem`                            | insert an item at an index (used by undo)                      |
 | `swapSpecies`                            | change species on items                                        |
 | `setSiteFact`                            | replace one site fact (lot, house, wires, sun zones...)        |

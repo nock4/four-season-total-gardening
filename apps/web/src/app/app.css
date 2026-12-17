@@ -3432,3 +3432,167 @@ body.resizing * {
 .desk .stage:has(.toolhint) .toast {
   top: 132px;
 }
+
+/* ---------- UX-2: selection and direct manipulation (desktop) ---------- */
+.desk .plan.desk-select {
+  cursor: default;
+}
+.desk .plan.desk-select [data-id] {
+  cursor: move;
+}
+.plan.dragging,
+.plan.dragging * {
+  cursor: grabbing !important;
+}
+.plan.copying,
+.plan.copying * {
+  cursor: copy !important;
+}
+.plan.dragging .labels {
+  opacity: 0.25;
+}
+.lot-hit {
+  fill: none;
+  stroke: transparent;
+  pointer-events: stroke;
+}
+.drag-ghost {
+  opacity: 0.75;
+  pointer-events: none;
+}
+.sel-layer {
+  pointer-events: none;
+}
+.sel-layer .sel {
+  fill: none;
+  stroke: var(--sel);
+}
+.sel-layer .sel-item {
+  stroke-opacity: 0.55;
+}
+.sel-layer .sel-group {
+  stroke-dasharray: none;
+}
+.sel-layer.bad .sel {
+  stroke: #d33a2c;
+}
+.sel-bad-text {
+  fill: #d33a2c;
+  font-family: var(--sans);
+  font-weight: 650;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 0.06;
+}
+.hover-ol {
+  fill: var(--sel-soft);
+  stroke: var(--sel);
+  stroke-opacity: 0.7;
+  pointer-events: none;
+}
+.sel-preview,
+.sel-obj {
+  fill: var(--sel-soft);
+  stroke: var(--sel);
+}
+.marquee {
+  fill: var(--sel-soft);
+  stroke: var(--sel);
+}
+.guide {
+  stroke: #ec4899;
+}
+.sel-dims {
+  fill: var(--sel);
+  font-family: var(--sans);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-linejoin: round;
+}
+.handles {
+  pointer-events: all;
+}
+.handles rect,
+.handles circle {
+  fill: #fff;
+  stroke: var(--sel);
+}
+.handles .h-mid circle {
+  fill: var(--sel);
+  stroke: #fff;
+}
+.handles .h-mid path {
+  stroke: #fff;
+}
+.handles .h-mid {
+  opacity: 0.85;
+  cursor: copy;
+}
+.handles .h-vertex {
+  cursor: move;
+}
+.handles .h-ca {
+  cursor: nwse-resize;
+}
+.handles .h-cb {
+  cursor: nesw-resize;
+}
+.handles .h-rotate {
+  cursor: alias;
+}
+.handles .h-stem {
+  stroke: var(--sel);
+}
+.sel-count {
+  position: absolute;
+  top: 18px;
+  right: 64px;
+  background: var(--sel);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 4px 12px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+  pointer-events: none;
+  animation: sel-in 120ms ease-out;
+}
+@keyframes sel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sel-count {
+    animation: none;
+  }
+}
+/* the Inspector's tab row reads as a header over the scrolling list */
+.desk .tabs {
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 6px 8px -8px rgba(30, 40, 30, 0.35);
+}
+/* Layers: long plant names wrap instead of being cut ("Pennsylvania sedge") */
+.desk .layers .lname {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+/* the selection layer and the drag layer sit exactly over the plan */
+.sel-svg,
+.drag-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.drag-layer {
+  will-change: transform;
+}
+.drag-layer.copy {
+  opacity: 0.8;
+}
