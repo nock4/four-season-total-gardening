@@ -143,7 +143,8 @@ test('site layer and planting tools all write through commands', async ({ page }
   // planting: bed, freehand drift, matrix, scatter, single plant and a shrub
   await page.getByRole('radio', { name: 'Plant' }).click();
   await tool(page, 'bed');
-  await poly(page, rect(1, 16, 10, 6));
+  // kept clear of the floating "Planting …" chip at the plan's lower left (CI fonts make the phone sheet taller)
+  await poly(page, rect(4, 15, 8, 5));
   await page.getByRole('tab', { name: /Plants/ }).click();
   await page.getByLabel('Search plants').fill('blue flag');
   await page.getByRole('button', { name: 'Use Blue flag iris' }).click();
@@ -172,7 +173,8 @@ test('site layer and planting tools all write through commands', async ({ page }
   await page.getByLabel('Search plants').fill('sedge');
   await page.getByRole('button', { name: 'Use Fox sedge' }).click();
   await tool(page, 'matrix');
-  await poly(page, rect(1, 16, 10, 6));
+  // kept clear of the floating "Planting …" chip at the plan's lower left (CI fonts make the phone sheet taller)
+  await poly(page, rect(4, 15, 8, 5));
   await page.getByRole('tab', { name: /Plants/ }).click();
   await page.getByLabel('Search plants').fill('cardinal');
   await page.getByRole('button', { name: 'Use Cardinal flower' }).click();
