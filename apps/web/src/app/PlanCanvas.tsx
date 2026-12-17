@@ -1007,27 +1007,28 @@ export function PlanCanvas() {
         )}
       </g>
       <g class="labels" pointer-events="none" aria-hidden="true">
-        {placed.map((l) => (l.leaderFrom ? <Leader key={`ld-${l.key}`} l={l} /> : null))}
-        {placed.map((l) => (
-          <ScreenLabel key={l.key} l={l} />
-        ))}
-        {/* a drift too small for its number at this zoom still gets a marker in its colour,
-            so every drift is marked the same way (zoom in to read the number) */}
+        {/* a drift with no room for a full-size number still gets its number, in a small
+            badge drawn under the other labels, so every drift is marked the same way */}
         {project.planting.drifts
           .filter((d) => !placedKeys.has(d.id))
           .map((d) => {
             const q = pointOnSurface(shapeOf(d.polygon));
+            const e = keyOf.get(d.speciesId);
+            const x = view.tx + q[0] * k;
+            const y = view.ty + q[1] * k;
             return (
-              <circle
-                key={`dm-${d.id}`}
-                cx={view.tx + q[0] * k}
-                cy={view.ty + q[1] * k}
-                r={4.2}
-                class="drift-dot"
-                stroke={keyOf.get(d.speciesId)?.edge ?? '#555'}
-              />
+              <g key={`dm-${d.id}`} class="drift-mini">
+                <circle cx={x} cy={y} r={6.5} class="drift-dot" stroke={e?.edge ?? '#555'} />
+                <text x={x} y={y + 2.9} font-size={8} class="lbl lbl-num" fill={e?.edge}>
+                  {e?.n ?? ''}
+                </text>
+              </g>
             );
           })}
+        {placed.map((l) => (l.leaderFrom ? <Leader key={`ld-${l.key}`} l={l} /> : null))}
+        {placed.map((l) => (
+          <ScreenLabel key={l.key} l={l} />
+        ))}
       </g>
       <MapKey k={k} units={st.units} h={size.h} kinds={pavingKinds} />
       {keyShown && (

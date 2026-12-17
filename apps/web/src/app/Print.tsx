@@ -390,6 +390,13 @@ function PlanDrawing({ entries }: { entries: KeyEntry[] }) {
     ) : null;
   // number badges never sit on each other: each takes the first free candidate spot
   const taken: Vec2[] = [];
+  // ...nor on a bed's name (centred at the top of each bed)
+  for (const b of p.planting.beds) {
+    const bb = bounds(b.polygon);
+    const half = ((b.label ?? b.id).length * px(8.5) * 0.66) / 2;
+    for (let x = -half; x <= half + 1e-9; x += px(6))
+      taken.push([bb.x + bb.w / 2 + x, bb.y + px(7)]);
+  }
   const spot = (cands: Vec2[], sh?: ReturnType<typeof shapeOf>): Vec2 => {
     const free = (q: Vec2) => taken.every((t) => Math.hypot(t[0] - q[0], t[1] - q[1]) >= px(16));
     const q = cands.find((x) => (!sh || contains(sh, x)) && free(x)) ?? cands[0]!;

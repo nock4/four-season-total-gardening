@@ -787,9 +787,9 @@ input[type='number'] {
   /* phone: keep clear of the Plant key chip in the plan's top-left corner */
   .toast {
     left: auto;
-    right: 8px;
+    right: 52px;
     transform: none;
-    max-width: calc(100vw - 150px);
+    max-width: calc(100vw - 196px);
     padding: 8px 12px;
     font-size: 0.86rem;
   }
