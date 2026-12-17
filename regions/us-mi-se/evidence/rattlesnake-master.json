@@ -1,0 +1,89 @@
+{
+  "schema": "fstg.evidence",
+  "version": 1,
+  "speciesId": "rattlesnake-master",
+  "scientificName": "Eryngium yuccifolium",
+  "conceptId": "wcvp:2799673",
+  "claims": [
+    {
+      "claimId": "209b5e8de179132a",
+      "taxon": "Eryngium yuccifolium",
+      "conceptId": "wcvp:2799673",
+      "field": "conservation.miStateRank",
+      "source": "natureserve-explorer",
+      "sourceTitle": "NatureServe Explorer (open CC BY slice)",
+      "release": "Explorer API",
+      "url": "https://explorer.natureserve.org/Taxon/ELEMENT_GLOBAL.2.137869/Eryngium_yuccifolium",
+      "recordId": "elementGlobalId=137869;nation=US;subnation=MI",
+      "accessed": "2026-12-17",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://explorer.natureserve.org/AboutTheData/UseGuidelinesCitations",
+      "contentSha256": "e673fca340eaa7d8a03d02e4bfb9e4587c03cb684852e2a94cc4872f639da2d2",
+      "quotedValue": { "miRank": "S2", "globalRank": "G5" },
+      "normalizedValue": "S2",
+      "unit": null,
+      "scope": "Michigan subnation rank; check assessment date before use",
+      "method": "deterministic read of the MI subnation rank",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "natureserve-json@1",
+        "extractorB": "natureserve-regex@1",
+        "agree": true,
+        "valueA": "S2",
+        "valueB": "S2"
+      },
+      "conflicts": [
+        { "kind": "human-gate", "detail": "conservation.miStateRank always needs a named reviewer" }
+      ],
+      "holdReasons": ["human-gate: conservation.miStateRank always needs a named reviewer"],
+      "state": "held",
+      "confidence": null,
+      "review": null
+    },
+    {
+      "claimId": "fbb94c149887e4f2",
+      "taxon": "Eryngium yuccifolium",
+      "conceptId": "wcvp:2799673",
+      "field": "water.wetlandIndicator",
+      "source": "usace-nwpl-2022",
+      "sourceTitle": "National Wetland Plant List 2022 (national workbook)",
+      "release": "2022 (v3.6 national workbook)",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "recordId": "sheet1:row=2761;Scientific Name=Eryngium yuccifolium;columns=MW,NCNE",
+      "accessed": "2026-12-17",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.law.cornell.edu/uscode/text/17/105",
+      "contentSha256": "8f68fc088889d4742b99d613fdd2b27e5e951fd6cc5b7dc593de53fd88e05ecf",
+      "quotedValue": { "MW": "FAC", "NCNE": "FAC" },
+      "normalizedValue": "FAC",
+      "unit": null,
+      "scope": "MW and NCNE national ratings before Great Lakes subregion check",
+      "method": "exact name and column; no conversion",
+      "packValue": "FAC",
+      "packProvenance": "fstg-kit",
+      "related": null,
+      "verifier": {
+        "extractorA": "nwpl-header@1",
+        "extractorB": "nwpl-scan@1",
+        "agree": true,
+        "valueA": { "MW": "FAC", "NCNE": "FAC" },
+        "valueB": { "MW": "FAC", "NCNE": "FAC" }
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "pending",
+      "confidence": null,
+      "review": null
+    }
+  ],
+  "history": [
+    {
+      "runId": "2026-12-17-us-mi-se",
+      "at": "2026-12-17",
+      "added": ["fbb94c149887e4f2", "209b5e8de179132a"],
+      "changed": []
+    }
+  ]
+}
