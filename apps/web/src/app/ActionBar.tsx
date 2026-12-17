@@ -302,7 +302,8 @@ export function ActionBar() {
 
   const stage = svgStage();
   const dragging = !!document.querySelector('svg.plan.dragging');
-  if (!box || !st.multi.length || !stage || dragging) return <>{ctxMenu}</>;
+  // the bar steps aside while the right-click menu (same actions) is open
+  if (!box || !st.multi.length || !stage || dragging || ctx) return <>{ctxMenu}</>;
   // a single thing has a rotate handle about 32 px beyond its outline: keep clear of it
   const p = st.session?.project;
   const loc = p && st.multi.length === 1 ? locate(p, st.multi[0]!) : null;
