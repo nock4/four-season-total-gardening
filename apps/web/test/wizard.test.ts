@@ -231,6 +231,9 @@ describe('plan key, install steps and units', () => {
     const t = r.report.totals!;
     expect(t.areas.remainder).toBeLessThan(20);
     expect(r.project.planting.beds.some((b) => b.id === 'back-meadow')).toBe(true);
+    // lawn never covers a bed: planted + lawn fit inside the lot
+    const lotA = 15.24 * 36.576;
+    expect(t.areas.beds + t.areas.lawn).toBeLessThan(lotA);
     const lawnA = { ...a, rest: 'lawn' as const };
     const r2 = executeAll(site, wizardPlanting(site, lawnA, 'oudolf-meadow'), ctx);
     expect(r2.report.totals!.areas.lawn).toBeGreaterThan(100);

@@ -276,8 +276,13 @@ export function lawnCommands(p: Project, beds: Vec2[][]): Command[] {
   const xs = lot.map((v) => v[0]);
   const ys = lot.map((v) => v[1]);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const cuts = h ? [Math.min(...h.map((v) => v[1])), Math.max(...h.map((v) => v[1]))] : [];
-  const bands = [y0, ...cuts, y1];
+  // cut at the house walls and at every bed's top and bottom edge, so no lawn piece wraps
+  // around a bed (a ring with a hole would lose the hole and cover the bed)
+  const cuts = [
+    ...(h ? [Math.min(...h.map((v) => v[1])), Math.max(...h.map((v) => v[1]))] : []),
+    ...beds.flatMap((b) => [Math.min(...b.map((v) => v[1])), Math.max(...b.map((v) => v[1]))]),
+  ].filter((y) => y > y0 + 1e-6 && y < y1 - 1e-6);
+  const bands = [...new Set([y0, ...cuts, y1])].sort((a, b) => a - b);
   const out: Command[] = [];
   const r2 = (v: number) => Math.round(v * 1000) / 1000;
   for (let i = 0; i + 1 < bands.length; i++) {
