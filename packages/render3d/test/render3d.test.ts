@@ -2,7 +2,20 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import type { Project } from '@fstg/schemas';
 import { objects, species } from '@fstg/region-us-mi-se';
-import { FALLBACK_PRESET, buildYard, presetFor, samplePositions } from '../src/index';
+import {
+  FALLBACK_PRESET,
+  QUALITY,
+  autoQuality,
+  buildHouse,
+  buildYard,
+  nearestEdge,
+  pickInfoOf,
+  plantHeight,
+  presetFor,
+  samplePositions,
+  seasonLook,
+  type PickInfo,
+} from '../src/index';
 import { treegenPlant, treegenPresetNames } from '../src/treegen';
 import demo from '../../../apps/web/src/demo-yard.json';
 
@@ -60,5 +73,133 @@ describe('scene builder', () => {
       if (o.userData.objectId) objectsDrawn.push(o.userData.objectId as string);
     });
     expect(objectsDrawn.sort()).toEqual(['bench-1', 'birdbath-1']);
+  });
+});
+
+describe('3D layer (pass 1C)', () => {
+  const stub: Parameters<typeof buildYard>[3]['createPlant'] = () =>
+    new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
+  const project = demo as unknown as Project;
+  const build = (o: Partial<Parameters<typeof buildYard>[3]> = {}) =>
+    buildYard(project, species, objects, { createPlant: stub, ...o });
+
+  it('instances herbaceous plants and wraps woody plants in LODs', () => {
+    const { group, stats } = build();
+    const inst: THREE.InstancedMesh[] = [];
+    group.traverse((o) => {
+      if ((o as THREE.InstancedMesh).isInstancedMesh) inst.push(o as THREE.InstancedMesh);
+    });
+    expect(inst.length).toBe(stats.instancedMeshes);
+    expect(inst.length).toBeGreaterThan(3);
+    expect(inst.reduce((n, m) => n + m.count, 0)).toBeGreaterThan(50);
+    for (const m of inst) expect((m.userData.picks as PickInfo[]).length).toBe(m.count);
+    expect(stats.woodyLods).toBeGreaterThan(0);
+    const lods: THREE.LOD[] = [];
+    group.traverse((o) => (o as THREE.LOD).isLOD && lods.push(o as THREE.LOD));
+    expect(lods.every((l) => l.levels.length === 2)).toBe(true);
+  });
+
+  it('every plant and object is pickable back to a project item', () => {
+    const { group } = build();
+    const ids = new Set<string>();
+    group.traverse((o) => {
+      const im = o as THREE.InstancedMesh;
+      if (im.isInstancedMesh) for (const p of im.userData.picks as PickInfo[]) ids.add(p.itemId);
+      else if (o.userData.pick) ids.add((o.userData.pick as PickInfo).itemId);
+    });
+    for (const d of project.planting.drifts) expect(ids.has(d.id), d.id).toBe(true);
+    for (const o of project.objects) expect(ids.has(o.id), o.id).toBe(true);
+    expect(ids.has('house')).toBe(true);
+  });
+
+  it('raycast through an instanced plant resolves to its drift and species', () => {
+    const { group } = build();
+    group.updateMatrixWorld(true);
+    const d = project.planting.drifts[0]!;
+    const [x0, z0, x1, z1] = [
+      Math.min(...d.polygon.map((p) => p[0])),
+      Math.min(...d.polygon.map((p) => p[1])),
+      Math.max(...d.polygon.map((p) => p[0])),
+      Math.max(...d.polygon.map((p) => p[1])),
+    ];
+    const ray = new THREE.Raycaster();
+    let found: PickInfo | null = null;
+    for (let i = 0; i < 40 && !found; i++) {
+      const x = x0 + ((i % 7) + 0.5) * ((x1 - x0) / 7);
+      const z = z0 + (Math.floor(i / 7) + 0.5) * ((z1 - z0) / 6);
+      ray.set(new THREE.Vector3(x, 30, z), new THREE.Vector3(0, -1, 0));
+      const hit = ray.intersectObject(group, true).find((h) => pickInfoOf(h)?.kind === 'plant');
+      if (hit) found = pickInfoOf(hit);
+    }
+    expect(found).not.toBeNull();
+    expect(found!.speciesId).toBeDefined();
+  });
+
+  it('house massing has walls, a roof and a door', () => {
+    const house = buildHouse(project.site.house!);
+    expect(house.getObjectByName('house-walls')).toBeDefined();
+    expect(house.getObjectByName('house-roof')).toBeDefined();
+    expect(house.children.some((c) => c.name.startsWith('door:'))).toBe(
+      project.site.house!.doors.length > 0,
+    );
+    expect(house.children.some((c) => c.name.startsWith('window:'))).toBe(true);
+  });
+
+  it('age changes plant heights; season changes the look', () => {
+    const s = species.find((x) => x.form.kind === 'flower' && x.size.heightYr3 > 0.5)!;
+    expect(plantHeight(s, 'year1')).toBeLessThan(plantHeight(s, 'year3'));
+    expect(plantHeight(s, 'year3')).toBeLessThanOrEqual(plantHeight(s, 'mature'));
+    const tree = species.find((x) => x.form.kind === 'tree')!;
+    expect(plantHeight(tree, 'year1')).toBeLessThan(plantHeight(tree, 'mature') / 3);
+    expect(seasonLook(s, 'summer').mix).toBe(0);
+    expect(seasonLook(s, 'winter').tint).toBe(s.appearance.winterColour);
+    const winterTris = build({ season: 'winter' }).stats;
+    const y1 = build({ age: 'year1' }).group;
+    const box = (g: THREE.Object3D) => new THREE.Box3().setFromObject(g).max.y;
+    expect(box(y1)).toBeLessThan(box(build({ age: 'mature' }).group) + 1e-6);
+    expect(winterTris.plantsDrawn).toBeGreaterThan(0);
+  });
+
+  it('quality presets thin plants on low', () => {
+    const low = build({ quality: QUALITY.low }).stats.plantsDrawn;
+    const high = build({ quality: QUALITY.high }).stats.plantsDrawn;
+    expect(low).toBeLessThan(high);
+    expect(autoQuality({ width: 390, height: 844, touch: true })).toBe('low');
+    expect(autoQuality({ width: 1440, height: 900, touch: false, cores: 10 })).toBe('high');
+  });
+
+  it('vines climb a nearby fence through the extras hook, else fall back', () => {
+    const vine = species.find((x) => x.form.kind === 'vine')!;
+    const p = structuredClone(project);
+    p.objects.push({ id: 'fence-t', typeId: 'fence', at: [5, 2], rotation: 0 });
+    p.planting.plants.push({ id: 'vine-t', speciesId: vine.id, at: [5, 2.3] });
+    const calls: string[] = [];
+    const { stats } = buildYard(p, species, objects, {
+      createPlant: stub,
+      extras: {
+        vine: (a) => {
+          calls.push(`${a.id}:${a.support.width}`);
+          return new THREE.Group();
+        },
+      },
+    });
+    expect(calls).toEqual(['vine-t:3']);
+    expect(stats.extras).toContain('vine:vine-t');
+    const none = buildYard(p, species, objects, {
+      createPlant: stub,
+      extras: { vine: () => null },
+    });
+    expect(none.stats.extras).toEqual([]);
+  });
+
+  it('nearestEdge gives an outward normal', () => {
+    const sq: [number, number][] = [
+      [0, 0],
+      [4, 0],
+      [4, 2],
+      [0, 2],
+    ];
+    const e = nearestEdge(sq, [2, 2.1]);
+    expect(e.normal[1]).toBeCloseTo(1);
   });
 });
