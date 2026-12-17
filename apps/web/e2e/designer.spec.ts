@@ -44,6 +44,13 @@ async function tap(page: Page, w: Vec2) {
 
 async function drawPoly(page: Page, pts: Vec2[]) {
   for (const p of pts) await tap(page, p);
+  // every tap became its own corner (none merged by snapping or a view change)
+  const draft = await page.evaluate(() => {
+    const g = (window as unknown as { __fstgApp: { getState: () => { draft: Vec2[] } } }).__fstgApp;
+    return g.getState().draft;
+  });
+  expect(draft.length, JSON.stringify(draft)).toBe(pts.length);
+  expect(new Set(draft.map((d) => d.join(','))).size, JSON.stringify(draft)).toBe(pts.length);
   await page.getByRole('button', { name: 'Done', exact: true }).click();
 }
 

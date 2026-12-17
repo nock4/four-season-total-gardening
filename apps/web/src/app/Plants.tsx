@@ -12,7 +12,10 @@ import {
   plantFit,
   searchPlants,
   SOIL_LABEL,
+  safetyNote,
   spotConditions,
+  edibleText,
+  toxicText,
   wildlifeBadges,
   type Fit,
   type PlantFilters,
@@ -492,13 +495,13 @@ export function InfoCard() {
           </dd>
           <dt>Edible</dt>
           <dd>
-            {s.edible.edible ? 'Yes' : 'No'}
-            {s.edible.note ? ` (${s.edible.note})` : ''} <Src s={s} group="edible" />
+            {edibleText(s.edible.edible)}
+            {safetyNote(s.edible.note)} <Src s={s} group="edible" />
           </dd>
           <dt>Toxic</dt>
           <dd>
-            {s.toxic.toxic ? 'Yes, keep away from pets and children' : 'Not known to be toxic'}
-            {s.toxic.note ? ` (${s.toxic.note})` : ''} <Src s={s} group="toxic" />
+            {toxicText(s.toxic.toxic)}
+            {safetyNote(s.toxic.note)} <Src s={s} group="toxic" />
           </dd>
           <dt>Cost</dt>
           <dd>

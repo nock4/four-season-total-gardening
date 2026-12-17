@@ -74,12 +74,13 @@ export function PlanCanvas() {
   const lastFit = useRef(0);
   const lotRef = useRef(project.site.lot);
   lotRef.current = project.site.lot;
+  /** Set when a fit was skipped because the stage was too small (phone sheet open). */
+  const fitPending = useRef(false);
   /** Fit the whole lot in view (on open, after the lot is redrawn, and from the Fit button). */
   const fitNow = () => {
     const el = svgRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    if (r.width < 50 || r.height < 50) return;
     const b = bounds(lotRef.current);
     // leave room for the tool hint (top), zoom buttons (right) and scale bar (bottom)
     const phone = r.width < 700;
@@ -88,6 +89,13 @@ export function PlanCanvas() {
     const pad = { l: phone ? 16 : 28, r: 70, t: phone ? 172 : 116, b: 48 };
     const aw = r.width - pad.l - pad.r;
     const ah = r.height - pad.t - pad.b;
+    // A stage squeezed by the phone sheet gives a useless zoomed-out fit (and with it a
+    // huge snapping reach in plan units). Fit later, once the stage is big enough again.
+    if (aw < 120 || ah < 120) {
+      fitPending.current = true;
+      return;
+    }
+    fitPending.current = false;
     const k = Math.max(2, Math.min(aw / (b.w || 1), ah / (b.h || 1), 200));
     lastFit.current = performance.now();
     setView({
@@ -107,6 +115,10 @@ export function PlanCanvas() {
       const dy = (r.height - last.height) / 2;
       last = r;
       if (!dx && !dy) return;
+      if (fitPending.current && getState().draft.length === 0) {
+        queueMicrotask(fitNow);
+        return;
+      }
       setView((v) => {
         const next = { ...v, tx: v.tx + dx, ty: v.ty + dy };
         // if the shift would push the lot out of view, fit it again instead
@@ -116,7 +128,12 @@ export function PlanCanvas() {
         const x1 = x0 + b.w * next.k;
         const y1 = y0 + b.h * next.k;
         const wasIn = viewRef.current.inView;
-        if (wasIn && (x0 < 0 || y0 < 0 || x1 > r.width || y1 > r.height)) {
+        // never refit (change the zoom) while a shape is being drawn: only shift it
+        if (
+          getState().draft.length === 0 &&
+          wasIn &&
+          (x0 < 0 || y0 < 0 || x1 > r.width || y1 > r.height)
+        ) {
           queueMicrotask(fitNow);
           return v;
         }
@@ -162,8 +179,11 @@ export function PlanCanvas() {
     snapPoint(w, {
       step: snapStep(st.units),
       enabled: st.snap,
-      vertices: [...vertices, ...st.draft],
-      reach: 10 / view.k,
+      // the draft's own corners don't attract new taps (that collapsed shapes on small
+      // screens); only its first corner does, so the outline can be closed on it
+      vertices: st.draft.length ? [...vertices, st.draft[0]!] : vertices,
+      // at most 0.6 m (2 ft), however far the plan is zoomed out
+      reach: Math.min(10 / view.k, 0.6),
     });
 
   const drawing = POLY_TOOLS.includes(st.tool) || LINE_TOOLS.includes(st.tool);
