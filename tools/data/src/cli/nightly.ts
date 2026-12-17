@@ -1,6 +1,11 @@
 /**
  * pnpm data:nightly --taxa 10 [--ids a,b] [--pack us-mi-se] [--date YYYY-MM-DD]
  *                   [--offline] [--force] [--first-week] [--rollback <manifest.json>]
+ *                   [--select-only] [--priorities <file>|none]
+ *
+ * Without --ids the taxa come from tools/data/priorities.yaml (priority tiers first, then
+ * the fewest-claims rotation). --select-only prints that pick with reasons and exits: no
+ * network, no lock, nothing written. --priorities none = the original rotation only.
  *
  * Writes regions/<pack>/evidence/** and regions/<pack>/data-loop/** only.
  * Never writes species.json. Exit 0 = run complete, 1 = failed (nothing staged),
@@ -29,10 +34,12 @@ import {
   loadSources,
   nwplComparison,
   packPaths,
+  planNightly,
   REPO_ROOT,
   rollbackRun,
   runNightly,
 } from '../run';
+import { loadPriorities } from '../priorities';
 import { parseArgs, str } from './args';
 
 const args = parseArgs(process.argv.slice(2));
@@ -54,16 +61,27 @@ async function main(): Promise<number> {
     return 2;
   }
   const date = str(args.date) ?? detroitDate();
+  const ids = str(args.ids)?.split(',').filter(Boolean);
+  const pFlag = str(args.priorities);
+  const priorities = pFlag === 'none' ? null : pFlag ? loadPriorities(pFlag) : undefined;
+  if (args['select-only']) {
+    // Pick only: no network, no lock, nothing written.
+    const picks = planNightly({ paths: packPaths(str(args.pack)), taxa, date, ids, priorities });
+    console.log(`select-only ${date}: ${picks.length} taxa`);
+    for (const p of picks) console.log(`  ${p.sp.id}  [${p.tier}] ${p.reason}`);
+    return 0;
+  }
   const client = new PoliteClient({ offline: args.offline === true });
   const res = await runNightly({
     pack: str(args.pack),
     taxa,
-    ids: str(args.ids)?.split(',').filter(Boolean),
+    ids,
     date,
     force: args.force === true,
     replay: args.replay === true,
     label: str(args.label),
     client,
+    priorities,
   });
   if (args.replay) {
     console.log(
@@ -73,6 +91,11 @@ async function main(): Promise<number> {
   }
   const p = res.proposals.counts;
   console.log(`run ${res.runId}: ${res.taxa.length} taxa (${res.taxa.join(', ')})`);
+  if (res.picks) {
+    const tiers = new Map<string, number>();
+    for (const p of res.picks) tiers.set(p.tier, (tiers.get(p.tier) ?? 0) + 1);
+    console.log(`picked by tier: ${JSON.stringify(Object.fromEntries(tiers))}`);
+  }
   console.log(`name joins: ${JSON.stringify(res.joinCounts)}`);
   console.log(
     `claims added ${res.added}, changed ${res.changed}; estimate->sourced ${p.estimateToSourced}, unknown->sourced ${p.unknownToSourced}, kit->sourced ${p.kitToSourced}, held ${p.held} (conflicts ${p.conflicts}, verifier disagreements ${p.verifierDisagreements}), rights holds ${p.rightsHolds}`,

@@ -1,0 +1,64 @@
+# Steering file for the plant-data loop. Read by default by `pnpm data:nightly` (which
+# existing species to enrich first) and `pnpm data:weekly` / `pnpm data:queue` (which new
+# species to queue first). Editing this file is the way to aim the loop at a gap; the cron
+# jobs and their prompts never change. See docs/data/RUNBOOK.md, "Steering the loop".
+#
+# Nothing here is plant data. It only changes ORDER. Values still have to come from a
+# cleared source with a record URL (tools/data/rights.yaml) before they reach species.json.
+schema: fstg.data-loop.priorities
+version: 1
+
+nightly:
+  # A taxon picked by a priority tier within this many days drops back to the default
+  # order, so a plant whose sources simply lack the trait does not take every night.
+  cooldownDays: 28
+  # After this many nightly runs that included the taxon, a still-unknown trait is taken
+  # as "no cleared source has it" and the taxon leaves the priority tiers for good
+  # (until a new source is added and this number is raised).
+  maxAttempts: 2
+  # Tiers in order. A species joins the first tier it matches. Conditions:
+  #   maxHeightInches  mature height (size.maxHeight, else size.height) at or below this
+  #   light            species light levels include ANY of these (full, part, shade)
+  #   water            species water levels include ANY of these (dry, medium, wet)
+  #   nativeOnly       Michigan-native species only (default true)
+  #   unknownAny       required: at least one of these fields is unknown, meaning no
+  #                    evidence claim for it yet AND the pack value is null or an estimate
+  #                    (fields: soil.ph, soil.salt, water.drought)
+  #   max              optional cap on taxa per night from this tier
+  tiers:
+    - id: low-salt-unknown
+      why: Hellstrip starter fits only 3 natives; no plant 30 in or under has a sourced medium/high salt value.
+      maxHeightInches: 30
+      unknownAny: [soil.salt]
+    - id: dry-shade-gaps
+      why: Dry-shade starter fits only 4 natives; fill their site traits first.
+      light: [shade]
+      water: [dry, medium]
+      unknownAny: [soil.ph, soil.salt, water.drought]
+
+weekly:
+  # Extra queue score for candidates that would fill a starter-plan gap. A boost applies
+  # only when every condition is met by a KNOWN trait (cited dossier field or USDA PLANTS
+  # characteristic); unknown never matches. Conditions:
+  #   roles            candidate garden role is one of these
+  #   light / water    as above (dossier light/moisture, or USDA shade/drought tolerance)
+  #   maxHeightInches  mature height at or below this (dossier height, or USDA mature height)
+  #   salt             USDA PLANTS Salinity Tolerance is one of these (low, medium, high)
+  boosts:
+    - id: dry-shade
+      why: Shade + dry/mesic Michigan natives for the dry-shade side yard.
+      score: 40
+      roles: [forb, sedge, grass, fern, shrub]
+      light: [shade]
+      water: [dry, medium]
+    - id: salt-curb
+      why: Low plants with USDA salt tolerance medium/high for the hellstrip.
+      score: 40
+      maxHeightInches: 30
+      salt: [medium, high]
+  # Voucher-check (GBIF facet) slots reserved each week for boosted candidates, so they
+  # can be selected at all. The rest stay role-balanced.
+  gapEnrichSlots: 10
+  # USDA PLANTS profile + characteristics lookups per week for queue ranking (2 requests
+  # each, cached 7 days; the polite client caps a host at 100 per run).
+  usdaLookups: 20

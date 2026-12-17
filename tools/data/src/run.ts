@@ -23,6 +23,14 @@ import { PoliteClient, SourceStopped } from './http';
 import { joinName, loadOverrides, resolveOverride, type JoinStatus, type NameJoin } from './names';
 import { buildCredits, buildProposals, proposalsMarkdown, type ProposalFile } from './proposals';
 import { loadRights, type RightsLedger } from './rights';
+import {
+  loadPriorities,
+  loadRunHistory,
+  NO_PRIORITIES,
+  prioritisedPicks,
+  type Pick,
+  type Priorities,
+} from './priorities';
 import { natureServeRanks } from './sources/natureserve';
 import { fetchNwpl, loadNwpl, nwplA, type NwplTable } from './sources/nwpl';
 import {
@@ -150,6 +158,8 @@ export interface NightlyOptions {
   replay?: boolean;
   /** Extra run on the same date (e.g. "b"): own lock, run log and proposals file. */
   label?: string;
+  /** Steering (default tools/data/priorities.yaml; null = original rotation only). */
+  priorities?: Priorities | null;
 }
 
 export interface NightlyResult {
@@ -176,6 +186,8 @@ export interface NightlyResult {
   validationIssues: number;
   manifest: string;
   skippedAlreadyRan?: boolean;
+  /** Why each taxon was picked (absent when --ids or a replay chose them). */
+  picks?: { id: string; tier: string; reason: string }[];
 }
 
 /** Rotate taxa: fewest existing claims first, then pack order. Deterministic. */
@@ -197,6 +209,35 @@ export function selectTaxa(
     .sort((a, b) => a.c - b.c || a.i - b.i)
     .slice(0, n)
     .map((x) => x.s);
+}
+
+/**
+ * Tonight's pick without running anything: --ids as given, else the priorities.yaml tiers,
+ * then the default rotation. Reads the pack, evidence and committed run logs only.
+ */
+export function planNightly(opts: {
+  paths: PackPaths;
+  taxa: number;
+  date: string;
+  ids?: string[];
+  priorities?: Priorities | null;
+}): Pick[] {
+  const pack = loadPack(opts.paths);
+  const sidecars = listSidecars(opts.paths.evidenceDir);
+  if (opts.ids?.length)
+    return selectTaxa(pack, sidecars, opts.taxa, opts.ids).map((sp) => ({
+      sp,
+      tier: 'ids',
+      reason: 'named with --ids',
+    }));
+  return prioritisedPicks({
+    pack,
+    sidecars,
+    n: opts.taxa,
+    date: opts.date,
+    history: loadRunHistory(opts.paths.loopDir),
+    priorities: opts.priorities === null ? NO_PRIORITIES : (opts.priorities ?? loadPriorities()),
+  });
 }
 
 /**
@@ -237,7 +278,13 @@ export async function runNightly(opts: NightlyOptions = {}): Promise<NightlyResu
       if (!existsSync(runLogPath)) throw new Error(`replay: no run log for ${date}`);
       ids = (JSON.parse(readFileSync(runLogPath, 'utf8')) as { taxa: string[] }).taxa;
     }
-    const chosen = selectTaxa(pack, existing, opts.taxa ?? 10, ids);
+    const picks: Pick[] | null = ids?.length
+      ? null
+      : planNightly({ paths, taxa: opts.taxa ?? 10, date, priorities: opts.priorities });
+    const chosen = picks
+      ? picks.map((p) => p.sp)
+      : selectTaxa(pack, existing, opts.taxa ?? 10, ids);
+    const pickLog = picks?.map((p) => ({ id: p.sp.id, tier: p.tier, reason: p.reason }));
     const wanted = new Set(chosen.flatMap((s) => [s.scientificName, ...(s.synonyms ?? [])]));
     const sources = await loadSources(client, wanted, date);
     const failures = [...sources.failures];
@@ -443,6 +490,7 @@ export async function runNightly(opts: NightlyOptions = {}): Promise<NightlyResu
       runId,
       date,
       taxa: chosen.map((s) => s.id),
+      ...(pickLog ? { picks: pickLog } : {}),
       joinCounts,
       joins,
       claimsAdded: added,
@@ -493,6 +541,7 @@ export async function runNightly(opts: NightlyOptions = {}): Promise<NightlyResu
       requests: runLog.requests,
       validationIssues: 0,
       manifest: join(runsDir, 'manifest.json'),
+      ...(pickLog ? { picks: pickLog } : {}),
     };
   } catch (err) {
     if (!opts.replay) {
