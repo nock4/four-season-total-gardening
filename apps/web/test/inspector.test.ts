@@ -8,6 +8,7 @@ import { contextFromPack, executeAll } from '@fstg/engine';
 import { objects, rules, species, starters, styles } from '@fstg/region-us-mi-se';
 import type { Command, Project } from '@fstg/schemas';
 import { newProject, rectPoly } from '../src/core/projectFile';
+import { dimsText } from '../src/core/units';
 import { HOUSE_ID, LOT_ID } from '../src/core/edit';
 import { orderHits } from '../src/core/selection';
 import { dropCommand, inspectorView, multiSummary, resolveDrop } from '../src/core/inspect';
@@ -242,5 +243,22 @@ describe('updateItem and reorderItem', () => {
       'drift-2',
     ]);
     expect(run(p, [{ type: 'reorderItem', id: 'drift-2', by: 1 }]).ok).toBe(false);
+  });
+});
+
+describe('selection size readout', () => {
+  it('uses feet and inches throughout, with a rectangle area from the shown sizes', () => {
+    const ft = 0.3048;
+    const t = dimsText(
+      { w: 4 * ft + 11 * 0.0254, d: 1 * ft + 8 * 0.0254, area: 0.7, rect: true },
+      'ft',
+    );
+    expect(t).toBe('4 ft 11 in × 1 ft 8 in · 8.2 sq ft');
+    expect(dimsText({ w: 1.52, d: 0.48, area: 0.7296, rect: true }, 'm')).toBe(
+      '1.5 m × 0.5 m · 0.8 m²',
+    );
+    expect(dimsText({ w: 3, d: 2, area: null }, 'ft')).toBe('9 ft 10 in × 6 ft 7 in');
+    // an outline keeps its true area
+    expect(dimsText({ w: 2, d: 2, area: 2 }, 'm')).toBe('2 m × 2 m · 2 m²');
   });
 });

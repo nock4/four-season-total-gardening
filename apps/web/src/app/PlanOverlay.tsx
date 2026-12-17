@@ -11,7 +11,7 @@ import { locate } from '../core/edit';
 import { bounds, polyArea } from '../core/geo';
 import { midpoints, itemBox, outlineOf, unionBox, type SnapLine } from '../core/selection';
 import type { Box } from '../core/shell';
-import { fmtArea, fmtFtIn, type UnitSystem } from '../core/units';
+import { dimsText, type UnitSystem } from '../core/units';
 import { polyPath } from '../core/sketch';
 import { LOOKUPS } from './actions';
 import { objectTypeById } from './store';
@@ -99,30 +99,6 @@ export function dimsOf(
   }
   const box = unionBox(ids.map((id) => itemBox(p, id, LOOKUPS)));
   return box ? { w: box.w, d: box.h, area: null } : null;
-}
-
-/**
- * The size readout: "4 ft 11 in × 1 ft 8 in · 8.2 sq ft" (never mixed decimal feet and
- * inches) or "1.5 m × 0.5 m · 0.75 m²". A rectangle's area is worked out from the rounded
- * sizes it shows, so the three numbers agree; an outline shows its true area.
- */
-export function dimsText(
-  d: { w: number; d: number; area: number | null; rect?: boolean },
-  u: UnitSystem,
-): string {
-  const len = `${fmtFtIn(d.w, u)} × ${fmtFtIn(d.d, u)}`;
-  if (d.area === null) return len;
-  let a = d.area;
-  if (d.rect) {
-    if (u === 'ft') {
-      const inch = (m: number) => Math.round(Math.abs(m) / 0.0254);
-      a = inch(d.w) * inch(d.d) * 0.0254 * 0.0254;
-    } else {
-      const r1 = (m: number) => Math.round(m * 10) / 10;
-      a = r1(d.w) * r1(d.d);
-    }
-  }
-  return `${len} · ${fmtArea(a, u)}`;
 }
 
 export function PlanOverlay(props: {

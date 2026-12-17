@@ -169,19 +169,26 @@ const GAP = 10;
 /** Room the dims readout takes under the selection box. */
 const DIMS = 30;
 
-/** Where the bar goes: centred above the selection, or below it (under the size readout). */
+/**
+ * Where the bar goes: centred above the selection, or below it (under the size readout).
+ * `clear` keeps extra room around the box, e.g. for a thing's rotate handle, which sits
+ * beyond its outline and turns with it.
+ */
 export function barPlace(
-  sel: Box,
+  box: Box,
   bar: { w: number; h: number },
   stage: { x: number; y: number; w: number; h: number },
+  clear = 0,
 ): { x: number; y: number; below: boolean } {
+  const sel = { x: box.x - clear, y: box.y - clear, w: box.w + 2 * clear, h: box.h + 2 * clear };
   const x = Math.max(
     stage.x + 8,
     Math.min(stage.x + stage.w - bar.w - 8, sel.x + sel.w / 2 - bar.w / 2),
   );
   const above = sel.y - GAP - bar.h;
   if (above >= stage.y + 8) return { x, y: above, below: false };
-  return { x, y: Math.min(sel.y + sel.h + DIMS, stage.y + stage.h - bar.h - 8), below: true };
+  const below = sel.y + sel.h + Math.max(0, DIMS - clear);
+  return { x, y: Math.min(below, stage.y + stage.h - bar.h - 8), below: true };
 }
 
 export function ActionBar() {
@@ -201,6 +208,21 @@ export function ActionBar() {
     setCtxS(v);
   };
   const ref = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  // the menu opens at the pointer, kept inside the plan (it must never run under a panel)
+  const [ctxPos, setCtxPos] = useState({ x: 0, y: 0 });
+  useLayoutEffect(() => {
+    if (!ctx) return;
+    const m = menuRef.current?.getBoundingClientRect();
+    const s = svgStage();
+    if (!m || !s) return;
+    const x = Math.max(s.x + 8, Math.min(ctx.x, s.x + s.w - m.width - 8));
+    const y =
+      ctx.y + m.height > s.y + s.h - 8
+        ? Math.max(s.y + 8, ctx.y - m.height)
+        : Math.max(ctx.y, s.y + 8);
+    if (Math.abs(x - ctxPos.x) > 0.5 || Math.abs(y - ctxPos.y) > 0.5) setCtxPos({ x, y });
+  });
   const [size, setSize] = useState({ w: 0, h: 0 });
   useEffect(() => onSelectionAnchor(setBox), []);
   useEffect(() => setOpen(null), [st.multi.join(',')]);
@@ -225,6 +247,7 @@ export function ActionBar() {
       if (!id && cur.length) setState({ selected: null });
       planCursorFrom(e.clientX, e.clientY);
       setOpen(null);
+      setCtxPos({ x: e.clientX, y: e.clientY });
       setCtx({ x: e.clientX, y: e.clientY });
     };
     window.addEventListener('contextmenu', onCtx);
@@ -255,14 +278,12 @@ export function ActionBar() {
 
   const ctxMenu = ctx && (
     <div
+      ref={menuRef}
       class="ctx-menu menu"
       role="menu"
       aria-label="Plan menu"
       data-testid="ctx-menu"
-      style={{
-        left: `${Math.min(ctx.x, innerWidth - 240)}px`,
-        top: `${Math.min(ctx.y, innerHeight - 380)}px`,
-      }}
+      style={{ left: `${ctxPos.x}px`, top: `${ctxPos.y}px` }}
     >
       {plantIds().length > 0 && (
         <button
@@ -282,7 +303,11 @@ export function ActionBar() {
   const stage = svgStage();
   const dragging = !!document.querySelector('svg.plan.dragging');
   if (!box || !st.multi.length || !stage || dragging) return <>{ctxMenu}</>;
-  const pos = barPlace(box, size.w ? size : { w: 320, h: 36 }, stage);
+  // a single thing has a rotate handle about 32 px beyond its outline: keep clear of it
+  const p = st.session?.project;
+  const loc = p && st.multi.length === 1 ? locate(p, st.multi[0]!) : null;
+  const isThing = loc?.where === 'planting' && loc.collection === 'objects';
+  const pos = barPlace(box, size.w ? size : { w: 320, h: 36 }, stage, isThing ? 36 : 0);
   const plants = plantIds().length > 0;
   const locked = st.multi.every((id) => st.locked.includes(id));
   return (

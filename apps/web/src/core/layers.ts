@@ -31,6 +31,8 @@ export interface LayerRow {
   kind: LayerKind;
   /** Species shown in the row (planting only). */
   speciesId?: string;
+  /** Short right-hand note: "×18", "ground", "×7 dotted" (kept apart so it never truncates). */
+  meta?: string;
   children?: LayerRow[];
 }
 
@@ -101,7 +103,8 @@ export function layerTree(p: Project, names: LayerNames): LayerTree {
     if (m)
       return {
         id,
-        name: `${names.species(m.speciesId)} (ground)`,
+        name: names.species(m.speciesId),
+        meta: 'ground',
         kind: 'matrix',
         speciesId: m.speciesId,
       };
@@ -109,7 +112,8 @@ export function layerTree(p: Project, names: LayerNames): LayerTree {
     if (d)
       return {
         id,
-        name: `${names.species(d.speciesId)} ×${d.count}`,
+        name: names.species(d.speciesId),
+        meta: `×${d.count}`,
         kind: 'drift',
         speciesId: d.speciesId,
       };
@@ -117,7 +121,8 @@ export function layerTree(p: Project, names: LayerNames): LayerTree {
     if (sc)
       return {
         id,
-        name: `${names.species(sc.speciesId)} ×${sc.points.length} dotted`,
+        name: names.species(sc.speciesId),
+        meta: `×${sc.points.length} dotted`,
         kind: 'scatter',
         speciesId: sc.speciesId,
       };

@@ -379,7 +379,7 @@ function LayerRowView({
             />
           )}
           <span class="lname">{row.name}</span>
-          {kids > 0 && <span class="lcount">{kids}</span>}
+          {(row.meta || kids > 0) && <span class="lcount">{row.meta ?? kids}</span>}
         </button>
       )}
       {row.kind === 'bed' && !editing && (

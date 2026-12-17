@@ -196,7 +196,12 @@ test('site layer and planting tools all write through commands', async ({ page }
   expect(pl.woody[0].speciesId).toBe('buttonbush');
 
   // totals reflect the planting, checks are listed
-  await page.getByRole('tab', { name: /Totals/ }).click();
+  // desktop: the totals are the Inspector's Garden view (nothing selected)
+  if (isPhone()) await page.getByRole('tab', { name: /Totals/ }).click();
+  else {
+    await page.keyboard.press('Escape');
+    await page.getByRole('tab', { name: /Garden/ }).click();
+  }
   await expect(page.getByText('Plant list')).toBeVisible();
   expect(s.session.report.totals.quantities['blue-flag-iris']).toBeGreaterThan(0);
 
