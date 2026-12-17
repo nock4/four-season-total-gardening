@@ -84,6 +84,10 @@ export function AskAI() {
         stale: r.stale,
       },
     });
+    // bring the preview (and its Apply / Reject) into view
+    requestAnimationFrame(() =>
+      document.querySelector('.ask-ai .ai-preview')?.scrollIntoView({ block: 'nearest' }),
+    );
   };
 
   const fixMessage = parsed?.errors.length

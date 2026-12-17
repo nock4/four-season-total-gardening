@@ -62,7 +62,7 @@ export function PlanCanvas() {
   const pinch = useRef<{ d: number; mid: { x: number; y: number }; view: View } | null>(null);
 
   const computed = useMemo(() => compute(project, ctx), [project]);
-  const report = st.session!.report;
+  const report = st.aiPreview?.report ?? st.session!.report;
   const key = useMemo(() => plantKey(project, report.totals, speciesById), [project, report]);
   const keyOf = useMemo(() => new Map(key.map((e) => [e.id, e])), [key]);
   const kc = (sid: string) => keyOf.get(sid)?.colour ?? driftColour(sid);

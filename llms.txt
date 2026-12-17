@@ -1,15 +1,27 @@
 # Four Season Total Gardening
 
-> Free, open-source browser app for designing native gardens (Southeast Michigan first),
-> by hand or by prompting AI. Every edit is a typed JSON command validated by one rules engine.
+> Free, open-source browser app for designing native gardens (Michigan first), by hand or
+> by prompting AI. Every edit is a typed JSON command validated by one rules engine.
 
 ## Docs
 
-- [README](README.md): what it is and how to run it
+- [README](README.md): what it is, how to use it, how to run it
 - [AGENTS.md](AGENTS.md): how coding agents work in this repo
+- [Ask an AI](docs/ai.md): the copy-paste AI round trip (brief, reply format, checks)
+- [Exports](docs/export.md): project file, pictures, TreeGen Scene Designer file
 - [Units](docs/units.md): metres internally
 - [Commands](docs/commands.md): the command layer
 - [Region packs](docs/region-packs.md): species, styles, rules as data
+- [3D](docs/render3d.md): the 3D view and its plant models
+
+## Talking to the app from a chat AI
+
+The app's "Ask AI" tab copies a question that contains the plan summary, the allowed
+command shapes and the allowed species ids. Answer with one JSON object:
+{"revision":"<from the question>","note":"one short sentence","commands":[...]}.
+Coordinates are metres, x east, y south. Allowed commands: placePlant, drawDrift,
+fillMatrix, scatter, swapSpecies, removeItem, moveItem, rotateItem, placeObject, addBed,
+applyStyle, addNote.
 
 ## Schemas
 

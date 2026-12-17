@@ -231,3 +231,25 @@ describe('bring your own key (expert)', () => {
     expect((calls[0]![1].headers as Record<string, string>).authorization).toBe('Bearer k-test');
   });
 });
+
+describe('TreeGen Scene Designer export', () => {
+  it('exports plant positions with prefabs from the 3D presets', async () => {
+    const { sceneFromProject, SCENE_MAX_ENTITIES } = await import('../src/core/sceneExport');
+    const { scene, stats } = sceneFromProject(project, species);
+    expect(scene.kind).toBe('treegen-scene');
+    expect(scene.version).toBe(1);
+    expect(stats.entities).toBeGreaterThan(100);
+    expect(stats.entities).toBeLessThanOrEqual(SCENE_MAX_ENTITIES);
+    const ids = new Set(scene.prefabs.map((p) => p.id));
+    expect(ids.size).toBe(scene.prefabs.length);
+    for (const e of scene.entities) {
+      expect(ids.has(e.prefab)).toBe(true);
+      expect(Math.abs(e.position[0])).toBeLessThan(20);
+      expect(e.treeSeed).toBeGreaterThanOrEqual(0);
+      expect(e.treeSeed).toBeLessThan(1_000_000);
+    }
+    // no lot, house or costs leak into the scene
+    expect(JSON.stringify(scene)).not.toMatch(/cost|lot|house/i);
+    expect(sceneFromProject(project, species)).toEqual({ scene, stats });
+  });
+});

@@ -24,3 +24,30 @@
 
 Send a list of commands as JSON matching `packages/schemas/json/command.schema.json`.
 The engine validates each one and returns errors/warnings with plain-English messages.
+
+- Copy-paste AI (`docs/ai.md`): `apps/web/src/core/ai.ts` builds the brief and parses
+  replies. Replies may only use the commands in `AI_COMMANDS`; they are resolved, schema
+  checked, dry-run, previewed as a diff and applied with the same `run()` as every tap.
+  Never add a second write path for AI.
+- Plant names: resolve with `resolveName` in `apps/web/src/core/names.ts` (common, Latin,
+  synonym or id, typo tolerant). Don't hand-roll matching elsewhere.
+- No network calls from the app except the expert "own API key" button. Never put an API
+  key in code, tests or fixtures.
+
+## Testing
+
+- Unit: `pnpm test` (vitest). End-to-end: `pnpm e2e` (Playwright, phone 390x844 and
+  desktop 1440x900; set `CHROMIUM_PATH` to reuse an installed Chromium and `SHOTS_DIR` to
+  save screenshots). `apps/web/e2e/acceptance.spec.ts` is the phase 1 acceptance run
+  (no-AI flow, prompt-only flow, touch vs paste parity, zero console errors, no outside
+  requests).
+- Test hooks: `window.__fstgApp` (`getState`, `run`), `window.__fstg3d` (camera, picking,
+  `bench`, `snapshot`), `window.__fstgPlan` (plan coordinates).
+
+## 3D notes
+
+- `packages/render3d/src/procedural.ts` draws matrix grasses/sedges as a carpet of tufts
+  and vines as a leaf mass on the nearest fence or house wall. TreeGen draws everything
+  else. WeedsJS is pinned but off by default (`WEEDS_DEFAULT` in `apps/web/src/app/store.ts`).
+- Walk starts at `spawnPoint()` in `apps/web/src/view3d/engine.ts`: facing the biggest bed,
+  1 m clear of the house and lot edge.
