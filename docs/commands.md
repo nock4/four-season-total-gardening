@@ -23,8 +23,20 @@ command, ctx)` returns:
 | `swapSpecies`                            | change species on items                                        |
 | `setSiteFact`                            | replace one site fact (lot, house, wires, sun zones...)        |
 | `applyStyle`                             | set the style; with `beds` also plants them in it (generated)  |
+| `applyStarter`                           | plant beds from a starter plan, fitted to each bed (generated) |
 | `addNote`                                | add a note                                                     |
 | `query`                                  | totals, validate, item, fit, species; no change                |
 
 Errors block nothing by themselves: the UI decides whether to accept a change with
 errors. AI-proposed changes should be previewed with their report before applying.
+
+## Starter plans
+
+`applyStarter` plants beds from one of the region's starter plans (`starters.json`). It runs
+the same style generator as `applyStyle`, one bed at a time, so drift sizes and counts follow
+each bed's own size, light, water and soil; only plants that fit are used. A plan may set a
+height limit (`maxHeight`, overridable per command), prefer salt- and drought-tolerant plants,
+and leave out plants flagged toxic. `site.defaults.roadSalt` ("near a salted road or
+sidewalk") weights salt tolerance for every plan and style; Checks list plants with low or
+unchecked salt tolerance, and say when the list has too few fitting plants for a starter.
+Undo removes everything it added and restores the project's previous `starter` record.

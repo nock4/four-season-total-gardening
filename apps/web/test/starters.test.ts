@@ -21,6 +21,12 @@ import {
 import { companionsFor, layerOf, spotNextTo, addCompanionCommand } from '../src/core/companions';
 import { newProject, rectPoly } from '../src/core/projectFile';
 import { parseReply, type AiData } from '../src/core/ai';
+import {
+  DEFAULT_ANSWERS,
+  rankStarters,
+  wizardSite,
+  wizardStarterPlanting,
+} from '../src/core/wizard';
 
 const ctx = contextFromPack(species, rules, styles, objects, starters);
 const byId = new Map(species.map((s) => [s.id, s]));
@@ -304,5 +310,21 @@ describe('AI parity', () => {
     const viaTap = executeAll(o.site, o.planting, ctx);
     expect(viaAi.project).toEqual(viaTap.project);
     expect(viaAi.report.totals).toEqual(viaTap.report.totals);
+  });
+});
+
+describe('wizard: salted-road toggle and starting from a plan', () => {
+  it('sets the site toggle and plants the wizard beds from the chosen plan', () => {
+    const a = { ...DEFAULT_ANSWERS, name: 'Corner lot', roadSalt: true };
+    const site = wizardSite(a, ctx, 'wiz-salt');
+    expect(site.site.defaults.roadSalt).toBe(true);
+    expect(rankStarters(starters, a)[0]!.id).toBe('salt-tolerant-hellstrip');
+    const r = executeAll(site, wizardStarterPlanting(site, a, 'sunny-front-border'), ctx);
+    expect(r.ok).toBe(true);
+    expect(r.project.starter?.id).toBe('sunny-front-border');
+    expect(r.project.starter?.beds.length).toBeGreaterThan(1);
+    expect(r.report.issues.some((i) => i.code === 'I_SALT_UNKNOWN')).toBe(true);
+    const plain = wizardSite({ ...a, roadSalt: false }, ctx, 'wiz-plain');
+    expect(plain.site.defaults.roadSalt).toBeUndefined();
   });
 });

@@ -58,6 +58,11 @@ export interface StyleOptions {
   strictSoil?: boolean | undefined;
   /** Let drifts shrink to fit small or narrow beds (down to the minimum drift width). */
   compact?: boolean | undefined;
+  /**
+   * Prefer plants made for exactly this bed's moisture (a rain garden's wet basin gets the
+   * wet-ground plants, its edge the average-ground ones).
+   */
+  matchMoisture?: boolean | undefined;
 }
 
 /** Multiplier for salt tolerance when the site is near a salted road. */
@@ -129,6 +134,7 @@ export function starterOptions(
     avoidToxic: !!st.avoidToxic,
     strictSoil: true,
     compact: true,
+    matchMoisture: true,
   };
 }
 
@@ -516,6 +522,19 @@ export function planStyle(
     const cond = conditionsAt(p, pointOnSurface(usable));
     // option filters; with strictSoil the soil must fit as well as light and water
     const ok = (s: SpeciesTraits) => allowedBy(o, s) && (!o.strictSoil || soilOk(s, cond));
+    // plants made for exactly this moisture rank up (starter plans)
+    const mw = (s: SpeciesTraits) =>
+      o.matchMoisture && cond.moisture && s.waterLevels?.length
+        ? s.waterLevels.length === 1 && s.waterLevels[0] === cond.moisture
+          ? 2
+          : cond.moisture === 'wet' && s.waterLevels.includes('dry')
+            ? 0.5
+            : cond.moisture !== 'wet' &&
+                s.waterLevels.includes('wet') &&
+                !s.waterLevels.includes('dry')
+              ? 0.6
+              : 1
+        : 1;
     const fits = (id: string) => {
       const s = ctx.species[id];
       return !!s && fitsHere(s, cond) && ok(s);
@@ -540,7 +559,7 @@ export function planStyle(
         const s = ctx.species[id]!;
         const pick = {
           id,
-          weight: pool.weight * pref(id) * (soilOk(s, cond) ? 1 : 0.12) * ow(s),
+          weight: pool.weight * pref(id) * (soilOk(s, cond) ? 1 : 0.12) * ow(s) * mw(s),
         };
         if (isWoody(id)) woodyPool.push(pick);
         else if (s.unit === 'plug' && !cands.has(id)) cands.set(id, pick);

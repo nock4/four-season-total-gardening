@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { Start } from './app/Start';
 import { Editor } from './app/Editor';
+import { StarterScreen } from './app/Starters';
 import { Wizard } from './app/Wizard';
 import { openDemo, openSaved } from './app/files';
 import { flushSave, getState, run, useStore } from './app/store';
@@ -19,6 +20,7 @@ function App() {
     };
   }, []);
   if (st.screen === 'editor' && st.session) return <Editor />;
+  if (st.screen === 'starters') return <StarterScreen />;
   return st.screen === 'wizard' ? <Wizard /> : <Start />;
 }
 

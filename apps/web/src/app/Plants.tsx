@@ -41,6 +41,7 @@ import {
   yearThreeText,
 } from '../core/card';
 import { usePlant } from './actions';
+import { GoesWellWith } from './Starters';
 import { allSpecies, getState, setState, speciesById, useStore } from './store';
 
 /** Spot used for fit badges: the selected bed / drift / plant, if any. */
@@ -793,6 +794,7 @@ export function InfoCard() {
             badges are general guides, not a score.
           </p>
         </section>
+        <GoesWellWith s={s} />
         <footer>
           <button
             class="primary"

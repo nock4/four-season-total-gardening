@@ -41,6 +41,12 @@ export function Start() {
               <strong>Plan my garden with 5 questions</strong>
               <span>Yard size, sun, soil, look, upkeep and budget; then pick a style.</span>
             </button>
+            <button class="card-btn" onClick={() => setState({ screen: 'starters' })}>
+              <strong>Start from a plan</strong>
+              <span>
+                Six ready-made native plans: sunny border, shade, rain garden, curb strip…
+              </span>
+            </button>
             <button class="card-btn" onClick={() => setCreating(true)}>
               <strong>Start a new garden</strong>
               <span>A blank lot you draw and plant yourself.</span>

@@ -17,6 +17,7 @@ import { plantKey } from '../core/key';
 import { deleteSelected, moveSelected, rotateSelected, updateSelectedSite } from './actions';
 import { allSpecies, objectTypeById, run, setState, speciesById, useStore } from './store';
 import { FitBadge, BloomStrip } from './Plants';
+import { StarterPanel } from './Starters';
 
 const KIND_NAME: Record<string, string> = {
   'planting.beds': 'Planting bed',
@@ -510,6 +511,7 @@ export function Totals() {
   const keptTrees = p.site.existingTrees.filter((x) => !x.remove).length;
   return (
     <section class="totals" aria-label="Totals">
+      <StarterPanel />
       {(!t || t.units.plug + t.units.bulb + t.units.shrub + t.units.tree === 0) && (
         <p class="muted empty-note" data-testid="totals-empty">
           No plants yet. Plant counts, the cost range and bloom through the year show up here as you
@@ -677,6 +679,10 @@ const CODE_TITLE: Record<string, string> = {
   E_WALL: 'Tree too close to the house',
   E_WIDTH: 'Drift too narrow',
   E_BASIN: 'Dry-ground plant in a rain garden',
+  W_SALT_LOW: 'Low salt tolerance near a salted road',
+  I_SALT_UNKNOWN: 'Salt tolerance not checked yet',
+  W_STARTER_FEW: 'Too few plants in the list for this plan',
+  W_STARTER_TALL: 'Taller than the plan allows',
   W_SOIL: 'Soil type is not ideal',
   W_LIGHT: 'Light is not ideal',
   W_WATER: 'Moisture is not ideal',

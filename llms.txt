@@ -21,7 +21,7 @@ command shapes and the allowed species ids. Answer with one JSON object:
 {"revision":"<from the question>","note":"one short sentence","commands":[...]}.
 Coordinates are metres, x east, y south. Allowed commands: placePlant, drawDrift,
 fillMatrix, scatter, swapSpecies, removeItem, moveItem, rotateItem, placeObject, addBed,
-applyStyle, addNote.
+applyStyle, applyStarter, addNote.
 
 ## Schemas
 

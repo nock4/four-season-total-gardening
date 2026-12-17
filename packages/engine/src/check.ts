@@ -447,7 +447,7 @@ export function validate(p: Project, ctx: EngineContext): ValidationReport {
         if (fits.length < STARTER_MIN_KINDS)
           W(
             'W_STARTER_FEW',
-            `${st.name}: only ${fits.length} Michigan native${fits.length === 1 ? '' : 's'} in the plant list suit ${bed.label ?? bedId} (light, water and soil${cap !== undefined ? `, under ${f2(cap)} m` : ''}${st.salt ? ', not salt-sensitive' : ''}${st.avoidToxic ? ', not flagged toxic' : ''}). The plan uses only those; more species are being added to the list.`,
+            `${st.name}: only ${fits.length} Michigan native${fits.length === 1 ? '' : 's'} in the plant list suit ${bed.label ?? bedId} (light, water and soil${cap !== undefined ? `, under ${f2(cap)} m` : ''}${st.salt ? ', not known to dislike salt' : ''}${st.avoidToxic ? ', not flagged toxic' : ''}). The plan uses only those; more species are being added to the list.`,
             bedId,
           );
         if (cap !== undefined) {

@@ -78,7 +78,16 @@ function mixes(
 const shortName = (n: string) => n.replace(/\s*\(.*\)\s*/, '').toLowerCase();
 
 /** Score one candidate against the plant; null when light or water don't match. */
-function scorePair(s: Species, c: Species, mix: Map<string, { name: string }[]>): Part[] | null {
+function scorePair(
+  s: Species,
+  c: Species,
+  mix: Map<string, { name: string }[]>,
+  strict: number,
+): Part[] | null {
+  // strict 1: the companion grows in every light the plant does (a sun plant never gets a
+  // shade plant); 2: and every water level too. Relaxed only when the list is too short.
+  if (strict >= 1 && !s.light.levels.every((l) => c.light.levels.includes(l))) return null;
+  if (strict >= 2 && !s.water.levels.every((l) => c.water.levels.includes(l))) return null;
   if (!overlap(s.light.levels, c.light.levels)) return null;
   if (!overlap(s.water.levels, c.water.levels)) return null;
   const parts: Part[] = [];
@@ -118,6 +127,8 @@ function scorePair(s: Species, c: Species, mix: Map<string, { name: string }[]>)
     const cMax = Math.max(...C);
     if (cMin > sMax && cMin - sMax <= 2)
       parts.push({ score: 3.2, text: `blooms after it in ${MONTH[cMin - 1]}` });
+    else if (cMin > sMin && cMax > sMax && cMin <= sMax)
+      parts.push({ score: 2.8, text: `carries the flowers on into ${MONTH[cMax - 1]}` });
     else if (cMax < sMin && sMin - cMax <= 2)
       parts.push({ score: 2.6, text: `blooms before it, in ${MONTH[cMax - 1]}` });
     else if (overlap(S, C) && C.some((m) => !S.includes(m))) {
@@ -146,15 +157,25 @@ export function companionsFor(
   max = 5,
 ): Companion[] {
   const mix = mixes(styles, starters);
-  const scored: Companion[] = [];
-  for (const c of [...all].sort((a, b) => a.id.localeCompare(b.id))) {
-    if (c.id === s.id || !c.nativity.regionNative) continue;
-    const parts = scorePair(s, c, mix);
-    if (!parts || !parts.length) continue;
-    const score = Math.round(parts.reduce((a, b) => a + b.score, 0) * 100) / 100;
-    const best = [...parts].sort((a, b) => b.score - a.score)[0]!;
-    scored.push({ id: c.id, name: c.commonName, reason: best.text, score });
-  }
+  const sorted = [...all].sort((a, b) => a.id.localeCompare(b.id));
+  const score = (strict: number) => {
+    const out: Companion[] = [];
+    for (const c of sorted) {
+      if (c.id === s.id || !c.nativity.regionNative) continue;
+      // trees are a different scale of planting: only suggested for other trees
+      if (c.form.unit === 'tree' && s.form.unit !== 'tree') continue;
+      const parts = scorePair(s, c, mix, strict);
+      if (!parts || !parts.length) continue;
+      const total = Math.round(parts.reduce((a, b) => a + b.score, 0) * 100) / 100;
+      const best = [...parts].sort((a, b) => b.score - a.score || a.text.localeCompare(b.text))[0]!;
+      out.push({ id: c.id, name: c.commonName, reason: best.text, score: total });
+    }
+    return out;
+  };
+  // strictest first: every light and water level shared, then every light level, then any
+  let scored = score(2);
+  if (scored.length < 3) scored = score(1);
+  if (scored.length < 3) scored = score(0);
   scored.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
   const byId = new Map(all.map((x) => [x.id, x]));
   const out: Companion[] = [];
@@ -165,7 +186,11 @@ export function companionsFor(
     let bi = 0;
     let bv = -Infinity;
     pool.forEach((c, i) => {
-      const v = c.score - 1.5 * (layers.get(layerOf(byId.get(c.id)!)) ?? 0);
+      const kind = c.reason.split(' ').slice(0, 2).join(' ');
+      const v =
+        c.score -
+        1.5 * (layers.get(layerOf(byId.get(c.id)!)) ?? 0) -
+        1 * out.filter((o) => o.reason.split(' ').slice(0, 2).join(' ') === kind).length;
       if (v > bv + 1e-9 || (Math.abs(v - bv) <= 1e-9 && c.id < pool[bi]!.id)) {
         bv = v;
         bi = i;

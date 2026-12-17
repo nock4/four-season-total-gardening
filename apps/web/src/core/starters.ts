@@ -51,7 +51,7 @@ function kidney(x: number, y: number, w: number, d: number, n = 32): Vec2[] {
  */
 function ringPoly(cx: number, cy: number, rx: number, ry: number, ix: number, iy: number): Vec2[] {
   const n = 30;
-  const gap = 0.05;
+  const gap = 0.012;
   const a0 = -Math.PI / 2 + gap;
   const a1 = (3 * Math.PI) / 2 - gap;
   const out: Vec2[] = [];
@@ -116,21 +116,21 @@ export function starterSiteCommands(
   switch (st.bed.shape) {
     case 'strip': {
       if (st.salt) {
-        // curb strip: front lawn, then sidewalk, then the strip, then the street edge
-        W = w + 2 * m;
-        D = 6 + 1.5 + d;
+        // curb strip: front lawn, sidewalk, the strip, then the street
+        W = r3(w + 0.6);
         const y0 = 6 + 1.5;
+        const curb = r3(y0 + d);
+        D = r3(curb + 3);
         cmds.push({
           type: 'setSiteFact',
           fact: 'hardscape',
-          value: [{ id: 'sidewalk', kind: 'walk', polygon: rectPoly(0, 6, W, 1.5) }],
+          value: [
+            { id: 'sidewalk', kind: 'walk', polygon: rectPoly(0, 6, W, 1.5) },
+            { id: 'street', kind: 'drive', polygon: rectPoly(0, curb, W, 3) },
+          ],
         });
-        cmds.push({
-          type: 'setSiteFact',
-          fact: 'roadEdge',
-          value: [pt(0, D), pt(W, D)],
-        });
-        bed('strip', rectPoly(m, r3(y0 + 0.15), w, r3(d - 0.15)), st.bed.label);
+        cmds.push({ type: 'setSiteFact', fact: 'roadEdge', value: [pt(0, curb), pt(W, curb)] });
+        bed('strip', rectPoly(0.3, r3(y0 + 0.1), w, r3(d - 0.2)), st.bed.label);
       } else if (st.maxHeight !== undefined || st.layout.fractions.woody > 0) {
         // foundation bed along the house wall
         W = w + 2 * m;
@@ -342,7 +342,7 @@ export function seasonHighlights(
     .map((s) => s.commonName)
     .sort((a, b) => a.localeCompare(b));
   out.winter = winter.length
-    ? `${listWords(winter.slice(0, 4))}${winter.length > 4 ? ` and ${winter.length - 4} more` : ''} keep${winter.length === 1 ? 's' : ''} shape and seed heads above the snow.`
+    ? `${listWords(winter.slice(0, 4))}${winter.length > 4 ? ` and ${winter.length - 4} more` : ''} keep${winter.length === 1 ? 's' : ''} shape or seed heads into winter.`
     : 'Cut back in spring; little stands above the snow.';
   return out;
 }

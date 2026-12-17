@@ -232,7 +232,7 @@
     "schema": "fstg.starter",
     "version": 1,
     "id": "rain-garden",
-    "name": "Rain garden",
+    "name": "Backyard rain garden",
     "summary": "A shallow basin that catches roof or driveway runoff and soaks it in within a day or two, with a slightly raised edge around it. Sedges, irises and rushes hold the wet middle; cardinal flower, blue lobelia and Joe-Pye weed bring late-summer color; the drier edge carries asters, mountain mint and Culver's root. It cuts runoff to the street and feeds a lot of pollinators.",
     "suits": {
       "light": ["full", "part"],

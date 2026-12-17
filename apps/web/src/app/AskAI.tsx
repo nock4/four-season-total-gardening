@@ -18,6 +18,7 @@ import {
 } from '../core/ai';
 import {
   allSpecies,
+  allStarters,
   allStyles,
   ctx,
   getState,
@@ -36,7 +37,13 @@ import { fmtArea, localizeMessage } from '../core/units';
 
 const fmtMoney = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
-export const AI_DATA: AiData = { species: allSpecies, objectTypes, styles: allStyles, ctx };
+export const AI_DATA: AiData = {
+  species: allSpecies,
+  objectTypes,
+  styles: allStyles,
+  starters: allStarters,
+  ctx,
+};
 
 /** Plain links to the chat apps (new tab; no integration). */
 export const AI_LINKS: [string, string][] = [
