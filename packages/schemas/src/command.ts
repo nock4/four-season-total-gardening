@@ -106,6 +106,40 @@ export const RestoreItem = Cmd(
   },
   'Insert an item at an index (used by undo).',
 );
+/** Collections `addItem` can add to (each item is checked against its own schema). */
+export const ADDABLE = [
+  'planting.beds',
+  'planting.drifts',
+  'planting.matrix',
+  'planting.scatter',
+  'planting.plants',
+  'planting.woody',
+  'planting.lawn',
+  'objects',
+] as const;
+export const AddItem = Cmd(
+  'addItem',
+  {
+    collection: Type.Union(ADDABLE.map((c) => Type.Literal(c))),
+    item: Type.Unknown({ description: 'A complete item of that collection, with a new id' }),
+  },
+  'Add a complete item (used by duplicate and paste). The item must match its collection.',
+);
+export const ReshapeItem = Cmd(
+  'reshapeItem',
+  { id: Id, polygon: Polygon },
+  'Replace the outline of a bed, drift, matrix or lawn (vertex edits).',
+);
+export const ResizeObject = Cmd(
+  'resizeObject',
+  {
+    id: Id,
+    width: Type.Number({ exclusiveMinimum: 0, maximum: 200, description: 'Along its length, m' }),
+    depth: Type.Number({ exclusiveMinimum: 0, maximum: 200, description: 'Across, m' }),
+    at: Type.Optional(Vec2),
+  },
+  'Resize a placed object (bench, patio...) and optionally move its centre.',
+);
 export const SwapSpecies = Cmd(
   'swapSpecies',
   {
@@ -186,6 +220,9 @@ export const Command = Type.Union(
     RotateItem,
     RemoveItem,
     RestoreItem,
+    AddItem,
+    ReshapeItem,
+    ResizeObject,
     SwapSpecies,
     SetSiteFact,
     ApplyStyle,

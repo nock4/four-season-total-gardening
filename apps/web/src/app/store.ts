@@ -94,7 +94,13 @@ export interface State {
   mode: 'site' | 'plant';
   tool: ToolId;
   opts: ToolOptions;
+  /** The primary selected item (the Inspector shows it); the last one clicked. */
   selected: string | null;
+  /**
+   * Everything selected (multi-select), primary last. Kept in step with `selected`:
+   * setting only `selected` makes this [selected]; setting only this sets `selected`.
+   */
+  multi: string[];
   plantId: string | null;
   infoId: string | null;
   panel: Panel;
@@ -166,6 +172,7 @@ const initial: State = {
     objectType: 'bench',
   },
   selected: null,
+  multi: [],
   plantId: null,
   infoId: null,
   panel: 'plants',
@@ -196,7 +203,10 @@ const subs = new Set<() => void>();
 
 export const getState = () => state;
 export function setState(patch: Partial<State> | ((s: State) => Partial<State>)): void {
-  const p = typeof patch === 'function' ? patch(state) : patch;
+  const p = { ...(typeof patch === 'function' ? patch(state) : patch) };
+  // keep the primary selection and the multi-selection in step
+  if ('selected' in p && !('multi' in p)) p.multi = p.selected ? [p.selected] : [];
+  else if ('multi' in p && !('selected' in p)) p.selected = p.multi!.at(-1) ?? null;
   state = { ...state, ...p };
   // desktop: anything that asks for the panel (a tab, Use, Ask AI, a plant tool with no
   // plant yet) opens the Inspector if it was tucked away
@@ -237,10 +247,16 @@ export function toast(text: string, kind: 'info' | 'error' = 'info'): void {
 }
 
 /** The one write path: run commands as a single undoable step. */
-export function run(cmds: Command[], label: string): boolean {
+export function run(cmds: Command[], label: string, coalesce?: string): boolean {
   const s = state.session;
   if (!s || !cmds.length) return false;
-  const r = applyCommands(s, cmds, label, ctx);
+  const r = applyCommands(
+    s,
+    cmds,
+    label,
+    ctx,
+    coalesce ? { coalesce, now: performance.now() } : {},
+  );
   if (!r.ok) {
     toast(`Couldn't ${label.toLowerCase()}: ${r.error}`, 'error');
     return false;
@@ -255,7 +271,7 @@ export function undo(): void {
   if (!s || !canUndo(s)) return;
   const label = s.past[s.past.length - 1]!.label;
   const next = undoS(s, ctx);
-  setState({ session: next, selected: keepSelection(next.project), aiPreview: null });
+  setState({ session: next, ...keepSelection(next.project), aiPreview: null });
   toast(`Undid: ${label}`);
   scheduleSave();
 }
@@ -264,18 +280,20 @@ export function redo(): void {
   if (!s || !canRedo(s)) return;
   const label = s.future[0]!.label;
   const next = redoS(s, ctx);
-  setState({ session: next, selected: keepSelection(next.project) });
+  setState({ session: next, ...keepSelection(next.project) });
   toast(`Redid: ${label}`);
   scheduleSave();
 }
 
-function keepSelection(p: Project): string | null {
-  const id = state.selected;
-  if (!id) return null;
+function keepSelection(p: Project): Pick<State, 'selected' | 'multi'> {
   const json = JSON.stringify(p);
-  return json.includes(`"id":"${id}"`) || id === 'lot' || (id === 'house' && p.site.house)
-    ? id
-    : null;
+  const live = (id: string) =>
+    json.includes(`"id":"${id}"`) || id === 'lot' || (id === 'house' && !!p.site.house);
+  const multi = state.multi.filter(live);
+  return {
+    multi,
+    selected: state.selected && live(state.selected) ? state.selected : (multi.at(-1) ?? null),
+  };
 }
 
 export function openProject(p: Project): void {

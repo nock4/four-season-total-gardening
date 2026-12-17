@@ -3,9 +3,17 @@
  * The input project is never mutated.
  */
 import {
+  Bed,
   COLLECTIONS,
   Command as CommandSchema,
+  Drift,
+  Lawn,
+  MatrixFill,
+  PlacedObject,
+  Plant,
+  Scatter,
   Site,
+  Woody,
   check,
   type Collection,
   type Command,
@@ -14,7 +22,7 @@ import {
   type Vec2,
 } from '@fstg/schemas';
 import type { TSchema } from '@sinclair/typebox';
-import { area, bbox, contains, shapeOf } from './geom';
+import { area, bbox, contains, isSimple, shapeOf } from './geom';
 import { validate, conditionsAt, fitIssues } from './check';
 import { createRng, hashString, roundHalfEven } from './rng';
 import type { EngineContext } from './traits';
@@ -30,6 +38,26 @@ export interface CommandResult {
 }
 
 type AnyItem = { id: string } & Record<string, unknown>;
+
+/** The schema each addItem collection checks its item against. */
+const ADD_SCHEMA: Record<string, TSchema> = {
+  'planting.beds': Bed,
+  'planting.drifts': Drift,
+  'planting.matrix': MatrixFill,
+  'planting.scatter': Scatter,
+  'planting.plants': Plant,
+  'planting.woody': Woody,
+  'planting.lawn': Lawn,
+  objects: PlacedObject,
+};
+/** Collections whose items have an outline reshapeItem can replace. */
+const RESHAPEABLE = new Set<Collection>([
+  'planting.beds',
+  'planting.drifts',
+  'planting.matrix',
+  'planting.lawn',
+  'planting.rainGardens',
+]);
 
 function getList(p: Project, c: Collection): AnyItem[] {
   if (c === 'objects') return p.objects as AnyItem[];
@@ -250,6 +278,63 @@ export function execute(project: Project, cmd: Command, ctx: EngineContext): Com
       const list = getList(p, cmd.collection);
       list.splice(Math.min(cmd.index, list.length), 0, structuredClone(item));
       inverse = [{ type: 'removeItem', id: item.id }];
+      break;
+    }
+    case 'addItem': {
+      const schema = ADD_SCHEMA[cmd.collection];
+      const e = check(schema, cmd.item);
+      if (e.length)
+        return fail(project, ctx, `invalid ${cmd.collection} item: ${e[0]!.path} ${e[0]!.message}`);
+      const item = structuredClone(cmd.item) as AnyItem;
+      if (exists(item.id)) return fail(project, ctx, `id "${item.id}" already used`);
+      if (typeof item.speciesId === 'string') {
+        const bad = needSpecies(item.speciesId);
+        if (bad) return fail(project, ctx, bad);
+      }
+      inverse = push(cmd.collection, item);
+      break;
+    }
+    case 'reshapeItem': {
+      const f = findItem(p, cmd.id);
+      if (!f) return fail(project, ctx, `no item with id "${cmd.id}"`);
+      if (!RESHAPEABLE.has(f.collection) || !Array.isArray(f.item.polygon))
+        return fail(project, ctx, `item "${cmd.id}" has no outline to reshape`);
+      if (!isSimple(cmd.polygon)) return fail(project, ctx, 'the outline crosses itself');
+      const a1 = area(shapeOf(cmd.polygon));
+      if (!(a1 > 0.01)) return fail(project, ctx, 'that outline is too small');
+      const next: AnyItem = { ...f.item, polygon: cmd.polygon.map((v) => [v[0], v[1]] as Vec2) };
+      // a drift keeps its planting density: the count scales with its area
+      if (f.collection === 'planting.drifts' && typeof f.item.count === 'number') {
+        const a0 = area(shapeOf(f.item.polygon as Vec2[]));
+        next.count = a0 > 0 ? Math.max(1, roundHalfEven((f.item.count * a1) / a0)) : f.item.count;
+      }
+      getList(p, f.collection)[f.index] = next;
+      inverse = [
+        { type: 'removeItem', id: cmd.id },
+        { type: 'restoreItem', collection: f.collection, index: f.index, item: f.item },
+      ];
+      break;
+    }
+    case 'resizeObject': {
+      const f = findItem(p, cmd.id);
+      if (!f || f.collection !== 'objects') return fail(project, ctx, `no object "${cmd.id}"`);
+      const o = f.item as unknown as PlacedObject;
+      const t = ctx.objects?.[o.typeId];
+      const params: Record<string, number | string> = { ...(o.params ?? {}) };
+      const r3 = (v: number) => Math.round(v * 1000) / 1000;
+      if (t?.footprint.shape === 'circle') params.diameter = r3(cmd.width);
+      else {
+        delete params.width;
+        params.length = r3(cmd.width);
+        params.depth = r3(cmd.depth);
+      }
+      const next: AnyItem = { ...f.item, params };
+      if (cmd.at) next.at = [cmd.at[0], cmd.at[1]];
+      getList(p, f.collection)[f.index] = next;
+      inverse = [
+        { type: 'removeItem', id: cmd.id },
+        { type: 'restoreItem', collection: f.collection, index: f.index, item: f.item },
+      ];
       break;
     }
     case 'swapSpecies': {

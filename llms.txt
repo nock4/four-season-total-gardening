@@ -20,7 +20,8 @@ The app's "Ask AI" tab copies a question that contains the plan summary, the all
 command shapes and the allowed species ids. Answer with one JSON object:
 {"revision":"<from the question>","note":"one short sentence","commands":[...]}.
 Coordinates are metres, x east, y south. Allowed commands: placePlant, drawDrift,
-fillMatrix, scatter, swapSpecies, removeItem, moveItem, rotateItem, placeObject, addBed,
+fillMatrix, scatter, swapSpecies, removeItem, moveItem, rotateItem, reshapeItem,
+resizeObject, placeObject, addBed,
 applyStyle, applyStarter, addNote.
 
 ## Schemas

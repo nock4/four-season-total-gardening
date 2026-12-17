@@ -10,7 +10,14 @@ export interface HistoryEntry {
   label: string;
   cmds: Command[];
   inverse: Command[];
+  /** Steps with the same key, applied within COALESCE_MS of each other, undo as one. */
+  coalesce?: string;
+  /** When the step was last extended (ms, performance clock). */
+  at?: number;
 }
+
+/** Consecutive nudges closer together than this merge into one undo step. */
+export const COALESCE_MS = 600;
 
 export interface Session {
   project: Project;
@@ -36,13 +43,35 @@ export function applyCommands(
   cmds: Command[],
   label: string,
   ctx: EngineContext,
+  opts: { coalesce?: string; now?: number } = {},
 ): ApplyOutcome {
   if (!cmds.length) return { ok: false, error: 'nothing to do' };
   const r = executeAll(s.project, cmds, ctx);
   if (!r.ok) return { ok: false, error: r.error ?? 'command failed' };
   const readOnly = cmds.every((c) => c.type === 'query');
   if (readOnly) return { ok: true, session: s, result: r.result };
-  const past = [...s.past, { label, cmds, inverse: r.inverse }].slice(-HISTORY_LIMIT);
+  const now = opts.now ?? 0;
+  const last = s.past[s.past.length - 1];
+  let entry: HistoryEntry = { label, cmds, inverse: r.inverse };
+  if (opts.coalesce) entry = { ...entry, coalesce: opts.coalesce, at: now };
+  const merge =
+    !!opts.coalesce &&
+    !!last &&
+    last.coalesce === opts.coalesce &&
+    s.future.length === 0 &&
+    now - (last.at ?? -Infinity) <= COALESCE_MS;
+  // a merged step redoes both batches in order and undoes the newer one first
+  const past = merge
+    ? [
+        ...s.past.slice(0, -1),
+        {
+          ...last!,
+          cmds: [...last!.cmds, ...cmds],
+          inverse: [...r.inverse, ...last!.inverse],
+          at: now,
+        },
+      ]
+    : [...s.past, entry].slice(-HISTORY_LIMIT);
   return {
     ok: true,
     session: { project: r.project, report: r.report, past, future: [], rev: s.rev + 1 },
