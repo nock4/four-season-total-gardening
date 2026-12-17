@@ -6,10 +6,10 @@
     {
       "id": "fstg-garden-dossier-2026-12",
       "title": "FSTG garden dossiers, December 2026 (project-authored research with citations)",
-      "credit": "Four Season Total Gardening garden dossiers (2026-12), each fact citing its own sources.",
+      "credit": "Four Seasons Total Gardening garden dossiers (2026-12), each fact citing its own sources.",
       "license": "CC0-1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
-      "url": "https://github.com/nock4/four-season-total-gardening/tree/main/regions/us-mi-se/dossiers",
+      "url": "https://github.com/nock4/four-seasons-total-gardening/tree/main/regions/us-mi-se/dossiers",
       "releases": ["dossiers.json 7e4bf81fbd40"],
       "accessed": ["2026-12-16"],
       "claims": 109,

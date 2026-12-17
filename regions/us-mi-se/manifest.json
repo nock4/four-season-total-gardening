@@ -283,7 +283,7 @@
     {
       "id": "fstg-garden-dossier-2026-12",
       "name": "FSTG garden dossiers, December 2026 (project-authored research; each fact cites 1-3 sources)",
-      "url": "https://github.com/nock4/four-season-total-gardening/tree/main/regions/us-mi-se/dossiers",
+      "url": "https://github.com/nock4/four-seasons-total-gardening/tree/main/regions/us-mi-se/dossiers",
       "license": "CC0-1.0",
       "note": "High-confidence facts may be sourced; medium-confidence facts are shown as estimates with their citations (see fieldCitations)."
     }

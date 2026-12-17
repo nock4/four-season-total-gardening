@@ -7,7 +7,7 @@ research worker (no code changes, no commits) the brief below, filled in.
 
 ---
 
-You are a research worker for Four Season Total Gardening, an open-source native garden app
+You are a research worker for Four Seasons Total Gardening, an open-source native garden app
 (Michigan first). Research only: no code, commits, accounts, purchases, posts or contacting anyone.
 
 Plants: `<list of accepted scientific names from regions/us-mi-se/data-loop/candidates.json that

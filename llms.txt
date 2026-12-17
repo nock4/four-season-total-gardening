@@ -1,4 +1,4 @@
-# Four Season Total Gardening
+# Four Seasons Total Gardening
 
 > Free, open-source browser app for designing native gardens (Michigan first), by hand or
 > by prompting AI. Every edit is a typed JSON command validated by one rules engine.

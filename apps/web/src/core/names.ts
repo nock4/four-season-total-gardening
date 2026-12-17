@@ -170,7 +170,7 @@ export function suggestionsFile(list: PlantSuggestion[]): string {
       schema: 'fstg.plant-suggestions',
       version: 1,
       about:
-        'Plants people asked to add to a Four Season Total Gardening region list. Made on one device; nothing was sent anywhere.',
+        'Plants people asked to add to a Four Seasons Total Gardening region list. Made on one device; nothing was sent anywhere.',
       suggestions: list,
     },
     null,

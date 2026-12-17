@@ -1,4 +1,4 @@
-# Four Season Total Gardening
+# Four Seasons Total Gardening
 
 A free, open-source browser app for designing native gardens for your own yard, by hand
 or by talking to an AI. You draw your yard, pick a style, and get a planting plan you can

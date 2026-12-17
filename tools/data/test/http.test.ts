@@ -14,7 +14,7 @@ describe('PoliteClient', () => {
     await client.get('https://a.test/3', 'k3');
     const ua = (m.calls[0]!.init!.headers as Record<string, string>)['User-Agent'];
     expect(ua).toBe(USER_AGENT);
-    expect(ua).toContain('github.com/nock4/four-season-total-gardening');
+    expect(ua).toContain('github.com/nock4/four-seasons-total-gardening');
     expect(sleeps).toEqual([2000, 2000]);
   });
 

@@ -16,7 +16,7 @@ const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
   <canvas id="view" aria-label="3D view of the demo yard"></canvas>
   <aside class="panel">
-    <h1>Four Season Total Gardening</h1>
+    <h1>Four Seasons Total Gardening</h1>
     <p class="sub">Phase 0 demo: an invented yard, built with commands and drawn with TreeGen plants.</p>
     <dl id="totals"></dl>
     <p class="hint">Drag to orbit, pinch or scroll to zoom.</p>

@@ -204,10 +204,10 @@ datasets:
     credit: Burns, R.M. and Honkala, B.H. (tech. coords.) 1990. Silvics of North America. Agriculture Handbook 654. USDA Forest Service, Washington, DC.
   - id: fstg-garden-dossier-2026-12
     title: FSTG garden dossiers, December 2026 (project-authored research with citations)
-    publisher: Four Season Total Gardening contributors
+    publisher: Four Seasons Total Gardening contributors
     version: regions/us-mi-se/dossiers/dossiers.json (2026-12-16)
     access: archive
-    url: https://github.com/nock4/four-season-total-gardening/tree/main/regions/us-mi-se/dossiers
+    url: https://github.com/nock4/four-seasons-total-gardening/tree/main/regions/us-mi-se/dossiers
     license: CC0-1.0
     licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/legalcode
     fields:
@@ -231,7 +231,7 @@ datasets:
     geography: Michigan garden use (southern Lower Peninsula first)
     status: use
     exclude: copied prose from the cited pages (facts in our own words only)
-    credit: Four Season Total Gardening garden dossiers (2026-12), each fact citing its own sources.
+    credit: Four Seasons Total Gardening garden dossiers (2026-12), each fact citing its own sources.
   # Held: listed so the gate can explain the hold. No extraction.
   - id: gbif-mich-herbarium
     title: University of Michigan Herbarium (MICH)

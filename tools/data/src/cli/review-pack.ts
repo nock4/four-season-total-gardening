@@ -157,8 +157,13 @@ async function main() {
     const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
     try {
       const page = await browser.newPage({ viewport: { width: 900, height: 2400 } });
+      // Skip the first-run welcome dialog (apps/web Welcome.tsx WELCOME_KEY); it blocks the start buttons.
+      await page.addInitScript(() => localStorage.setItem('fstg.welcomed', '1'));
       await page.goto(url);
-      await page.locator('button.card-btn').nth(1).click(); // open the demo yard -> editor
+      await page
+        .locator('button.card-btn', { hasText: /demo yard/i })
+        .first()
+        .click(); // demo yard -> editor
       await page.waitForFunction(() => {
         const a = (window as unknown as { __fstgApp?: { getState: () => { screen: string } } })
           .__fstgApp;
