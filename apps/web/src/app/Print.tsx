@@ -4,9 +4,17 @@
  * sheet bed by bed (stake-out rows, ground layer and dotted plants).
  */
 import type { Vec2 } from '@fstg/schemas';
-import { compute, pointOnSurface, shapeOf } from '@fstg/engine';
+import { compute, minRotatedRect, pointOnSurface, shapeOf } from '@fstg/engine';
 import { bounds } from '../core/geo';
-import { installPlan, offsetText, plantList, references, type ListRow } from '../core/install';
+import {
+  installPlan,
+  offsetText,
+  plantList,
+  printScale,
+  references,
+  sizeText,
+  type ListRow,
+} from '../core/install';
 import { plantKey, type KeyEntry } from '../core/key';
 import { MONTHS } from '../core/plants';
 import { crownPath, polyPath, sketchPath } from '../core/sketch';
@@ -104,6 +112,9 @@ export function PrintSheet() {
           </p>
         </header>
         <PlanDrawing entries={key} />
+      </section>
+      <section class="sheet">
+        <h2>Plan key</h2>
         <ul class="print-key" aria-label="Plan key">
           {key.map((e) => (
             <li key={e.id}>
@@ -119,9 +130,7 @@ export function PrintSheet() {
             </li>
           ))}
         </ul>
-      </section>
-      <section class="sheet">
-        <h2>Legend and plant list</h2>
+        <h2>Plant list</h2>
         <PlantTable rows={rows} u={u} />
         <ul class="small notes">
           {rows.some((r) => r.bulb) && (
@@ -136,6 +145,13 @@ export function PrintSheet() {
               sq ft, so it closes over in the second year. Drifts use each plant's own spacing.
             </li>
           )}
+          <li>
+            Getting the ground ready: where a bed replaces lawn, smother the grass first (cardboard
+            with 3 in of shredded leaf or wood mulch over it, left 2 to 3 months), or strip the sod
+            with a spade or sod cutter. Don't till. Plant straight through the mulch, keep the mulch
+            away from stems, and water each plant in well, then about 1 in a week through the first
+            summer when it doesn't rain.
+          </li>
           <li>
             When to plant in Michigan: plugs and potted plants in spring after the last frost (mid
             to late May in the south, early June up north), or in early fall (late August to
@@ -180,6 +196,7 @@ export function PrintSheet() {
                   <th>What</th>
                   <th>Point</th>
                   <th class="n">Plants in this drift</th>
+                  <th class="n">Drift size (about)</th>
                   <th>From {b.ref ? `the ${b.ref.name}` : 'the corner named'}</th>
                 </tr>
               </thead>
@@ -190,6 +207,7 @@ export function PrintSheet() {
                     <td>{r.item}</td>
                     <td>{r.point}</td>
                     <td class="n">{r.plants ?? ''}</td>
+                    <td class="n">{sizeText(r.size, u)}</td>
                     <td>
                       {offsetText(r, u)}
                       {b.ref ? '' : ` from the ${r.ref}`}
@@ -345,6 +363,8 @@ function PlanDrawing({ entries }: { entries: KeyEntry[] }) {
   const k = 700 / Math.max(vb[2]!, vb[3]! * 0.75);
   const px = (n: number) => n / k;
   const ft = st.units !== 'm';
+  // printed at a fixed, stated scale on a Letter page
+  const sc = printScale(vb[2]!, vb[3]!, st.units);
   const step = ft ? 1.524 : 2; // 5 ft or 2 m squares
   const gx: number[] = [];
   for (let x = lot.x; x <= lot.x + lot.w + 1e-6; x += step) gx.push(x);
@@ -371,222 +391,264 @@ function PlanDrawing({ entries }: { entries: KeyEntry[] }) {
   // scale bar: 20 ft or 5 m
   const barLen = ft ? 6.096 : 5;
   const by = lot.y + lot.h + pad * 0.75;
+  const HARD: Record<string, string> = {
+    drive: 'DRIVEWAY',
+    walk: 'WALK',
+    patio: 'PATIO',
+    stoop: 'STOOP',
+    gravel: 'GRAVEL',
+    deck: 'DECK',
+    other: 'PAVING',
+  };
   return (
-    <svg
-      class="plan-print"
-      viewBox={vb.join(' ')}
-      role="img"
-      aria-label={`Plan drawing of ${p.name}, north up, numbers match the plant list`}
-    >
-      <defs>
-        <pattern
-          id="phatch"
-          width={px(5)}
-          height={px(5)}
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <line x1="0" y1="0" x2="0" y2={px(5)} stroke="#2a2a2a" stroke-width={px(0.6)} />
-        </pattern>
-      </defs>
-      <path class="lot" d={polyPath(p.site.lot)} stroke="none" />
-      {p.planting.lawn.map((l) => (
-        <path key={l.id} d={polyPath(l.polygon)} class="lawn" />
-      ))}
-      {p.site.hardscape.map((h) => (
-        <path
-          key={h.id}
-          class={`hard hard-${h.kind}`}
-          d={polyPath(h.polygon)}
-          stroke-width={px(1)}
-        />
-      ))}
-      {p.site.house && (
-        <g>
-          <path class="house" d={polyPath(p.site.house.footprint)} stroke-width={px(1.4)} />
-          <text
-            x={pointOnSurface(shapeOf(p.site.house.footprint))[0]}
-            y={pointOnSurface(shapeOf(p.site.house.footprint))[1]}
-            font-size={px(11)}
-            class="plbl"
+    <>
+      <p class="plan-scale small">
+        Scale {sc.label} when printed on Letter paper at 100% (no “fit to page”). Grid squares are{' '}
+        {ft ? '5 ft' : '2 m'}, measured from the NW lot corner. North is up.
+      </p>
+      <svg
+        class="plan-print"
+        style={{ '--pw': `${sc.w}in`, '--ph': `${sc.h}in` }}
+        viewBox={vb.join(' ')}
+        role="img"
+        aria-label={`Plan drawing of ${p.name}, north up, numbers match the plant list`}
+      >
+        <defs>
+          <pattern
+            id="phatch"
+            width={px(5)}
+            height={px(5)}
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
           >
-            HOUSE
+            <line x1="0" y1="0" x2="0" y2={px(5)} stroke="#2a2a2a" stroke-width={px(0.6)} />
+          </pattern>
+        </defs>
+        <path class="lot" d={polyPath(p.site.lot)} stroke="none" />
+        {p.planting.lawn.map((l) => (
+          <path key={l.id} d={polyPath(l.polygon)} class="lawn" />
+        ))}
+        {p.site.hardscape.map((h) => (
+          <path
+            key={h.id}
+            class={`hard hard-${h.kind}`}
+            d={polyPath(h.polygon)}
+            stroke-width={px(1)}
+          />
+        ))}
+        {p.site.house && (
+          <g>
+            <path class="house" d={polyPath(p.site.house.footprint)} stroke-width={px(1.4)} />
+            <text
+              x={pointOnSurface(shapeOf(p.site.house.footprint))[0]}
+              y={pointOnSurface(shapeOf(p.site.house.footprint))[1]}
+              font-size={px(11)}
+              class="plbl"
+            >
+              HOUSE
+            </text>
+          </g>
+        )}
+        {p.planting.beds.map((b) => (
+          <path
+            key={b.id}
+            class="bed"
+            d={sketchPath(b.polygon, b.id, 0.04)}
+            stroke-width={px(1.3)}
+          />
+        ))}
+        {c.matrix.map((m) => {
+          const it = p.planting.matrix.find((x) => x.id === m.id)!;
+          return (
+            <path
+              key={m.id}
+              d={polyPath(it.polygon)}
+              fill={keyOf.get(m.speciesId)?.colour ?? '#e4e8d0'}
+            />
+          );
+        })}
+        {p.planting.drifts.map((d) => {
+          const e = keyOf.get(d.speciesId);
+          return (
+            <g key={d.id}>
+              <path
+                d={polyPath(d.polygon)}
+                fill={e?.colour ?? '#999'}
+                fill-opacity="0.85"
+                stroke={e?.edge ?? '#333'}
+                stroke-width={px(1)}
+              />
+              <path d={polyPath(d.polygon)} fill="url(#phatch)" opacity="0.3" />
+            </g>
+          );
+        })}
+        {p.planting.scatter.map((s) => {
+          const e = keyOf.get(s.speciesId);
+          const r = px(2.2);
+          return s.points.map((q, i) =>
+            e?.bulb ? (
+              <g key={`${s.id}${i}`} fill={e.colour} stroke={e.edge} stroke-width={px(0.6)}>
+                <circle cx={q[0]} cy={q[1] - r * 1.1} r={r} />
+                <circle cx={q[0] - r * 1.05} cy={q[1] + r * 0.65} r={r} />
+                <circle cx={q[0] + r * 1.05} cy={q[1] + r * 0.65} r={r} />
+              </g>
+            ) : (
+              <path
+                key={`${s.id}${i}`}
+                d={`M${q[0] - r * 1.5} ${q[1] - r * 1.5}L${q[0] + r * 1.5} ${q[1] + r * 1.5}M${q[0] - r * 1.5} ${q[1] + r * 1.5}L${q[0] + r * 1.5} ${q[1] - r * 1.5}`}
+                stroke={e?.edge ?? '#333'}
+                stroke-width={px(1.6)}
+              />
+            ),
+          );
+        })}
+        {p.site.existingTrees.map((t) => (
+          <path
+            key={t.id}
+            class="crown existing"
+            d={crownPath(t.at, t.crownDiameter / 2, t.id)}
+            stroke-width={px(1)}
+          />
+        ))}
+        {p.planting.woody.map((w) => (
+          <path
+            key={w.id}
+            class="crown"
+            d={crownPath(
+              w.at,
+              (w.crownDiameter ?? speciesById.get(w.speciesId)?.size.spread ?? 2) / 2,
+              w.id,
+            )}
+            fill={keyOf.get(w.speciesId)?.colour ?? '#6f8f4e'}
+            stroke-width={px(1)}
+          />
+        ))}
+        {p.objects.map((o) => (
+          <ObjectShape key={o.id} o={o} k={k} />
+        ))}
+        {/* stake-out grid from the NW lot corner, over the planting so it can be read */}
+        <g class="pgrid">
+          {gx.map((x, i) => (
+            <g key={`x${i}`}>
+              <line
+                x1={x}
+                y1={lot.y}
+                x2={x}
+                y2={lot.y + lot.h}
+                stroke-width={px(i % every ? 0.55 : 1.05)}
+              />
+              {i % every === 0 && (
+                <text x={x} y={lot.y - px(5)} font-size={px(8)} class="gl">
+                  {fmtFtIn(x - lot.x, st.units)}
+                </text>
+              )}
+            </g>
+          ))}
+          {gy.map((y, i) => (
+            <g key={`y${i}`}>
+              <line
+                x1={lot.x}
+                y1={y}
+                x2={lot.x + lot.w}
+                y2={y}
+                stroke-width={px(i % every ? 0.55 : 1.05)}
+              />
+              {i % every === 0 && (
+                <text x={lot.x - px(4)} y={y + px(3)} font-size={px(8)} class="gl end">
+                  {fmtFtIn(y - lot.y, st.units)}
+                </text>
+              )}
+            </g>
+          ))}
+        </g>
+        <path
+          d={sketchPath(p.site.lot, 'lot', 0.03)}
+          stroke="#3a4234"
+          stroke-width={px(1.6)}
+          fill="none"
+        />
+        {/* paving names */}
+        {p.site.hardscape.map((h) => {
+          const [long, short] = minRotatedRect(shapeOf(h.polygon));
+          const label = HARD[h.kind] ?? 'PAVING';
+          if (short < px(9) || long < px(label.length * 6)) return null;
+          const at = pointOnSurface(shapeOf(h.polygon));
+          const bb = bounds(h.polygon);
+          const vertical = bb.h > bb.w * 1.6 && bb.w < px(label.length * 6);
+          return (
+            <text
+              key={`hl-${h.id}`}
+              x={at[0]}
+              y={at[1] + px(3)}
+              font-size={px(7.5)}
+              class="plbl hardname"
+              transform={vertical ? `rotate(-90 ${at[0]} ${at[1]})` : undefined}
+            >
+              {label}
+            </text>
+          );
+        })}
+        {/* bed names, inside each bed */}
+        {p.planting.beds.map((b) => {
+          const bb = bounds(b.polygon);
+          return (
+            <text
+              key={`bl-${b.id}`}
+              x={bb.x + px(4)}
+              y={bb.y + px(10)}
+              font-size={px(8.5)}
+              class="plbl bedname"
+            >
+              {(b.label ?? b.id).toUpperCase()}
+            </text>
+          );
+        })}
+        {/* plant key numbers */}
+        {p.planting.drifts.map((d) =>
+          num(pointOnSurface(shapeOf(d.polygon)), keyOf.get(d.speciesId), d.id),
+        )}
+        {p.planting.woody.map((w) => num(w.at, keyOf.get(w.speciesId), w.id))}
+        {c.matrix.map((m) =>
+          m.shape.length ? num(pointOnSurface(m.shape), keyOf.get(m.speciesId), m.id, true) : null,
+        )}
+        {p.planting.scatter.map((s) => {
+          const q = s.points[Math.floor(s.points.length / 2)];
+          return q ? num([q[0] + px(12), q[1]], keyOf.get(s.speciesId), s.id) : null;
+        })}
+        {/* north arrow and scale bar */}
+        <g transform={`translate(${lot.x + lot.w + pad * 0.5} ${lot.y - pad * 0.45})`}>
+          <path d={`M0 ${px(-9)}L${px(4)} ${px(5)}L0 ${px(2)}L${px(-4)} ${px(5)}Z`} fill="#333" />
+          <text y={px(-11)} font-size={px(8)} class="plbl">
+            N
           </text>
         </g>
-      )}
-      {p.planting.beds.map((b) => (
-        <path key={b.id} class="bed" d={sketchPath(b.polygon, b.id, 0.04)} stroke-width={px(1.3)} />
-      ))}
-      {c.matrix.map((m) => {
-        const it = p.planting.matrix.find((x) => x.id === m.id)!;
-        return (
-          <path
-            key={m.id}
-            d={polyPath(it.polygon)}
-            fill={keyOf.get(m.speciesId)?.colour ?? '#e4e8d0'}
-          />
-        );
-      })}
-      {p.planting.drifts.map((d) => {
-        const e = keyOf.get(d.speciesId);
-        return (
-          <g key={d.id}>
-            <path
-              d={polyPath(d.polygon)}
-              fill={e?.colour ?? '#999'}
-              fill-opacity="0.85"
-              stroke={e?.edge ?? '#333'}
-              stroke-width={px(1)}
+        <g class="pscale" transform={`translate(${lot.x} ${by})`}>
+          {[0, 1, 2, 3].map((i) => (
+            <rect
+              key={i}
+              x={(barLen / 4) * i}
+              y={0}
+              width={barLen / 4}
+              height={px(5)}
+              fill={i % 2 ? '#fff' : '#333'}
+              stroke="#333"
+              stroke-width={px(0.6)}
             />
-            <path d={polyPath(d.polygon)} fill="url(#phatch)" opacity="0.3" />
-          </g>
-        );
-      })}
-      {p.planting.scatter.map((s) => {
-        const e = keyOf.get(s.speciesId);
-        const r = px(2.2);
-        return s.points.map((q, i) =>
-          e?.bulb ? (
-            <g key={`${s.id}${i}`} fill={e.colour} stroke={e.edge} stroke-width={px(0.6)}>
-              <circle cx={q[0]} cy={q[1] - r * 1.1} r={r} />
-              <circle cx={q[0] - r * 1.05} cy={q[1] + r * 0.65} r={r} />
-              <circle cx={q[0] + r * 1.05} cy={q[1] + r * 0.65} r={r} />
-            </g>
-          ) : (
-            <path
-              key={`${s.id}${i}`}
-              d={`M${q[0] - r * 1.5} ${q[1] - r * 1.5}L${q[0] + r * 1.5} ${q[1] + r * 1.5}M${q[0] - r * 1.5} ${q[1] + r * 1.5}L${q[0] + r * 1.5} ${q[1] - r * 1.5}`}
-              stroke={e?.edge ?? '#333'}
-              stroke-width={px(1.6)}
-            />
-          ),
-        );
-      })}
-      {p.site.existingTrees.map((t) => (
-        <path
-          key={t.id}
-          class="crown existing"
-          d={crownPath(t.at, t.crownDiameter / 2, t.id)}
-          stroke-width={px(1)}
-        />
-      ))}
-      {p.planting.woody.map((w) => (
-        <path
-          key={w.id}
-          class="crown"
-          d={crownPath(
-            w.at,
-            (w.crownDiameter ?? speciesById.get(w.speciesId)?.size.spread ?? 2) / 2,
-            w.id,
-          )}
-          fill={keyOf.get(w.speciesId)?.colour ?? '#6f8f4e'}
-          stroke-width={px(1)}
-        />
-      ))}
-      {p.objects.map((o) => (
-        <ObjectShape key={o.id} o={o} k={k} />
-      ))}
-      {/* stake-out grid from the NW lot corner, over the planting so it can be read */}
-      <g class="pgrid">
-        {gx.map((x, i) => (
-          <g key={`x${i}`}>
-            <line
-              x1={x}
-              y1={lot.y}
-              x2={x}
-              y2={lot.y + lot.h}
-              stroke-width={px(i % every ? 0.35 : 0.7)}
-            />
-            {i % every === 0 && (
-              <text x={x} y={lot.y - px(5)} font-size={px(8)} class="gl">
-                {fmtFtIn(x - lot.x, st.units)}
-              </text>
-            )}
-          </g>
-        ))}
-        {gy.map((y, i) => (
-          <g key={`y${i}`}>
-            <line
-              x1={lot.x}
-              y1={y}
-              x2={lot.x + lot.w}
-              y2={y}
-              stroke-width={px(i % every ? 0.35 : 0.7)}
-            />
-            {i % every === 0 && (
-              <text x={lot.x - px(4)} y={y + px(3)} font-size={px(8)} class="gl end">
-                {fmtFtIn(y - lot.y, st.units)}
-              </text>
-            )}
-          </g>
-        ))}
-      </g>
-      <path
-        d={sketchPath(p.site.lot, 'lot', 0.03)}
-        stroke="#3a4234"
-        stroke-width={px(1.6)}
-        fill="none"
-      />
-      {/* bed names, inside each bed */}
-      {p.planting.beds.map((b) => {
-        const bb = bounds(b.polygon);
-        return (
-          <text
-            key={`bl-${b.id}`}
-            x={bb.x + px(4)}
-            y={bb.y + px(10)}
-            font-size={px(8.5)}
-            class="plbl bedname"
-          >
-            {(b.label ?? b.id).toUpperCase()}
+          ))}
+          <text x={0} y={px(14)} font-size={px(8)} class="gl">
+            0
           </text>
-        );
-      })}
-      {/* plant key numbers */}
-      {p.planting.drifts.map((d) =>
-        num(pointOnSurface(shapeOf(d.polygon)), keyOf.get(d.speciesId), d.id),
-      )}
-      {p.planting.woody.map((w) => num(w.at, keyOf.get(w.speciesId), w.id))}
-      {c.matrix.map((m) =>
-        m.shape.length ? num(pointOnSurface(m.shape), keyOf.get(m.speciesId), m.id, true) : null,
-      )}
-      {p.planting.scatter.map((s) => {
-        const q = s.points[Math.floor(s.points.length / 2)];
-        return q ? num([q[0] + px(12), q[1]], keyOf.get(s.speciesId), s.id) : null;
-      })}
-      {/* north arrow and scale bar */}
-      <g transform={`translate(${lot.x + lot.w + pad * 0.5} ${lot.y - pad * 0.45})`}>
-        <path d={`M0 ${px(-9)}L${px(4)} ${px(5)}L0 ${px(2)}L${px(-4)} ${px(5)}Z`} fill="#333" />
-        <text y={px(-11)} font-size={px(8)} class="plbl">
-          N
-        </text>
-      </g>
-      <g class="pscale" transform={`translate(${lot.x} ${by})`}>
-        {[0, 1, 2, 3].map((i) => (
-          <rect
-            key={i}
-            x={(barLen / 4) * i}
-            y={0}
-            width={barLen / 4}
-            height={px(5)}
-            fill={i % 2 ? '#fff' : '#333'}
-            stroke="#333"
-            stroke-width={px(0.6)}
-          />
-        ))}
-        <text x={0} y={px(14)} font-size={px(8)} class="gl">
-          0
-        </text>
-        <text x={barLen / 2} y={px(14)} font-size={px(8)} class="gl">
-          {ft ? '10' : '2.5'}
-        </text>
-        <text x={barLen} y={px(14)} font-size={px(8)} class="gl">
-          {ft ? '20 ft' : '5 m'}
-        </text>
-        <text x={barLen + px(30)} y={px(5)} font-size={px(8)} class="gl start">
-          grid squares {ft ? '5 ft' : '2 m'}
-        </text>
-      </g>
-    </svg>
+          <text x={barLen / 2} y={px(14)} font-size={px(8)} class="gl">
+            {ft ? '10' : '2.5'}
+          </text>
+          <text x={barLen} y={px(14)} font-size={px(8)} class="gl">
+            {ft ? '20 ft' : '5 m'}
+          </text>
+          <text x={barLen + px(30)} y={px(5)} font-size={px(8)} class="gl start">
+            grid squares {ft ? '5 ft' : '2 m'} · scale {sc.label}
+          </text>
+        </g>
+      </svg>
+    </>
   );
 }

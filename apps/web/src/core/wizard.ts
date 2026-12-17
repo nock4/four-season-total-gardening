@@ -46,8 +46,29 @@ export interface WizardAnswers {
   seed?: number;
 }
 
-export const restDefault = (a: Pick<WizardAnswers, 'look' | 'rest'>): RestAnswer =>
-  a.rest ?? (a.look === 'flowing' || a.look === 'rain' ? 'meadow' : 'lawn');
+/**
+ * Default for the rest of the yard: planted for the flowing and rain looks, and for a
+ * woodland look where lawn struggles anyway (shade or ground that stays wet); else lawn.
+ * 'meadow' means "plant it in the chosen style" (meadow, woodland or rain garden).
+ */
+export const restDefault = (
+  a: Pick<WizardAnswers, 'look' | 'rest'> & Partial<Pick<WizardAnswers, 'sun' | 'soil'>>,
+): RestAnswer =>
+  a.rest ??
+  (a.look === 'flowing' ||
+  a.look === 'rain' ||
+  (a.look === 'woodland' && (a.sun === 'shade' || a.soil === 'wet'))
+    ? 'meadow'
+    : 'lawn');
+
+/** What planting the rest of the yard is called for a look. */
+export function restPlanting(look: LookAnswer): { id: string; label: string; title: string } {
+  if (look === 'woodland')
+    return { id: 'back-woodland', label: 'Back woodland', title: 'Back yard woodland' };
+  if (look === 'rain')
+    return { id: 'back-rain', label: 'Back rain garden', title: 'Back yard rain garden' };
+  return { id: 'back-meadow', label: 'Back meadow', title: 'Back yard meadow' };
+}
 
 export const DEFAULT_ANSWERS: WizardAnswers = {
   name: '',
@@ -186,8 +207,10 @@ export function bedCommands(p: Project, a: WizardAnswers): Command[] {
       add('side-border', 'Side border', g, by1 + 1.5, g + Math.min(depth, 3), hy0 - g);
     // turn the open back yard into meadow, with a 4 ft mown strip along the back border
     // and 5 ft kept clear behind the house
-    if (restDefault(a) === 'meadow')
-      add('back-meadow', 'Back meadow', g, by1 + 1.2, W - g, hy0 - 1.5);
+    if (restDefault(a) === 'meadow') {
+      const rp = restPlanting(a.look);
+      add(rp.id, rp.label, g, by1 + 1.2, W - g, hy0 - 1.5);
+    }
   }
   return beds.map((b) => ({ type: 'addBed', bed: b }));
 }

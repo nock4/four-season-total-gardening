@@ -28,7 +28,7 @@ import {
   bufferLine,
   type Shape,
 } from './geom';
-import { conditionsAt, wireLimit, type SiteConditions } from './check';
+import { conditionsAt, fitsHere, wireLimit, type SiteConditions } from './check';
 import { siteRegion } from './compute';
 import { K } from './constants';
 import { objectFootprint } from './objects';
@@ -55,15 +55,6 @@ export const PLUG_MEADOW_DENSITY = 1 / (0.3048 * 0.3048);
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 const pt3 = (p: Vec2): Vec2 => [r3(p[0]), r3(p[1])];
 
-/** Hard fit: would this species trigger a light or water warning here? */
-export function fitsHere(s: SpeciesTraits, c: SiteConditions): boolean {
-  if (c.sunHours !== undefined) {
-    if (s.minSunHours !== undefined && c.sunHours < s.minSunHours) return false;
-    if (s.lightLevels && !s.lightLevels.includes('full') && c.sunHours >= 6) return false;
-  }
-  if (c.moisture && s.waterLevels && !s.waterLevels.includes(c.moisture)) return false;
-  return true;
-}
 export const soilOk = (s: SpeciesTraits, c: SiteConditions) =>
   !c.texture || !s.textures || s.textures.includes(c.texture);
 

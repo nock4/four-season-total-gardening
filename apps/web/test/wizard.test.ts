@@ -49,6 +49,38 @@ describe('wizard', () => {
         expect(back.planting.drifts).toEqual([]);
       });
 
+  it('woodland on wet ground: many layers in part shade, an explained gap in deep shade', () => {
+    const kinds = (r: ReturnType<typeof executeAll>) =>
+      new Set(
+        Object.keys(r.report.totals!.quantities).filter((k) => r.report.totals!.quantities[k]! > 0),
+      );
+    const fitWarn = (r: ReturnType<typeof executeAll>) =>
+      r.report.issues.filter((i) => i.code === 'W_LIGHT' || i.code === 'W_WATER');
+    // part shade + wet: shrubs, ferns, sedge matrix, wet-edge flowers
+    const part = { ...YARDS['shady wet']!, sun: 'part' as const };
+    const s1 = wizardSite(part, ctx);
+    const r1 = executeAll(s1, wizardPlanting(s1, part, 'woodland-edge'), ctx);
+    expect(kinds(r1).size).toBeGreaterThanOrEqual(8);
+    expect(fitWarn(r1)).toEqual([]);
+    expect(r1.project.planting.woody.length).toBeGreaterThan(0);
+    // deep shade + wet: the list has only a couple of plants for that; say so in Checks
+    const a = YARDS['shady wet']!;
+    const s2 = wizardSite(a, ctx);
+    const r2 = executeAll(s2, wizardPlanting(s2, a, 'woodland-edge'), ctx);
+    expect(fitWarn(r2)).toEqual([]);
+    expect(kinds(r2).size).toBeGreaterThanOrEqual(2);
+    const few = r2.report.issues.filter((i) => i.code === 'I_FEW_KINDS');
+    expect(few.length).toBe(1);
+    expect(few[0]!.message).toMatch(/Sensitive fern/);
+    // the open back yard is offered as woodland, not left as struggling lawn
+    expect(r2.project.planting.beds.some((b) => b.id === 'back-woodland')).toBe(true);
+    // a sunny loam yard never gets the note
+    const sun = { ...DEFAULT_ANSWERS, soil: 'loam' as const };
+    const s3 = wizardSite(sun, ctx);
+    const r3 = executeAll(s3, wizardPlanting(s3, sun, 'oudolf-meadow'), ctx);
+    expect(r3.report.issues.some((i) => i.code === 'I_FEW_KINDS')).toBe(false);
+  });
+
   it('ranks the style that matches the look first', () => {
     expect(rankStyles(styles, YARDS['shady wet']!)[0]!.id).toBe('woodland-edge');
     expect(rankStyles(styles, { ...DEFAULT_ANSWERS, look: 'tidy' })[0]!.id).toBe('tidy-neighbour');

@@ -1792,8 +1792,31 @@ button:disabled {
   fill: #e4ecd3;
 }
 .plan-print .pgrid line {
-  stroke: #8f9aa6;
-  stroke-opacity: 0.55;
+  stroke: #4a5560;
+  stroke-opacity: 0.7;
+}
+.plan-print .hardname {
+  fill: #4b4b4b;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.plan-scale {
+  margin: 0 0 6px;
+  color: var(--ink-2);
+}
+@media print {
+  .plan-page .plan-print {
+    width: var(--pw, 100%);
+    height: var(--ph, auto);
+    max-height: none;
+    margin: 0 auto;
+  }
+  .bed-install + .bed-install {
+    break-before: page;
+  }
+  .bed-install h3 {
+    break-after: avoid;
+  }
 }
 .plan-print .gl.start {
   text-anchor: start;
@@ -1839,11 +1862,6 @@ button:disabled {
 }
 .qty-total {
   border-bottom: 0 !important;
-}
-@media print {
-  .plan-page .plan-print {
-    max-height: 8.6in;
-  }
 }
 @media (max-width: 820px) {
   .tabs .count {

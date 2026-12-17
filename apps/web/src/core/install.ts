@@ -5,7 +5,14 @@
  * switch reference halfway through a bed.
  */
 import type { Project, Species, Totals, Vec2 } from '@fstg/schemas';
-import { area, intersection, pointOnSurface, shapeOf, type Computed } from '@fstg/engine';
+import {
+  area,
+  intersection,
+  minRotatedRect,
+  pointOnSurface,
+  shapeOf,
+  type Computed,
+} from '@fstg/engine';
 import { bounds } from './geo';
 import type { KeyEntry } from './key';
 import { fmtFtIn, type UnitSystem } from './units';
@@ -71,6 +78,8 @@ export interface StakeRow {
   n?: number | undefined;
   /** Plants in this drift. */
   plants?: number | undefined;
+  /** Rough drift size [length, width] in metres (its smallest enclosing rectangle). */
+  size?: [number, number] | undefined;
   point: string;
   ref: string;
   east: number;
@@ -144,6 +153,7 @@ export function installPlan(
           item: name(d.speciesId),
           n: num(d.speciesId),
           plants: d.count,
+          size: minRotatedRect(shapeOf(d.polygon)),
           point: 'drift centre',
           at: centreOf(d.polygon),
         }),
@@ -167,10 +177,12 @@ export function installPlan(
     }
     for (const s of mine(p.planting.scatter, (s) => s.points[0] ?? [0, 0])) {
       const e = keyOf.get(s.speciesId);
+      const gap = typicalGap(s.points);
+      const apart = gap ? `, spots about ${fmtFtIn(gap, units)} apart` : '';
       steps.push(
         e?.bulb
-          ? `Dot ${s.points.length} clusters of 3 #${e.n} ${name(s.speciesId)} through ${label}, in the ground layer, never inside a drift (${s.points.length * 3} bulbs).`
-          : `Dot ${s.points.length} single #${e?.n ?? '?'} ${name(s.speciesId)} through ${label}, in the ground layer, never inside a drift.`,
+          ? `Dot ${s.points.length} clusters of 3 #${e.n} ${name(s.speciesId)} through ${label}${apart}, in the ground layer, never inside a drift. In each cluster set the 3 bulbs about ${fmtFtIn(0.1, units)} apart (${s.points.length * 3} bulbs).`
+          : `Dot ${s.points.length} single #${e?.n ?? '?'} ${name(s.speciesId)} through ${label}${apart}, in the ground layer, never inside a drift.`,
       );
     }
     out.push({ id: b.id, name: label, ref, stakes, steps });
@@ -194,6 +206,7 @@ export function installPlan(
         item: name(d.speciesId),
         n: num(d.speciesId),
         plants: d.count,
+        size: minRotatedRect(shapeOf(d.polygon)),
         point: 'drift centre',
         at,
       }),
@@ -206,6 +219,56 @@ export function installPlan(
   if (loose.length)
     out.push({ id: '', name: 'Outside the beds', ref: undefined, stakes: loose, steps: [] });
   return out;
+}
+
+/** Median distance from each spot to its nearest neighbour (0 when fewer than 2 spots). */
+export function typicalGap(pts: readonly Vec2[]): number {
+  if (pts.length < 2) return 0;
+  const d = pts
+    .map((a, i) =>
+      Math.min(...pts.map((b, j) => (i === j ? Infinity : Math.hypot(a[0] - b[0], a[1] - b[1])))),
+    )
+    .sort((x, y) => x - y);
+  return d[Math.floor(d.length / 2)]!;
+}
+
+/**
+ * A standard drawing scale that fits a plan (w × h metres) on a Letter page with 12 mm
+ * margins, leaving room for the title: "1 in = 8 ft" or "1:100". w and h are the printed
+ * size in inches.
+ */
+export function printScale(
+  wM: number,
+  hM: number,
+  units: UnitSystem,
+): { label: string; w: number; h: number } {
+  const maxW = 7.4;
+  const maxH = 8.4;
+  if (units === 'm') {
+    for (const n of [50, 100, 125, 200, 250, 500, 1000, 2000]) {
+      const w = (wM * 39.37) / n;
+      const h = (hM * 39.37) / n;
+      if (w <= maxW && h <= maxH) return { label: `1:${n}`, w: +w.toFixed(3), h: +h.toFixed(3) };
+    }
+  }
+  const wF = wM / 0.3048;
+  const hF = hM / 0.3048;
+  for (const f of [2, 4, 5, 8, 10, 16, 20, 30, 40, 50, 60, 80, 100, 200]) {
+    const w = wF / f;
+    const h = hF / f;
+    if (units !== 'm' && w <= maxW && h <= maxH)
+      return { label: `1 in = ${f} ft`, w: +w.toFixed(3), h: +h.toFixed(3) };
+  }
+  // enormous lots: fit to the page and say so
+  const s = Math.max(wF / maxW, hF / maxH);
+  return { label: `about 1 in = ${Math.round(s)} ft`, w: wF / s, h: hF / s };
+}
+
+/** "about 9 ft × 3 ft" */
+export function sizeText(size: [number, number] | undefined, units: UnitSystem): string {
+  if (!size || !size[0]) return '';
+  const r = (m: number) => (units === 'm' ? m : Math.max(1, Math.round(m / 0.3048)) * 0.3048);
+  return `${fmtFtIn(r(size[0]), units)} × ${fmtFtIn(r(size[1]), units)}`;
 }
 
 function claimOnce(claimed: Set<string>, id: string): boolean {

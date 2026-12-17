@@ -682,6 +682,7 @@ const CODE_TITLE: Record<string, string> = {
   W_NOT_NATIVE: 'Not native here',
   I_NOT_REGION_NATIVE: 'Not native to Michigan',
   I_WIRE: 'Distance to wires',
+  I_FEW_KINDS: 'Few plants in the list suit this spot yet',
 };
 
 function groupByCode(list: readonly IssueT[]): [string, IssueT[]][] {

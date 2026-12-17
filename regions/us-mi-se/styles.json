@@ -97,7 +97,7 @@
     "promise": "Layered native shrubs and small trees stepping down to shade-loving flowers, sedges and ferns.",
     "eligible": {
       "light": ["part", "shade"],
-      "moisture": ["medium", "dry"]
+      "moisture": ["medium", "dry", "wet"]
     },
     "fractions": {
       "matrix": 0.4,
@@ -105,7 +105,12 @@
       "woody": 0.2,
       "basis": "bed-area"
     },
-    "matrixSpecies": ["pennsylvania-sedge", "bottlebrush-grass"],
+    "matrixSpecies": [
+      "pennsylvania-sedge",
+      "bristleleaf-sedge",
+      "grays-sedge",
+      "bottlebrush-grass"
+    ],
     "pools": [
       {
         "role": "understory",
@@ -116,13 +121,28 @@
           "heart-leaved-aster",
           "big-leaved-aster",
           "woodland-phlox",
-          "wild-columbine"
+          "wild-columbine",
+          "solomons-seal",
+          "wild-ginger",
+          "common-blue-violet"
+        ]
+      },
+      {
+        "role": "wet edge",
+        "weight": 3,
+        "species": [
+          "cardinal-flower",
+          "great-blue-lobelia",
+          "blue-flag-iris",
+          "spotted-joe-pye",
+          "culvers-root",
+          "tussock-sedge"
         ]
       },
       {
         "role": "ferns",
-        "weight": 1,
-        "species": ["christmas-fern", "sensitive-fern"]
+        "weight": 2,
+        "species": ["christmas-fern", "cinnamon-fern", "sensitive-fern"]
       },
       {
         "role": "shrub layer",
@@ -133,11 +153,15 @@
           "northern-bush-honeysuckle",
           "american-witch-hazel",
           "pagoda-dogwood",
-          "serviceberry"
+          "serviceberry",
+          "winterberry",
+          "american-highbush-cranberry",
+          "black-chokeberry",
+          "pawpaw"
         ]
       }
     ],
-    "scatterSpecies": ["trout-lily"],
+    "scatterSpecies": ["trout-lily", "michigan-lily"],
     "drifts": {
       "minPlants": 6,
       "maxPlants": 30,

@@ -8,6 +8,7 @@ import {
   openYardArea,
   rankStyles,
   restDefault,
+  restPlanting,
   styleSuit,
   wizardPlanting,
   wizardSite,
@@ -487,8 +488,11 @@ function RestOfYard(props: {
       ? [
           {
             value: 'meadow' as const,
-            title: 'Back yard meadow',
-            text: 'Plant the open back yard in the same style, with a mown strip to walk',
+            title: restPlanting(a.look).title,
+            text:
+              a.look === 'woodland' && (a.sun === 'shade' || a.soil === 'wet')
+                ? 'Grass struggles in shade and wet ground. Plant the open back yard in the same style, with a strip to walk'
+                : 'Plant the open back yard in the same style, with a mown strip to walk',
           },
         ]
       : []),
@@ -499,7 +503,8 @@ function RestOfYard(props: {
     <section class="rest-of-yard" aria-labelledby="rest-h">
       <h3 id="rest-h">The rest of the yard</h3>
       <p class="muted small">
-        About {fmtArea(open, units)} isn't a bed, house or paving yet. Turn it into meadow or lawn?
+        About {fmtArea(open, units)} isn't a bed, house or paving yet. Turn it into{' '}
+        {restPlanting(a.look).title.replace('Back yard ', '')} or lawn?
       </p>
       <Cards
         label="The rest of the yard"

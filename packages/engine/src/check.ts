@@ -70,6 +70,29 @@ export function conditionsAt(p: Project, at: Vec2): SiteConditions {
   return { sunHours: sun, moisture, texture };
 }
 
+/** Hard fit: would this species trigger a light or water warning here? */
+export function fitsHere(s: SpeciesTraits, c: SiteConditions): boolean {
+  if (c.sunHours !== undefined) {
+    if (s.minSunHours !== undefined && c.sunHours < s.minSunHours) return false;
+    if (s.lightLevels && !s.lightLevels.includes('full') && c.sunHours >= 6) return false;
+  }
+  if (c.moisture && s.waterLevels && !s.waterLevels.includes(c.moisture)) return false;
+  return true;
+}
+
+/** Fewer fitting natives than this in the list for a bed's light and water: say so. */
+export const FEW_KINDS = 8;
+
+/** Natives in the list that suit a spot's light and water (any soil). */
+export function fittingNatives(ctx: EngineContext, c: SiteConditions): SpeciesTraits[] {
+  return Object.values(ctx.species)
+    .filter((s) => s.regionNative && fitsHere(s, c))
+    .sort((a, b) => a.commonName.localeCompare(b.commonName));
+}
+
+const lightWords = (h: number | undefined) =>
+  h === undefined ? 'this light' : h < 4 ? 'shade' : h < 6 ? 'part shade' : 'full sun';
+
 /** Light / water / soil fit for one species at one spot. */
 export function fitIssues(
   sp: SpeciesTraits,
@@ -368,6 +391,23 @@ export function validate(p: Project, ctx: EngineContext): ValidationReport {
   if (used.size) {
     const gaps = K.BLOOM_SEASON.filter((mo) => !t.bloomMonths[mo - 1]);
     if (gaps.length) W('W_BLOOM_GAP', `nothing in flower in month(s) ${gaps.join(', ')}`);
+  }
+  // beds whose light and water suit only a few plants in the list: say so plainly, so a
+  // one- or two-plant bed is explained rather than looking like a mistake
+  const said = new Set<string>();
+  for (const b of p.planting.beds) {
+    const cond = conditionsAt(p, pointOnSurface(shapeOf(b.polygon)));
+    const k = `${cond.sunHours}|${cond.moisture}`;
+    if (said.has(k)) continue;
+    const fit = fittingNatives(ctx, cond);
+    if (fit.length >= FEW_KINDS) continue;
+    said.add(k);
+    const where = `${lightWords(cond.sunHours)}${cond.moisture ? ` with ${cond.moisture === 'wet' ? 'ground that stays wet' : `${cond.moisture} ground`}` : ''}`;
+    I(
+      'I_FEW_KINDS',
+      `Only ${fit.length} plant${fit.length === 1 ? '' : 's'} in the Michigan list so far suit${fit.length === 1 ? 's' : ''} ${where}${fit.length ? ` (${fit.map((s) => s.commonName).join(', ')})` : ''}, so beds like ${b.label ?? b.id} use few kinds. More plants are being added. If part of a bed gets 4+ hours of sun or is only damp, mark it in Site mode and plant the style again to use more kinds.`,
+      b.id,
+    );
   }
   if (aspects.length)
     I(
