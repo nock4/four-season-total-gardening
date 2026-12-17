@@ -2804,7 +2804,7 @@ a.btn:hover {
   padding: 0.25rem 0;
 }
 .goes-with {
-  padding: 0 1rem 0.5rem;
+  padding: 0 0 0.5rem;
 }
 .goes-with h3 {
   font-size: 1rem;
@@ -2839,8 +2839,11 @@ a.btn:hover {
 }
 .goes-with li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
+}
+.goes-with li .dot {
+  margin-top: 0.4rem;
 }
 .goes-with .gw-text {
   flex: 1;

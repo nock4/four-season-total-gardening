@@ -317,9 +317,12 @@ export function companionsFor(
   // reasons distinct per row: each row says its best point plus a second, different one
   const used = new Set<string>();
   return out.map(({ parts, ...c }) => {
-    const ps = parts ?? [];
+    // lead with a planting reason; "both in the ... mix" only as a last resort
+    const ps = [...(parts ?? [])].sort(
+      (a, b) => Number(a.kind === 'mix') - Number(b.kind === 'mix') || b.score - a.score,
+    );
     const first = ps[0];
-    const second = ps.find((x) => first && x.kind !== first.kind);
+    const second = ps.find((x) => first && x.kind !== first.kind && x.kind !== 'mix');
     let reason = first ? (second ? `${first.text}; ${second.text}` : first.text) : c.reason;
     for (const x of ps) {
       if (!used.has(reason)) break;
