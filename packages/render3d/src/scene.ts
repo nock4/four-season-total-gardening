@@ -432,10 +432,21 @@ export function buildYard(
         if (!mesh.isMesh) return;
         const tintOne = (mm: THREE.Material) => {
           const c = mm.clone() as THREE.MeshStandardMaterial;
-          // keep TreeGen's shader patches and cache keys working on the clone
-          c.onBeforeCompile = mm.onBeforeCompile;
-          c.customProgramCacheKey = mm.customProgramCacheKey;
-          if (c.color) c.color = c.color.clone().lerp(tint, look.mix);
+          // Keep TreeGen's shader patches, then re-colour in the shader: a multiply can't turn
+          // green leaves tan, so blend toward the season colour scaled by the texel's brightness.
+          const orig = mm.onBeforeCompile;
+          const key = mm.customProgramCacheKey();
+          const v = `vec3(${tint.r.toFixed(4)},${tint.g.toFixed(4)},${tint.b.toFixed(4)})`;
+          c.onBeforeCompile = (shader, renderer) => {
+            orig.call(c, shader, renderer);
+            shader.fragmentShader = shader.fragmentShader.replace(
+              '#include <color_fragment>',
+              `#include <color_fragment>
+              { float fstgL = dot(diffuseColor.rgb, vec3(.2126,.7152,.0722));
+                diffuseColor.rgb = mix(diffuseColor.rgb, ${v} * (.45 + 1.6 * fstgL), ${look.mix.toFixed(3)}); }`,
+            );
+          };
+          c.customProgramCacheKey = () => `${key}|season:${v}:${look.mix}`;
           return c;
         };
         mesh.material = Array.isArray(mesh.material)
@@ -779,7 +790,7 @@ function farCrown(
       color: bare ? '#6b5a4a' : crownCol,
       roughness: 1,
       transparent: bare,
-      opacity: bare ? 0.35 : 1,
+      opacity: bare ? 0.2 : 1,
       flatShading: true,
     }),
   );

@@ -528,6 +528,17 @@ export class Viewer {
     return {
       ready: () => !!this.yard,
       stats: () => this.stats,
+      /** Colours of the instanced plant materials (tests check the seasonal tint). */
+      plantColours: () => {
+        const out: string[] = [];
+        this.yard?.traverse((o) => {
+          const im = o as THREE.InstancedMesh;
+          if (!im.isInstancedMesh) return;
+          const m = im.material as THREE.MeshStandardMaterial;
+          if (m.color) out.push(`${im.name}:${m.color.getHexString()}`);
+        });
+        return out;
+      },
       fps: () => this.fps(),
       mode: () => this.mode,
       camera: () => ({

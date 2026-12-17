@@ -62,7 +62,7 @@ export function seasonLook(s: Species, season: Season): SeasonLook {
   return {
     height: isWoody(s) ? 1 : cutBack ? 0.15 : 0.8,
     tint: s.appearance.winterColour,
-    mix: 0.75,
+    mix: 0.92,
     inBloom: false,
   };
 }
