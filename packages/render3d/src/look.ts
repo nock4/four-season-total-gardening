@@ -59,19 +59,21 @@ export function seasonLook(s: Species, season: Season): SeasonLook {
   // winter
   if (ever) return { height: 1, tint: '#4a5a3a', mix: 0.2, inBloom: false };
   const cutBack = s.seasons.some((x) => x.month === 1 && x.look === 'collapsed');
+  // dormant: stems and seed heads take the species' winter colour completely (no flower colour)
   return {
     height: isWoody(s) ? 1 : cutBack ? 0.15 : 0.8,
     tint: s.appearance.winterColour,
-    mix: 0.92,
+    mix: isWoody(s) ? 0.92 : 1,
     inBloom: false,
   };
 }
 
 export const GROUND_COLOURS: Record<Season, { lawn: string; lot: string; bed: string }> = {
-  spring: { lawn: '#79b257', lot: '#86b062', bed: '#5f4532' },
-  summer: { lawn: '#6f9e4c', lot: '#7da85a', bed: '#6b4f3a' },
-  fall: { lawn: '#86984f', lot: '#8c9a58', bed: '#6b4f3a' },
-  winter: { lawn: '#a39f84', lot: '#aaa68c', bed: '#6a5a4c' },
+  // beds: shredded-bark mulch, lighter and warmer than bare soil
+  spring: { lawn: '#79b257', lot: '#86b062', bed: '#7a6046' },
+  summer: { lawn: '#6f9e4c', lot: '#7da85a', bed: '#806449' },
+  fall: { lawn: '#86984f', lot: '#8c9a58', bed: '#806449' },
+  winter: { lawn: '#a39f84', lot: '#aaa68c', bed: '#7d6a56' },
 };
 
 export interface Quality {
@@ -97,7 +99,8 @@ export const QUALITY: Record<QualityName, Quality> = {
     woodyLod: 14,
     shadows: false,
     shadowMap: 512,
-    pixelRatio: 1.25,
+    // with MSAA on, 1.5x keeps grass edges clean on phones without the 3x fill cost
+    pixelRatio: 1.5,
     // Apple's tile GPUs make MSAA cheap; jagged bed edges looked broken on phones
     antialias: true,
   },
@@ -108,8 +111,8 @@ export const QUALITY: Record<QualityName, Quality> = {
     triangleBudget: 900_000,
     woodyLod: 24,
     shadows: true,
-    shadowMap: 1024,
-    pixelRatio: 1.5,
+    shadowMap: 2048,
+    pixelRatio: 1.75,
     antialias: true,
   },
   high: {
@@ -119,7 +122,7 @@ export const QUALITY: Record<QualityName, Quality> = {
     triangleBudget: 2_400_000,
     woodyLod: 45,
     shadows: true,
-    shadowMap: 2048,
+    shadowMap: 4096,
     pixelRatio: 2,
     antialias: true,
   },

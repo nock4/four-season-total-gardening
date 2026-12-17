@@ -7,20 +7,36 @@ regions can be added as data packs.
 
 ## Status
 
-Phase 0 (foundations). There is no usable app yet. What exists:
+Phase 1 (a solo designer, no accounts) is complete: site drawing, a five-question wizard,
+five styles, plan editing, plant cards with light/water/soil fit, objects, checks, totals,
+a printable plan and install sheet, a 3D view you can orbit and walk, copy-paste AI,
+name-a-plant and exports. Everything is saved on your device. Accounts, sharing and
+co-editing come in phase 2.
 
-- `packages/schemas`: versioned JSON Schemas and TypeScript types for projects,
-  commands, species, styles, objects and region packs.
-- `packages/engine`: deterministic planting math and validation rules plus a command
-  executor with undo.
-- `regions/us-mi-se`: the Southeast Michigan plant list, five garden styles and local
-  "check your city" rules.
-- `packages/render3d` and `apps/web`: a demo page that renders a made-up yard in 3D using
-  TreeGen plant models.
+## How to use
 
-Next up (phase 1): a solo designer with no accounts: draw your site, a five-question
-wizard, the five styles, canvas editing, plant info cards, objects, Plan/3D toggle with
-walk mode, local save and export.
+1. **Start.** Choose _Plan my garden with 5 questions_ (yard size, sun, soil, look, upkeep,
+   budget, then a style) or _Start a new garden_ for a blank lot. _Explore the demo yard_
+   shows an invented example.
+2. **Draw your site** (Site mode): the lot, house, doors and windows, paving, existing
+   trees, overhead wires, and where it's sunny, wet or clay. Tap corners, or type sizes.
+3. **Plant** (Plant mode): draw beds, then pick a plant from the _Plants_ tab and draw a
+   drift, a matrix (an even fill), a scatter or single plants. The list puts the plants
+   that suit the selected bed first. Type any name, even misspelt, to find a plant; if it
+   isn't in the Michigan list yet you can _Suggest it_ (kept on your device, exportable).
+4. **Add things** like benches, bird baths, paths, fences and patios from _Things_.
+5. **Check** the _Checks_ tab (spacing, sight lines, wires, light/water/soil fit) and
+   _Totals_ (plant counts, cost range, bloom through the year).
+6. **See it in 3D**: switch _Plan → 3D_. Orbit, or _Walk_ with arrow keys/WASD or the
+   on-screen stick. Tap a plant for its card; tap anything and use _Move this plant_ to
+   nudge it. Change the season and plant age with the sliders.
+7. **Ask an AI** (optional): the _Ask AI_ tab builds a question you paste into ChatGPT,
+   Claude or Gemini, then checks and previews the answer before anything changes. See
+   [docs/ai.md](docs/ai.md).
+8. **Print and export**: ⋯ menu → _Plan sheet, plant list and install sheet_ (print or
+   save as PDF), _Save a copy to a file_, or _Export pictures and TreeGen Studio scene_
+   (plan PNG, 3D PNG, and a Scene Designer file for
+   [TreeGen Studio](https://samg-coder.github.io/ProcThreeTree/?view=scene)).
 
 ## Run it
 
@@ -29,7 +45,8 @@ You need Node 22+ and pnpm 10+.
 ```sh
 pnpm install
 pnpm check          # typecheck, lint, test, build
-pnpm --filter @fstg/web dev   # demo page at http://localhost:5173
+pnpm --filter @fstg/web dev   # the app at http://localhost:5173
+pnpm e2e            # build + Playwright end-to-end tests (phone and desktop)
 ```
 
 Screenshots of the demo page at phone and desktop sizes (fails on any console error):
@@ -61,4 +78,5 @@ are cited by id, never copied).
 3D plant models come from [TreeGen / ProcThreeTree](https://github.com/SamG-Coder/ProcThreeTree)
 by SamG-Coder and contributors, MIT licensed. The optional grass, flower and climbing-vine
 models in the 3D trial come from [WeedsJS](https://github.com/maxliebscher/WeedsJS) by Max
-Liebscher, MIT licensed. See `THIRD_PARTY.md`.
+Liebscher, MIT licensed (off by default; the default 3D view draws grass matrices and
+climbing vines with our own small procedural models). See `THIRD_PARTY.md`.

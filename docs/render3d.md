@@ -23,9 +23,28 @@ with no preset at all fall back by plant kind (`FALLBACK_PRESET`) and are report
 proxies. A test checks every pack species resolves to a preset that exists in the
 pinned catalog.
 
-## Known limits (phase 0)
+## Procedural layers (phase 1D)
 
-- One season (summer). January states are recorded in the pack but not drawn yet.
-- House is a box; objects are primitives (box, cylinder, sphere).
-- The bundle is about 2.2 MB minified because the TreeGen catalog ships whole; code
-  splitting is a phase 1 task.
+- Matrix fills of grasses and sedges draw as a carpet of arching tufts at the species'
+  height for the chosen age (`procedural.ts`, capped at 1,400 / 3,000 / 6,000 tufts per
+  fill on low / medium / high), on a green-brown underlay so gaps read as growth.
+- Vines climb the nearest fence or screen, else a house wall within 2 m, as stems plus a
+  leaf mass (autumn red, bare stems in winter). With nothing to climb they sprawl.
+- In winter, herbaceous plants take their species' winter colour fully (dormant stems and
+  seed heads, no flower colour).
+- Alpha-tested TreeGen cards use alpha-to-coverage with MSAA; pixel ratio is capped at
+  1.5 / 1.75 / 2.
+
+## WeedsJS
+
+WeedsJS (pinned, MIT) stays behind a flag, off by default (3D › Quality, or `?weeds=1`).
+The 1C trial found the grass matrix better than TreeGen cards but desktop memory ×3, a
+weaker daisy drift and a vine that didn't climb. In 1D the built-in carpet and vine cover
+the matrix and climbers at a fraction of the cost, so WeedsJS matrix-only mode was not
+adopted; revisit if WeedsJS gains a cheaper geometry path.
+
+## Known limits
+
+- Real-iPhone frame rates are still to be measured (CI and local runs use desktop GPUs or
+  software rendering).
+- Objects are primitives (box, cylinder, sphere); fences have posts, rails and boards.

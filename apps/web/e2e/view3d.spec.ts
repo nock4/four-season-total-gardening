@@ -120,12 +120,23 @@ async function findPick(page: Page, pts: Vec2[], want: (p: Pick) => boolean): Pr
   }
   for (const h of [0.35, 0.15, 0.6, 1.2])
     for (const p of pts) {
-      const s = await hook<Vec2 | null>(page, 'screenOf', p, h);
-      if (!s) continue;
+      const raw = await hook<Vec2 | null>(page, 'screenOf', p, h);
+      if (!raw) continue;
+      // taps land on whole pixels: test the same pixel, and require its neighbours to agree
+      const s: Vec2 = [Math.round(raw[0]), Math.round(raw[1])];
       const vp = page.viewportSize()!;
       if (s[0] < 5 || s[1] < 60 || s[0] > vp.width - 5 || s[1] > vp.height - 5) continue;
       const got = await hook<Pick>(page, 'pickAt', s[0], s[1]);
-      if (want(got)) return s;
+      if (!want(got)) continue;
+      let steady = true;
+      for (const [dx, dy] of [
+        [2, 0],
+        [-2, 0],
+        [0, 2],
+        [0, -2],
+      ] as const)
+        if (!want(await hook<Pick>(page, 'pickAt', s[0] + dx, s[1] + dy))) steady = false;
+      if (steady) return s;
     }
   return null;
 }
@@ -251,6 +262,15 @@ test('3D: toggle, orbit, walk, tap plant -> card, nudge + undo, season', async (
   await page.getByRole('radio', { name: 'Walk' }).click();
   await expect.poll(() => hook<{ y: number }>(page, 'camera').then((c) => c.y)).toBeCloseTo(1.6, 2);
   const w0 = await hook<{ x: number; z: number }>(page, 'camera');
+  // walk starts on open ground with 1 m clear all round (never pressed against a wall)
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    expect(
+      await hook<boolean>(page, 'free', [w0.x + Math.cos(a), w0.z + Math.sin(a)]),
+      `clear 1 m at ${k}`,
+    ).toBe(true);
+  }
+  await shot(page, '3d-walk-spawn');
   if (phone) {
     const stick = (await page.getByTestId('joystick').boundingBox())!;
     const c: Vec2 = [stick.x + stick.width / 2, stick.y + stick.height / 2];

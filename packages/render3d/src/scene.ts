@@ -12,6 +12,14 @@ import type { ObjectType, Project, Species, Vec2 } from '@fstg/schemas';
 import { bbox, contains, createRng, hashString, shapeOf } from '@fstg/engine';
 import { presetFor } from './presets';
 import {
+  buildCarpet,
+  buildVine,
+  buildVineSprawl,
+  carpetGround,
+  isCarpetSpecies,
+  type VineFrame,
+} from './procedural';
+import {
   GROUND_COLOURS,
   QUALITY,
   SEASON_DAY,
@@ -91,6 +99,10 @@ export interface BuildStats {
   prototypes: number;
   instancedMeshes: number;
   woodyLods: number;
+  /** Matrix fills drawn as a procedural grass/sedge carpet. */
+  carpets: number;
+  /** Vines drawn as a procedural climbing mass (or ground sprawl). */
+  vines: number;
   extras: string[];
   proxies: string[];
 }
@@ -359,7 +371,12 @@ export function buildYard(
   const site = project.site;
   const extrasUsed: string[] = [];
   const pick = (o: THREE.Object3D, info: PickInfo) => {
-    o.traverse((m) => (m.userData.pick = info));
+    o.traverse((m) => {
+      m.userData.pick = info;
+      const im = m as THREE.InstancedMesh;
+      if (im.isInstancedMesh && !im.userData.picks)
+        im.userData.picks = Array.from({ length: im.count }, () => info);
+    });
     return o;
   };
 
@@ -403,6 +420,8 @@ export function buildYard(
   let triangles = 0;
   let drawn = 0;
   let woodyLods = 0;
+  let carpets = 0;
+  let vines = 0;
 
   const proto = (s: Species, height: number): Proto => {
     const woody = isWoody(s);
@@ -419,6 +438,13 @@ export function buildYard(
     raw.applyMatrix4(made.matrix);
     for (const child of [...made.children]) raw.add(child);
     if ((made as THREE.Mesh).isMesh) raw.add(made);
+    // soften alpha-tested card edges with MSAA instead of hard, shimmering cut-outs
+    raw.traverse((m) => {
+      const mesh = m as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      for (const mm of [mesh.material].flat())
+        if (mm.alphaTest > 0 && q.antialias) mm.alphaToCoverage = true;
+    });
     const box = new THREE.Box3().setFromObject(raw);
     const h = Math.max(0.01, box.max.y - box.min.y);
     const look = made.userData.seasonal ? null : seasonLook(s, season);
@@ -581,6 +607,26 @@ export function buildYard(
       extrasUsed.push(`matrix:${m.id}`);
       continue;
     }
+    // green-brown ground under the matrix so gaps read as low growth, not bare soil
+    group.add(pick(flatShape(m.polygon, 0.018, mat(carpetGround(season))), info));
+    if (isCarpetSpecies(s)) {
+      const carpet = buildCarpet({
+        polygon: m.polygon,
+        exclude: driftShapes,
+        species: s,
+        height: H(s),
+        season,
+        seed,
+        quality: q,
+      });
+      if (carpet) {
+        group.add(pick(carpet, info));
+        drawn += carpet.count;
+        triangles += countTriangles(carpet);
+        carpets++;
+      }
+      continue;
+    }
     const spacing = m.density ? 1 / Math.sqrt(m.density) : s.size.spacing;
     samplePositions(m.polygon, spacing, q.maxPerMatrix, seed)
       .filter((p) => !driftShapes.some((t) => contains(t, p)))
@@ -604,16 +650,87 @@ export function buildYard(
         x.t.footprint.height >= 0.9,
     );
   const singles = [...project.planting.plants, ...project.planting.woody];
+  const houseH = opts.houseHeight ?? 6;
+  /** A vine climbs the nearest fence/screen, else a house wall within 2 m, else sprawls. */
+  const vineOn = (
+    s: Species,
+    pl: { id: string; at: Vec2 },
+    support: { o: Project['objects'][number]; t: ObjectType } | null,
+  ): THREE.Object3D => {
+    const seed = hashString(pl.id);
+    const spread = age === 'mature' ? s.size.spread : age === 'year3' ? s.size.spreadYr3 : 0.8;
+    const h = H(s);
+    if (support) {
+      const size = objectSize(support.o, support.t);
+      const r = support.o.rotation;
+      const dir: Vec2 = [Math.cos(r), -Math.sin(r)];
+      const nrm: Vec2 = [-dir[1], dir[0]];
+      const rel: Vec2 = [pl.at[0] - support.o.at[0], pl.at[1] - support.o.at[1]];
+      const side = rel[0] * nrm[0] + rel[1] * nrm[1] >= 0 ? 1 : -1;
+      const w = Math.min(size.width, Math.max(2, (spread || 2) * 1.2));
+      const along = Math.max(
+        -size.width / 2 + w / 2,
+        Math.min(size.width / 2 - w / 2, rel[0] * dir[0] + rel[1] * dir[1]),
+      );
+      const frame: VineFrame = {
+        at: [support.o.at[0] + dir[0] * along, support.o.at[1] + dir[1] * along],
+        dir,
+        normal: [nrm[0] * side, nrm[1] * side],
+        offset: Math.max(0.05, size.depth / 2 + 0.02),
+      };
+      return buildVine({
+        species: s,
+        width: w,
+        height: Math.min(h, size.height + 0.3),
+        season,
+        seed,
+        frame,
+        quality: q,
+      });
+    }
+    const fp = site.house?.footprint;
+    if (fp) {
+      const e = nearestEdge(fp, pl.at);
+      if (e.dist < 2) {
+        const w = Math.min(e.len, Math.max(1.2, spread || 2));
+        const t = Math.max(w / 2, Math.min(e.len - w / 2, e.t));
+        const H0 = site.house?.height ?? houseH;
+        const wallH = H0 > 4.5 ? Math.max(2.6, H0 * 0.58) : H0;
+        return buildVine({
+          species: s,
+          width: w,
+          height: Math.min(h, wallH * 0.9),
+          season,
+          seed,
+          frame: {
+            at: [e.a[0] + e.dir[0] * t, e.a[1] + e.dir[1] * t],
+            dir: e.dir,
+            normal: e.normal,
+            offset: 0.02,
+          },
+          quality: q,
+        });
+      }
+    }
+    return buildVineSprawl({
+      species: s,
+      at: pl.at,
+      radius: Math.max(0.5, (spread || 1.5) / 2),
+      season,
+      seed,
+      quality: q,
+    });
+  };
   for (const pl of singles) {
     const s = sp(pl.speciesId);
     if (!s) continue;
     const info: PickInfo = { kind: 'plant', itemId: pl.id, speciesId: s.id };
-    if (s.form.kind === 'vine' && opts.extras?.vine) {
+    if (s.form.kind === 'vine') {
       const near = supports
         .map(({ o, t }) => ({ o, t: t!, d: Math.hypot(o.at[0] - pl.at[0], o.at[1] - pl.at[1]) }))
         .filter((x) => x.d < Math.max(2.5, objectSize(x.o, x.t).width / 2 + 1))
         .sort((a, b) => a.d - b.d)[0];
-      if (near) {
+      if (near && opts.extras?.vine) {
         const size = objectSize(near.o, near.t);
         const v = opts.extras.vine({
           id: pl.id,
@@ -631,6 +748,10 @@ export function buildYard(
           continue;
         }
       }
+      group.add(pick(vineOn(s, pl, near ? { o: near.o, t: near.t } : null), info));
+      drawn++;
+      vines++;
+      continue;
     }
     plantAt(s, pl.at, H(s), hashString(pl.id), info);
   }
@@ -687,6 +808,8 @@ export function buildYard(
       prototypes: protos.size,
       instancedMeshes,
       woodyLods,
+      carpets,
+      vines,
       extras: extrasUsed,
       proxies: [...proxies].sort(),
     },
@@ -807,7 +930,7 @@ export function pickInfoOf(hit: THREE.Intersection): PickInfo | null {
   const im = hit.object as THREE.InstancedMesh;
   if (im.isInstancedMesh && hit.instanceId !== undefined) {
     const picks = im.userData.picks as PickInfo[] | undefined;
-    return picks?.[hit.instanceId] ?? null;
+    if (picks) return picks[hit.instanceId] ?? null;
   }
   for (let o: THREE.Object3D | null = hit.object; o; o = o.parent)
     if (o.userData.pick) return o.userData.pick as PickInfo;

@@ -15,6 +15,7 @@ import {
   type Session,
 } from '../core/session';
 import { saveProject } from '../core/storage';
+import type { PlanDiff } from '../core/ai';
 import type { UnitSystem } from '../core/units';
 
 export const ctx = contextFromPack(species, rules, styles, objects);
@@ -69,7 +70,18 @@ export interface UnderlayView {
   visible: boolean;
 }
 
-export type Panel = 'plants' | 'details' | 'totals' | 'checks';
+export type Panel = 'plants' | 'details' | 'totals' | 'checks' | 'ai';
+
+/** A pasted AI reply being previewed on the plan (nothing applied yet). */
+export interface AiPreview {
+  project: Project;
+  report: Session['report'];
+  commands: Command[];
+  note: string;
+  diff: PlanDiff;
+  fixes: string[];
+  stale: boolean;
+}
 
 export interface State {
   screen: 'start' | 'editor' | 'wizard';
@@ -90,7 +102,7 @@ export interface State {
   saved: 'saved' | 'saving' | 'error';
   /** Points of the shape being drawn (metres). */
   draft: [number, number][];
-  dialog: null | 'dims' | 'underlay' | 'newProject' | 'restyle' | 'print';
+  dialog: null | 'dims' | 'underlay' | 'newProject' | 'restyle' | 'print' | 'export';
   /** Bumps to ask the canvas to fit the lot in view. */
   fitRev: number;
   /** Plan (2D) or the 3D view. */
@@ -102,6 +114,8 @@ export interface State {
   quality: Quality3d;
   /** WeedsJS grass/flower/vine models in 3D (trial, behind a flag). */
   weeds3d: boolean;
+  /** Copy-paste AI: the reply being previewed, if any. */
+  aiPreview: AiPreview | null;
 }
 
 export type Season3d = 'spring' | 'summer' | 'fall' | 'winter';
@@ -157,6 +171,7 @@ const initial: State = {
   age: 'year3',
   quality: (globalThis.localStorage?.getItem('fstg.quality3d') as Quality3d) || 'auto',
   weeds3d: weedsFlag(),
+  aiPreview: null,
 };
 
 let state: State = initial;
@@ -199,7 +214,7 @@ export function run(cmds: Command[], label: string): boolean {
     toast(`Couldn't ${label.toLowerCase()}: ${r.error}`, 'error');
     return false;
   }
-  setState({ session: r.session });
+  setState({ session: r.session, aiPreview: null });
   scheduleSave();
   return true;
 }
@@ -209,7 +224,7 @@ export function undo(): void {
   if (!s || !canUndo(s)) return;
   const label = s.past[s.past.length - 1]!.label;
   const next = undoS(s, ctx);
-  setState({ session: next, selected: keepSelection(next.project) });
+  setState({ session: next, selected: keepSelection(next.project), aiPreview: null });
   toast(`Undid: ${label}`);
   scheduleSave();
 }
@@ -236,6 +251,7 @@ export function openProject(p: Project): void {
   setState({
     screen: 'editor',
     session: openSession(p, ctx),
+    aiPreview: null,
     selected: null,
     tool: 'select',
     infoId: null,

@@ -55,6 +55,8 @@ export function View3D() {
   const [mode, setMode] = useState<CamMode>('orbit');
   const [busy, setBusy] = useState(true);
   const [hint, setHint] = useState(true);
+  // the move pad stays folded while walking so it never reads as walking controls
+  const [padOpen, setPadOpen] = useState(true);
   const narrow = window.innerWidth < 821;
   const touch = narrow || matchMedia('(pointer: coarse)').matches;
   const project = st.session!.project;
@@ -103,6 +105,7 @@ export function View3D() {
   }, [look.season, look.age, look.quality, look.weeds]);
   useEffect(() => {
     viewer.current?.setMode(mode);
+    setPadOpen(mode !== 'walk');
     if (mode !== 'walk') return;
     setHint(true);
     const t = setTimeout(() => setHint(false), 6000);
@@ -256,7 +259,14 @@ export function View3D() {
           </p>
         </details>
       </details>
-      {mode === 'walk' && touch && <Joystick onMove={(x, y) => viewer.current?.setMove(x, y)} />}
+      {mode === 'walk' && touch && (
+        <Joystick
+          onMove={(x, y) => {
+            viewer.current?.setMove(x, y);
+            if (x || y) setPadOpen(false);
+          }}
+        />
+      )}
       {mode === 'walk' && hint && (
         <p class="v3-hint">
           <span class="wide-only">Arrow keys or WASD to walk, drag to look around.</span>
@@ -264,7 +274,11 @@ export function View3D() {
         </p>
       )}
       {st.selected && sel && (
-        <div class="v3-nudge" role="group" aria-label={`Move ${selName}`}>
+        <div
+          class={`v3-nudge${padOpen ? ' open' : ''}`}
+          role="group"
+          aria-label={`Move ${selName}`}
+        >
           <div class="v3-nudge-head">
             <strong>{selName}</strong>
             <button
@@ -275,38 +289,50 @@ export function View3D() {
               ✕
             </button>
           </div>
-          <div class="v3-pad">
-            <button
-              aria-label={`Nudge north ${stepLabel}`}
-              onClick={() => moveSelected([0, -step], 'Nudge')}
-            >
-              ↑
-            </button>
-            <button
-              aria-label={`Nudge west ${stepLabel}`}
-              onClick={() => moveSelected([-step, 0], 'Nudge')}
-            >
-              ←
-            </button>
-            <button
-              aria-label={`Nudge east ${stepLabel}`}
-              onClick={() => moveSelected([step, 0], 'Nudge')}
-            >
-              →
-            </button>
-            <button
-              aria-label={`Nudge south ${stepLabel}`}
-              onClick={() => moveSelected([0, step], 'Nudge')}
-            >
-              ↓
-            </button>
-            <button aria-label="Rotate left 15°" onClick={() => rotateSelected(15)}>
-              ⟲
-            </button>
-            <button aria-label="Rotate right 15°" onClick={() => rotateSelected(-15)}>
-              ⟳
-            </button>
-          </div>
+          <button
+            class="ghost v3-move-toggle"
+            aria-expanded={padOpen}
+            onClick={() => setPadOpen(!padOpen)}
+          >
+            {selSpecies ? 'Move this plant' : 'Move this'} {padOpen ? '▴' : '▾'}
+          </button>
+          {padOpen && (
+            <div class="v3-pad">
+              <button
+                aria-label={`Nudge north ${stepLabel}`}
+                onClick={() => moveSelected([0, -step], 'Nudge')}
+              >
+                ↑
+              </button>
+              <button
+                aria-label={`Nudge west ${stepLabel}`}
+                onClick={() => moveSelected([-step, 0], 'Nudge')}
+              >
+                ←
+              </button>
+              <button
+                aria-label={`Nudge east ${stepLabel}`}
+                onClick={() => moveSelected([step, 0], 'Nudge')}
+              >
+                →
+              </button>
+              <button
+                aria-label={`Nudge south ${stepLabel}`}
+                onClick={() => moveSelected([0, step], 'Nudge')}
+              >
+                ↓
+              </button>
+              <button aria-label="Rotate left 15°" onClick={() => rotateSelected(15)}>
+                ⟲
+              </button>
+              <button aria-label="Rotate right 15°" onClick={() => rotateSelected(-15)}>
+                ⟳
+              </button>
+            </div>
+          )}
+          {padOpen && (
+            <p class="v3-pad-note">Moves it on your plan ({stepLabel} a tap; up is north).</p>
+          )}
           {selSpecies && (
             <button class="ghost v3-info" onClick={() => setState({ infoId: selSpecies.id })}>
               About this plant
