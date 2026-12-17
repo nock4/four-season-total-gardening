@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "$id": "https://fstg.dev/schemas/photo-credits.v1.json",
+  "title": "FSTG region pack photo credits v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "packId",
+    "generated",
+    "photos"
+  ],
+  "properties": {
+    "schema": {
+      "const": "fstg.photo-credits",
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "type": "number"
+    },
+    "packId": {
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+      "type": "string"
+    },
+    "generated": {
+      "format": "date",
+      "type": "string"
+    },
+    "photos": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z0-9][a-z0-9._-]{0,63}$": {
+          "maxItems": 2,
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "role",
+              "file",
+              "thumb",
+              "width",
+              "height",
+              "alt",
+              "author",
+              "credit",
+              "license",
+              "licenseUrl",
+              "source",
+              "dataset",
+              "sourceUrl",
+              "originalUrl",
+              "retrieved",
+              "sha256",
+              "thumbSha256"
+            ],
+            "properties": {
+              "role": {
+                "anyOf": [
+                  {
+                    "const": "primary",
+                    "type": "string"
+                  },
+                  {
+                    "const": "secondary",
+                    "type": "string"
+                  }
+                ]
+              },
+              "file": {
+                "pattern": "^[a-z0-9-]+/[12]\\.webp$",
+                "type": "string"
+              },
+              "thumb": {
+                "pattern": "^[a-z0-9-]+/[12]-thumb\\.webp$",
+                "type": "string"
+              },
+              "width": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "height": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "alt": {
+                "minLength": 3,
+                "type": "string"
+              },
+              "author": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "credit": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "license": {
+                "anyOf": [
+                  {
+                    "const": "CC0-1.0",
+                    "type": "string"
+                  },
+                  {
+                    "const": "CC-BY-4.0",
+                    "type": "string"
+                  },
+                  {
+                    "const": "CC-BY-3.0",
+                    "type": "string"
+                  },
+                  {
+                    "const": "CC-BY-2.0",
+                    "type": "string"
+                  },
+                  {
+                    "const": "US-PD-federal",
+                    "type": "string"
+                  },
+                  {
+                    "const": "PD",
+                    "type": "string"
+                  }
+                ]
+              },
+              "licenseUrl": {
+                "format": "uri",
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "dataset": {
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "type": "string"
+              },
+              "sourceUrl": {
+                "format": "uri",
+                "type": "string"
+              },
+              "originalUrl": {
+                "format": "uri",
+                "type": "string"
+              },
+              "retrieved": {
+                "format": "date",
+                "type": "string"
+              },
+              "sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "thumbSha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

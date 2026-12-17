@@ -4,11 +4,13 @@ import { Command, ValidationReport } from './command';
 import { ObjectType, RegionPack, RegionRule, Starter, Style } from './pack';
 import { Project } from './project';
 import { Species } from './species';
+import { PhotoCredits } from './photos';
 
 export * from './common';
 export * from './project';
 export * from './species';
 export * from './pack';
+export * from './photos';
 export * from './command';
 export * from './units';
 export { renderSchema } from './emit';
@@ -46,6 +48,7 @@ export const SCHEMAS: Record<string, TSchema> = {
   'object-type': ObjectType,
   'region-pack': RegionPack,
   'region-rule': RegionRule,
+  'photo-credits': PhotoCredits,
 };
 
 export interface SchemaError {

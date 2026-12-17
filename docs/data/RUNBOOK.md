@@ -316,10 +316,44 @@ retries (Retry-After honoured); a 401/403 stops that source for the run.
 | `tools/data/garden-picks.json`                      | Editorial ranking aid + nursery yes/no flags        |
 | `tools/data/test/fixtures/pre-apply-2026-12-16/`    | Frozen pack copy the tests run on (never edited)    |
 | `tools/data/.review/<date>/`                        | Review pack (gitignored): summary + contact sheets  |
+| `regions/us-mi-se/photos/credits.json`              | Plant photos: credits, licences, sha256 per file    |
+| `tools/data/photo-overrides.json`                   | Photos rejected on review, iNaturalist taxon names  |
 | `~/.cache/fstg-data/snapshots/`                     | Source snapshots with checksums (never committed)   |
 | `~/.cache/fstg-data/runs/<runId>/manifest.json`     | Rollback manifests and backups (never committed)    |
 
 `FSTG_DATA_CACHE=/some/dir` moves the cache.
+
+## Plant photos
+
+`pnpm data:photos [--ids a,b] [--max 2] [--offline]` picks up to two photos per species and
+stores them in `regions/us-mi-se/photos/` with `credits.json`; `--check` only validates,
+`--sheets` only rebuilds the contact sheets. It needs ImageMagick 7 (`magick`, with WebP).
+
+- Sources, in order: iNaturalist research-grade observations with a CC0 or CC BY photo
+  (Michigan first, then MI/OH/IN/IL/WI/MN/Ontario, then anywhere; the plant's flowering
+  stage first, best-voted first, the observer's lead photo), then the species category on
+  Wikimedia Commons (CC0, CC BY 2.0/3.0/4.0, public domain; herbarium sheets, maps and
+  drawings skipped by title). Primary = flower or most recognisable feature; secondary =
+  fruit for woody plants, otherwise another observer's photo. Datasets
+  `inaturalist-photos` and `wikimedia-commons-photos` in `rights.yaml` (field `image`,
+  per-image licences in `imageLicenses`). USDA PLANTS images are not used: their licence is
+  per image and mostly copyrighted by named photographers.
+- Polite: 1.1 s between requests per host, snapshot cache in `~/.cache/fstg-data`.
+- Files: 640x480 WebP (4:3 centre crop, quality 72 or lower to stay under 90 KB) and a
+  160x120 thumbnail, `-strip` (no EXIF/GPS). `credits.json` carries author, attribution,
+  licence + URL, source page, original URL, date and sha256 per file.
+- Correct ID: every run writes labelled contact sheets to
+  `tools/data/.review/photos/<date>/sheet-N.png` (gitignored). Look at every sheet: wrong
+  plant, herbarium sheet, map, person in front, blurry. Reject a photo by adding its key
+  (`inat-photo:N`, `inat-obs:N` or `commons:File:...`) under `skip.<species-id>` in
+  `tools/data/photo-overrides.json` and rerun with `--ids`; `none.<species-id>` leaves a
+  species without photos on purpose. Where iNaturalist's species concept differs from the
+  pack's, `inatTaxa.<species-id>` names the iNaturalist taxa to search instead (gray dogwood
+  is iNaturalist's Cornus racemosa; its Cornus foemina is the southern stiff dogwood).
+- Validation (also a unit test on the live pack): schema, species exists, credit present,
+  licence allowed for the dataset, file exists, sha256 matches, size cap, WebP, no EXIF/XMP.
+- The app serves the files at `./photos/<id>/<n>.webp`; they are not precached, the
+  service worker caches each one the first time a card shows it.
 
 ## Rollback
 

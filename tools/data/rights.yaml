@@ -12,6 +12,12 @@ updated: 2026-12-16
 # Herbaria (CC BY 4.0), USFS Silvics of North America (federal PD) and our own garden
 # dossiers (CC0, as the pack's compiled facts); allowed record-level county reads
 # (stateProvince + county + licence only, never coordinates) for the CC0/CC BY herbaria.
+# 2026-12-17 plant photos (Vivi, under Nick's standing approval): added image datasets
+# (field `image` only) for iNaturalist and Wikimedia Commons photos. Images carry their
+# own licence per file, so these datasets are `per-image` and list `imageLicenses`; the
+# photo tool (pnpm data:photos) checks every file against that list and fails closed.
+# For IMAGES ONLY the list also admits CC BY 2.0 / 3.0 and public-domain files (attribution
+# kept per photo in regions/<pack>/photos/credits.json). NC, ND and SA stay out.
 autoEligibleLicenses: [US-PD-federal, CC0-1.0, CC-BY-4.0]
 datasets:
   - id: wcvp
@@ -232,6 +238,35 @@ datasets:
     status: use
     exclude: copied prose from the cited pages (facts in our own words only)
     credit: Four Seasons Total Gardening garden dossiers (2026-12), each fact citing its own sources.
+  # Plant photos (images only; never used for trait values).
+  - id: inaturalist-photos
+    title: iNaturalist observation photos (research grade, CC0 / CC BY only)
+    publisher: iNaturalist (photos by their individual observers)
+    version: API v1 (live), photos from the inaturalist-open-data bucket
+    access: api
+    url: https://api.inaturalist.org/v1/observations
+    license: per-image
+    licenseUrl: https://www.inaturalist.org/pages/terms
+    imageLicenses: [CC0-1.0, CC-BY-4.0]
+    fields: [image]
+    geography: Michigan observations first, then Great Lakes states, then anywhere
+    status: use
+    exclude: observation coordinates, place names, observer notes, all-rights-reserved and NC/ND/SA photos
+    credit: Photo attribution string per image as given by iNaturalist, with the observation link.
+  - id: wikimedia-commons-photos
+    title: Wikimedia Commons plant photos (CC0 / CC BY / public domain files only)
+    publisher: Wikimedia Commons contributors
+    version: MediaWiki API (live), species categories
+    access: api
+    url: https://commons.wikimedia.org/w/api.php
+    license: per-image
+    licenseUrl: https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia
+    imageLicenses: [CC0-1.0, CC-BY-4.0, CC-BY-3.0, CC-BY-2.0, PD]
+    fields: [image]
+    geography: global
+    status: use
+    exclude: CC BY-SA, GFDL, NC/ND files, herbarium sheets, maps, illustrations
+    credit: Author and licence per file as shown on its Commons file page.
   # Held: listed so the gate can explain the hold. No extraction.
   - id: gbif-mich-herbarium
     title: University of Michigan Herbarium (MICH)

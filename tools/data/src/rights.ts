@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { IMAGE_LICENSES } from './photos/licence';
 import { parseYaml, type YamlValue } from './yaml';
 
 /** Licences the loop may extract from without a human packaging decision. */
@@ -21,6 +22,8 @@ export type DatasetStatus = 'use' | 'link' | 'ref' | 'skip';
  */
 export type AccessMode = 'archive' | 'api' | 'api-facet' | 'api-records' | 'link';
 const ACCESS_MODES = ['archive', 'api', 'api-facet', 'api-records', 'link'];
+/** Image licences a dataset may list. */
+const IMAGE_OK: readonly string[] = IMAGE_LICENSES;
 
 export interface DatasetRights {
   id: string;
@@ -41,6 +44,12 @@ export interface DatasetRights {
   alsoAccess?: AccessMode[];
   /** For api-records: the only record fields the loop may request and keep. */
   recordFields?: string[];
+  /**
+   * Image datasets only (field `image`): the per-file licences accepted from this source.
+   * Images carry their own licence per file, so the dataset licence is `per-image` and the
+   * photo tool checks each file against this list (tools/data/src/photos/licence.ts).
+   */
+  imageLicenses?: string[];
 }
 
 export interface RightsLedger {
@@ -111,6 +120,16 @@ export function parseRights(text: string): RightsLedger {
         throw new Error(`rights.yaml: ${id}.recordFields must be a list of strings`);
       out.recordFields = r as string[];
     }
+    if (d.imageLicenses !== undefined) {
+      const l = d.imageLicenses;
+      if (!Array.isArray(l) || l.some((x) => typeof x !== 'string' || !IMAGE_OK.includes(x)))
+        throw new Error(`rights.yaml: ${id}.imageLicenses must list allowed image licences`);
+      if (!out.fields.every((f) => f === 'image'))
+        throw new Error(`rights.yaml: ${id} lists imageLicenses but has non-image fields`);
+      out.imageLicenses = l as string[];
+    }
+    if (out.fields.includes('image') && out.status === 'use' && !out.imageLicenses?.length)
+      throw new Error(`rights.yaml: ${id} is an image dataset without imageLicenses`);
     if (
       (out.access === 'api-records' || out.alsoAccess?.includes('api-records')) &&
       !out.recordFields?.length
