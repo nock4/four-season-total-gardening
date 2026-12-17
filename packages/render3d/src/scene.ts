@@ -384,11 +384,39 @@ export function buildYard(
   if (site.rightOfWay) group.add(flatShape(site.rightOfWay, 0.005, mat(colours.lawn)));
   for (const h of site.hardscape)
     group.add(
-      pick(flatShape(h.polygon, 0.02, mat(h.kind === 'drive' ? '#9a9a96' : '#c8c2b4')), {
-        kind: 'hardscape',
-        itemId: h.id,
-      }),
+      pick(
+        flatShape(
+          h.polygon,
+          0.02,
+          mat(h.kind === 'street' ? '#55585c' : h.kind === 'drive' ? '#9a9a96' : '#c8c2b4'),
+        ),
+        {
+          kind: 'hardscape',
+          itemId: h.id,
+        },
+      ),
     );
+  // a raised curb along the road edge where a street is drawn
+  const edge = site.roadEdge;
+  if (edge && edge.length > 1 && site.hardscape.some((h) => h.kind === 'street'))
+    for (let i = 0; i + 1 < edge.length; i++) {
+      const [a, b] = [edge[i]!, edge[i + 1]!];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const nx = (-(b[1] - a[1]) / len) * 0.08;
+      const ny = ((b[0] - a[0]) / len) * 0.08;
+      group.add(
+        prism(
+          [
+            [a[0] - nx, a[1] - ny],
+            [b[0] - nx, b[1] - ny],
+            [b[0] + nx, b[1] + ny],
+            [a[0] + nx, a[1] + ny],
+          ],
+          0.12,
+          mat('#d6d1c6'),
+        ),
+      );
+    }
   for (const l of project.planting.lawn)
     group.add(pick(flatShape(l.polygon, 0.01, mat(colours.lawn)), { kind: 'lawn', itemId: l.id }));
   for (const b of project.planting.beds)

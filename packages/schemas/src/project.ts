@@ -31,7 +31,9 @@ export const House = Obj({
 });
 
 export const HardscapeKind = Type.Union(
-  ['drive', 'walk', 'patio', 'stoop', 'gravel', 'deck', 'other'].map((k) => Type.Literal(k)),
+  ['drive', 'walk', 'patio', 'stoop', 'gravel', 'deck', 'street', 'other'].map((k) =>
+    Type.Literal(k),
+  ),
 );
 export const Hardscape = Obj({ id: Id, kind: HardscapeKind, polygon: Polygon });
 

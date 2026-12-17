@@ -210,7 +210,7 @@ let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export function toast(text: string, kind: 'info' | 'error' = 'info'): void {
   setState({ toast: { text, kind } });
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => setState({ toast: null }), kind === 'error' ? 5000 : 1800);
+  toastTimer = setTimeout(() => setState({ toast: null }), kind === 'error' ? 4500 : 1300);
 }
 
 /** The one write path: run commands as a single undoable step. */

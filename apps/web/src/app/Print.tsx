@@ -452,6 +452,7 @@ function PlanDrawing({ entries }: { entries: KeyEntry[] }) {
   const barLen = ft ? 6.096 : 5;
   const by = lot.y + lot.h + pad * 0.75;
   const HARD: Record<string, string> = {
+    street: 'STREET',
     drive: 'DRIVEWAY',
     walk: 'WALK',
     patio: 'PATIO',

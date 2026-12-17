@@ -7,6 +7,7 @@ import {
   objectFootprint,
   objectSize,
   pointOnSurface,
+  ringToVecs,
   shapeOf,
   type Shape,
 } from '@fstg/engine';
@@ -45,6 +46,39 @@ const leafOf = (sid: string) => speciesById.get(sid)?.render.summerColour ?? '#6
  * like a curb strip or a patch, fills the screen instead of sitting tiny in its lot), or the
  * whole lot when nothing is planted yet or the gardener asked for the lot.
  */
+/** Plug spots for a matrix: a staggered grid at the given spacing inside the shape. */
+export function matrixPlugs(shape: Shape, spacing: number): Vec2[] {
+  const pts: Vec2[] = [];
+  if (!shape.length || !(spacing > 0)) return pts;
+  const all = shape.flatMap(ringToVecs);
+  const xs = all.map((q) => q[0]);
+  const ys = all.map((q) => q[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const dy = spacing * 0.866;
+  for (let row = 0, y = y0 + dy / 2; y < y1; row++, y += dy)
+    for (let x = x0 + (row % 2 ? spacing : spacing / 2); x < x1; x += spacing)
+      if (contains(shape, [x, y])) pts.push([x, y]);
+  return pts;
+}
+
+/** The word "Street" along a street's long side, sized to the plan. */
+function streetLabel(poly: Vec2[], px: (v: number) => number) {
+  const b = bounds(poly);
+  if (b.h < px(16) || b.w < px(60)) return null;
+  return (
+    <text
+      class="street-label"
+      x={b.x + b.w / 2}
+      y={b.y + b.h / 2 + px(5)}
+      font-size={px(14)}
+      text-anchor="middle"
+      pointer-events="none"
+    >
+      Street
+    </text>
+  );
+}
+
 export function fitBounds(
   p: Project,
   to: 'auto' | 'lot',
@@ -86,6 +120,28 @@ export function PlanCanvas() {
   const pinch = useRef<{ d: number; mid: { x: number; y: number }; view: View } | null>(null);
 
   const computed = useMemo(() => compute(project, ctx), [project]);
+  // the matrix drawn as its plugs (a staggered grid at its spacing), so a planted strip
+  // reads as plants, not just a texture; skipped for very big meadows
+  const plugDots = useMemo(() => {
+    const out = new Map<string, string>();
+    let budget = 2500;
+    for (const m of computed.matrix) {
+      if (!m.density || m.count > budget || m.count === 0) continue;
+      const pts = matrixPlugs(m.shape, 1 / Math.sqrt(m.density));
+      budget -= pts.length;
+      const r = 0.22 / Math.sqrt(m.density);
+      out.set(
+        m.id,
+        pts
+          .map(
+            ([x, y]) =>
+              `M${(x - r).toFixed(3)} ${y.toFixed(3)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`,
+          )
+          .join(''),
+      );
+    }
+    return out;
+  }, [computed]);
   const report = st.aiPreview?.report ?? st.session!.report;
   const key = useMemo(() => plantKey(project, report.totals, speciesById), [project, report]);
   const keyOf = useMemo(() => new Map(key.map((e) => [e.id, e])), [key]);
@@ -825,11 +881,23 @@ export function PlanCanvas() {
               <path
                 d={polyPath(h.polygon)}
                 fill="url(#stipple)"
-                opacity={h.kind === 'drive' ? 0.7 : 0.35}
+                opacity={h.kind === 'drive' ? 0.7 : h.kind === 'street' ? 0.2 : 0.35}
                 pointer-events="none"
               />
+              {h.kind === 'street' && streetLabel(h.polygon, px)}
             </g>
           ))}
+          {/* the curb: where the street meets the strip */}
+          {site.roadEdge &&
+            site.roadEdge.length > 1 &&
+            site.hardscape.some((h) => h.kind === 'street') && (
+              <path
+                class="curb"
+                d={`M${site.roadEdge.map((q) => q.join(' ')).join('L')}`}
+                stroke-width={px(4)}
+                pointer-events="none"
+              />
+            )}
           {site.house && (
             <g transform={off(HOUSE_ID)} {...a11y(HOUSE_ID, 'House', siteSel)}>
               <path
@@ -897,6 +965,15 @@ export function PlanCanvas() {
                   opacity="0.45"
                   pointer-events="none"
                 />
+                {plugDots.get(m.id) && (
+                  <path
+                    d={plugDots.get(m.id)}
+                    fill={ke(m.speciesId)}
+                    opacity="0.55"
+                    class="matrix-plugs"
+                    pointer-events="none"
+                  />
+                )}
               </g>
             );
           })}
@@ -1371,6 +1448,7 @@ function Selection(props: {
 }
 
 const PAVING: Record<string, [string, string]> = {
+  street: ['Street', 'hard-street'],
   drive: ['Driveway', 'hard-drive'],
   walk: ['Walk', 'hard-walk'],
   patio: ['Patio', 'hard-patio'],

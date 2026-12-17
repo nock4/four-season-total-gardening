@@ -70,6 +70,21 @@ export interface StarterSize {
   /** Bed width and depth in metres; defaults to the plan's own size. */
   width?: number;
   depth?: number;
+  /**
+   * Curb strips: leave 2 ft step-out gaps (gravel or stepping stones) across the strip
+   * every 15-20 ft, so people can get out of parked cars without trampling plants.
+   * Defaults to on.
+   */
+  carGaps?: boolean;
+}
+
+/** Width of a step-out gap across a curb strip (2 ft). */
+export const CAR_GAP = 0.6096;
+
+/** Where the step-out gaps go along a strip w metres long: every 15-20 ft, evenly. */
+export function carGapCentres(w: number): number[] {
+  const n = Math.max(0, Math.round(w / 5.5) - 1);
+  return Array.from({ length: n }, (_, i) => r3((w * (i + 1)) / (n + 1)));
 }
 
 export interface StarterOpen {
@@ -126,11 +141,25 @@ export function starterSiteCommands(
           fact: 'hardscape',
           value: [
             { id: 'sidewalk', kind: 'walk', polygon: rectPoly(0, 6, W, 1.5) },
-            { id: 'street', kind: 'drive', polygon: rectPoly(0, curb, W, 3) },
+            { id: 'street', kind: 'street', polygon: rectPoly(0, curb, W, 3) },
           ],
         });
         cmds.push({ type: 'setSiteFact', fact: 'roadEdge', value: [pt(0, curb), pt(W, curb)] });
         bed('strip', rectPoly(0.3, r3(y0 + 0.1), w, r3(d - 0.2)), st.bed.label);
+        if (size.carGaps !== false)
+          carGapCentres(w).forEach((x, i) =>
+            cmds.push({
+              type: 'placeObject',
+              object: {
+                id: `step-out-${i + 1}`,
+                typeId: 'gravel-path',
+                at: pt(0.3 + x, y0 + d / 2),
+                rotation: Math.PI / 2,
+                params: { length: r3(d + 0.1), depth: CAR_GAP },
+                label: 'Step-out gap',
+              },
+            }),
+          );
       } else if (st.maxHeight !== undefined || st.layout.fractions.woody > 0) {
         // foundation bed along the house wall
         W = w + 2 * m;

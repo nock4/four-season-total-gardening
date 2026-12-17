@@ -31,7 +31,14 @@ import {
   seasonHighlights,
   starterRows,
 } from '../src/core/starters';
-import { companionsFor, layerOf, spotNextTo, addCompanionCommand } from '../src/core/companions';
+import {
+  addCompanionCommand,
+  bloomSpan,
+  colourWord,
+  companionsFor,
+  layerOf,
+  spotNextTo,
+} from '../src/core/companions';
 import { newProject, rectPoly } from '../src/core/projectFile';
 import { matrixSpacingText, plantKey } from '../src/core/key';
 import { parseReply, type AiData } from '../src/core/ai';
@@ -490,5 +497,48 @@ describe('matrix spacing and key counts', () => {
       .filter(([id]) => byId.has(id))
       .reduce((a, [id, n]) => a + (byId.get(id)!.form.unit === 'bulb' ? 3 * n : n), 0);
     expect(key.reduce((a, e) => a + e.buy, 0)).toBe(total);
+  });
+});
+
+describe('goes well with: reasons, layers and light', () => {
+  it('every row has its own reason, and one comes from another layer when one fits', () => {
+    for (const s of species.filter((x) => x.nativity.regionNative)) {
+      const out = companionsFor(s, species, styles, starters);
+      const reasons = out.map((c) => c.reason);
+      expect(new Set(reasons).size, s.id).toBe(reasons.length);
+      const own = layerOf(s);
+      const others = out.filter((c) => {
+        const l = layerOf(byId.get(c.id)!);
+        return (l === 'matrix' || l === 'woody') && l !== own;
+      });
+      // when a grass, sedge or shrub shares all its light and water, one is suggested
+      const fits = species.some((c) => {
+        const l = layerOf(c);
+        return (
+          c.nativity.regionNative &&
+          c.form.unit !== 'tree' &&
+          (l === 'matrix' || l === 'woody') &&
+          l !== own &&
+          s.light.levels.every((x) => c.light.levels.includes(x)) &&
+          s.water.levels.every((x) => c.water.levels.includes(x))
+        );
+      });
+      if (own === 'flower' && fits) expect(others.length, s.id).toBeGreaterThanOrEqual(1);
+    }
+    const bergamot = companionsFor(byId.get('wild-bergamot')!, species, styles, starters);
+    expect(bergamot.some((c) => c.reason.includes(';'))).toBe(true);
+  });
+
+  it("drops companions that only just cope with the bed's light, and states bloom time", () => {
+    const s = byId.get('wild-columbine')!;
+    const shade = companionsFor(s, species, styles, starters, 5, { light: 'shade', sunHours: 2 });
+    const full = companionsFor(s, species, styles, starters, 5, { light: 'full', sunHours: 8 });
+    for (const c of shade) expect(byId.get(c.id)!.light.levels).toContain('shade');
+    for (const c of full) expect(byId.get(c.id)!.light.levels).toContain('full');
+    expect(bloomSpan(byId.get('wild-bergamot')!.bloom.months)).toBe('Jul-Sep');
+    expect(bloomSpan([])).toBeNull();
+    expect(colourWord('#f2f2ee')).toBe('white');
+    expect(colourWord('#e0b02a')).toBe('yellow');
+    expect(colourWord('#5a7bd0')).toBe('blue');
   });
 });

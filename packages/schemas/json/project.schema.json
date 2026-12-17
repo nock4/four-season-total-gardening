@@ -360,6 +360,10 @@
                     "type": "string"
                   },
                   {
+                    "const": "street",
+                    "type": "string"
+                  },
+                  {
                     "const": "other",
                     "type": "string"
                   }

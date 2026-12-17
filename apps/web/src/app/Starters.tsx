@@ -4,7 +4,7 @@
  */
 import { useMemo, useState } from 'preact/hooks';
 import type { Project, Species, Starter, ValidationReport } from '@fstg/schemas';
-import { executeAll, findItem } from '@fstg/engine';
+import { conditionsAt, executeAll, findItem } from '@fstg/engine';
 import { saveProject } from '../core/storage';
 import {
   fmtArea,
@@ -14,7 +14,8 @@ import {
   toDisplay,
   type UnitSystem,
 } from '../core/units';
-import { LIGHT_LABEL, SOIL_LABEL, WATER_LABEL } from '../core/plants';
+import { LIGHT_LABEL, lightLevelOf, SOIL_LABEL, WATER_LABEL } from '../core/plants';
+import { itemCentre } from '../core/edit';
 import {
   clampSize,
   leftOut,
@@ -24,7 +25,7 @@ import {
   starterRows,
   SEASONS,
 } from '../core/starters';
-import { addCompanionCommand, companionsFor } from '../core/companions';
+import { addCompanionCommand, bloomSpan, companionsFor } from '../core/companions';
 import {
   allSpecies,
   allStarters,
@@ -64,8 +65,8 @@ const sizeText = (st: Starter, u: UnitSystem) =>
 const CAPS = [0.4572, 0.6096, 0.762, 0.9144];
 
 /** Plan + report for a starter at a size and height limit (computed on the device). */
-function preview(st: Starter, w: number, d: number, cap: number | undefined) {
-  const o = openStarter(st, ctx, { width: w, depth: d }, { id: `preview-${st.id}` });
+function preview(st: Starter, w: number, d: number, cap: number | undefined, carGaps = true) {
+  const o = openStarter(st, ctx, { width: w, depth: d, carGaps }, { id: `preview-${st.id}` });
   const cmd = { ...o.planting[0]!, ...(cap !== undefined ? { maxHeight: cap } : {}) };
   const r = executeAll(o.site, [cmd] as typeof o.planting, ctx);
   return { o, cmd, project: r.project, report: r.report };
@@ -129,9 +130,13 @@ function StarterDetail({ st, u }: { st: Starter; u: UnitSystem }) {
   const wm = parseLen(w, u) ?? st.bed.width;
   const dm = parseLen(d, u) ?? st.bed.depth;
   const size = clampSize(st, { width: wm, depth: dm });
-  const view = useMemo(() => preview(st, size.w, size.d, cap), [st, size.w, size.d, cap]);
+  const [gaps, setGaps] = useState(true);
+  const view = useMemo(
+    () => preview(st, size.w, size.d, cap, gaps),
+    [st, size.w, size.d, cap, gaps],
+  );
   const open = async () => {
-    const o = openStarter(st, ctx, { width: size.w, depth: size.d });
+    const o = openStarter(st, ctx, { width: size.w, depth: size.d, carGaps: gaps });
     await saveProject(o.site);
     openProject(o.site);
     const cmd = { ...o.planting[0]!, ...(cap !== undefined ? { maxHeight: cap } : {}) };
@@ -182,6 +187,16 @@ function StarterDetail({ st, u }: { st: Starter; u: UnitSystem }) {
           </label>
         )}
       </div>
+      {st.salt && (
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={gaps}
+            onChange={(e) => setGaps((e.target as HTMLInputElement).checked)}
+          />
+          Leave 2 ft step-out gaps along the curb (every 15 to 20 ft) for car doors
+        </label>
+      )}
       <StarterSummary p={view.project} st={st} report={view.report} u={u} />
       <div class="row end sticky-go">
         <button class="primary big" onClick={() => void open()}>
@@ -314,14 +329,37 @@ export function StarterPanel() {
 /** "Goes well with" on a plant card: computed companions, see a card or add one next to it. */
 export function GoesWellWith({ s }: { s: Species }) {
   const st = useStore();
-  const list = useMemo(() => companionsFor(s, allSpecies, allStyles, allStarters), [s]);
   const p = st.session?.project;
   const sel = p && st.selected ? findItem(p, st.selected) : null;
   const canAdd = !!sel && sel.item.speciesId === s.id;
+  // the light where the selected plant grows: companions that would only just cope are
+  // left out
+  const sun =
+    p && sel && canAdd
+      ? conditionsAt(p, itemCentre(sel.item as Record<string, unknown>)).sunHours
+      : undefined;
+  const list = useMemo(
+    () =>
+      companionsFor(
+        s,
+        allSpecies,
+        allStyles,
+        allStarters,
+        5,
+        sun !== undefined ? { light: lightLevelOf(sun), sunHours: sun } : {},
+      ),
+    [s, sun],
+  );
   if (!list.length) return null;
+  const span = bloomSpan(s.bloom.months);
   return (
     <section class="goes-with" aria-labelledby="goes-with-h" data-testid="goes-with">
-      <h3 id="goes-with-h">Goes well with</h3>
+      <h3 id="goes-with-h">
+        Goes well with
+        <span class="gw-own">
+          {span ? `${s.commonName} blooms ${span}` : `${s.commonName} is grown for its leaves`}
+        </span>
+      </h3>
       <ul>
         {list.map((c) => {
           const cs = speciesById.get(c.id)!;
@@ -355,9 +393,10 @@ export function GoesWellWith({ s }: { s: Species }) {
           );
         })}
       </ul>
-      <p class="muted small">
-        Worked out from the plant list: the same light and water, bloom times that carry the season
-        on, and plants for the layers around it (grass, flowers, shrubs).
+      <p class="gw-legend muted small">
+        <span class="dot" aria-hidden="true" /> = flower colour. Worked out from the plant list: the
+        same light and water, bloom times that carry the season on, and plants for the layers around
+        it (grass, flowers, shrubs).
         {canAdd ? '' : ' Select a plant on the plan to add one next to it.'}
       </p>
     </section>

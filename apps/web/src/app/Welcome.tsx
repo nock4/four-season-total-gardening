@@ -137,8 +137,8 @@ export function HelpSheet() {
     <Sheet id="help" title="How to use it" onClose={close}>
       <ol class="help-steps">
         <li>
-          <strong>Start.</strong> Answer 5 questions for a ready-made plan, or start a blank lot.
-          The demo yard is an invented example to play with.
+          <strong>Start.</strong> Answer 6 quick questions for a ready-made plan, or start a blank
+          lot. The demo yard is an invented example to play with.
         </li>
         <li>
           <strong>Draw your yard</strong> (Site): the lot, house, paving and trees, then where it’s

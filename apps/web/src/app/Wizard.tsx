@@ -1,4 +1,4 @@
-/** New-garden wizard: site basics -> 5 plain questions -> pick a style -> generated plan. */
+/** New-garden wizard: site basics -> 6 plain questions -> pick a style -> generated plan. */
 import { useState } from 'preact/hooks';
 import type { Style } from '@fstg/schemas';
 import { saveProject } from '../core/storage';
