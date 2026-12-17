@@ -15,6 +15,16 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4318/',
     launchOptions: { executablePath },
     trace: 'off',
+    // skip the first-run welcome in every test except the one that checks it
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: 'http://127.0.0.1:4318',
+          localStorage: [{ name: 'fstg.welcomed', value: '1' }],
+        },
+      ],
+    },
   },
   webServer: {
     command: 'pnpm exec vite preview --port 4318 --strictPort --host 127.0.0.1',

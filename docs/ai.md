@@ -2,11 +2,14 @@
 
 You don't need AI to finish a garden in Four Season Total Gardening. This optional step
 lets you use the chat AI you already have (ChatGPT, Claude or Gemini, free or paid) to
-suggest changes. The app makes no network calls for it: you copy a question, paste it into
-your chat, and paste the answer back. Nothing changes until you press **Apply**, and one
+suggest changes. The app makes no network calls for it: you copy a request, paste it into
+your chat, and paste the reply back. Nothing changes until you press **Apply**, and one
 Undo takes it all back.
 
 ## Step by step
+
+The panel shows the whole round trip on one screen: **1 Copy your request → 2 Paste it
+into ChatGPT, Claude or Gemini → 3 Paste the reply here**.
 
 1. Open your garden and choose the **Ask AI** tab (on a phone it's in the bottom bar; the
    ⋯ menu also has **Ask an AI (copy and paste)…**).
@@ -16,16 +19,18 @@ Undo takes it all back.
    - Swap anything that isn't deer resistant
    - More flowers in September
    - Check my plan (no changes)
-3. Press **Copy the question**. Open **See exactly what gets copied** if you want to read
-   it first: it describes your beds, plants, sizes (in metres) and the plants the app knows
+3. Press **Copy my request** (it shows **✓ Copied** right next to the button). Open **See
+   exactly what gets copied** (closed by default) if you want to read it first: it describes your beds, plants, sizes (in metres) and the plants the app knows
    about. It has no address, name or photos.
-4. Start a new chat at [ChatGPT](https://chatgpt.com/), [Claude](https://claude.ai/) or
-   [Gemini](https://gemini.google.com/). Paste the question and send it.
+4. Tap **Open ChatGPT**, **Open Claude** or **Open Gemini** (plain links in a new tab; no
+   sign-in or connection from this app). Start a new chat, paste the request and send it.
 5. Copy the whole answer. Chatty text around it is fine; the app finds the part it needs.
 6. Paste it into **Paste the AI reply** and press **Check the changes**.
-7. Read the preview: what gets added, removed and changed (also outlined on the plan in
-   green, red and amber), plant count and cost before → after, and any new things to
-   check. Press **Apply changes** or **Reject**.
+7. Read the preview: every change listed (green = added, red = removed, amber = changed,
+   also outlined on the plan, which pans and zooms so the changes sit above the preview
+   card), and a before → after table for plants, cost range, planted area, lawn and things
+   to check (the same count as the Checks tab badge). Press **Apply changes** or
+   **Reject**.
 
 ## What the app checks before showing a preview
 
@@ -41,7 +46,7 @@ Undo takes it all back.
 - New ids are made unique; object names like "bird bath" are mapped to the object list.
 - Every command is checked against the JSON Schema (`packages/schemas/json/command.schema.json`)
   and then dry-run in the engine, one by one, so a failure names the change that broke.
-- The question carries a revision code. If you edited the plan after copying it, the
+- The request carries a revision code. If you edited the plan after copying it, the
   preview warns that the answer was written for an earlier version.
 
 If a reply is refused, press **Copy a fix-it message for the AI** and paste that into the
@@ -55,7 +60,7 @@ touch and by paste gives identical plant counts, costs and warnings. The end-to-
 
 ## Expert: your own API key
 
-Under **Expert: use my own API key** you can send the question straight to any
+Under **Expert: use my own API key** you can send the request straight to any
 OpenAI-compatible chat endpoint with your own key. It is off unless you fill it in. The key
 stays in your browser (only saved if you tick **Remember on this device**) and is sent only
 to the address you entered, only when you press **Ask with my key**. You pay that service

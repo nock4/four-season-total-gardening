@@ -193,6 +193,12 @@ export interface VineFrame {
   normal: Vec2;
   /** How far the surface itself stands proud of `at` along the normal (fence boards). */
   offset: number;
+  /**
+   * Thickness of a free-standing support (fence, screen). When set, about a third of the
+   * leaves sit on the far face too and spill over the top rail, so the vine reads as
+   * growing on and through the fence rather than as a mass in front of it.
+   */
+  through?: number;
 }
 
 /**
@@ -265,10 +271,17 @@ export function buildVine(a: {
       const y = Math.max(0.05, pt.y + rng.range(-0.25, 0.25));
       if (Math.abs(u) > 0.5 || y > top(u) + 0.15) continue;
       const size = (a.season === 'spring' ? 0.11 : 0.17) * (0.75 + rng.next() * 0.5);
-      e.set(rng.range(-0.5, 0.5), rng.range(-0.5, 0.5), rng.range(-0.9, 0.9));
+      // leaves lie close to the surface plane (small tilt), a few cm proud of it
+      const far = a.frame.through !== undefined && rng.next() < 0.35;
+      e.set(
+        rng.range(-0.35, 0.35),
+        rng.range(-0.35, 0.35) + (far ? Math.PI : 0),
+        rng.range(-0.9, 0.9),
+      );
       qq.setFromEuler(e);
+      const z = 0.015 + rng.next() * 0.06;
       m.compose(
-        new THREE.Vector3(u * W, y, 0.05 + rng.next() * 0.14),
+        new THREE.Vector3(u * W, y, far ? -(a.frame.through! + z) : z),
         qq,
         new THREE.Vector3(size, size, size),
       );

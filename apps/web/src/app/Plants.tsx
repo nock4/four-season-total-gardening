@@ -44,6 +44,12 @@ import { usePlant } from './actions';
 import { allSpecies, getState, setState, speciesById, useStore } from './store';
 
 /** Spot used for fit badges: the selected bed / drift / plant, if any. */
+/** The first look-alike caution (e.g. "often confused with poison ivy"), shown in the list. */
+function lookAlike(s: Species): string | null {
+  const c = (s.cautions ?? []).find((x) => /look-?alike|invasive/i.test(x.kind));
+  return c ? c.text.split(/(?<=\.)\s/)[0]! : null;
+}
+
 export function useFitSpot(): { name: string; cond: SpotConditions } | null {
   const st = useStore();
   const p = st.session?.project;
@@ -334,6 +340,11 @@ export function Palette() {
                   {fmtLen(s.size.height, st.units)} tall
                   {!s.nativity.regionNative && <span class="tag warn"> {s.nativity.label}</span>}
                 </span>
+                {lookAlike(s) && (
+                  <span class="pl-lookalike small" data-testid="lookalike">
+                    <span aria-hidden="true">⚠</span> {lookAlike(s)}
+                  </span>
+                )}
                 {fit && (
                   <span class="fit-row">
                     <button
@@ -357,12 +368,8 @@ export function Palette() {
                 )}
               </div>
               <div class="pl-actions">
-                <button
-                  class="ghost"
-                  onClick={() => setState({ infoId: s.id })}
-                  aria-label={`About ${s.commonName}`}
-                >
-                  Info
+                <button class="ghost" onClick={() => setState({ infoId: s.id })}>
+                  Info<span class="sr-only"> about {s.commonName}</span>
                 </button>
                 <button
                   class="primary"

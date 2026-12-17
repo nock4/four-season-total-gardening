@@ -188,6 +188,18 @@ export class Viewer {
     else this.fitOrbit(true);
   }
   /** Joystick input: x = strafe right, y = forward; each -1..1. */
+  /**
+   * Which way the camera looks, as plan vectors: forward (away from the viewer) and right.
+   * Used so the nudge pad moves things relative to the view in Walk.
+   */
+  heading(): { forward: Vec2; right: Vec2 } {
+    const d = new THREE.Vector3();
+    this.camera.getWorldDirection(d);
+    const l = Math.hypot(d.x, d.z) || 1;
+    const f: Vec2 = [d.x / l, d.z / l];
+    return { forward: f, right: [-f[1], f[0]] };
+  }
+
   setMove(x: number, y: number): void {
     this.move.set(x, y);
   }
@@ -345,7 +357,12 @@ export class Viewer {
   }
 
   private enterWalk() {
-    const s = spawnPoint(this.project, (p) => this.free(p));
+    const spread = new Map(this.opts.species.map((x) => [x.id, x.size.spread]));
+    const s = spawnPoint(
+      this.project,
+      (p) => this.free(p),
+      (id) => spread.get(id) ?? 0.6,
+    );
     this.walkPos.set(s.at[0], s.at[1]);
     this.yaw = s.yaw;
     this.pitch = s.pitch;
@@ -615,14 +632,31 @@ export class Viewer {
   }
 }
 
+/** Distance from a point to a polygon's outline. */
+export function distToOutline(q: Vec2, poly: Vec2[]): number {
+  let best = Infinity;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i]!;
+    const b = poly[(i + 1) % poly.length]!;
+    const vx = b[0] - a[0];
+    const vy = b[1] - a[1];
+    const l2 = vx * vx + vy * vy || 1;
+    const t = Math.max(0, Math.min(1, ((q[0] - a[0]) * vx + (q[1] - a[1]) * vy) / l2));
+    best = Math.min(best, Math.hypot(q[0] - a[0] - vx * t, q[1] - a[1] - vy * t));
+  }
+  return best;
+}
+
 /**
- * Where Walk starts: a few metres off the biggest bed, standing on open ground at least
- * 1 m from the house and the lot edge, with a clear view of the bed (the house is not in
- * the way), facing the bed's middle and looking slightly down.
+ * Where Walk starts: on open ground (lawn, path or paving; never inside a bed, drift,
+ * matrix or a plant's crown) about 3 m off the edge of the biggest bed, at least
+ * 1 m from the house and the lot edge, with the house out of the way, facing the bed's
+ * middle and looking slightly down. Falls back to the old rules when nothing qualifies.
  */
 export function spawnPoint(
   p: Project | null,
   free: (q: Vec2) => boolean,
+  spreadOf: (speciesId: string) => number = () => 0.6,
 ): { at: Vec2; yaw: number; pitch: number } {
   const lot = p?.site.lot ?? [
     [0, 0],
@@ -643,17 +677,45 @@ export function spawnPoint(
     }
     return true;
   };
-  const beds = (p?.planting.beds ?? []).map((b) => b.polygon);
+  const pl = p?.planting;
+  const beds = (pl?.beds ?? []).map((b) => b.polygon);
   const areas = beds.map((b) => area(shapeOf(b)));
+  // everything planted: beds, drifts, matrix fills and rain gardens (grass clumps live here)
+  const plantedShapes = [
+    ...beds,
+    ...(pl?.drifts ?? []).map((d) => d.polygon),
+    ...(pl?.matrix ?? []).map((m) => m.polygon),
+    ...(pl?.rainGardens ?? []).map((r) => r.polygon),
+  ].map((poly) => shapeOf(poly));
+  // single plants, shrubs, trees, scatter points and objects: centre + clear radius
+  const crowns: [Vec2, number][] = [
+    ...(pl?.plants ?? []).map((x) => [x.at, spreadOf(x.speciesId) / 2] as [Vec2, number]),
+    ...(pl?.woody ?? []).map(
+      (x) => [x.at, (x.crownDiameter ?? spreadOf(x.speciesId)) / 2] as [Vec2, number],
+    ),
+    ...(pl?.scatter ?? []).flatMap((x) =>
+      x.points.map((q) => [q, spreadOf(x.speciesId) / 2] as [Vec2, number]),
+    ),
+    ...(p?.site.existingTrees ?? [])
+      .filter((t) => !t.remove)
+      // stand clear of the trunk, not the whole canopy
+      .map((t) => [t.at, Math.min(1.2, t.crownDiameter / 4)] as [Vec2, number]),
+    ...(p?.objects ?? []).filter((o) => o.at).map((o) => [o.at!, 0.9] as [Vec2, number]),
+  ];
+  const openGround = (q: Vec2) =>
+    !plantedShapes.some((s) => contains(s, q)) &&
+    crowns.every(([c, r]) => Math.hypot(q[0] - c[0], q[1] - c[1]) >= r + 0.6);
+
   let target: Vec2 = [(x0 + x1) / 2, (z0 + z1) / 2];
   let radius = 3;
+  let main: Vec2[] | null = null;
   if (beds.length) {
     const i = areas.indexOf(Math.max(...areas));
-    const [bx0, bz0, bx1, bz1] = bbox(beds[i]!);
+    main = beds[i]!;
+    const [bx0, bz0, bx1, bz1] = bbox(main);
     target = [(bx0 + bx1) / 2, (bz0 + bz1) / 2];
     radius = Math.max(1.5, Math.min(bx1 - bx0, bz1 - bz0) / 2);
   }
-  const bedShapes = beds.map((b) => shapeOf(b));
   const nearHouse = house ? shapeOf(grow(house, 3)) : null;
   const viewBlocked = (q: Vec2) => {
     if (!house) return false;
@@ -662,39 +724,52 @@ export function spawnPoint(
       if (contains(hs, [q[0] + (target[0] - q[0]) * t, q[1] + (target[1] - q[1]) * t])) return true;
     return false;
   };
-  let best: { at: Vec2; score: number } | null = null;
-  for (const d of [3, 4.5, 6, 8, 2, 10])
-    for (let k = 0; k < 24; k++) {
-      const a = (k / 24) * Math.PI * 2;
-      const q: Vec2 = [
-        target[0] + Math.sin(a) * (radius + d),
-        target[1] + Math.cos(a) * (radius + d),
-      ];
-      if (!clear(q) || viewBlocked(q)) continue;
-      let score = 10 - Math.abs(d - 4.5);
-      if (!bedShapes.some((s) => contains(s, q))) score += 3; // stand on lawn or paving
-      if (nearHouse && contains(nearHouse, q)) score -= 4; // keep the wall out of the view
-      if (house) {
-        // and out of the edges of the view: look along +-25 degrees for the house
-        const hs = shapeOf(house);
-        const yaw0 = Math.atan2(target[0] - q[0], target[1] - q[1]);
-        for (const off of [-0.45, 0.45])
-          for (let r = 1; r <= 8; r += 1) {
-            const a2 = yaw0 + off;
-            if (contains(hs, [q[0] + Math.sin(a2) * r, q[1] + Math.cos(a2) * r])) {
-              score -= 3;
-              break;
-            }
+  const score = (q: Vec2, a: number, strict: boolean): number | null => {
+    if (!clear(q) || viewBlocked(q)) return null;
+    if (strict && !openGround(q)) return null;
+    let sc = 0;
+    if (main) {
+      const edge = distToOutline(q, main);
+      // about 3 m off the bed edge: close enough to read the planting, far enough that
+      // tall grasses at the edge don't fill the lower half of the view
+      sc += 10 - Math.abs(edge - 3) * 2;
+    } else sc += 10 - Math.abs(Math.hypot(q[0] - target[0], q[1] - target[1]) - 6);
+    if (!strict && !plantedShapes.some((s) => contains(s, q))) sc += 3;
+    if (nearHouse && contains(nearHouse, q)) sc -= 4; // keep the wall out of the view
+    if (house) {
+      // and out of the edges of the view: look along +-25 degrees for the house
+      const hs = shapeOf(house);
+      const yaw0 = Math.atan2(target[0] - q[0], target[1] - q[1]);
+      for (const off of [-0.45, 0.45])
+        for (let r = 1; r <= 8; r += 1) {
+          const a2 = yaw0 + off;
+          if (contains(hs, [q[0] + Math.sin(a2) * r, q[1] + Math.cos(a2) * r])) {
+            sc -= 3;
+            break;
           }
-      }
-      score += Math.cos(a) * 0.5; // slight preference for the street (south) side
-      if (!best || score > best.score) best = { at: q, score };
+        }
     }
+    return sc + Math.cos(a) * 0.5; // slight preference for the street (south) side
+  };
+  let best = null as { at: Vec2; score: number } | null;
+  for (const strict of [true, false]) {
+    for (let d = 0.5; d <= 10; d += 0.5)
+      for (let k = 0; k < 36; k++) {
+        const a = (k / 36) * Math.PI * 2;
+        const q: Vec2 = [
+          target[0] + Math.sin(a) * (radius + d),
+          target[1] + Math.cos(a) * (radius + d),
+        ];
+        const sc = score(q, a, strict);
+        if (sc !== null && (!best || sc > best.score)) best = { at: q, score: sc };
+      }
+    if (best) break;
+  }
   const at: Vec2 = best?.at ?? [(x0 + x1) / 2, z1 - 1.5];
   const dx = target[0] - at[0];
   const dz = target[1] - at[1];
   const yaw = best ? Math.atan2(-dx, -dz) : 0;
-  return { at, yaw, pitch: -0.12 };
+  return { at, yaw, pitch: -0.1 };
 }
 
 /** Dispose geometries/materials created for one build (TreeGen cache entries are shared). */

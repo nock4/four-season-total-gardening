@@ -188,7 +188,7 @@ test('demo yard: palette fit, info card, totals (screenshots)', async ({ page })
   await shot(page, '3-palette-fit');
 
   // info card
-  await page.getByRole('button', { name: 'About Wild ginger' }).click();
+  await page.getByRole('button', { name: 'Info about Wild ginger' }).click();
   await expect(page.getByRole('dialog')).toContainText('Asarum');
   await expect(page.getByRole('dialog')).toContainText('Is it native here?');
   await shot(page, '4-info-card');
@@ -196,7 +196,7 @@ test('demo yard: palette fit, info card, totals (screenshots)', async ({ page })
 
   // safety wording: a checked toxic plant says so; unchecked never reads as "No"
   await page.getByLabel('Search plants').fill('common milkweed');
-  await page.getByRole('button', { name: 'About Common milkweed' }).click();
+  await page.getByRole('button', { name: 'Info about Common milkweed' }).click();
   const card = page.getByRole('dialog');
   await expect(card).toContainText('Yes, keep away from pets and children');
   await expect(card).toContainText(/Edible\s*Not checked yet/);

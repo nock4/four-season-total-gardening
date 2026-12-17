@@ -485,6 +485,11 @@ export interface PlanDiff {
   /** Plants (all units) and cost, before -> after. */
   plants: [number, number];
   cost: [[number, number], [number, number]];
+  /** Planted (bed) area and lawn area in m², before -> after. */
+  area: [number, number];
+  lawn: [number, number];
+  /** Things to check (warnings + errors, same count as the Checks badge), before -> after. */
+  checks: [number, number];
   /** Per species count change (non-zero only), by common name. */
   species: { id: string; name: string; before: number; after: number }[];
   newWarnings: string[];
@@ -515,6 +520,10 @@ const unitsOf = (r: ValidationReport) =>
   r.totals
     ? r.totals.units.plug + r.totals.units.bulb + r.totals.units.shrub + r.totals.units.tree
     : 0;
+
+/** Warnings + errors: the number the Checks tab badge shows. */
+export const checkCount = (r: ValidationReport): number =>
+  r.issues.filter((i) => i.severity !== 'info').length;
 
 export function diffPlans(
   before: { project: Project; report: ValidationReport },
@@ -551,6 +560,9 @@ export function diffPlans(
     changed,
     plants: [unitsOf(before.report), unitsOf(after.report)],
     cost: [cost(before.report), cost(after.report)],
+    area: [before.report.totals?.areas.beds ?? 0, after.report.totals?.areas.beds ?? 0],
+    lawn: [before.report.totals?.areas.lawn ?? 0, after.report.totals?.areas.lawn ?? 0],
+    checks: [checkCount(before.report), checkCount(after.report)],
     species: sp,
     newWarnings: [...wb.keys()].filter((k) => !wa.has(k)).map((k) => wb.get(k)!),
     clearedWarnings: [...wa.keys()].filter((k) => !wb.has(k)).map((k) => wa.get(k)!),

@@ -102,7 +102,8 @@ export interface State {
   saved: 'saved' | 'saving' | 'error';
   /** Points of the shape being drawn (metres). */
   draft: [number, number][];
-  dialog: null | 'dims' | 'underlay' | 'newProject' | 'restyle' | 'print' | 'export';
+  dialog:
+    null | 'dims' | 'underlay' | 'newProject' | 'restyle' | 'print' | 'export' | 'help' | 'about';
   /** Bumps to ask the canvas to fit the lot in view. */
   fitRev: number;
   /** Plan (2D) or the 3D view. */

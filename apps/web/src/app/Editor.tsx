@@ -39,6 +39,7 @@ import { PrintSheet } from './Print';
 import { AskAI, PreviewSummary } from './AskAI';
 import { ExportDialog } from './Export';
 import { View3D } from './View3D';
+import { AboutSheet, HelpSheet } from './Welcome';
 
 const SITE_TOOLS: ToolId[] = [
   'select',
@@ -176,13 +177,15 @@ export function Editor() {
   const plant = st.plantId ? speciesById.get(st.plantId) : null;
 
   return (
-    <div class={`editor mode-${st.mode} view-${st.view}${st.sheetOpen ? ' sheet-open' : ''}`}>
+    <div
+      class={`editor mode-${st.mode} view-${st.view} panel-${st.panel}${st.sheetOpen ? ' sheet-open' : ''}`}
+    >
       <header class="topbar">
         <button class="ghost home" onClick={closeProject} aria-label="Back to start">
           ←
         </button>
         <div class="title">
-          <h1>{s.project.name}</h1>
+          <h1>{s.project.name.trim() || 'My garden'}</h1>
           <span class={`saved ${st.saved}`} aria-live="polite" data-testid="save-status">
             {st.saved === 'saved'
               ? 'Saved on this device'
@@ -294,6 +297,24 @@ export function Editor() {
                   }}
                 >
                   Ask an AI (copy and paste)…
+                </button>
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setMenu(false);
+                    setState({ dialog: 'help' });
+                  }}
+                >
+                  How to use this app
+                </button>
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setMenu(false);
+                    setState({ dialog: 'about' });
+                  }}
+                >
+                  About, credits and privacy
                 </button>
                 <button role="menuitem" onClick={exportFile}>
                   Save a copy to a file
@@ -417,6 +438,7 @@ export function Editor() {
             Show the changes on the plan
           </button>
         )}
+        {st.view === 'plan' && <EmptyHint />}
         {plant && st.mode === 'plant' && st.view === 'plan' && (
           <button
             class="plant-chip"
@@ -429,14 +451,14 @@ export function Editor() {
       </main>
 
       <aside class="side" aria-label="Panels">
+        <button
+          class="sheet-handle"
+          aria-label={st.sheetOpen ? 'Hide panel' : 'Show panel'}
+          onClick={() => setState({ sheetOpen: !st.sheetOpen })}
+        >
+          <span />
+        </button>
         <div class="tabs" role="tablist">
-          <button
-            class="sheet-handle"
-            aria-label={st.sheetOpen ? 'Hide panel' : 'Show panel'}
-            onClick={() => setState({ sheetOpen: !st.sheetOpen })}
-          >
-            <span />
-          </button>
           {(
             [
               ['plants', 'Plants'],
@@ -475,6 +497,8 @@ export function Editor() {
       {st.dialog === 'underlay' && <UnderlayDialog />}
       {st.dialog === 'restyle' && <RestyleDialog />}
       {st.dialog === 'export' && <ExportDialog />}
+      {st.dialog === 'help' && <HelpSheet />}
+      {st.dialog === 'about' && <AboutSheet />}
       {st.toast && (
         <div class={`toast ${st.toast.kind}`} role={st.toast.kind === 'error' ? 'alert' : 'status'}>
           {st.toast.text}
@@ -486,6 +510,49 @@ export function Editor() {
 
 function countIssues(st: ReturnType<typeof getState>): number {
   return st.session?.report.issues.filter((i) => i.severity !== 'info').length ?? 0;
+}
+
+/** Empty plan: say what to do next, in plain words. */
+function EmptyHint() {
+  const st = useStore();
+  const p = st.session!.project;
+  const pl = p.planting;
+  const empty =
+    !pl.drifts.length &&
+    !pl.matrix.length &&
+    !pl.plants.length &&
+    !pl.woody.length &&
+    !pl.scatter.length;
+  const beds = pl.beds.length > 0;
+  // only on a fresh lot, or in Plant mode before the first bed: not while drawing the site
+  const fresh = !p.site.house && !p.site.hardscape.length && !beds;
+  const relevant = fresh || (st.mode === 'plant' && !pl.drifts.length);
+  if (!empty || !relevant || st.tool !== 'select' || st.aiPreview || st.draft.length) return null;
+  return (
+    <div class="plan-empty" role="note" data-testid="plan-empty">
+      <strong>Nothing planted yet.</strong>{' '}
+      {beds
+        ? 'Next: pick a plant in the Plants tab and tap or draw in a bed, or '
+        : p.site.house
+          ? 'Next: Plant → Bed to draw a bed. Or '
+          : 'Next: Site → House to draw your house, then Plant → Bed. Or '}
+      {beds && (
+        <>
+          <button class="link" onClick={() => setState({ dialog: 'restyle', mode: 'plant' })}>
+            plant the beds in a style
+          </button>
+          ,{' '}
+        </>
+      )}
+      <button class="link" onClick={() => setState({ panel: 'ai', sheetOpen: true })}>
+        ask an AI
+      </button>
+      . New here?{' '}
+      <button class="link" onClick={() => setState({ dialog: 'help' })}>
+        How it works
+      </button>
+    </div>
+  );
 }
 
 /** Tool hint + options + Done/Cancel while drawing. */

@@ -10,7 +10,10 @@ regions can be added as data packs.
 Phase 1 (a solo designer, no accounts) is complete: site drawing, a five-question wizard,
 five styles, plan editing, plant cards with light/water/soil fit, objects, checks, totals,
 a printable plan and install sheet, a 3D view you can orbit and walk, copy-paste AI,
-name-a-plant and exports. Everything is saved on your device. Accounts, sharing and
+name-a-plant and exports. Everything is saved on your device, and once loaded the app works
+offline (it installs as a home-screen app; a service worker caches the app and the
+Michigan plant data). No accounts, no analytics, no tracking. `#/demo` opens the demo
+yard directly. Accounts, sharing and
 co-editing come in phase 2.
 
 ## How to use
@@ -30,8 +33,9 @@ co-editing come in phase 2.
 6. **See it in 3D**: switch _Plan → 3D_. Orbit, or _Walk_ with arrow keys/WASD or the
    on-screen stick. Tap a plant for its card; tap anything and use _Move this plant_ to
    nudge it. Change the season and plant age with the sliders.
-7. **Ask an AI** (optional): the _Ask AI_ tab builds a question you paste into ChatGPT,
-   Claude or Gemini, then checks and previews the answer before anything changes. See
+7. **Ask an AI** (optional): the _Ask AI_ tab walks you through 1 copy your request,
+   2 paste it into ChatGPT, Claude or Gemini, 3 paste the reply back; it checks and
+   previews the answer before anything changes. See
    [docs/ai.md](docs/ai.md).
 8. **Print and export**: ⋯ menu → _Plan sheet, plant list and install sheet_ (print or
    save as PDF), _Save a copy to a file_, or _Export pictures and TreeGen Studio scene_

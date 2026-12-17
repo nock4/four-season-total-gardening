@@ -41,6 +41,11 @@ The engine validates each one and returns errors/warnings with plain-English mes
   save screenshots). `apps/web/e2e/acceptance.spec.ts` is the phase 1 acceptance run
   (no-AI flow, prompt-only flow, touch vs paste parity, zero console errors, no outside
   requests).
+- The Playwright config pre-sets `fstg.welcomed` in localStorage so the first-run welcome
+  doesn't block tests; `e2e/firstrun.spec.ts` clears it to test the welcome, the How to and
+  About sheets, empty states and offline use (service worker, `context.setOffline`).
+- Offline: `apps/web/vite.config.ts` emits `sw.js` at build with the exact precache list
+  (no plugin dependency). Production builds register it; the dev server never does.
 - Test hooks: `window.__fstgApp` (`getState`, `run`), `window.__fstg3d` (camera, picking,
   `bench`, `snapshot`), `window.__fstgPlan` (plan coordinates).
 

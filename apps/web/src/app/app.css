@@ -2178,10 +2178,11 @@ button:disabled {
     transform: translateX(-50%);
     width: 160px;
   }
+  /* Walk on a phone: below the Orbit/Walk toggle and the walk hint, never over them */
   .mode-walk .v3-nudge {
     left: auto;
     right: 10px;
-    top: 10px;
+    top: 96px;
     bottom: auto;
     transform: none;
   }
@@ -2410,4 +2411,314 @@ svg.plan rect.diff-del {
   display: flex;
   justify-content: flex-end;
   margin-top: 10px;
+}
+
+/* ---------- Ask AI: 3-step guide (1E) ---------- */
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.88rem;
+}
+a.btn:hover {
+  border-color: #c4b99f;
+}
+.ai-guide {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 6px 0 10px;
+  padding: 6px 8px;
+  background: #eef2e6;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+.ai-guide li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ai-guide li + li::before {
+  content: '→';
+  color: var(--muted);
+  margin-right: 2px;
+}
+.ai-guide b,
+.ai-num {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--moss);
+  color: #fff;
+  font-size: 0.75rem;
+  flex: none;
+}
+.ai-num {
+  width: 26px;
+  height: 26px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-top: 6px;
+}
+.ai-ask {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.85rem;
+  border-radius: 8px;
+  border: 1px solid #cfc8b6;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+.ai-step {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.ai-step-t {
+  display: block;
+  margin: 6px 0;
+}
+.ai-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ai-copied {
+  color: var(--good);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.ai-open {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ai-step .ai-brief summary {
+  margin: 6px 0 0;
+}
+.ai-reply {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.85rem;
+  border-radius: 8px;
+  border: 1px solid #cfc8b6;
+  padding: 8px;
+  margin-bottom: 6px;
+}
+.ai-legend {
+  margin: 2px 0 6px;
+  color: var(--ink-2);
+}
+.lg {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin: 0 2px 0 6px;
+  vertical-align: -1px;
+  border: 2px solid;
+}
+.lg-add {
+  border-color: #2f9a2f;
+  background: rgba(47, 154, 47, 0.2);
+}
+.lg-del {
+  border-color: #c62828;
+  border-style: dashed;
+}
+.lg-chg {
+  border-color: #e09a00;
+  background: rgba(224, 154, 0, 0.2);
+}
+.ai-changes p {
+  margin: 2px 0;
+}
+.nw {
+  white-space: nowrap;
+}
+.ask-ai {
+  padding-top: 4px;
+}
+@media (max-width: 820px) {
+  /* the AI steps need more room than the other panels */
+  .sheet-open.panel-ai .side {
+    max-height: 66vh;
+  }
+}
+.ai-delta {
+  border-collapse: collapse;
+  margin: 6px 0;
+  width: 100%;
+}
+.ai-delta th,
+.ai-delta td {
+  text-align: left;
+  padding: 1px 10px 1px 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: normal;
+  white-space: nowrap;
+}
+.ai-delta thead th {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.ai-delta tbody th {
+  color: var(--ink-2);
+}
+.ai-delta .ai-dd {
+  color: var(--muted);
+  text-align: right;
+  white-space: normal;
+  padding-right: 0;
+}
+.ai-delta .ai-dd.warn {
+  color: #8a4b00;
+  font-weight: 600;
+}
+.ai-preview.compact {
+  padding: 8px 10px;
+}
+.ai-preview.compact .ai-delta {
+  margin: 2px 0;
+}
+.ai-preview.compact .ai-actions {
+  margin-top: 4px;
+}
+@media (max-width: 820px) {
+  .ai-templates {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .ai-templates .chip {
+    white-space: nowrap;
+    flex: none;
+  }
+}
+
+/* ---------- first run, help, about (1E) ---------- */
+.sheet-dialog {
+  max-width: 520px;
+  max-height: min(88vh, 760px);
+  overflow-y: auto;
+}
+.sheet-dialog.wide {
+  max-width: 620px;
+}
+.sheet-dialog:focus {
+  outline: none;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sheet-head h2 {
+  margin: 0;
+}
+.sheet-head button {
+  width: 40px;
+  padding: 0;
+}
+.sheet-dialog h3 {
+  margin: 14px 0 4px;
+  font-size: 1rem;
+}
+.lede-s {
+  font-size: 1rem;
+  margin: 8px 0;
+}
+.welcome-points {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 14px;
+  display: grid;
+  gap: 8px;
+}
+.welcome-points li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 6px;
+}
+.welcome-points li span {
+  color: var(--good);
+  font-weight: 700;
+}
+.welcome-actions {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+.welcome-actions button {
+  min-height: 48px;
+  font-size: 1rem;
+}
+.help-steps {
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+.about-sources {
+  padding-left: 18px;
+  display: grid;
+  gap: 2px;
+}
+.start-foot p {
+  margin: 0 0 6px;
+  color: var(--muted);
+}
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 8px;
+}
+.foot-links a,
+.foot-links button.link {
+  color: var(--moss-2);
+  min-height: 32px;
+}
+.plan-empty button {
+  pointer-events: auto;
+}
+.plan-empty {
+  /* taps and drags pass through to the plan, except on its links */
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 52px;
+  width: min(420px, calc(100% - 100px));
+  background: rgba(255, 253, 248, 0.96);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  box-shadow: var(--shadow);
+  z-index: 4;
+}
+.ai-tip {
+  margin: 0 0 4px;
+}
+.pl-lookalike {
+  display: block;
+  color: #8a4b00;
+  margin-top: 2px;
 }

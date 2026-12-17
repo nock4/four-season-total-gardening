@@ -22,7 +22,11 @@ interface AppHook {
 }
 interface Project {
   site: { lot: Vec2[] };
-  planting: { drifts: { id: string; speciesId: string; polygon: Vec2[] }[] };
+  planting: {
+    drifts: { id: string; speciesId: string; polygon: Vec2[] }[];
+    beds: { polygon: Vec2[] }[];
+    matrix: { polygon: Vec2[] }[];
+  };
   objects: { id: string }[];
 }
 
@@ -61,7 +65,7 @@ const hook = <T>(page: Page, fn: string, ...args: unknown[]) =>
 async function oudolfYard(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: /Plan my garden with 5 questions/ }).click();
-  await page.getByLabel('Name').fill('Synthetic sunny-clay');
+  await page.getByLabel('Name').fill('Sunny clay garden');
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('radio', { name: /^Full sun/ }).click();
   await page.getByRole('radio', { name: /^Heavy clay/ }).click();
@@ -70,7 +74,7 @@ async function oudolfYard(page: Page) {
   await page.getByRole('radio', { name: /^Middle/ }).click();
   await page.getByRole('radio', { name: /^Naturalistic meadow/ }).click();
   await page.getByRole('button', { name: 'Make my plan' }).click();
-  await expect(page.getByRole('heading', { name: 'Synthetic sunny-clay' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sunny clay garden' })).toBeVisible();
   // a fence on the back lot line with a Virginia creeper planted against it (command layer)
   const lot = (await app(page)).project.site.lot;
   const cx = (Math.min(...lot.map((p) => p[0])) + Math.max(...lot.map((p) => p[0]))) / 2;
@@ -146,7 +150,8 @@ async function tapAt(page: Page, at: Vec2) {
 }
 
 test('3D: toggle, orbit, walk, tap plant -> card, nudge + undo, season', async ({ page }) => {
-  test.setTimeout(240_000);
+  // CI renders WebGL on the CPU (SwiftShader): this long tour can take ~4 min there
+  test.setTimeout(420_000);
   const errors = watchErrors(page);
   const phone = test.info().project.name === 'phone';
   await oudolfYard(page);
@@ -270,7 +275,52 @@ test('3D: toggle, orbit, walk, tap plant -> card, nudge + undo, season', async (
       `clear 1 m at ${k}`,
     ).toBe(true);
   }
+  // ... and on open ground: not inside a bed, drift or matrix fill (no grass clump in your face)
+  const pl = (await app(page)).project.planting;
+  const inside = (q: Vec2, poly: Vec2[]) => {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i]!;
+      const [xj, yj] = poly[j]!;
+      if (yi > q[1] !== yj > q[1] && q[0] < ((xj - xi) * (q[1] - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  for (const poly of [...pl.beds, ...pl.drifts, ...pl.matrix].map((x) => x.polygon))
+    expect(inside([w0.x, w0.z], poly)).toBe(false);
   await shot(page, '3d-walk-spawn');
+
+  // the selected plant's panel never covers the Orbit/Walk toggle or the walk hint
+  const nudge = page.locator('.v3-nudge');
+  if (await nudge.isVisible()) {
+    const nb = (await nudge.boundingBox())!;
+    for (const sel of ['.v3-cam', '.v3-hint']) {
+      const el = page.locator(sel);
+      if (!(await el.isVisible())) continue;
+      const b = (await el.boundingBox())!;
+      const overlap =
+        nb.x < b.x + b.width &&
+        b.x < nb.x + nb.width &&
+        nb.y < b.y + b.height &&
+        b.y < nb.y + nb.height;
+      expect(overlap, `nudge panel overlaps ${sel}`).toBe(false);
+    }
+    // in Walk the pad is relative to the view: "away" moves it the way the camera looks
+    await page.getByRole('button', { name: /^Move this/ }).click();
+    const cam = await hook<{ yaw: number }>(page, 'camera');
+    const d0 = (await app(page)).project.planting.drifts.find((d) => d.id === milk.id)!.polygon[0]!;
+    await page.getByRole('button', { name: /^Nudge away/ }).click();
+    await expect
+      .poll(async () => {
+        const d1 = (await app(page)).project.planting.drifts.find((d) => d.id === milk.id)!
+          .polygon[0]!;
+        const fwd = [-Math.sin(cam.yaw), -Math.cos(cam.yaw)];
+        return (d1[0] - d0[0]) * fwd[0]! + (d1[1] - d0[1]) * fwd[1]!;
+      })
+      .toBeGreaterThan(0.2);
+    await shot(page, '3d-walk-nudge');
+    await page.getByRole('button', { name: 'Undo' }).click();
+  }
   if (phone) {
     const stick = (await page.getByTestId('joystick').boundingBox())!;
     const c: Vec2 = [stick.x + stick.width / 2, stick.y + stick.height / 2];
