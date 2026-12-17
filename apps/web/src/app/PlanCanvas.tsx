@@ -12,7 +12,33 @@ import {
   type Shape,
 } from '@fstg/engine';
 import type { PlacedObject } from '@fstg/schemas';
-import { bounds, dist, simplify, snapPoint } from '../core/geo';
+import { bounds, dist, pointInPoly, selfIntersects, simplify, snapPoint } from '../core/geo';
+import {
+  expandMove,
+  hitKind,
+  insertVertex,
+  itemBox,
+  marqueeHits,
+  moveManyCommands,
+  orderHits,
+  pickFrom,
+  removeVertex,
+  repPoint,
+  reshapeCommands,
+  resizeFromCorner,
+  rotateAngle,
+  selectableIds,
+  snapMove,
+  snapTargets,
+  toggleIn,
+  unionBox,
+  type SnapTargets,
+} from '../core/selection';
+import { LOOKUPS, duplicateSelected, planCursor } from './actions';
+import { PlanOverlay, outlinePoints, type OverlayApi } from './PlanOverlay';
+import { getSelectionAnchor, publishSelectionAnchor } from './anchor';
+import { rotateCommands } from '../core/edit';
+import { toast } from './store';
 import { plantKey, baseColour, type KeyEntry } from '../core/key';
 import { layoutLabels, type Box, type LabelSpec, type PlacedLabel } from '../core/labels';
 import { HOUSE_ID, itemPoints, locate } from '../core/edit';
@@ -41,6 +67,49 @@ interface View {
   ty: number;
   k: number;
 }
+
+/** A desktop Select-tool gesture in progress (pick/move, marquee or a shaping handle). */
+interface DeskGesture {
+  kind: 'move' | 'marquee' | 'handle';
+  pickId: string | null;
+  ordered: string[];
+  cycling: boolean;
+  deep: boolean;
+  shift: boolean;
+  alt: boolean;
+  started: boolean;
+  /** Pressed on an unselected zone: a drag draws a marquee, a click selects the zone. */
+  zoneClick?: boolean;
+  /** Selection being moved, its elements (or Alt-drag copies) and its bounds at the start. */
+  ids: string[];
+  els: SVGElement[];
+  layer?: SVGSVGElement;
+  box: PBox | null;
+  targets: SnapTargets;
+  constrained: { q: Vec2; bed: Vec2[] }[];
+  by: Vec2;
+  handle?: string;
+  basePoly?: Vec2[];
+  preview?: Vec2[];
+  angle?: number;
+  resize?: { w: number; d: number; at: Vec2 };
+}
+const NEW_DG: DeskGesture = {
+  kind: 'move',
+  pickId: null,
+  ordered: [],
+  cycling: false,
+  deep: false,
+  shift: false,
+  alt: false,
+  started: false,
+  ids: [],
+  els: [],
+  box: null,
+  targets: { xs: [], ys: [] },
+  constrained: [],
+  by: [0, 0],
+};
 
 const TAP_SLOP = 7;
 /** Phones keep their original zoom range; desktop uses the shell's 10-800%. */
@@ -439,6 +508,351 @@ export function PlanCanvas() {
   }, [desk]);
   const panTool = st.tool === 'hand' || spacePan;
 
+  // ---- desktop direct manipulation (Select tool): pick, marquee, drag, shape ----
+  const ovl = useRef<OverlayApi | null>(null);
+  const dg = useRef<DeskGesture | null>(null);
+  const lastClick = useRef<{ x: number; y: number; t: number } | null>(null);
+  const hoverRaf = useRef(0);
+  const moveRaf = useRef(0);
+  const pendingMove = useRef<{ pt: { x: number; y: number }; mod: boolean; shift: boolean } | null>(
+    null,
+  );
+  /** Ids under a page point, top-most painted first (handles and overlays excluded). */
+  const idsAt = (cx: number, cy: number): string[] => {
+    const svg = svgRef.current;
+    if (!svg) return [];
+    const out: string[] = [];
+    for (const el of document.elementsFromPoint(cx, cy)) {
+      if (!svg.contains(el)) continue;
+      const id = el.closest('[data-id]')?.getAttribute('data-id');
+      if (id && !out.includes(id)) out.push(id);
+    }
+    return out;
+  };
+  const deskSelect = desk && st.tool === 'select' && !spacePan && !st.aiPreview;
+
+  /** Start moving the selection: collect its elements and the snap targets once. */
+  function beginMove(d: DeskGesture) {
+    const svg = svgRef.current!;
+    const p = getState().session!.project;
+    const ids = getState().multi;
+    const moved = expandMove(p, ids);
+    if (moved.includes(HOUSE_ID))
+      for (const o of [...(p.site.house?.doors ?? []), ...(p.site.house?.windows ?? [])])
+        if (!moved.includes(o.id)) moved.push(o.id);
+    const movedSet = new Set(moved);
+    const els: SVGElement[] = moved.flatMap((id) => [
+      ...svg.querySelectorAll<SVGElement>(`.world [data-id="${CSS.escape(id)}"]`),
+    ]);
+    // The moved things are copied into their own small SVG layer stacked on the plan, and
+    // the drag only shifts that layer with a CSS transform (compositor work, no repaint of
+    // the big plan). The originals are hidden, or stay put for an Alt-drag copy.
+    const NS = 'http://www.w3.org/2000/svg';
+    const layer = document.createElementNS(NS, 'svg');
+    layer.setAttribute('class', `drag-layer${d.alt ? ' copy' : ''}`);
+    layer.setAttribute('width', `${size.w}`);
+    layer.setAttribute('height', `${size.h}`);
+    const wg = document.createElementNS(NS, 'g');
+    wg.setAttribute('transform', `translate(${view.tx} ${view.ty}) scale(${view.k})`);
+    for (const el of els) {
+      const c = el.cloneNode(true) as SVGElement;
+      c.removeAttribute('data-id');
+      c.removeAttribute('tabindex');
+      // keep the layer opacity the original had from its parent group
+      const op = (el.parentNode as SVGElement | null)?.getAttribute?.('opacity');
+      if (op) c.setAttribute('opacity', op);
+      wg.appendChild(c);
+    }
+    layer.appendChild(wg);
+    svg.parentNode!.insertBefore(layer, svg.nextSibling);
+    if (!d.alt) for (const el of els) el.style.visibility = 'hidden';
+    d.els = els;
+    d.layer = layer;
+    d.ids = ids;
+    d.box = unionBox(ids.map((id) => itemBox(p, id, LOOKUPS)));
+    const others: PBox[] = [];
+    for (const id of selectableIds(p)) {
+      if (movedSet.has(id)) continue;
+      const k = hitKind(p, id);
+      if (k === 'zone' || k === 'patch' || k === 'plant') continue;
+      const b = itemBox(p, id, LOOKUPS);
+      if (b) others.push(b);
+    }
+    others.push(bounds(p.site.lot));
+    d.targets = snapTargets(others);
+    // planting that sits in a bed which isn't moving must stay in that bed
+    d.constrained = [];
+    if (!d.alt)
+      for (const id of moved) {
+        const loc = locate(p, id);
+        if (!loc || loc.where !== 'planting') continue;
+        const c = loc.collection;
+        if (
+          c !== 'planting.drifts' &&
+          c !== 'planting.matrix' &&
+          c !== 'planting.scatter' &&
+          c !== 'planting.plants'
+        )
+          continue;
+        const q = repPoint(loc.item);
+        const bed = q && p.planting.beds.find((b) => pointInPoly(q, b.polygon));
+        if (q && bed && !movedSet.has(bed.id)) d.constrained.push({ q, bed: bed.polygon });
+      }
+    svg.classList.add('dragging');
+    if (d.alt) svg.classList.add('copying');
+    ovl.current?.set({ hoverId: null });
+  }
+
+  /** One frame of a selection drag (pointer moves are batched to animation frames). */
+  function dragFrame(d: DeskGesture, pt: { x: number; y: number }, noSnap: boolean) {
+    const g = gesture.current;
+    if (!g) return;
+    const t0 = performance.now();
+    const w = toWorld(pt.x, pt.y, g.view);
+    const raw: Vec2 = [w[0] - g.world[0], w[1] - g.world[1]];
+    const s = getState();
+    const r =
+      noSnap || !s.snap || !d.box
+        ? {
+            by: [Math.round(raw[0] * 1000) / 1000, Math.round(raw[1] * 1000) / 1000] as Vec2,
+            guides: [],
+          }
+        : snapMove(d.box, raw, d.targets, { grid: snapStep(s.units), reach: 8 / g.view.k });
+    d.by = r.by;
+    if (d.layer)
+      d.layer.style.transform = `translate3d(${r.by[0] * g.view.k}px, ${r.by[1] * g.view.k}px, 0)`;
+    const bad = d.constrained.some(
+      (c) => !pointInPoly([c.q[0] + r.by[0], c.q[1] + r.by[1]], c.bed),
+    );
+    ovl.current?.set({ dragBy: r.by, guides: r.guides, bad });
+    if (d.box) publishAnchor(d.box, r.by);
+    // drag performance probe: tests set window.__fstgDragMs = [] to collect frame costs
+    (window as unknown as { __fstgDragMs?: number[] }).__fstgDragMs?.push(performance.now() - t0);
+  }
+
+  /** One frame of a handle drag: vertex, midpoint, corner or rotate. */
+  function handleFrame(d: DeskGesture, w: Vec2, noSnap: boolean, shift: boolean) {
+    const s = getState();
+    const p = s.session!.project;
+    const h = d.handle!;
+    if (h.startsWith('v:') || h.startsWith('m:')) {
+      const base = d.basePoly!;
+      const others = vertices.filter((v) => !base.some((b) => b[0] === v[0] && b[1] === v[1]));
+      const q = snapPoint(w, {
+        step: snapStep(s.units),
+        enabled: s.snap && !noSnap,
+        vertices: others,
+        reach: Math.min(10 / view.k, 0.6),
+      });
+      const i = Number(h.slice(2));
+      const poly = h[0] === 'v' ? base.map((v, j) => (j === i ? q : v)) : insertVertex(base, i, q);
+      d.preview = poly;
+      ovl.current?.set({ preview: poly });
+      return;
+    }
+    const loc = locate(p, d.pickId!);
+    if (!loc || !('item' in loc)) return;
+    const o = loc.item as unknown as PlacedObject;
+    const t = objectTypeById.get(o.typeId);
+    if (h === 'r') {
+      const a = rotateAngle(o.at, w, shift);
+      d.angle = a;
+      d.preview = objectFootprint({ ...o, rotation: a }, t);
+    } else {
+      const c = h.slice(2).split(',').map(Number) as [number, number];
+      const r = resizeFromCorner(o, objectSize(o, t), c, w);
+      d.resize = r;
+      const round = t?.footprint.shape === 'circle';
+      d.preview = objectFootprint(
+        {
+          ...o,
+          at: r.at,
+          params: round
+            ? { ...o.params, diameter: r.w }
+            : { ...o.params, length: r.w, depth: r.d, width: r.w },
+        },
+        t,
+      );
+    }
+    ovl.current?.set({ preview: d.preview });
+  }
+
+  function finishHandle(d: DeskGesture) {
+    ovl.current?.set({ preview: null });
+    const p = getState().session!.project;
+    const id = d.pickId!;
+    const h = d.handle!;
+    if (!d.preview) return;
+    if (h.startsWith('v:') || h.startsWith('m:')) {
+      if (selfIntersects(d.preview)) return toast('The outline would cross itself.', 'error');
+      run(reshapeCommands(p, id, d.preview), h[0] === 'm' ? 'Add corner' : 'Move corner');
+    } else if (h === 'r' && d.angle !== undefined) {
+      const o = (locate(p, id) as unknown as { item: PlacedObject }).item;
+      const delta = d.angle - o.rotation;
+      if (Math.abs(delta) > 1e-6) run(rotateCommands(p, id, delta), 'Rotate');
+    } else if (d.resize)
+      run(
+        [{ type: 'resizeObject', id, width: d.resize.w, depth: d.resize.d, at: d.resize.at }],
+        'Resize',
+      );
+  }
+
+  function publishAnchor(b: PBox | null, by: Vec2 = [0, 0]) {
+    const r = svgRef.current?.getBoundingClientRect();
+    if (!r || !b) return publishSelectionAnchor(null);
+    publishSelectionAnchor({
+      x: r.left + view.tx + (b.x + by[0]) * view.k,
+      y: r.top + view.ty + (b.y + by[1]) * view.k,
+      w: b.w * view.k,
+      h: b.h * view.k,
+    });
+  }
+
+  function onDeskDown(e: PointerEvent, pt: { x: number; y: number }, world: Vec2) {
+    const s = getState();
+    const p = s.session!.project;
+    const hEl = (e.target as Element).closest?.('[data-handle]');
+    const handle = hEl?.getAttribute('data-handle') ?? null;
+    if (handle && s.selected) {
+      const id = s.selected;
+      if (handle.startsWith('v:') && e.altKey) {
+        const poly = removeVertex(outlinePoints(p, id), Number(handle.slice(2)));
+        if (!poly) toast('An outline needs at least 3 corners.', 'error');
+        else run(reshapeCommands(p, id, poly), 'Remove corner');
+        return;
+      }
+      dg.current = {
+        ...NEW_DG,
+        kind: 'handle',
+        handle,
+        pickId: id,
+        basePoly: outlinePoints(p, id),
+      };
+      gesture.current = { start: pt, world, id, moved: false, kind: 'none', view };
+      return;
+    }
+    const ordered = orderHits(p, idsAt(e.clientX, e.clientY));
+    const deep = e.metaKey || e.ctrlKey;
+    const lc = lastClick.current;
+    const cur = s.multi;
+    // a repeat click on the same spot cycles through stacked things (on release)
+    const cycling =
+      !!lc &&
+      Math.hypot(lc.x - pt.x, lc.y - pt.y) < 5 &&
+      performance.now() - lc.t < 1500 &&
+      cur.length === 1 &&
+      ordered.length > 1 &&
+      ordered.includes(cur[0]!);
+    const id = cycling ? cur[0]! : pickFrom(ordered, { deep });
+    // pressing where something already selected lies (under the top item) drags the
+    // selection; a plain click there still picks the top item (on release)
+    const held = !e.shiftKey && !cycling && ordered.some((x) => cur.includes(x));
+    if (id && !e.shiftKey && !cur.includes(id) && !held)
+      setState({ multi: [id], panel: 'details' });
+    // sun, soil and wet zones cover big areas: a press-drag on one that isn't selected draws
+    // a marquee (a plain click still selects it)
+    const zone = !!id && !cur.includes(id) && !held && hitKind(p, id) === 'zone';
+    dg.current = {
+      ...NEW_DG,
+      kind: id && !zone ? 'move' : 'marquee',
+      zoneClick: zone,
+      pickId: id,
+      ordered,
+      cycling,
+      deep,
+      shift: e.shiftKey,
+      alt: e.altKey,
+    };
+    gesture.current = { start: pt, world, id, moved: false, kind: 'none', view };
+  }
+
+  function onDeskMove(d: DeskGesture, pt: { x: number; y: number }, mod: boolean, shift: boolean) {
+    const g = gesture.current!;
+    if (d.kind === 'marquee') {
+      const a = g.world;
+      const b = toWorld(pt.x, pt.y, g.view);
+      ovl.current?.set({
+        marquee: {
+          x: Math.min(a[0], b[0]),
+          y: Math.min(a[1], b[1]),
+          w: Math.abs(a[0] - b[0]),
+          h: Math.abs(a[1] - b[1]),
+        },
+      });
+      return;
+    }
+    if (d.kind === 'handle') return handleFrame(d, toWorld(pt.x, pt.y, g.view), mod, shift);
+    if (d.shift && !d.started) {
+      // Shift-drag on an unselected item adds it first, then moves the lot
+      const cur = getState().multi;
+      if (d.pickId && !cur.includes(d.pickId)) setState({ multi: [...cur, d.pickId] });
+    }
+    if (!d.started) {
+      d.started = true;
+      beginMove(d);
+    }
+    dragFrame(d, pt, mod);
+  }
+
+  function onDeskUp(d: DeskGesture, moved: boolean, pt: { x: number; y: number }) {
+    const svg = svgRef.current;
+    if (d.kind === 'handle') {
+      if (moved) finishHandle(d);
+      return;
+    }
+    if (d.kind === 'marquee') {
+      const m = ovl.current?.get().marquee ?? null;
+      ovl.current?.set({ marquee: null });
+      if (!moved || !m) {
+        if (d.zoneClick && d.pickId)
+          setState({
+            multi: d.shift ? toggleIn(getState().multi, d.pickId) : [d.pickId],
+            panel: 'details',
+          });
+        else if (!d.shift) setState({ selected: null });
+        lastClick.current = d.zoneClick ? { x: pt.x, y: pt.y, t: performance.now() } : null;
+        return;
+      }
+      const p = getState().session!.project;
+      const hits = marqueeHits(p, m, LOOKUPS);
+      const cur = getState().multi;
+      setState({ multi: d.shift ? [...cur, ...hits.filter((x) => !cur.includes(x))] : hits });
+      return;
+    }
+    if (!moved || !d.started) {
+      // a click on an item
+      const cur = getState().multi;
+      if (d.shift && d.pickId) setState({ multi: toggleIn(cur, d.pickId) });
+      else if (d.cycling && cur[0]) {
+        const next = pickFrom(d.ordered, { cycle: true, current: cur[0], deep: d.deep });
+        if (next) setState({ multi: [next], panel: 'details' });
+      } else if (d.pickId) setState({ multi: [d.pickId], panel: 'details' });
+      lastClick.current = { x: pt.x, y: pt.y, t: performance.now() };
+      return;
+    }
+    lastClick.current = null;
+    svg?.classList.remove('dragging', 'copying');
+    ovl.current?.set({ dragBy: null, guides: [], bad: false });
+    // drop the drag layer once the plan has redrawn the result (no flash of the old spot)
+    const done = () => {
+      d.layer?.remove();
+      for (const el of d.els) el.style.visibility = '';
+    };
+    const by = d.by;
+    const p = getState().session!.project;
+    const bad = d.constrained.some((c) => !pointInPoly([c.q[0] + by[0], c.q[1] + by[1]], c.bed));
+    if ((!by[0] && !by[1]) || bad) {
+      done();
+      if (bad)
+        toast('Drifts and plants stay inside their bed. Move the bed to take them along.', 'error');
+      return;
+    }
+    if (d.alt) duplicateSelected(by);
+    else
+      run(moveManyCommands(p, d.ids, by), d.ids.length > 1 ? `Move ${d.ids.length} items` : 'Move');
+    requestAnimationFrame(done);
+  }
+
   function onPointerDown(e: PointerEvent) {
     if (getState().aiPreview) return;
     const el = svgRef.current!;
@@ -470,6 +884,10 @@ export function PlanCanvas() {
     const world = toWorld(pt.x, pt.y);
     // the Hand tool, a held Space or the middle button only ever pan
     const panOnly = st.tool === 'hand' || spaceRef.current || e.button === 1;
+    if (deskSelect && !panOnly && e.button === 0 && !freehandOn) {
+      onDeskDown(e, pt, world);
+      return;
+    }
     let kind: 'pan' | 'move' | 'draw' | 'none' = 'pan';
     if (!panOnly && st.tool === 'select' && id && id === st.selected) kind = 'move';
     if (!panOnly && freehandOn) {
@@ -498,14 +916,41 @@ export function PlanCanvas() {
       return;
     }
     const g = gesture.current;
+    if (desk) planCursor.at = toWorld(pt.x, pt.y);
     if (!g) {
       if (drawing && e.pointerType === 'mouse') setHover(snap(toWorld(pt.x, pt.y)));
+      if (deskSelect && e.pointerType === 'mouse' && e.buttons === 0) {
+        const cx = e.clientX;
+        const cy = e.clientY;
+        const deep = e.metaKey || e.ctrlKey;
+        cancelAnimationFrame(hoverRaf.current);
+        hoverRaf.current = requestAnimationFrame(() => {
+          const p = getState().session?.project;
+          if (!p || !ovl.current) return;
+          const onHandle = document.elementFromPoint(cx, cy)?.closest('[data-handle]');
+          const id = onHandle ? null : pickFrom(orderHits(p, idsAt(cx, cy)), { deep });
+          if (ovl.current.get().hoverId !== id) ovl.current.set({ hoverId: id });
+        });
+      }
       return;
     }
     const dx = pt.x - g.start.x;
     const dy = pt.y - g.start.y;
     if (!g.moved && Math.hypot(dx, dy) > TAP_SLOP) g.moved = true;
     if (!g.moved) return;
+    const d = dg.current;
+    if (d) {
+      // batch pointer moves into animation frames: one transform write per frame
+      const first = !pendingMove.current;
+      pendingMove.current = { pt, mod: e.metaKey || e.ctrlKey, shift: e.shiftKey };
+      if (first)
+        moveRaf.current = requestAnimationFrame(() => {
+          const m = pendingMove.current;
+          pendingMove.current = null;
+          if (m && dg.current === d) onDeskMove(d, m.pt, m.mod, m.shift);
+        });
+      return;
+    }
     if (g.kind === 'pan') {
       userMoved.current = performance.now();
       setView({ k: g.view.k, tx: g.view.tx + dx, ty: g.view.ty + dy });
@@ -530,6 +975,16 @@ export function PlanCanvas() {
     gesture.current = null;
     svgRef.current?.classList.remove('panning');
     if (!g || g.panOnly) return;
+    const d = dg.current;
+    dg.current = null;
+    if (d) {
+      cancelAnimationFrame(moveRaf.current);
+      const m = pendingMove.current;
+      pendingMove.current = null;
+      if (m && g.moved) onDeskMove(d, m.pt, m.mod, m.shift);
+      onDeskUp(d, g.moved, g.start);
+      return;
+    }
     if (g.kind === 'draw' && freehand) {
       const pts = simplify(freehand, 0.12);
       setFreehand(null);
@@ -585,6 +1040,13 @@ export function PlanCanvas() {
   // test/automation hook: plan metres -> page pixels
   (window as unknown as { __fstgPlan: unknown }).__fstgPlan = {
     view: () => ({ ...view }),
+    /** The selection's bounds on the page (see anchor.ts). */
+    selectionBox: () => getSelectionAnchor(),
+    /** The id a desktop click at page point (x, y) would pick (tests find spots with it). */
+    pickAt: (x: number, y: number, deep = false) =>
+      pickFrom(orderHits(project, idsAt(x, y)), { deep }),
+    /** Every id stacked under a page point, in click-priority order. */
+    stackAt: (x: number, y: number) => orderHits(project, idsAt(x, y)),
     toPage: (w: Vec2) => {
       const r = svgRef.current?.getBoundingClientRect();
       return r ? [r.left + view.tx + w[0] * view.k, r.top + view.ty + w[1] * view.k] : null;
@@ -600,6 +1062,11 @@ export function PlanCanvas() {
         : '';
     },
   };
+  // where the selection sits on the page, for UI anchored to it (UX-3's action bar)
+  useLayoutEffect(() => {
+    if (!desk || st.aiPreview) return publishSelectionAnchor(null);
+    publishAnchor(unionBox(st.multi.map((id) => itemBox(project, id, LOOKUPS))));
+  });
   const k = view.k;
   const px = (n: number) => n / k; // screen px -> metres
   // what a click can pick: on phones the Site/Plant mode, on desktop the tool decides
@@ -617,7 +1084,7 @@ export function PlanCanvas() {
           tabindex: 0,
           role: 'button' as const,
           'aria-label': name,
-          'aria-pressed': sel === id,
+          'aria-pressed': st.multi.includes(id),
           onKeyDown: (e: KeyboardEvent) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
@@ -859,14 +1326,18 @@ export function PlanCanvas() {
     <>
       <svg
         ref={svgRef}
-        class={`plan tool-${st.tool}${panTool ? ' pan-mode' : ''}`}
+        class={`plan tool-${st.tool}${panTool ? ' pan-mode' : ''}${deskSelect ? ' desk-select' : ''}`}
         role="application"
         aria-label="Garden plan. Use the tools to draw; arrow keys move the selected item."
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        onPointerLeave={() => setHover(null)}
+        onPointerLeave={() => {
+          setHover(null);
+          cancelAnimationFrame(hoverRaf.current);
+          if (ovl.current?.get().hoverId) ovl.current.set({ hoverId: null });
+        }}
       >
         <defs>
           <pattern id="grid" width={grid} height={grid} patternUnits="userSpaceOnUse">
@@ -936,7 +1407,7 @@ export function PlanCanvas() {
           </pattern>
         </defs>
         <rect class="paper" x="0" y="0" width={size.w} height={size.h} />
-        <g transform={`translate(${view.tx} ${view.ty}) scale(${k})`}>
+        <g class="world" transform={`translate(${view.tx} ${view.ty}) scale(${k})`}>
           <rect
             x={-500}
             y={-500}
@@ -963,6 +1434,16 @@ export function PlanCanvas() {
             stroke-width={px(1.6)}
             pointer-events="none"
           />
+          {/* desktop: the lot's edge can be picked (its inside is empty canvas, for the marquee) */}
+          {deskSelect && (
+            <path
+              class="lot-hit"
+              d={polyPath(site.lot)}
+              stroke-width={px(10)}
+              data-id="lot"
+              aria-label="Lot outline"
+            />
+          )}
 
           {/* zones */}
           {st.showZones && (
@@ -1276,7 +1757,9 @@ export function PlanCanvas() {
           </g>
 
           {/* selection */}
-          {sel && !st.aiPreview && <Selection project={project} id={sel} k={k} offset={off(sel)} />}
+          {!desk && sel && !st.aiPreview && (
+            <Selection project={project} id={sel} k={k} offset={off(sel)} />
+          )}
 
           {/* AI preview: added (green), changed (amber), removed (red, dashed) */}
           {st.aiPreview && (
@@ -1371,6 +1854,29 @@ export function PlanCanvas() {
         )}
         <NorthArrow w={size.w} />
       </svg>
+      {/* desktop selection layer: its own SVG over the plan, so hover, handles, guides and
+          the marquee redraw only this small layer, never the whole plan */}
+      {desk && !st.aiPreview && (
+        <svg
+          class="sel-svg"
+          width={size.w}
+          height={size.h}
+          aria-hidden="true"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        >
+          <g transform={`translate(${view.tx} ${view.ty}) scale(${k})`}>
+            <PlanOverlay project={project} ids={st.multi} k={k} units={st.units} apiRef={ovl} />
+          </g>
+        </svg>
+      )}
+      {desk && st.multi.length > 1 && (
+        <div class="sel-count" data-testid="sel-count" role="status">
+          {st.multi.length} selected
+        </div>
+      )}
       {desk && (
         <NavControls
           k={k}

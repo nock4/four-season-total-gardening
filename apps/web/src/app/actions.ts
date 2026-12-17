@@ -354,6 +354,9 @@ export function addRectangle(width: number, depth: number, centre: Vec2): boolea
   return addPolygon(tool, poly);
 }
 
+/** The pointer's last spot on the plan (metres), for paste-at-cursor. */
+export const planCursor: { at: Vec2 | null } = { at: null };
+
 /** Object footprints and plant spreads for the selection maths. */
 export const LOOKUPS: Lookups = {
   objectType: (id) => objectTypeById.get(id),

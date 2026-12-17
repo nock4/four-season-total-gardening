@@ -540,6 +540,25 @@ export const dupOffset = (units: UnitSystem): Vec2 =>
 
 // ---------------------------------------------------------------- shaping
 
+/** Commands that give an item a new outline (beds/drifts reshape; site facts are replaced). */
+export function reshapeCommands(p: Project, id: string, poly: Vec2[]): Command[] {
+  const loc = locate(p, id);
+  if (!loc) return [];
+  const pts = poly.map(
+    (v) => [Math.round(v[0] * 1000) / 1000, Math.round(v[1] * 1000) / 1000] as Vec2,
+  );
+  if (loc.where === 'lot') return [{ type: 'setSiteFact', fact: 'lot', value: pts }];
+  if (loc.where === 'house')
+    return [{ type: 'setSiteFact', fact: 'house', value: { ...p.site.house!, footprint: pts } }];
+  if (loc.where === 'planting') return [{ type: 'reshapeItem', id, polygon: pts }];
+  if (loc.where === 'site') {
+    const arr = [...(p.site[loc.list] as Record<string, unknown>[])];
+    arr[loc.index] = { ...loc.item, polygon: pts };
+    return [{ type: 'setSiteFact', fact: loc.list, value: arr }];
+  }
+  return [];
+}
+
 /** Insert a vertex after index i (a midpoint '+' handle being dragged). */
 export function insertVertex(poly: readonly Vec2[], i: number, at: Vec2): Vec2[] {
   const out = poly.map((v) => [v[0], v[1]] as Vec2);
