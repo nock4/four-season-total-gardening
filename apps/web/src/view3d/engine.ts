@@ -452,12 +452,23 @@ export class Viewer {
     );
     const ray = new THREE.Raycaster();
     ray.setFromCamera(ndc, this.camera);
-    const hits = ray.intersectObject(this.yard, true);
-    for (const h of hits) {
-      const info = pickInfoOf(h);
-      if (info) return info;
+    const hits = ray
+      .intersectObject(this.yard, true)
+      .map((h) => ({ h, info: pickInfoOf(h) }))
+      .filter((x) => x.info);
+    const first = hits[0];
+    if (!first) return null;
+    // thin matrix grass shouldn't steal a tap meant for the plant just behind its blades
+    if (first.h.object.name.startsWith('carpet:')) {
+      const behind = hits.find(
+        (x) =>
+          !x.h.object.name.startsWith('carpet:') &&
+          x.info!.kind === 'plant' &&
+          x.h.distance - first.h.distance < 0.6,
+      );
+      if (behind) return behind.info;
     }
-    return null;
+    return first.info;
   }
 
   /** Page coordinates of a plan point at height y (for tests and labels). */
