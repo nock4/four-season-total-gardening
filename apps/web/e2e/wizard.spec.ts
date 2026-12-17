@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { planToPage } from './plan';
+import { planToPage, pickTool, setMode } from './plan';
+
+const isPhone = () => test.info().project.name === 'phone';
 
 type Vec2 = [number, number];
 interface Issue {
@@ -134,8 +136,8 @@ for (const yard of Object.keys(YARDS) as (keyof typeof YARDS)[])
 test('place objects from the library and resize one', async ({ page }) => {
   const errors = watchErrors(page);
   await runWizard(page, 'sunny-clay', 'Naturalistic meadow');
-  await page.getByRole('radio', { name: 'Plant' }).click();
-  await page.getByRole('button', { name: /Things/ }).click();
+  await setMode(page, 'Plant', isPhone());
+  await pickTool(page, 'object', isPhone());
   const lot = (await state(page)).session!.project.site.lot;
   const W = Math.max(...lot.map((v) => v[0]));
   const place = async (label: string, at: Vec2) => {

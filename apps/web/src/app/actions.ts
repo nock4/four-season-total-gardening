@@ -43,6 +43,7 @@ export const TOOL_INFO: Record<ToolId, { label: string; hint: string }> = {
     label: 'Select',
     hint: 'Tap something to select it. Drag to move it. Drag empty space to pan.',
   },
+  hand: { label: 'Hand', hint: 'Drag to move around the plan. Hold Space to pan with any tool.' },
   lot: { label: 'Lot', hint: 'Tap each corner of your lot, then tap the first corner (or Done).' },
   house: {
     label: 'House',

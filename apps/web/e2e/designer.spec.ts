@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { planToPage } from './plan';
+import { planToPage, pickTool, setMode } from './plan';
+
+const isPhone = () => test.info().project.name === 'phone';
 
 type Vec2 = [number, number];
 interface AppState {
@@ -78,7 +80,7 @@ test('create, draw, plant, undo/redo, reload, export/import', async ({ page }) =
 
   // draw the lot by tapping corners (feet grid snapping: use whole feet)
   const ft = 0.3048;
-  await page.locator('[data-tool="lot"]').click();
+  await pickTool(page, 'lot', isPhone());
   await drawPoly(page, [
     [0, 0],
     [60 * ft, 0],
@@ -90,8 +92,8 @@ test('create, draw, plant, undo/redo, reload, export/import', async ({ page }) =
   expect(s.session!.project.site.lot[2]![0]).toBeCloseTo(60 * ft, 2);
 
   // add a bed in Plant mode
-  await page.getByRole('radio', { name: 'Plant' }).click();
-  await page.locator('[data-tool="bed"]').click();
+  await setMode(page, 'Plant', isPhone());
+  await pickTool(page, 'bed', isPhone());
   await drawPoly(page, [
     [10 * ft, 10 * ft],
     [40 * ft, 10 * ft],
@@ -179,7 +181,7 @@ test('demo yard: palette fit, info card, totals (screenshots)', async ({ page })
   await shot(page, '2-plan-site');
 
   // select a bed in Plant mode -> palette shows fit badges
-  await page.getByRole('radio', { name: 'Plant' }).click();
+  await setMode(page, 'Plant', isPhone());
   await page.locator('[data-id="shade-bed"]').focus();
   await page.keyboard.press('Enter');
   await openPanel(page, /Plants/);
@@ -212,7 +214,7 @@ test('demo yard: palette fit, info card, totals (screenshots)', async ({ page })
   await shot(page, '5-totals');
 
   // move + delete a site item through the command layer, then undo both
-  await page.getByRole('radio', { name: 'Site' }).click();
+  await setMode(page, 'Site', isPhone());
   await page.locator('[data-id="patio"]').focus();
   await page.keyboard.press('Enter');
   await page.keyboard.press('ArrowRight');
