@@ -1,0 +1,19 @@
+Great idea! Here's a simple sunny pollinator bed with a sedge matrix, a few drifts, a bench and a bird bath. I used the plant names from your list.
+
+```json
+{
+  "revision": "{{REVISION}}",
+  "note": "Added a sunny pollinator bed with a prairie dropseed matrix, three drifts, a bench and a bird bath.",
+  "commands": [
+    { "type": "addBed", "bed": { "id": "bed-1", "label": "Front bed", "polygon": [[2, 4], [13, 4], [13, 14], [2, 14]] } },
+    { "type": "fillMatrix", "fill": { "id": "matrix-1", "speciesId": "Prairie dropseed", "polygon": [[2, 4], [13, 4], [13, 14], [2, 14]] } },
+    { "type": "drawDrift", "id": "drift-1", "speciesId": "Culver's root", "polygon": [[3, 5], [6, 5], [6, 8], [3, 8]] },
+    { "type": "drawDrift", "id": "drift-2", "speciesId": "wild bergamot", "polygon": [[8, 6], [12, 6], [12, 9], [8, 9]] },
+    { "type": "drawDrift", "id": "drift-3", "speciesId": "butterfly-milkweed", "polygon": [[4, 10], [8, 10], [8, 13], [4, 13]] },
+    { "type": "placeObject", "object": { "id": "bench-1", "typeId": "bench", "at": [7, 16.5], "rotation": 0 } },
+    { "type": "placeObject", "object": { "id": "birdbath-1", "typeId": "bird bath", "at": [11, 16.5], "rotation": 0 } },
+  ]
+}
+```
+
+Let me know if you'd like it shadier or taller!

@@ -36,6 +36,8 @@ import {
 import { importFile } from './files';
 import { RestyleDialog } from './Wizard';
 import { PrintSheet } from './Print';
+import { AskAI, PreviewSummary } from './AskAI';
+import { ExportDialog } from './Export';
 import { View3D } from './View3D';
 
 const SITE_TOOLS: ToolId[] = [
@@ -284,8 +286,26 @@ export function Editor() {
                 >
                   Plan sheet, plant list and install sheet (print / PDF)
                 </button>
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setMenu(false);
+                    setState({ panel: 'ai', sheetOpen: true, view: 'plan' });
+                  }}
+                >
+                  Ask an AI (copy and paste)…
+                </button>
                 <button role="menuitem" onClick={exportFile}>
                   Save a copy to a file
+                </button>
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setMenu(false);
+                    setState({ dialog: 'export' });
+                  }}
+                >
+                  Export pictures and TreeGen Studio scene…
                 </button>
                 <button
                   role="menuitem"
@@ -387,6 +407,16 @@ export function Editor() {
             ◐
           </button>
         </div>
+        {st.aiPreview && st.view === 'plan' && !(st.panel === 'ai' && st.sheetOpen) && (
+          <div class="ai-float">
+            <PreviewSummary compact />
+          </div>
+        )}
+        {st.aiPreview && st.view === 'plan' && st.panel === 'ai' && st.sheetOpen && (
+          <button class="ai-show-plan narrow-only" onClick={() => setState({ sheetOpen: false })}>
+            Show the changes on the plan
+          </button>
+        )}
         {plant && st.mode === 'plant' && st.view === 'plan' && (
           <button
             class="plant-chip"
@@ -413,6 +443,7 @@ export function Editor() {
               ['details', 'Details'],
               ['totals', 'Totals'],
               ['checks', 'Checks'],
+              ['ai', 'Ask AI'],
             ] as [Panel, string][]
           ).map(([k, label]) => (
             <button
@@ -435,6 +466,7 @@ export function Editor() {
           {st.panel === 'details' && <Details />}
           {st.panel === 'totals' && <Totals />}
           {st.panel === 'checks' && <Checks />}
+          {st.panel === 'ai' && <AskAI />}
         </div>
       </aside>
 
@@ -442,6 +474,7 @@ export function Editor() {
       {st.dialog === 'dims' && <DimsDialog />}
       {st.dialog === 'underlay' && <UnderlayDialog />}
       {st.dialog === 'restyle' && <RestyleDialog />}
+      {st.dialog === 'export' && <ExportDialog />}
       {st.toast && (
         <div class={`toast ${st.toast.kind}`} role={st.toast.kind === 'error' ? 'alert' : 'status'}>
           {st.toast.text}

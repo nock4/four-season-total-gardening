@@ -11,6 +11,7 @@
     ".": "./src/index.ts",
     "./treegen": "./src/treegen.ts",
     "./look": "./src/look.ts",
+    "./presets": "./src/presets.ts",
     "./weeds": "./src/weeds.ts"
   },
   "dependencies": {

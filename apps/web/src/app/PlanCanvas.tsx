@@ -42,7 +42,8 @@ const leafOf = (sid: string) => speciesById.get(sid)?.render.summerColour ?? '#6
 
 export function PlanCanvas() {
   const st = useStore();
-  const project = st.session!.project;
+  // while an AI reply is being previewed the plan shows the proposed version (read-only)
+  const project = st.aiPreview?.project ?? st.session!.project;
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 800, h: 600 });
   const [view, setView] = useState<View>({ tx: 40, ty: 40, k: 20 });
@@ -198,6 +199,7 @@ export function PlanCanvas() {
   }
 
   function onPointerDown(e: PointerEvent) {
+    if (getState().aiPreview) return;
     const el = svgRef.current!;
     el.setPointerCapture?.(e.pointerId);
     const pt = local(e);
@@ -981,7 +983,22 @@ export function PlanCanvas() {
         </g>
 
         {/* selection */}
-        {sel && <Selection project={project} id={sel} k={k} offset={off(sel)} />}
+        {sel && !st.aiPreview && <Selection project={project} id={sel} k={k} offset={off(sel)} />}
+
+        {/* AI preview: added (green), changed (amber), removed (red, dashed) */}
+        {st.aiPreview && (
+          <g class="diff-marks" pointer-events="none" data-testid="diff-marks">
+            {st.aiPreview.diff.added.map((id) => (
+              <DiffMark key={`a-${id}`} project={project} id={id} k={k} kind="add" />
+            ))}
+            {st.aiPreview.diff.changed.map((id) => (
+              <DiffMark key={`c-${id}`} project={project} id={id} k={k} kind="chg" />
+            ))}
+            {st.aiPreview.diff.removed.map((id) => (
+              <DiffMark key={`r-${id}`} project={st.session!.project} id={id} k={k} kind="del" />
+            ))}
+          </g>
+        )}
 
         {/* draft shape */}
         {(st.draft.length > 0 || freehand) && (
@@ -1169,6 +1186,38 @@ function insetRect(o: PlacedObject, t: ReturnType<typeof objectTypeById.get>): V
 
 function centroidOf(poly: Vec2[]): Vec2 {
   return pointOnSurface(shapeOf(poly));
+}
+
+function DiffMark(props: { project: Project; id: string; k: number; kind: 'add' | 'chg' | 'del' }) {
+  const loc = locate(props.project, props.id);
+  if (!loc || loc.where !== 'planting') return null;
+  const pts =
+    loc.collection === 'objects'
+      ? objectFootprint(
+          loc.item as unknown as PlacedObject,
+          objectTypeById.get((loc.item as unknown as PlacedObject).typeId),
+        )
+      : itemPoints(loc.item);
+  if (!pts.length) return null;
+  const b = bounds(pts);
+  const item = loc.item as { at?: Vec2; speciesId?: string };
+  const pad =
+    item.at && !('polygon' in loc.item)
+      ? Math.max(8 / props.k, (speciesById.get(item.speciesId ?? '')?.size.spread ?? 0.6) / 2)
+      : 4 / props.k;
+  return (
+    <rect
+      class={`diff diff-${props.kind}`}
+      data-diff={props.kind}
+      x={b.x - pad}
+      y={b.y - pad}
+      width={b.w + pad * 2}
+      height={b.h + pad * 2}
+      rx={4 / props.k}
+      stroke-width={3 / props.k}
+      stroke-dasharray={props.kind === 'del' ? `${6 / props.k} ${4 / props.k}` : undefined}
+    />
+  );
 }
 
 function Selection(props: {

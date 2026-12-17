@@ -3,6 +3,7 @@ import { useMemo, useState } from 'preact/hooks';
 import type { Species, Vec2 } from '@fstg/schemas';
 import { pointOnSurface, shapeOf } from '@fstg/engine';
 import { locate, itemPoints } from '../core/edit';
+import { addSuggestion, resolveName, type Resolution } from '../core/names';
 import {
   EMPTY_FILTERS,
   HEIGHT_BANDS,
@@ -77,6 +78,82 @@ export function FitBadge({ fit }: { fit: Fit }) {
   );
 }
 
+function NameHelp(props: { query: string; res: Resolution; onPick: (name: string) => void }) {
+  const [note, setNote] = useState('');
+  const [sent, setSent] = useState(false);
+  const { res } = props;
+  if (res.status === 'found' || res.status === 'ambiguous') {
+    const opts = res.status === 'found' ? [res.match] : res.options;
+    return (
+      <div class="name-help" role="status" data-testid="name-help">
+        <p>
+          {res.status === 'found' ? 'Did you mean' : 'Which one did you mean?'}{' '}
+          {opts.map((m, i) => (
+            <span key={m.species.id}>
+              {i > 0 && ' or '}
+              <button class="link" onClick={() => props.onPick(m.species.commonName)}>
+                {m.species.commonName}
+              </button>
+              {m.kind !== 'common' && <span class="muted"> ({m.matched})</span>}
+            </span>
+          ))}
+          ?
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div class="name-help" role="status" data-testid="name-help">
+      <p>
+        <strong>“{props.query.trim()}” isn’t in the Michigan list yet.</strong> The list is Michigan
+        natives (plus a few labelled exceptions); suggestions are checked for nativity and
+        invasiveness before anything is added.
+        {res.options.length > 0 && (
+          <>
+            {' '}
+            Close names:{' '}
+            {res.options.map((m, i) => (
+              <span key={m.species.id}>
+                {i > 0 && ', '}
+                <button class="link" onClick={() => props.onPick(m.species.commonName)}>
+                  {m.species.commonName}
+                </button>
+              </span>
+            ))}
+            .
+          </>
+        )}
+      </p>
+      {sent ? (
+        <p class="ok small">
+          Saved on this device. Export it from the menu (Export… › Plant suggestions) to send it to
+          the project.
+        </p>
+      ) : (
+        <>
+          <label class="small">
+            Why should we add it? (optional)
+            <input
+              value={note}
+              maxLength={500}
+              onInput={(e) => setNote((e.target as HTMLInputElement).value)}
+              placeholder="e.g. native to my county, sold at my local nursery"
+            />
+          </label>
+          <button
+            onClick={() => {
+              addSuggestion(props.query, note, 'us-mi-se');
+              setSent(true);
+            }}
+          >
+            Suggest it
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function Palette() {
   const st = useStore();
   const [f, setF] = useState<PlantFilters>(EMPTY_FILTERS);
@@ -84,6 +161,12 @@ export function Palette() {
   const [openWhy, setOpenWhy] = useState<string | null>(null);
   const spot = useFitSpot();
   const list = useMemo(() => searchPlants(allSpecies, f), [f]);
+  // "Name a plant": typos, plurals and other names when the plain search finds nothing
+  const named = useMemo(
+    () =>
+      f.query.trim().length >= 3 && list.length === 0 ? resolveName(allSpecies, f.query) : null,
+    [f.query, list.length],
+  );
   const fits = useMemo(
     () => (spot ? new Map(list.map((s) => [s.id, plantFit(s, spot.cond)])) : null),
     [list, spot?.cond.sunHours, spot?.cond.moisture, spot?.cond.texture, spot?.cond.drainage, spot],
@@ -236,6 +319,7 @@ export function Palette() {
         {spot ? `, best fits for ${spot.name} first` : ''}.
         {!spot && ' Select a bed to see how well each plant fits it.'}
       </p>
+      {named && <NameHelp query={f.query} res={named} onPick={(name) => set({ query: name })} />}
       <ul class="plant-list">
         {ordered.map((s) => {
           const fit = fits?.get(s.id);

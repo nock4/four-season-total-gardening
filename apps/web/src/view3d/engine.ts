@@ -575,6 +575,11 @@ export class Viewer {
         return { msPerFrame: Math.round(ms * 100) / 100, fps: Math.round(10000 / ms) / 10 };
       },
       screenOf: (p: Vec2, y?: number) => this.screenOf(p, y),
+      /** The current frame as a PNG data URL (rendered and read in the same task). */
+      snapshot: () => {
+        this.renderer.render(this.scene, this.camera);
+        return this.canvas.toDataURL('image/png');
+      },
       pickAt: (x: number, y: number) => this.pickAt(x, y),
       free: (p: Vec2) => this.free(p),
       /** Stand at a plan point facing `yaw` (walk mode). */
