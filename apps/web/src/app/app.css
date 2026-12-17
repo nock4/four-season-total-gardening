@@ -3424,3 +3424,11 @@ body.resizing * {
 .desk .toolhint {
   top: 12px;
 }
+/* desktop notices: under the scale bar and north arrow, clear of the toolbar below; while
+   a tool hint card fills the top, just under it */
+.desk .toast {
+  top: 52px;
+}
+.desk .stage:has(.toolhint) .toast {
+  top: 132px;
+}

@@ -296,6 +296,7 @@ for (const vp of [
           .locator('.desk-bar [data-tool="bed"]')
           .evaluate((e) => getComputedStyle(e, '::after').content),
       ).toContain('Bed');
+      await page.waitForTimeout(200);
       await shot(page, `desktop-${tag}-tooltip.png`);
 
       // the Site fly-out holds the site tools and the condition painters
@@ -314,6 +315,7 @@ for (const vp of [
       await page.locator('.site-btn').click();
       await expect(page.getByRole('menu', { name: 'Site tools' })).toBeVisible();
       await expect(page.locator('.site-menu [data-tool]')).toHaveCount(site.length);
+      await page.waitForTimeout(300); // let the menu finish fading in
       await shot(page, `desktop-${tag}-site-flyout.png`);
       await page.keyboard.press('Escape');
       await expect(page.getByRole('menu', { name: 'Site tools' })).toHaveCount(0);

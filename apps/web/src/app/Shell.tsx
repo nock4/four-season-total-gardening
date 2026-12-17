@@ -116,6 +116,9 @@ export function ToolIcon({ name }: { name: string }) {
   );
 }
 
+/** Fly-out glyphs: monochrome, so no row looks heavier than the rest. */
+const MENU_ICON: Record<ToolId, string> = { ...TOOL_ICON, wire: '⌁', moisture: '≋' };
+
 /** Desktop names: one word per tool, as the shortcut table reads. */
 const DESK_LABEL: Partial<Record<ToolId, string>> = { plant: 'Plant', object: 'Thing' };
 export const deskLabel = (t: ToolId): string => DESK_LABEL[t] ?? TOOL_INFO[t].label;
@@ -197,7 +200,7 @@ export function DeskToolbar() {
         >
           {siteActive ? (
             <span class="ti" aria-hidden="true">
-              {TOOL_ICON[st.tool]}
+              {MENU_ICON[st.tool]}
             </span>
           ) : (
             <ToolIcon name="site" />
@@ -242,7 +245,7 @@ export function DeskToolbar() {
         }}
       >
         <span class="ti" aria-hidden="true">
-          {TOOL_ICON[t]}
+          {MENU_ICON[t]}
         </span>
         {TOOL_INFO[t].label}
       </button>
