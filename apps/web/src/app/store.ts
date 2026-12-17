@@ -134,6 +134,12 @@ export interface State {
   weeds3d: boolean;
   /** Copy-paste AI: the reply being previewed, if any. */
   aiPreview: AiPreview | null;
+  /** Layers panel (view only, per garden on this device): hidden ids are not drawn or picked. */
+  hidden: string[];
+  /** Locked ids are drawn but can't be picked or dragged. */
+  locked: string[];
+  /** The bed a library plant is being dragged over (its fit shows in the library). */
+  dropBed: string | null;
 }
 
 export type Season3d = 'spring' | 'summer' | 'fall' | 'winter';
@@ -196,7 +202,25 @@ const initial: State = {
   quality: (globalThis.localStorage?.getItem('fstg.quality3d') as Quality3d) || 'auto',
   weeds3d: weedsFlag(),
   aiPreview: null,
+  hidden: [],
+  locked: [],
+  dropBed: null,
 };
+
+const layersKey = (id: string) => `fstg.layers.${id}`;
+function loadLayers(id: string): { hidden: string[]; locked: string[] } {
+  try {
+    const o = JSON.parse(globalThis.localStorage?.getItem(layersKey(id)) ?? '{}') as {
+      hidden?: unknown;
+      locked?: unknown;
+    };
+    const strs = (v: unknown) =>
+      Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+    return { hidden: strs(o.hidden), locked: strs(o.locked) };
+  } catch {
+    return { hidden: [], locked: [] };
+  }
+}
 
 let state: State = initial;
 const subs = new Set<() => void>();
@@ -219,6 +243,11 @@ export function setState(patch: Partial<State> | ((s: State) => Partial<State>))
   if (p.shell) globalThis.localStorage?.setItem('fstg.panels', JSON.stringify(p.shell));
   if (p.weeds3d !== undefined)
     globalThis.localStorage?.setItem('fstg.weeds3d', p.weeds3d ? '1' : '0');
+  if ((p.hidden || p.locked) && state.session)
+    globalThis.localStorage?.setItem(
+      layersKey(state.session.project.id),
+      JSON.stringify({ hidden: state.hidden, locked: state.locked }),
+    );
   subs.forEach((f) => f());
 }
 export function subscribe(f: () => void): () => void {
@@ -310,6 +339,10 @@ export function openProject(p: Project): void {
     dialog: null,
     fitRev: state.fitRev + 1,
     fitTo: 'auto',
+    ...loadLayers(p.id),
+    dropBed: null,
+    // desktop: the Inspector opens on the Garden summary
+    ...(isDesktop() ? { panel: 'details' as const } : {}),
   });
   if (location.hash !== `#/p/${p.id}`) history.replaceState(null, '', `#/p/${p.id}`);
 }

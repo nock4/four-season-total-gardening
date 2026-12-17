@@ -4,11 +4,25 @@
  * panel resizers. Every tool still goes through selectTool / usePlant and the same
  * commands as on phones; this file only arranges them.
  */
-import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { plantKey } from '../core/key';
 import { clampPanel, TOOL_KEYS, isSiteTool, type PanelPrefs } from '../core/shell';
-import { selectTool, TOOL_INFO } from './actions';
-import { getState, setState, speciesById, useStore, type ToolId } from './store';
+import { locate } from '../core/edit';
+import { idsOfSpecies, layerTree, type LayerRow } from '../core/layers';
+import { toggleIn } from '../core/selection';
+import { selectSameSpecies, selectTool, toggleHidden, toggleLock, TOOL_INFO } from './actions';
+import { onPlanHover, planApi } from './planBus';
+import { Icon } from './icons';
+import {
+  getState,
+  objectTypeById,
+  run,
+  setState,
+  speciesById,
+  toast,
+  useStore,
+  type ToolId,
+} from './store';
 
 export const DESK_TOOLS: ToolId[] = [
   'select',
@@ -280,12 +294,226 @@ function PlantChip() {
   );
 }
 
-/** Left panel: for now the plant key, moved off the plan ("Plants in this garden"). */
+/** One row of the Layers tree: select, hover, hide, lock (and rename for beds). */
+function LayerRowView({
+  row,
+  depth,
+  open,
+  onToggle,
+}: {
+  row: LayerRow;
+  depth: number;
+  open?: boolean;
+  onToggle?: () => void;
+}) {
+  const st = useStore();
+  const [editing, setEditing] = useState(false);
+  const hidden = st.hidden.includes(row.id);
+  const locked = st.locked.includes(row.id);
+  const sel = st.multi.includes(row.id);
+  const kids = row.children?.length ?? 0;
+  const select = (e: MouseEvent) => {
+    if (hidden) return toast(`${row.name} is hidden. Show it to select it.`);
+    if (locked) return toast(`${row.name} is locked. Unlock it to select it.`);
+    const cur = getState().multi;
+    setState({
+      multi: e.shiftKey ? toggleIn(cur, row.id) : [row.id],
+      panel: 'details',
+      tool: 'select',
+    });
+    planApi.reveal?.(row.id);
+  };
+  const commit = (v: string) => {
+    setEditing(false);
+    const cur = getState().session!.project.planting.beds.find((b) => b.id === row.id)?.label ?? '';
+    if (v.trim() !== cur)
+      run([{ type: 'updateItem', id: row.id, set: { label: v.trim() || null } }], 'Rename bed');
+  };
+  return (
+    <div
+      class={`lrow d${depth}${sel ? ' sel' : ''}${hidden ? ' is-hidden' : ''}${locked ? ' is-locked' : ''}`}
+      data-lid={row.id}
+      onMouseEnter={() => !hidden && planApi.setHover?.(row.id)}
+      onMouseLeave={() => planApi.setHover?.(null)}
+    >
+      {kids ? (
+        <button
+          class="ltwisty"
+          aria-expanded={!!open}
+          aria-label={`${open ? 'Collapse' : 'Expand'} ${row.name}`}
+          onClick={onToggle}
+        >
+          {open ? '▾' : '▸'}
+        </button>
+      ) : (
+        <span class="ltwisty" aria-hidden="true" />
+      )}
+      {editing ? (
+        <input
+          class="lrename"
+          aria-label={`Name for ${row.name}`}
+          defaultValue={row.name}
+          maxLength={80}
+          autoFocus
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') commit((e.target as HTMLInputElement).value);
+            if (e.key === 'Escape') {
+              e.stopPropagation();
+              setEditing(false);
+            }
+          }}
+          onBlur={(e) => editing && commit((e.target as HTMLInputElement).value)}
+        />
+      ) : (
+        <button
+          class="lname-btn"
+          aria-pressed={sel}
+          title={row.name}
+          onClick={select}
+          onDblClick={() => row.kind === 'bed' && setEditing(true)}
+        >
+          {row.speciesId && (
+            <span
+              class="lswatch sm"
+              style={{ background: speciesById.get(row.speciesId)?.bloom.colour ?? '#999' }}
+            />
+          )}
+          <span class="lname">{row.name}</span>
+          {kids > 0 && <span class="lcount">{kids}</span>}
+        </button>
+      )}
+      {row.kind === 'bed' && !editing && (
+        <button
+          class="ltool lren"
+          aria-label={`Rename ${row.name}`}
+          title="Rename (or double-click the name)"
+          onClick={() => setEditing(true)}
+        >
+          <Icon name="pencil" size={14} />
+        </button>
+      )}
+      <button
+        class={`ltool${hidden ? ' on' : ''}`}
+        aria-label={`${hidden ? 'Show' : 'Hide'} ${row.name}`}
+        aria-pressed={hidden}
+        title={hidden ? 'Show' : 'Hide'}
+        onClick={() => toggleHidden([row.id])}
+      >
+        <Icon name={hidden ? 'eyeOff' : 'eye'} />
+      </button>
+      <button
+        class={`ltool${locked ? ' on' : ''}`}
+        aria-label={`${locked ? 'Unlock' : 'Lock'} ${row.name}`}
+        aria-pressed={locked}
+        title={locked ? 'Unlock' : 'Lock'}
+        onClick={() => toggleLock([row.id])}
+      >
+        <Icon name={locked ? 'lock' : 'unlock'} />
+      </button>
+    </div>
+  );
+}
+
+function LayerSection(props: {
+  title: string;
+  rows: LayerRow[];
+  open: Set<string>;
+  toggle: (id: string) => void;
+}) {
+  const [shut, setShut] = useState(false);
+  if (!props.rows.length) return null;
+  return (
+    <section class="lsec" aria-label={props.title}>
+      <h3 class="pane-sub lsec-head">
+        <button class="ltwisty" aria-expanded={!shut} onClick={() => setShut(!shut)}>
+          {shut ? '▸' : '▾'}
+        </button>
+        {props.title} <span class="muted">({props.rows.length})</span>
+      </h3>
+      {!shut && (
+        <ul class="ltree" role="tree" aria-label={props.title}>
+          {props.rows.map((r) => (
+            <li
+              key={r.id}
+              role="treeitem"
+              aria-expanded={r.children?.length ? props.open.has(r.id) : undefined}
+            >
+              <LayerRowView
+                row={r}
+                depth={0}
+                open={props.open.has(r.id)}
+                onToggle={() => props.toggle(r.id)}
+              />
+              {!!r.children?.length && props.open.has(r.id) && (
+                <ul role="group">
+                  {r.children.map((c) => (
+                    <li key={c.id} role="treeitem">
+                      <LayerRowView row={c} depth={1} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** The species under the pointer on the plan (the legend highlights its row). */
+function useHoverSpecies(): string | null {
+  const [sid, setSid] = useState<string | null>(null);
+  useEffect(
+    () =>
+      onPlanHover((h) => {
+        const p = getState().session?.project;
+        const loc = p && h.id ? locate(p, h.id) : null;
+        const s =
+          loc && 'item' in loc ? ((loc.item.speciesId as string | undefined) ?? null) : null;
+        setSid((c) => (c === s ? c : s));
+      }),
+    [],
+  );
+  return sid;
+}
+
+/** Left panel: the layer tree (Site, Beds, Things) and the plant key ("Plants in this garden"). */
 export function LayersPanel() {
   const st = useStore();
   const project = st.aiPreview?.project ?? st.session!.project;
   const report = st.aiPreview?.report ?? st.session!.report;
   const key = useMemo(() => plantKey(project, report.totals, speciesById), [project, report]);
+  const tree = useMemo(
+    () =>
+      layerTree(project, {
+        species: (id) => speciesById.get(id)?.commonName ?? id,
+        objectType: (id) => objectTypeById.get(id)?.name ?? id,
+      }),
+    [project],
+  );
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const toggle = (id: string) =>
+    setOpen((o) => {
+      const n = new Set(o);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const hoverSid = useHoverSpecies();
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // a canvas selection opens its bed in the tree and scrolls its row into view
+  useEffect(() => {
+    const id = st.selected;
+    if (!id) return;
+    const bed = tree.beds.find((b) => b.children?.some((c) => c.id === id));
+    if (bed && !open.has(bed.id)) setOpen((o) => new Set(o).add(bed.id));
+    requestAnimationFrame(() =>
+      bodyRef.current
+        ?.querySelector(`[data-lid="${CSS.escape(id)}"]`)
+        ?.scrollIntoView({ block: 'nearest' }),
+    );
+  }, [st.selected, tree]);
   const beds = project.planting.beds.length;
   return (
     <aside class="layers" aria-label="Layers">
@@ -300,18 +528,24 @@ export function LayersPanel() {
           ⟨
         </button>
       </div>
-      <div class="pane-body">
+      <div class="pane-body" ref={bodyRef}>
+        <LayerSection title="Beds" rows={tree.beds} open={open} toggle={toggle} />
+        <LayerSection title="Planting outside beds" rows={tree.loose} open={open} toggle={toggle} />
+        <LayerSection title="Things" rows={tree.things} open={open} toggle={toggle} />
+        <LayerSection title="Site" rows={tree.site} open={open} toggle={toggle} />
         <h3 class="pane-sub">
           Plants in this garden <span class="muted">({key.length})</span>
         </h3>
         {key.length ? (
           <ul class="layer-plants" aria-label="Plants in this garden">
             {key.map((e) => (
-              <li key={e.id}>
+              <li key={e.id} class={hoverSid === e.id ? 'hl' : ''}>
                 <button
                   class="layer-row"
-                  onClick={() => setState({ infoId: e.id })}
-                  title={`${e.name}: about the plant`}
+                  onClick={() => selectSameSpecies(e.id)}
+                  onMouseEnter={() => planApi.setHover?.(idsOfSpecies(project, e.id))}
+                  onMouseLeave={() => planApi.setHover?.(null)}
+                  title={`${e.name}: select every one on the plan`}
                 >
                   <span
                     class={`lswatch${e.layer === 'drift' ? ' sq' : ''}`}

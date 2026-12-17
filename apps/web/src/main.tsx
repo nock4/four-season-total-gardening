@@ -5,7 +5,7 @@ import { Editor } from './app/Editor';
 import { StarterScreen } from './app/Starters';
 import { Wizard } from './app/Wizard';
 import { openDemo, openSaved } from './app/files';
-import { flushSave, getState, openProject, run, useStore } from './app/store';
+import { flushSave, getState, openProject, run, setState, useStore } from './app/store';
 import './app/app.css';
 
 function App() {
@@ -34,6 +34,7 @@ async function boot() {
   (window as unknown as { __fstgApp: unknown }).__fstgApp = {
     ready: true,
     getState,
+    setState,
     run,
     openProject,
   };

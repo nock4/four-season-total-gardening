@@ -121,6 +121,76 @@ export function resolveDrop(
   return { kind: 'none', reason: 'drop it on a bed or a drift' };
 }
 
+/**
+ * Planting ids under a plan point, top-most painted first (geometry, not the DOM, so a
+ * library drop works whatever tool is active): plants and shrubs within their spread,
+ * scatter dots within `r`, then drifts, matrix and beds that contain the point.
+ */
+export function hitsAtPoint(
+  p: Project,
+  at: Vec2,
+  r: number,
+  spread: (speciesId: string) => number | undefined,
+): string[] {
+  const pl = p.planting;
+  const near = (q: Vec2, rad: number) => Math.hypot(q[0] - at[0], q[1] - at[1]) <= rad;
+  const out: string[] = [];
+  for (const w of [...pl.woody].reverse())
+    if (near(w.at, Math.max(r, (w.crownDiameter ?? spread(w.speciesId) ?? 1) / 2))) out.push(w.id);
+  for (const x of [...pl.plants].reverse())
+    if (near(x.at, Math.max(r, (spread(x.speciesId) ?? 0.5) / 2))) out.push(x.id);
+  for (const s of [...pl.scatter].reverse()) if (s.points.some((q) => near(q, r))) out.push(s.id);
+  for (const d of [...pl.drifts].reverse()) if (pointInPoly(at, d.polygon)) out.push(d.id);
+  for (const m of [...pl.matrix].reverse()) if (pointInPoly(at, m.polygon)) out.push(m.id);
+  for (const b of [...pl.beds].reverse()) if (pointInPoly(at, b.polygon)) out.push(b.id);
+  return out;
+}
+
+/**
+ * A free spot in a bed for one more plant: on a grid inside the bed, the point farthest
+ * from the plants already there (single plants, shrubs, scatter dots, drift centres),
+ * preferring spots outside drifts. Deterministic, so tests and undo stay stable.
+ */
+export function freeSpotInBed(p: Project, bed: readonly Vec2[]): Vec2 | null {
+  const xs = bed.map((v) => v[0]);
+  const ys = bed.map((v) => v[1]);
+  const x0 = Math.min(...xs);
+  const y0 = Math.min(...ys);
+  const w = Math.max(...xs) - x0;
+  const h = Math.max(...ys) - y0;
+  const step = Math.max(0.15, Math.max(w, h) / 16);
+  const pl = p.planting;
+  const taken: Vec2[] = [
+    ...pl.plants.map((x) => x.at),
+    ...pl.woody.map((x) => x.at),
+    ...pl.scatter.flatMap((s) => s.points),
+    ...pl.drifts.map((d) => {
+      const b = d.polygon;
+      return [
+        b.reduce((a, v) => a + v[0], 0) / b.length,
+        b.reduce((a, v) => a + v[1], 0) / b.length,
+      ] as Vec2;
+    }),
+  ];
+  let best: Vec2 | null = null;
+  let bestScore = -Infinity;
+  for (let y = y0 + step / 2; y < y0 + h; y += step)
+    for (let x = x0 + step / 2; x < x0 + w; x += step) {
+      const q: Vec2 = [Math.round(x * 100) / 100, Math.round(y * 100) / 100];
+      if (!pointInPoly(q, bed as Vec2[])) continue;
+      const free = taken.length
+        ? Math.min(...taken.map((t) => Math.hypot(t[0] - q[0], t[1] - q[1])))
+        : 1;
+      const inDrift = pl.drifts.some((d) => pointInPoly(q, d.polygon));
+      const score = Math.min(free, 3) - (inDrift ? 5 : 0);
+      if (score > bestScore) {
+        bestScore = score;
+        best = q;
+      }
+    }
+  return best;
+}
+
 /** The one command a drop runs, with its undo label; null when nothing happens. */
 export function dropCommand(
   p: Project,
