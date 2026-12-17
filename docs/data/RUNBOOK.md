@@ -181,8 +181,11 @@ nothing from it is copied: no descriptions, no prices), editorial wildlife tags 
 "grows in the north" flag (+8). Weedy pioneers and groups with risky invasive look-alikes
 (boxelder, bentgrasses, poison ivy, ragweed, Phragmites, cattails ...) get -60, annuals -25. To add
 a nursery list, add it to `nurseryLists` and set the per-pick booleans by hand after checking.
-`data:add-species` then takes a third of the batch from the UP/northern reserve, then one plant of
-each garden role not yet in the batch, then the best of the rest with at most two per role.
+The `weekly` boosts in `tools/data/priorities.yaml` then add points for candidates that would fill
+a starter-plan gap (see "Steering the loop"); `candidates.md` shows a Gap and a Dossier column and
+lists boosted candidates that still need a dossier. `data:add-species` then takes a third of the
+batch from the UP/northern reserve, then one plant of each garden role not yet in the batch, then
+the best of the rest with at most two per role.
 
 ### What a new record contains
 
@@ -219,6 +222,51 @@ their rank ("X y var. z"), never a bare binomial.
 A candidate is held (never applied) when WCVP does not record it as Michigan native, the two readers
 disagree, no cleared Michigan voucher exists, or its name is quarantined.
 
+## Steering the loop
+
+The cron jobs always run plain `pnpm data:nightly` and `pnpm data:weekly`; never edit the jobs or
+their prompts to aim the loop. Edit `tools/data/priorities.yaml` on a branch instead, run the
+gates, and merge it like any other change; the next 02:00 run reads it. The file only changes the
+ORDER of work. It never supplies a plant value: every value still needs a cleared source with a
+record URL (`tools/data/rights.yaml`), and nothing is inferred from habitat.
+
+Nightly (`nightly.tiers`, existing species). A species joins the first tier it matches; tiers fill
+tonight's `--taxa` slots in file order, then the default rotation (fewest claims) fills the rest.
+Conditions: `maxHeightInches` (mature height), `light` / `water` (any of the listed levels),
+`nativeOnly` (default true), and the required `unknownAny`: at least one of `soil.ph`,
+`soil.salt`, `water.drought` has no evidence claim yet and the pack value is null or an estimate.
+Optional `max` caps one tier per night. Inside a tier, plants tried fewer times go first.
+`cooldownDays` hands a plant back to the default rotation for a while after a tier picked it, and
+after `maxAttempts` runs it leaves the tiers for good: the sources we have simply lack that value,
+so re-asking them every night would waste the run. Raise `maxAttempts` when a new source lands.
+
+Weekly (`weekly.boosts`, new species). Each boost adds `score` to a candidate when every condition
+it names is met by a KNOWN trait: `roles`, `light`, `water`, `maxHeightInches`, `salt` (USDA PLANTS
+Salinity Tolerance). Traits come from the candidate's cited garden dossier first, then from a USDA
+PLANTS lookup (`usdaLookups` per week, dossier candidates first; 2 requests each, cached 7 days).
+Unknown never matches. `gapEnrichSlots` reserves that many voucher checks for boosted candidates so
+they can be selected at all. The 1-in-3 UP/northern reserve is untouched. Boosted candidates with
+no dossier are listed at the bottom of `candidates.md`: give that list to the next dossier
+research batch (`docs/data/DOSSIER-PROMPT.md`), since the weekly batch builds dossier plants only.
+
+The file fails closed: an unknown key, field or level stops the run with a message, so a typo
+can't silently do nothing. Delete a tier or boost to stop steering for it.
+
+```bash
+# See tonight's pick and why, without touching the network or writing anything:
+pnpm data:nightly --select-only --taxa 10
+# Compare with the unsteered rotation:
+pnpm data:nightly --select-only --taxa 10 --priorities none
+# Try an edited copy before committing it:
+pnpm data:nightly --select-only --taxa 10 --priorities /path/to/priorities.yaml
+```
+
+Current steering (2026-12): the salt-tolerant hellstrip starter fits only 3 natives and no plant
+30 in or under has a sourced medium/high salt value, and the dry-shade starter fits only 4. So the
+nightly tiers are (1) natives 30 in or under with salt unknown, (2) shade + dry/mesic natives with
+pH, salt or drought unknown; the weekly boosts are `dry-shade` and `salt-curb` (+40 each). Which
+sources can and can't supply salt tolerance is in `docs/data/SALT-SOURCES.md`.
+
 ## Extra runs on one date
 
 `--label <x>` gives a run its own lock, run log and proposals file
@@ -241,7 +289,9 @@ sources still match it. A broader USDA concept resolves the name but uses no USD
 
 1. Takes a per-date lock in the cache (`locks/<date>[-label].lock`). A second run refuses with 2.
 2. Loads `tools/data/rights.yaml` (fails closed on anything malformed).
-3. Picks 10 plants with the fewest claims so far (pack order breaks ties); `--ids` picks by hand.
+3. Picks 10 plants: first the priority tiers in `tools/data/priorities.yaml` (see "Steering the
+   loop"), then the fewest claims so far (pack order breaks ties); `--ids` picks by hand. The run
+   log records each pick's tier and reason under `picks`.
 4. Reuses cached WCVP, USDA checklist and NWPL snapshots, then matches names: exact or unique
    synonym, or a documented override. Other ambiguous names are quarantined and skipped.
 5. Reads USDA characteristics, NWPL ratings and NatureServe ranks. Two independent readers must

@@ -1,12 +1,19 @@
 import { createHash } from 'node:crypto';
 import type { PackSpecies } from './claims';
+import { parseHeight, parseLight, parseMoisture, type Dossier, type DossierSet } from './dossier';
 import { gardenScore, loadGardenPicks, type GardenPicksFile } from './garden';
 import type { PoliteClient } from './http';
 import { SourceStopped } from './http';
 import { joinUsda } from './names';
+import { loadPriorities, type Priorities, type WeeklyBoost } from './priorities';
 import type { RightsLedger } from './rights';
 import { gbifBackboneKey, voucherFacets, type MiRegion } from './sources/occurrence';
-import type { UsdaList } from './sources/usda';
+import {
+  characteristicsA,
+  fetchUsdaCharacteristics,
+  fetchUsdaProfile,
+  type UsdaList,
+} from './sources/usda';
 import type { WcvpIndex } from './sources/wcvp';
 
 /** Michigan counties by band. UP = 15 counties; northern LP = above ~43.6 N. */
@@ -112,6 +119,168 @@ export interface Candidate {
   score: number;
   reasons: string[];
   slot?: 'UP/north reserve' | 'general';
+  /** priorities.yaml weekly boosts this candidate earned (e.g. dry-shade, salt-curb). */
+  gaps?: string[];
+  /** Whether a garden dossier exists (the weekly batch builds only these). */
+  dossier?: boolean;
+}
+
+/**
+ * Site traits used ONLY to rank the queue (never written to the pack). Each comes from a
+ * cited garden dossier field or a USDA PLANTS characteristic; absent = unknown.
+ */
+export interface GapTraits {
+  light?: string[];
+  water?: string[];
+  heightM?: number;
+  /** USDA PLANTS Salinity Tolerance, lower-cased (none, low, medium, high). */
+  salt?: string;
+  from: Record<string, 'dossier' | 'usda'>;
+}
+
+/** Ranking traits from a garden dossier's cited fields. */
+export function dossierGapTraits(d: Dossier): GapTraits {
+  const out: GapTraits = { from: {} };
+  const val = (k: string) => {
+    const v = d[k]?.value?.trim();
+    return v && !/^unknown$|^not applicable$/i.test(v) ? v : undefined;
+  };
+  const l = val('light') ? parseLight(val('light')!) : null;
+  if (l) {
+    out.light = l;
+    out.from.light = 'dossier';
+  }
+  const m = val('moisture') ? parseMoisture(val('moisture')!) : null;
+  if (m) {
+    out.water = m;
+    out.from.water = 'dossier';
+  }
+  const h = val('heightInFlower') ? parseHeight(val('heightInFlower')!) : null;
+  if (h) {
+    out.heightM = h[1];
+    out.from.height = 'dossier';
+  }
+  return out;
+}
+
+/** Ranking traits from a USDA PLANTS characteristics response (species rows only). */
+export function usdaGapTraits(raw: string): GapTraits {
+  const rows = characteristicsA(raw).filter((r) => r.cultivar === null);
+  const one = (k: string) => {
+    const v = rows.filter((r) => r.name === k).map((r) => r.value);
+    return v.length === 1 ? v[0]!.trim().toLowerCase() : undefined;
+  };
+  const out: GapTraits = { from: {} };
+  const shade = one('Shade Tolerance');
+  if (shade) {
+    out.light =
+      shade === 'high' || shade === 'tolerant'
+        ? ['part', 'shade']
+        : shade === 'medium' || shade === 'intermediate'
+          ? ['full', 'part']
+          : ['full'];
+    out.from.light = 'usda';
+  }
+  const drought = one('Drought Tolerance');
+  const use = one('Moisture Use');
+  const water = new Set<string>();
+  if (drought === 'high' || drought === 'medium') water.add('dry');
+  if (use === 'low' || use === 'medium' || water.has('dry')) water.add('medium');
+  if (use === 'high') water.add('wet');
+  if (water.size) {
+    out.water = ['dry', 'medium', 'wet'].filter((w) => water.has(w));
+    out.from.water = 'usda';
+  }
+  const h = Number(one('Height, Mature (feet)'));
+  if (Number.isFinite(h) && h > 0) {
+    out.heightM = Math.round(h * 0.3048 * 1000) / 1000;
+    out.from.height = 'usda';
+  }
+  const salt = one('Salinity Tolerance');
+  if (salt) {
+    out.salt = salt;
+    out.from.salt = 'usda';
+  }
+  return out;
+}
+
+/** Dossier fields win; USDA fills what the dossier leaves unknown. */
+export function mergeGapTraits(...parts: (GapTraits | null | undefined)[]): GapTraits {
+  const out: GapTraits = { from: {} };
+  for (const p of parts) {
+    if (!p) continue;
+    if (!out.light && p.light) [out.light, out.from.light] = [p.light, p.from.light!];
+    if (!out.water && p.water) [out.water, out.from.water] = [p.water, p.from.water!];
+    if (out.heightM === undefined && p.heightM !== undefined)
+      [out.heightM, out.from.height] = [p.heightM, p.from.height!];
+    if (!out.salt && p.salt) [out.salt, out.from.salt] = [p.salt, p.from.salt!];
+  }
+  return out;
+}
+
+/** A boost applies only when every condition it names is met by a KNOWN trait. */
+export function gapBoost(
+  role: GardenRole,
+  t: GapTraits,
+  boosts: WeeklyBoost[],
+): { score: number; ids: string[]; reasons: string[] } {
+  let score = 0;
+  const ids: string[] = [];
+  const reasons: string[] = [];
+  const has = (have: string[] | undefined, want: string[] | undefined) =>
+    !want || (!!have && have.some((x) => want.includes(x)));
+  for (const b of boosts) {
+    if (b.roles && !b.roles.includes(role)) continue;
+    if (!has(t.light, b.light) || !has(t.water, b.water)) continue;
+    if (b.maxHeightInches !== undefined)
+      if (t.heightM === undefined || t.heightM > b.maxHeightInches * 0.0254 + 1e-9) continue;
+    if (b.salt && !(t.salt && b.salt.includes(t.salt))) continue;
+    score += b.score;
+    ids.push(b.id);
+    const src = [...new Set(Object.values(t.from))].join('+');
+    reasons.push(`fills a gap: ${b.id} (+${b.score}; ${src || 'no'} traits)`);
+  }
+  return { score, ids, reasons };
+}
+
+/** Roles worth a USDA lookup: those some boost could reward (all non-tree if unrestricted). */
+function lookupRoles(boosts: WeeklyBoost[]): Set<GardenRole> {
+  const all: GardenRole[] = ['shrub', 'sedge', 'grass', 'fern', 'forb'];
+  const out = new Set<GardenRole>();
+  for (const b of boosts) for (const r of (b.roles as GardenRole[] | undefined) ?? all) out.add(r);
+  out.delete('other');
+  return out;
+}
+
+/**
+ * Which candidates get a USDA PLANTS lookup this week: those with a dossier first (the weekly
+ * batch can only build those), then by score; only roles a boost could reward; only names
+ * with a USDA symbol. Pool must already be in ranking order.
+ */
+export function usdaLookupOrder(pool: Candidate[], boosts: WeeklyBoost[], n: number): Candidate[] {
+  if (!boosts.length || n <= 0) return [];
+  const roles = lookupRoles(boosts);
+  const ok = pool.filter((c) => c.usda.symbol && roles.has(c.role));
+  return [...ok.filter((c) => c.dossier), ...ok.filter((c) => !c.dossier)].slice(0, n);
+}
+
+/**
+ * Voucher-check slice: up to `gapSlots` boosted candidates first (by rank), then a
+ * role-balanced fill (the best few of each role) so facets aren't all spent on one group.
+ */
+export function enrichOrder(pool: Candidate[], enrich: number, gapSlots: number): Candidate[] {
+  const out: Candidate[] = pool.filter((c) => c.gaps?.length).slice(0, Math.min(gapSlots, enrich));
+  const byRole = new Map<GardenRole, Candidate[]>();
+  for (const c of pool)
+    if (!out.includes(c)) byRole.set(c.role, [...(byRole.get(c.role) ?? []), c]);
+  const roles = [...byRole.keys()].filter((r) => r !== 'other');
+  for (let i = 0; out.length < enrich && roles.some((r) => (byRole.get(r)?.length ?? 0) > i); i++) {
+    for (const r of roles) {
+      const c = byRole.get(r)?.[i];
+      if (c && out.length < enrich) out.push(c);
+    }
+  }
+  return out;
 }
 
 export interface CandidateFile {
@@ -123,6 +292,10 @@ export interface CandidateFile {
   rolesInPack: Record<string, number>;
   selected: Candidate[];
   holds: string[];
+  /** Boosted (gap-filling) candidates with no garden dossier yet: next dossier research batch. */
+  gapDossiersWanted?: { name: string; gaps: string[]; role: GardenRole }[];
+  /** How the priorities.yaml weekly boosts were applied this run. */
+  steering?: { boosts: string[]; usdaLookups: number; boosted: number; gapEnrichSlots: number };
 }
 
 /** Role weights: the scarcer a role is in the pack relative to target mix, the higher. */
@@ -168,10 +341,24 @@ export async function buildCandidates(args: {
   enrich?: number;
   /** Editorial garden picks + deprioritised groups (default tools/data/garden-picks.json). */
   picks?: GardenPicksFile;
+  /** Garden dossiers (regions/<pack>/dossiers/); used for gap traits and dossier-first order. */
+  dossiers?: DossierSet | null;
+  /** Steering (default tools/data/priorities.yaml). */
+  priorities?: Priorities;
+  /** Test hook: USDA ranking traits for a symbol (default: PLANTS profile + characteristics). */
+  usdaTraits?: (symbol: string) => Promise<GapTraits | null>;
 }): Promise<CandidateFile> {
   const select = args.select ?? 30;
   const enrich = args.enrich ?? 20;
   const picks = args.picks ?? loadGardenPicks();
+  const steer = (args.priorities ?? loadPriorities()).weekly;
+  const usdaTraits =
+    args.usdaTraits ??
+    (async (symbol: string) => {
+      const p = await fetchUsdaProfile(args.client, symbol);
+      if (!p.hasCharacteristics) return null;
+      return usdaGapTraits((await fetchUsdaCharacteristics(args.client, p.plantId)).raw);
+    });
   const inPack = new Set(args.pack.map((s) => s.scientificName));
   const rolesInPack: Record<string, number> = {};
   for (const s of args.pack) rolesInPack[packRole(s)] = (rolesInPack[packRole(s)] ?? 0) + 1;
@@ -216,30 +403,48 @@ export async function buildCandidates(args: {
       vouchers: null,
       score,
       reasons,
+      dossier: !!args.dossiers?.byName.has(row.name),
     });
   }
   // Deterministic order: score, then a weekly-rotating hash (not the alphabet,
   // which would spend every week's facets on A-names).
   const week = Math.floor(Date.parse(args.date) / (7 * 86_400_000));
   const tie = (n: string) => createHash('sha256').update(`${week}:${n}`).digest('hex');
-  pool.sort((a, b) => b.score - a.score || tie(a.name).localeCompare(tie(b.name)));
-  // Enrich a role-balanced slice: take the best few of each role so the facets
-  // are not all spent on one group.
+  const rank = () =>
+    pool.sort((a, b) => b.score - a.score || tie(a.name).localeCompare(tie(b.name)));
+  rank();
   const holds: string[] = [];
-  const byRole = new Map<GardenRole, Candidate[]>();
-  for (const c of pool) byRole.set(c.role, [...(byRole.get(c.role) ?? []), c]);
-  const toEnrich: Candidate[] = [];
-  const roles = [...byRole.keys()].filter((r) => r !== 'other');
-  for (
-    let i = 0;
-    toEnrich.length < enrich && roles.some((r) => (byRole.get(r)?.length ?? 0) > i);
-    i++
-  ) {
-    for (const r of roles) {
-      const c = byRole.get(r)?.[i];
-      if (c && toEnrich.length < enrich) toEnrich.push(c);
+  // Steering (priorities.yaml weekly boosts): rank up candidates that would fill a
+  // starter-plan gap. Traits come from cited dossier fields, then a bounded number of USDA
+  // PLANTS lookups; they only reorder the queue and are never written to the pack.
+  let lookups = 0;
+  if (steer.boosts.length) {
+    const usda = new Map<string, GapTraits | null>();
+    for (const c of usdaLookupOrder(pool, steer.boosts, steer.usdaLookups)) {
+      try {
+        usda.set(c.name, await usdaTraits(c.usda.symbol!));
+        lookups++;
+      } catch (err) {
+        holds.push(
+          `USDA PLANTS lookup for ${c.name}: ${err instanceof SourceStopped ? err.reason : String(err)}`,
+        );
+        if (err instanceof SourceStopped) break;
+      }
     }
+    for (const c of pool) {
+      const d = args.dossiers?.byName.get(c.name);
+      const t = mergeGapTraits(d ? dossierGapTraits(d) : null, usda.get(c.name));
+      const g = gapBoost(c.role, t, steer.boosts);
+      if (!g.ids.length) continue;
+      c.score += g.score;
+      c.gaps = g.ids;
+      c.reasons.push(...g.reasons);
+    }
+    rank();
   }
+  // Enrich a slice: reserved slots for gap-fillers, then role-balanced so the facets are not
+  // all spent on one group.
+  const toEnrich = enrichOrder(pool, enrich, steer.gapEnrichSlots);
   for (const c of toEnrich) {
     try {
       const key = await gbifBackboneKey(args.client, c.name);
@@ -296,5 +501,15 @@ export async function buildCandidates(args: {
     rolesInPack,
     selected,
     holds,
+    gapDossiersWanted: pool
+      .filter((c) => c.gaps?.length && !c.dossier)
+      .slice(0, 15)
+      .map((c) => ({ name: c.name, gaps: c.gaps!, role: c.role })),
+    steering: {
+      boosts: steer.boosts.map((b) => b.id),
+      usdaLookups: lookups,
+      boosted: pool.filter((c) => c.gaps?.length).length,
+      gapEnrichSlots: steer.gapEnrichSlots,
+    },
   };
 }
