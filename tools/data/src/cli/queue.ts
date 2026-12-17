@@ -5,8 +5,10 @@
  * regions/<pack>/data-loop/candidates.json (+ .md). Never adds species.
  * Weekly, not nightly: GBIF facet calls share the 100/host/night budget.
  */
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { loadDossiers } from '../dossier';
 import { writeAtomic } from '../evidence';
+import { loadPriorities, NO_PRIORITIES } from '../priorities';
 import { PoliteClient } from '../http';
 import { buildCandidates } from '../queue';
 import { detroitDate, formatJson, formatMd, loadPack, loadSources, packPaths } from '../run';
@@ -41,6 +43,11 @@ async function main() {
     countyNames: new Map(counties.map((c) => [c.id, c.name])),
     select: Number(str(args.select) ?? 30),
     enrich: Number(str(args.enrich) ?? 20),
+    dossiers: loadDossiers(dirname(paths.speciesFile)),
+    priorities:
+      str(args.priorities) === 'none'
+        ? NO_PRIORITIES
+        : loadPriorities(str(args.priorities) ?? undefined),
   });
   writeAtomic(join(paths.loopDir, 'candidates.json'), await formatJson(file));
   const md = [
@@ -50,12 +57,18 @@ async function main() {
     '',
     `Pool: ${file.pool.michiganNativeAccepted} WCVP Michigan-native accepted species; ${file.pool.notInPack} not in the pack; ${file.pool.enriched} checked for cleared vouchers this run.`,
     '',
-    '| # | Plant | Role | Slot | Vouchers UP / north LP / south LP | USDA | Why |',
-    '|---|---|---|---|---|---|---|',
+    '| # | Plant | Role | Slot | Gap | Dossier | Vouchers UP / north LP / south LP | USDA | Why |',
+    '|---|---|---|---|---|---|---|---|---|',
     ...file.selected.map(
       (c, i) =>
-        `| ${i + 1} | ${c.name} | ${c.role} | ${c.slot} | ${c.vouchers?.byBand.UP ?? 0} / ${c.vouchers?.byBand['north-LP'] ?? 0} / ${c.vouchers?.byBand['south-LP'] ?? 0} | ${c.usda.symbol ?? c.usda.status} | ${c.reasons.join('; ')} |`,
+        `| ${i + 1} | ${c.name} | ${c.role} | ${c.slot} | ${c.gaps?.join(', ') ?? ''} | ${c.dossier ? 'yes' : 'no'} | ${c.vouchers?.byBand.UP ?? 0} / ${c.vouchers?.byBand['north-LP'] ?? 0} / ${c.vouchers?.byBand['south-LP'] ?? 0} | ${c.usda.symbol ?? c.usda.status} | ${c.reasons.join('; ')} |`,
     ),
+    '',
+    `Steering (tools/data/priorities.yaml): boosts ${file.steering?.boosts.join(', ') || 'none'}; ${file.steering?.usdaLookups ?? 0} USDA PLANTS lookups; ${file.steering?.boosted ?? 0} candidates boosted.`,
+    '',
+    file.gapDossiersWanted?.length
+      ? `Gap-fillers with no garden dossier yet (research these next, docs/data/DOSSIER-PROMPT.md): ${file.gapDossiersWanted.map((g) => `${g.name} (${g.gaps.join(', ')})`).join('; ')}`
+      : 'No gap-fillers waiting for a dossier.',
     '',
     file.holds.length ? `Holds: ${file.holds.join('; ')}` : 'No holds.',
     '',
@@ -63,7 +76,7 @@ async function main() {
   writeAtomic(join(paths.loopDir, 'candidates.md'), await formatMd(md));
   const reserve = file.selected.filter((c) => c.slot === 'UP/north reserve').length;
   console.log(
-    `candidates: ${file.selected.length} selected (${reserve} UP/north reserve) from ${file.pool.notInPack} not in pack; MI-native pool ${file.pool.michiganNativeAccepted}; holds ${file.holds.length}`,
+    `candidates: ${file.selected.length} selected (${reserve} UP/north reserve) from ${file.pool.notInPack} not in pack; MI-native pool ${file.pool.michiganNativeAccepted}; holds ${file.holds.length}; gap-fillers selected ${file.selected.filter((c) => c.gaps?.length).length} (${file.steering?.boosted ?? 0} boosted, ${file.gapDossiersWanted?.length ?? 0} need a dossier)`,
   );
 }
 
