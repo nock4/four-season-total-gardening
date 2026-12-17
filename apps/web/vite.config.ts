@@ -28,7 +28,7 @@ function offline(): Plugin {
         './icons/favicon-48.png',
       ].filter((f) => f !== './index.html');
       const version = createHash('sha256').update(assets.join('\n')).digest('hex').slice(0, 12);
-      const source = `/* Four Season Total Gardening: offline cache (generated at build) */
+      const source = `/* Four Seasons Total Gardening: offline cache (generated at build) */
 const CACHE = 'fstg-${version}';
 const ASSETS = ${JSON.stringify(assets)};
 self.addEventListener('install', (e) => {

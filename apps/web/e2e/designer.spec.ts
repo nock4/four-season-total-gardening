@@ -68,7 +68,7 @@ test('create, draw, plant, undo/redo, reload, export/import', async ({ page }) =
   const errors = watchErrors(page);
   page.on('dialog', (d) => void d.accept());
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Four Season Total Gardening' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Four Seasons Total Gardening' })).toBeVisible();
 
   // new project
   await page.getByRole('button', { name: /Start a new garden/ }).click();

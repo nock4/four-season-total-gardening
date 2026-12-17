@@ -4,7 +4,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 export const USER_AGENT =
-  'fstg-data-loop/0.1 (+https://github.com/nock4/four-season-total-gardening; Michigan native plant evidence)';
+  'fstg-data-loop/0.1 (+https://github.com/nock4/four-seasons-total-gardening; Michigan native plant evidence)';
 
 export const MIN_INTERVAL_MS = 2000;
 export const MAX_PER_HOST = 100;

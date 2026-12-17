@@ -93,7 +93,7 @@ export function parseProjectText(text: string, knownSpecies: ReadonlySet<string>
     return { ok: false, errors: ['This file is not a garden project (it is not valid JSON).'] };
   }
   if (!data || typeof data !== 'object' || (data as { schema?: unknown }).schema !== 'fstg.project')
-    return { ok: false, errors: ['This file is not a Four Season Total Gardening project.'] };
+    return { ok: false, errors: ['This file is not a Four Seasons Total Gardening project.'] };
   const errs = check(ProjectSchema, data);
   if (errs.length)
     return {

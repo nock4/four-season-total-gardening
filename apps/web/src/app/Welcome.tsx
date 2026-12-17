@@ -8,7 +8,7 @@ import { openDemo } from './files';
 import { setState } from './store';
 
 export const WELCOME_KEY = 'fstg.welcomed';
-export const REPO_URL = 'https://github.com/nock4/four-season-total-gardening';
+export const REPO_URL = 'https://github.com/nock4/four-seasons-total-gardening';
 
 export function welcomeSeen(): boolean {
   try {
@@ -206,7 +206,7 @@ export function AboutSheet() {
   return (
     <Sheet id="about" title="About" onClose={close} wide>
       <p>
-        Four Season Total Gardening is free and open source (MIT).{' '}
+        Four Seasons Total Gardening is free and open source (MIT).{' '}
         <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
           Source code on GitHub
         </a>

@@ -1,6 +1,6 @@
 # Plant data: evidence loop
 
-Four Season Total Gardening's plant pack starts with many authored estimates. The data loop
+Four Seasons Total Gardening's plant pack starts with many authored estimates. The data loop
 (`tools/data`) checks those against free, openly licensed sources and proposes changes for a
 person to accept. Michigan first, both peninsulas.
 

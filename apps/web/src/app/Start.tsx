@@ -27,7 +27,7 @@ export function Start() {
       <div class="start-inner">
         <header class="hero">
           <Sprig />
-          <h1>Four Season Total Gardening</h1>
+          <h1>Four Seasons Total Gardening</h1>
           <p class="lede">
             Design a native garden for your own yard. Draw your lot, mark the sun and soil, and
             plant it with Michigan natives that suit each spot.

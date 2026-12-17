@@ -202,7 +202,7 @@ export function buildBrief(
   data: AiData,
 ): string {
   const rev = revisionOf(p);
-  return `I'm designing a native garden in the free Four Season Total Gardening app (Michigan plant list). Please answer as app commands I can paste back in.
+  return `I'm designing a native garden in the free Four Seasons Total Gardening app (Michigan plant list). Please answer as app commands I can paste back in.
 
 MY REQUEST: ${ask.trim() || '(say what you want here)'}
 

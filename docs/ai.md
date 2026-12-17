@@ -1,6 +1,6 @@
 # Ask an AI (copy and paste)
 
-You don't need AI to finish a garden in Four Season Total Gardening. This optional step
+You don't need AI to finish a garden in Four Seasons Total Gardening. This optional step
 lets you use the chat AI you already have (ChatGPT, Claude or Gemini, free or paid) to
 suggest changes. The app makes no network calls for it: you copy a request, paste it into
 your chat, and paste the reply back. Nothing changes until you press **Apply**, and one

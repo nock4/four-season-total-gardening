@@ -52,7 +52,7 @@ test.describe('first visit', () => {
       await page.getByRole('button', { name: 'Hide panel' }).click();
     await page.getByRole('button', { name: 'Back to start' }).click();
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'Four Season Total Gardening' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Four Seasons Total Gardening' })).toBeVisible();
     await expect(page.getByRole('dialog', { name: 'Welcome' })).toHaveCount(0);
     expect(w.errors).toEqual([]);
     expect(w.outside).toEqual([]);
@@ -81,7 +81,7 @@ test('How to, About and credits, empty states', async ({ page }) => {
   await expect(about).toContainText('marked “estimate” are still being checked');
   await expect(about.getByRole('link', { name: 'Source code on GitHub' })).toHaveAttribute(
     'href',
-    /github\.com\/nock4\/four-season-total-gardening/,
+    /github\.com\/nock4\/four-seasons-total-gardening/,
   );
   await shot(page, 'about-credits');
   await page.keyboard.press('Escape');
@@ -123,13 +123,13 @@ test('works offline once loaded: app, plant data and the demo yard', async ({ pa
     const r = await fetch('./manifest.webmanifest');
     return (await r.json()) as { name: string; icons: unknown[]; display: string };
   });
-  expect(manifest.name).toBe('Four Season Total Gardening');
+  expect(manifest.name).toBe('Four Seasons Total Gardening');
   expect(manifest.display).toBe('standalone');
   expect(manifest.icons.length).toBeGreaterThanOrEqual(3);
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Four Season Total Gardening' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Four Seasons Total Gardening' })).toBeVisible();
   await page.getByRole('button', { name: /Explore the demo yard/ }).click();
   await expect(page.getByRole('heading', { name: 'Demo yard' })).toBeVisible();
   // the Michigan plant list (bundled region pack) is there
