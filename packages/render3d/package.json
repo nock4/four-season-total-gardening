@@ -9,13 +9,16 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./treegen": "./src/treegen.ts"
+    "./treegen": "./src/treegen.ts",
+    "./look": "./src/look.ts",
+    "./weeds": "./src/weeds.ts"
   },
   "dependencies": {
     "@fstg/engine": "workspace:*",
     "@fstg/schemas": "workspace:*",
     "three": "0.187.0",
-    "threejs-tree-gen": "https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.17.2/threejs-tree-gen-2.17.2.tgz"
+    "threejs-tree-gen": "https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.17.2/threejs-tree-gen-2.17.2.tgz",
+    "weedsjs": "https://codeload.github.com/maxliebscher/WeedsJS/tar.gz/b3c8e62b61fcedf9d8fecfe404374a0e5214b059"
   },
   "devDependencies": {
     "@fstg/region-us-mi-se": "workspace:*",
