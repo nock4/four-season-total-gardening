@@ -17,6 +17,8 @@ import {
 import { saveProject } from '../core/storage';
 import type { PlanDiff } from '../core/ai';
 import type { UnitSystem } from '../core/units';
+import { parsePanelPrefs, type PanelPrefs } from '../core/shell';
+import { isDesktop } from './desktop';
 
 export const ctx = contextFromPack(species, rules, styles, objects, starters);
 export const allStarters = starters;
@@ -28,6 +30,7 @@ export const allSpecies = species;
 
 export type ToolId =
   | 'select'
+  | 'hand'
   | 'lot'
   | 'house'
   | 'door'
@@ -111,7 +114,9 @@ export interface State {
    * What the next fit shows: 'auto' frames the planted beds when there are any (a newly
    * opened or applied plan), else the lot; 'lot' always shows the whole lot (Fit button).
    */
-  fitTo: 'auto' | 'lot';
+  fitTo: 'auto' | 'lot' | 'selection';
+  /** Desktop shell: side panel widths, open/closed, tool labels, minimap (remembered). */
+  shell: PanelPrefs;
   /** Plan (2D) or the 3D view. */
   view: 'plan' | '3d';
   /** 3D look: season and plant age. */
@@ -174,6 +179,10 @@ const initial: State = {
   dialog: null,
   fitRev: 0,
   fitTo: 'auto',
+  shell: parsePanelPrefs(
+    globalThis.localStorage?.getItem('fstg.panels'),
+    globalThis.innerWidth ?? 1440,
+  ),
   view: 'plan',
   season: 'summer',
   age: 'year3',
@@ -189,8 +198,15 @@ export const getState = () => state;
 export function setState(patch: Partial<State> | ((s: State) => Partial<State>)): void {
   const p = typeof patch === 'function' ? patch(state) : patch;
   state = { ...state, ...p };
+  // desktop: anything that asks for the panel (a tab, Use, Ask AI, a plant tool with no
+  // plant yet) opens the Inspector if it was tucked away
+  if (p.sheetOpen === true && !state.shell.rOpen && isDesktop()) {
+    state = { ...state, shell: { ...state.shell, rOpen: true } };
+    p.shell = state.shell;
+  }
   if (p.units) globalThis.localStorage?.setItem('fstg.units', p.units);
   if (p.quality) globalThis.localStorage?.setItem('fstg.quality3d', p.quality);
+  if (p.shell) globalThis.localStorage?.setItem('fstg.panels', JSON.stringify(p.shell));
   if (p.weeds3d !== undefined)
     globalThis.localStorage?.setItem('fstg.weeds3d', p.weeds3d ? '1' : '0');
   subs.forEach((f) => f());

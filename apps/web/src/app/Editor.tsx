@@ -40,6 +40,9 @@ import { AskAI, PreviewSummary } from './AskAI';
 import { ExportDialog } from './Export';
 import { View3D } from './View3D';
 import { AboutSheet, HelpSheet } from './Welcome';
+import { isDesktop, useDesktop } from './desktop';
+import { DeskToolbar, LayersPanel, Resizer, setShell, showInspector, TOOL_ICON } from './Shell';
+import { shortcutFor, togglePanels } from '../core/shell';
 
 const SITE_TOOLS: ToolId[] = [
   'select',
@@ -55,25 +58,6 @@ const SITE_TOOLS: ToolId[] = [
   'moisture',
 ];
 const PLANT_TOOLS_UI: ToolId[] = ['select', 'bed', 'drift', 'matrix', 'scatter', 'plant', 'object'];
-const ICON: Record<ToolId, string> = {
-  select: '↖',
-  lot: '▱',
-  house: '⌂',
-  door: '◫',
-  window: '▭',
-  hardscape: '▦',
-  tree: '✿',
-  wire: '⚡',
-  sun: '☀',
-  soil: '⁘',
-  moisture: '💧',
-  bed: '◌',
-  drift: '〰',
-  matrix: '▒',
-  scatter: '∴',
-  plant: '•',
-  object: '⊡',
-};
 
 export function Editor() {
   const st = useStore();
@@ -102,6 +86,27 @@ export function Editor() {
       }
       if (typing || getState().infoId) return;
       const g = getState();
+      const sc = shortcutFor(e, isDesktop());
+      if (sc && !g.dialog) {
+        if (sc.kind === 'togglePanels') {
+          e.preventDefault();
+          setState({ shell: togglePanels(g.shell) });
+          return;
+        }
+        if (sc.kind === 'fit' && g.view === 'plan') {
+          e.preventDefault();
+          setState({ fitRev: g.fitRev + 1, fitTo: sc.to });
+          return;
+        }
+        // tool letters stay out of the 3D view (it walks with W A S D)
+        if (sc.kind === 'tool' && g.view === 'plan' && !g.draft.length) {
+          e.preventDefault();
+          selectTool(sc.tool as ToolId);
+          return;
+        }
+        // zoom keys are handled by the plan itself
+        if (sc.kind === 'zoom') return;
+      }
       if (e.key === 'Escape') {
         if (g.draft.length) setState({ draft: [] });
         else if (g.dialog) setState({ dialog: null });
@@ -129,11 +134,12 @@ export function Editor() {
         moveSelected(d[e.key]!, 'Nudge');
       } else if (e.key === '[' && g.selected) rotateSelected(15);
       else if (e.key === ']' && g.selected) rotateSelected(-15);
-      else if (e.key.toLowerCase() === 'v') setState({ tool: 'select', draft: [] });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  const desk = useDesktop();
 
   // load the underlay picture for this project, if any
   useEffect(() => {
@@ -178,12 +184,31 @@ export function Editor() {
 
   return (
     <div
-      class={`editor mode-${st.mode} view-${st.view} panel-${st.panel}${st.sheetOpen ? ' sheet-open' : ''}`}
+      class={`editor mode-${st.mode} view-${st.view} panel-${st.panel}${st.sheetOpen ? ' sheet-open' : ''}${desk ? ' desk' : ''}`}
+      style={
+        desk
+          ? {
+              '--lw': st.shell.lOpen ? `${st.shell.lw}px` : '0px',
+              '--rw': st.shell.rOpen ? `${st.shell.rw}px` : '0px',
+            }
+          : undefined
+      }
     >
       <header class="topbar">
         <button class="ghost home" onClick={closeProject} aria-label="Back to start">
           ←
         </button>
+        {desk && (
+          <button
+            class="ghost icon pane-toggle"
+            aria-pressed={st.shell.lOpen}
+            aria-label={st.shell.lOpen ? 'Hide the layers panel' : 'Show the layers panel'}
+            title="Layers (⌘\ or Ctrl+\ hides both panels)"
+            onClick={() => setShell({ lOpen: !st.shell.lOpen })}
+          >
+            ◧
+          </button>
+        )}
         <div class="title">
           <h1>{s.project.name.trim() || 'My garden'}</h1>
           <span class={`saved ${st.saved}`} aria-live="polite" data-testid="save-status">
@@ -239,6 +264,36 @@ export function Editor() {
               m
             </button>
           </div>
+          {desk && (
+            <button
+              class={`checks-badge${countIssues(st) ? ' has' : ''}`}
+              aria-pressed={st.panel === 'checks' && st.shell.rOpen}
+              onClick={() =>
+                st.panel === 'checks' && st.shell.rOpen
+                  ? setState({ panel: 'plants' })
+                  : showInspector('checks')
+              }
+              title="Things to check in this plan"
+            >
+              Checks
+              {countIssues(st) > 0 && (
+                <span class="count" aria-label={`, ${countIssues(st)} things to check`}>
+                  {countIssues(st)}
+                </span>
+              )}
+            </button>
+          )}
+          {desk && (
+            <button
+              class="ghost icon pane-toggle"
+              aria-pressed={st.shell.rOpen}
+              aria-label={st.shell.rOpen ? 'Hide the inspector' : 'Show the inspector'}
+              title="Inspector (⌘\ or Ctrl+\ hides both panels)"
+              onClick={() => setShell({ rOpen: !st.shell.rOpen })}
+            >
+              ◨
+            </button>
+          )}
           <div class="menu-wrap">
             <button
               aria-haspopup="menu"
@@ -316,6 +371,18 @@ export function Editor() {
                 >
                   About, credits and privacy
                 </button>
+                {desk && (
+                  <button
+                    role="menuitemcheckbox"
+                    aria-checked={st.shell.labels}
+                    onClick={() => {
+                      setMenu(false);
+                      setShell({ labels: !st.shell.labels });
+                    }}
+                  >
+                    {st.shell.labels ? '✓ ' : ''}Show tool labels
+                  </button>
+                )}
                 <button role="menuitem" onClick={exportFile}>
                   Save a copy to a file
                 </button>
@@ -364,41 +431,44 @@ export function Editor() {
         </div>
       </header>
 
-      <nav class="toolbar" aria-label="Tools" hidden={st.view === '3d'}>
-        <div class="seg modes" role="radiogroup" aria-label="Mode">
-          <button
-            role="radio"
-            aria-checked={st.mode === 'site'}
-            onClick={() => setState({ mode: 'site', tool: 'select', draft: [], selected: null })}
-          >
-            Site
-          </button>
-          <button
-            role="radio"
-            aria-checked={st.mode === 'plant'}
-            onClick={() => setState({ mode: 'plant', tool: 'select', draft: [], selected: null })}
-          >
-            Plant
-          </button>
-        </div>
-        <div class="tools" role="toolbar">
-          {tools.map((t) => (
+      {!desk && (
+        <nav class="toolbar" aria-label="Tools" hidden={st.view === '3d'}>
+          <div class="seg modes" role="radiogroup" aria-label="Mode">
             <button
-              key={t}
-              class="tool"
-              aria-pressed={st.tool === t}
-              onClick={() => selectTool(t)}
-              title={TOOL_INFO[t].hint}
-              data-tool={t}
+              role="radio"
+              aria-checked={st.mode === 'site'}
+              onClick={() => setState({ mode: 'site', tool: 'select', draft: [], selected: null })}
             >
-              <span class="ti" aria-hidden="true">
-                {ICON[t]}
-              </span>
-              <span class="tl">{TOOL_INFO[t].label}</span>
+              Site
             </button>
-          ))}
-        </div>
-      </nav>
+            <button
+              role="radio"
+              aria-checked={st.mode === 'plant'}
+              onClick={() => setState({ mode: 'plant', tool: 'select', draft: [], selected: null })}
+            >
+              Plant
+            </button>
+          </div>
+          <div class="tools" role="toolbar">
+            {tools.map((t) => (
+              <button
+                key={t}
+                class="tool"
+                aria-pressed={st.tool === t}
+                onClick={() => selectTool(t)}
+                title={TOOL_INFO[t].hint}
+                data-tool={t}
+              >
+                <span class="ti" aria-hidden="true">
+                  {TOOL_ICON[t]}
+                </span>
+                <span class="tl">{TOOL_INFO[t].label}</span>
+              </button>
+            ))}
+          </div>
+        </nav>
+      )}
+      {desk && st.shell.lOpen && <LayersPanel />}
 
       <main class="stage">
         {st.view === '3d' ? <View3D /> : <PlanCanvas />}
@@ -413,31 +483,34 @@ export function Editor() {
           </div>
         )}
         {st.view === 'plan' && <ToolBar />}
-        <div class="zoom" hidden={st.view === '3d'}>
-          <button
-            onClick={() => setState({ fitRev: st.fitRev + 1, fitTo: 'lot' })}
-            aria-label="Fit the lot in view"
-            title="Fit lot"
-          >
-            ⤢
-          </button>
-          <button
-            aria-pressed={st.snap}
-            onClick={() => setState({ snap: !st.snap })}
-            title="Snap to grid"
-            aria-label="Snap to grid"
-          >
-            ⌗
-          </button>
-          <button
-            aria-pressed={st.showZones}
-            onClick={() => setState({ showZones: !st.showZones })}
-            title="Show sun, soil and wet zones"
-            aria-label="Show zones"
-          >
-            ◐
-          </button>
-        </div>
+        {desk && st.view === 'plan' && <DeskToolbar />}
+        {!desk && (
+          <div class="zoom" hidden={st.view === '3d'}>
+            <button
+              onClick={() => setState({ fitRev: st.fitRev + 1, fitTo: 'lot' })}
+              aria-label="Fit the lot in view"
+              title="Fit lot"
+            >
+              ⤢
+            </button>
+            <button
+              aria-pressed={st.snap}
+              onClick={() => setState({ snap: !st.snap })}
+              title="Snap to grid"
+              aria-label="Snap to grid"
+            >
+              ⌗
+            </button>
+            <button
+              aria-pressed={st.showZones}
+              onClick={() => setState({ showZones: !st.showZones })}
+              title="Show sun, soil and wet zones"
+              aria-label="Show zones"
+            >
+              ◐
+            </button>
+          </div>
+        )}
         {st.aiPreview && st.view === 'plan' && !(st.panel === 'ai' && st.sheetOpen) && (
           <div class="ai-float">
             <PreviewSummary compact />
@@ -449,7 +522,7 @@ export function Editor() {
           </button>
         )}
         {st.view === 'plan' && <EmptyHint />}
-        {plant && st.mode === 'plant' && st.view === 'plan' && (
+        {plant && !desk && st.mode === 'plant' && st.view === 'plan' && (
           <button
             class="plant-chip"
             onClick={() => setState({ panel: 'plants', sheetOpen: true })}
@@ -460,7 +533,12 @@ export function Editor() {
         )}
       </main>
 
-      <aside class="side" aria-label="Panels">
+      <aside
+        class="side"
+        aria-label={desk ? 'Inspector' : 'Panels'}
+        hidden={desk && !st.shell.rOpen}
+      >
+        {desk && <Resizer side="r" />}
         <button
           class="sheet-handle"
           aria-label={st.sheetOpen ? 'Hide panel' : 'Show panel'}
@@ -477,23 +555,27 @@ export function Editor() {
               ['checks', 'Checks'],
               ['ai', 'Ask AI'],
             ] as [Panel, string][]
-          ).map(([k, label]) => (
-            <button
-              key={k}
-              role="tab"
-              aria-selected={st.panel === k}
-              onClick={() => setState({ panel: k, sheetOpen: true })}
-            >
-              {label}
-              {k === 'checks' && countIssues(st) > 0 && (
-                <span class="count" aria-label={`, ${countIssues(st)} things to check`}>
-                  {countIssues(st)}
-                </span>
-              )}
-            </button>
-          ))}
+          )
+            // desktop: Checks lives in the top bar badge
+            .filter(([k]) => !(desk && k === 'checks'))
+            .map(([k, label]) => (
+              <button
+                key={k}
+                role="tab"
+                aria-selected={st.panel === k}
+                onClick={() => setState({ panel: k, sheetOpen: true })}
+              >
+                {label}
+                {k === 'checks' && countIssues(st) > 0 && (
+                  <span class="count" aria-label={`, ${countIssues(st)} things to check`}>
+                    {countIssues(st)}
+                  </span>
+                )}
+              </button>
+            ))}
         </div>
         <div class="panel-body" role="tabpanel">
+          {desk && st.panel === 'checks' && <h2 class="pane-title">Checks</h2>}
           {st.panel === 'plants' && <Palette />}
           {st.panel === 'details' && <Details />}
           {st.panel === 'totals' && <Totals />}
@@ -520,6 +602,7 @@ function countIssues(st: ReturnType<typeof getState>): number {
 /** Empty plan: say what to do next, in plain words. */
 function EmptyHint() {
   const st = useStore();
+  const desk = useDesktop();
   const p = st.session!.project;
   const pl = p.planting;
   const empty =
@@ -531,16 +614,20 @@ function EmptyHint() {
   const beds = pl.beds.length > 0;
   // only on a fresh lot, or in Plant mode before the first bed: not while drawing the site
   const fresh = !p.site.house && !p.site.hardscape.length && !beds;
-  const relevant = fresh || (st.mode === 'plant' && !pl.drifts.length);
+  const relevant = fresh || ((desk || st.mode === 'plant') && !pl.drifts.length);
   if (!empty || !relevant || st.tool !== 'select' || st.aiPreview || st.draft.length) return null;
   return (
     <div class="plan-empty" role="note" data-testid="plan-empty">
       <strong>Nothing planted yet.</strong>{' '}
       {beds
         ? 'Next: pick a plant in the Plants tab and tap or draw in a bed, or '
-        : p.site.house
-          ? 'Next: Plant → Bed to draw a bed. Or '
-          : 'Next: Site → House to draw your house, then Plant → Bed. Or '}
+        : desk
+          ? p.site.house
+            ? 'Next: press B (Bed) to draw a bed. Or '
+            : 'Next: Site ▾ → House to draw your house, then B (Bed) for a bed. Or '
+          : p.site.house
+            ? 'Next: Plant → Bed to draw a bed. Or '
+            : 'Next: Site → House to draw your house, then Plant → Bed. Or '}
       {beds && (
         <>
           <button class="link" onClick={() => setState({ dialog: 'restyle', mode: 'plant' })}>
@@ -563,7 +650,7 @@ function EmptyHint() {
 /** Tool hint + options + Done/Cancel while drawing. */
 function ToolBar() {
   const st = useStore();
-  if (st.tool === 'select') return null;
+  if (st.tool === 'select' || st.tool === 'hand') return null;
   const o = st.opts;
   const setO = (patch: Partial<typeof o>) => setState({ opts: { ...o, ...patch } });
   const poly = POLY_TOOLS.includes(st.tool);

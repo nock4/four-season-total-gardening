@@ -22,6 +22,19 @@ import { lightLevelOf, LIGHT_LABEL, SOIL_LABEL, WATER_LABEL } from '../core/plan
 import { finishDraft, LINE_TOOLS, POLY_TOOLS, tapPoint, addPolygon } from './actions';
 import { moveCommands } from '../core/edit';
 import { ctx, getState, objectTypeById, run, setState, speciesById, useStore } from './store';
+import { useDesktop } from './desktop';
+import {
+  BASE_K,
+  classifyWheel,
+  fitView,
+  pickLayers,
+  shortcutFor,
+  wheelZoomFactor,
+  zoomAround,
+  zoomPercent,
+  zoomTo,
+  type Box as PBox,
+} from '../core/shell';
 
 interface View {
   tx: number;
@@ -30,6 +43,32 @@ interface View {
 }
 
 const TAP_SLOP = 7;
+/** Phones keep their original zoom range; desktop uses the shell's 10-800%. */
+const PHONE_ZOOM: readonly [number, number] = [1.5, 400];
+
+/** Plan bounds of one item (for Shift+2, zoom to selection). */
+export function selectionBounds(p: Project, id: string | null): PBox | null {
+  if (!id) return null;
+  const loc = locate(p, id);
+  if (!loc) return null;
+  let pts: Vec2[];
+  if (loc.where === 'house') pts = p.site.house!.footprint;
+  else if (loc.where === 'lot') pts = p.site.lot;
+  else if (loc.where === 'planting' && loc.collection === 'objects') {
+    const o = loc.item as unknown as PlacedObject;
+    pts = objectFootprint(o, objectTypeById.get(o.typeId));
+  } else pts = itemPoints(loc.item);
+  if (!pts.length) return null;
+  const b = bounds(pts);
+  const raw = 'item' in loc ? (loc.item as Record<string, unknown>) : {};
+  const item = raw as { crownDiameter?: number; speciesId?: string; at?: Vec2 };
+  const r =
+    item.at && !('polygon' in raw)
+      ? (item.crownDiameter ?? speciesById.get(item.speciesId ?? '')?.size.spread ?? 0.6) / 2
+      : 0;
+  const m = 0.5 + r;
+  return { x: b.x - m, y: b.y - m, w: b.w + 2 * m, h: b.h + 2 * m };
+}
 
 function labelFor(id: string): string {
   return speciesById.get(id)?.commonName ?? id;
@@ -100,6 +139,9 @@ export function fitBounds(
 
 export function PlanCanvas() {
   const st = useStore();
+  const desk = useDesktop();
+  const deskRef = useRef(desk);
+  deskRef.current = desk;
   // while an AI reply is being previewed the plan shows the proposed version (read-only)
   const project = st.aiPreview?.project ?? st.session!.project;
   const svgRef = useRef<SVGSVGElement>(null);
@@ -115,6 +157,7 @@ export function PlanCanvas() {
     moved: boolean;
     kind: 'pan' | 'move' | 'draw' | 'none';
     view: View;
+    panOnly?: boolean;
   } | null>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ d: number; mid: { x: number; y: number }; view: View } | null>(null);
@@ -148,7 +191,8 @@ export function PlanCanvas() {
   const kc = (sid: string) => keyOf.get(sid)?.colour ?? driftColour(sid);
   const ke = (sid: string) => keyOf.get(sid)?.edge ?? '#555';
   const [keyPref, setKeyPref] = useState<boolean | null>(null);
-  const keyShown = key.length > 0 && st.tool === 'select';
+  // desktop: the plant key lives in the Layers panel, not on the plan
+  const keyShown = key.length > 0 && st.tool === 'select' && !desk;
   const keyOpen = keyShown && (keyPref ?? size.w >= 700);
 
   // size tracking
@@ -166,28 +210,35 @@ export function PlanCanvas() {
     const el = svgRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    const b = fitBounds(projRef.current, getState().fitTo);
-    // leave room for the tool hint (top), zoom buttons (right) and scale bar (bottom)
+    const g = getState();
+    const sb = g.fitTo === 'selection' ? selectionBounds(projRef.current, g.selected) : null;
+    const b = sb ?? fitBounds(projRef.current, g.fitTo === 'selection' ? 'lot' : g.fitTo);
     const phone = r.width < 700;
-    // top: room for the tool hint card, so the lot corners stay tappable while drawing
-    // right: keep clear of the zoom buttons (touch taps snap to nearby buttons)
-    const pad = { l: phone ? 16 : 28, r: 70, t: phone ? 172 : 116, b: 48 };
-    const aw = r.width - pad.l - pad.r;
-    const ah = r.height - pad.t - pad.b;
+    const drawingTool = g.tool !== 'select' && g.tool !== 'hand';
+    // Desktop: the side panels are grid columns, so the stage is already clear of them;
+    // leave room for the scale bar and north arrow (top), the tool hint while drawing,
+    // and the bottom toolbar, plant chip and zoom controls.
+    // Phone: room for the tool hint (top), zoom buttons (right; touch taps snap to nearby
+    // buttons) and scale bar (bottom), so the lot corners stay tappable while drawing.
+    const pad = deskRef.current
+      ? { l: 32, r: 64, t: drawingTool ? 120 : 60, b: 116 }
+      : { l: phone ? 16 : 28, r: 70, t: phone ? 172 : 116, b: 48 };
     // A stage squeezed by the phone sheet gives a useless zoomed-out fit (and with it a
     // huge snapping reach in plan units). Fit later, once the stage is big enough again.
-    if (aw < 120 || ah < 120) {
+    const v = fitView(
+      b,
+      r.width,
+      r.height,
+      pad,
+      deskRef.current ? { minSpan: sb ? 4 : 0 } : { maxK: 200 },
+    );
+    if (!v) {
       fitPending.current = true;
       return;
     }
     fitPending.current = false;
-    const k = Math.max(2, Math.min(aw / (b.w || 1), ah / (b.h || 1), 200));
     lastFit.current = performance.now();
-    setView({
-      k,
-      tx: pad.l + aw / 2 - (b.x + b.w / 2) * k,
-      ty: pad.t + ah / 2 - (b.y + b.h / 2) * k,
-    });
+    setView(v);
   };
   useEffect(() => {
     const el = svgRef.current!;
@@ -323,12 +374,66 @@ export function PlanCanvas() {
   const freehandOn = st.tool === 'drift' && st.opts.freehand;
 
   function zoomAt(sx: number, sy: number, factor: number) {
-    setView((v) => {
-      const k = Math.max(1.5, Math.min(400, v.k * factor));
-      const f = k / v.k;
-      return { k, tx: sx - (sx - v.tx) * f, ty: sy - (sy - v.ty) * f };
-    });
+    setView((v) =>
+      deskRef.current ? zoomAround(v, sx, sy, factor) : zoomAround(v, sx, sy, factor, PHONE_ZOOM),
+    );
   }
+  const zoomCentre = (factor: number) => zoomAt(size.w / 2, size.h / 2, factor);
+
+  // Space held (desktop) pans with any tool, like the Hand tool
+  const spaceRef = useRef(false);
+  const [spacePan, setSpacePan] = useState(false);
+  useEffect(() => {
+    if (!desk) return;
+    const busy = (t: EventTarget | null) => {
+      const el = t as HTMLElement | null;
+      if (!el || !el.closest) return false;
+      return !!el.closest(
+        'input, textarea, select, [contenteditable], [data-id], .side, .layers, .dialog, .menu, .modal-back, .site-menu',
+      );
+    };
+    const down = (e: KeyboardEvent) => {
+      if (e.code === 'Space' && !busy(e.target) && !getState().infoId) {
+        e.preventDefault();
+        if (!spaceRef.current) {
+          spaceRef.current = true;
+          setSpacePan(true);
+        }
+        return;
+      }
+      const sc =
+        busy(e.target) && (e.target as HTMLElement).closest?.('input, textarea, select')
+          ? null
+          : shortcutFor(e, true);
+      if (sc?.kind === 'zoom' && !getState().dialog && !getState().infoId) {
+        e.preventDefault();
+        const r = svgRef.current?.getBoundingClientRect();
+        if (!r) return;
+        if (sc.dir === 0) setView((v) => zoomTo(v, r.width / 2, r.height / 2, BASE_K));
+        else zoomAt(r.width / 2, r.height / 2, sc.dir > 0 ? 1.25 : 0.8);
+      }
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.code === 'Space' && spaceRef.current) {
+        e.preventDefault();
+        spaceRef.current = false;
+        setSpacePan(false);
+      }
+    };
+    const blur = () => {
+      spaceRef.current = false;
+      setSpacePan(false);
+    };
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', blur);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', blur);
+    };
+  }, [desk]);
+  const panTool = st.tool === 'hand' || spacePan;
 
   function onPointerDown(e: PointerEvent) {
     if (getState().aiPreview) return;
@@ -359,13 +464,16 @@ export function PlanCanvas() {
     const target = (e.target as Element).closest?.('[data-id]');
     const id = target?.getAttribute('data-id') ?? null;
     const world = toWorld(pt.x, pt.y);
+    // the Hand tool, a held Space or the middle button only ever pan
+    const panOnly = st.tool === 'hand' || spaceRef.current || e.button === 1;
     let kind: 'pan' | 'move' | 'draw' | 'none' = 'pan';
-    if (st.tool === 'select' && id && id === st.selected) kind = 'move';
-    if (freehandOn) {
+    if (!panOnly && st.tool === 'select' && id && id === st.selected) kind = 'move';
+    if (!panOnly && freehandOn) {
       kind = 'draw';
       setFreehand([world]);
     }
-    gesture.current = { start: pt, world, id, moved: false, kind, view };
+    if (panOnly) el.classList.add('panning');
+    gesture.current = { start: pt, world, id, moved: false, kind, view, panOnly };
   }
 
   function onPointerMove(e: PointerEvent) {
@@ -414,7 +522,8 @@ export function PlanCanvas() {
     }
     const g = gesture.current;
     gesture.current = null;
-    if (!g) return;
+    svgRef.current?.classList.remove('panning');
+    if (!g || g.panOnly) return;
     if (g.kind === 'draw' && freehand) {
       const pts = simplify(freehand, 0.12);
       setFreehand(null);
@@ -444,10 +553,20 @@ export function PlanCanvas() {
     tapPoint(snap(w));
   }
 
+  // the wheel and a pinch zoom around the cursor; a trackpad's two-finger drag pans
+  const lastPanAt = useRef(-Infinity);
   function onWheel(e: WheelEvent) {
     e.preventDefault();
+    const now = performance.now();
+    if (classifyWheel(e, now, lastPanAt.current) === 'pan') {
+      lastPanAt.current = now;
+      const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
+      const dy = e.shiftKey && !e.deltaX ? 0 : e.deltaY;
+      setView((v) => ({ ...v, tx: v.tx - dx, ty: v.ty - dy }));
+      return;
+    }
     const pt = local(e);
-    zoomAt(pt.x, pt.y, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)));
+    zoomAt(pt.x, pt.y, wheelZoomFactor(e));
   }
 
   useEffect(() => {
@@ -458,6 +577,7 @@ export function PlanCanvas() {
 
   // test/automation hook: plan metres -> page pixels
   (window as unknown as { __fstgPlan: unknown }).__fstgPlan = {
+    view: () => ({ ...view }),
     toPage: (w: Vec2) => {
       const r = svgRef.current?.getBoundingClientRect();
       return r ? [r.left + view.tx + w[0] * view.k, r.top + view.ty + w[1] * view.k] : null;
@@ -475,8 +595,10 @@ export function PlanCanvas() {
   };
   const k = view.k;
   const px = (n: number) => n / k; // screen px -> metres
-  const siteSel = st.mode === 'site' && st.tool === 'select';
-  const plantSel = st.mode === 'plant' && st.tool === 'select';
+  // what a click can pick: on phones the Site/Plant mode, on desktop the tool decides
+  const pick = pickLayers(st.tool, st.mode, desk);
+  const siteSel = pick !== 'plant' && st.tool === 'select';
+  const plantSel = pick !== 'site' && st.tool === 'select';
   const sel = st.selected;
   const off = (id: string) =>
     drag && drag.id === id ? `translate(${drag.by[0]} ${drag.by[1]})` : undefined;
@@ -680,12 +802,20 @@ export function PlanCanvas() {
         ),
       );
     }
-    const obstacles: Box[] = [
-      [size.w - 52, 10, size.w - 8, 56], // north arrow
-      [size.w - 62, size.h - 170, size.w, size.h], // zoom buttons
-      [0, size.h - 46, 360, size.h], // map key
-    ];
-    if (st.tool !== 'select') obstacles.push([0, 0, size.w, 118]); // tool hint
+    const obstacles: Box[] = desk
+      ? [
+          [size.w - 52, 10, size.w - 8, 56], // north arrow
+          [size.w - 58, size.h - 340, size.w, size.h], // zoom controls (a column, bottom right)
+          [size.w / 2 - 340, size.h - 120, size.w / 2 + 340, size.h], // toolbar + plant chip
+          [0, 0, 380, 48], // map key (top left on desktop)
+        ]
+      : [
+          [size.w - 52, 10, size.w - 8, 56], // north arrow
+          [size.w - 62, size.h - 170, size.w, size.h], // zoom buttons
+          [0, size.h - 46, 360, size.h], // map key
+        ];
+    if (desk && st.shell.minimap) obstacles.push([size.w - 270, size.h - 170, size.w, size.h]);
+    if (st.tool !== 'select' && st.tool !== 'hand') obstacles.push([0, 0, size.w, 118]); // tool hint
     for (const w of pl.woody) {
       const q = shift(w.id, S(w.at));
       obstacles.push([q[0] - 5, q[1] - 5, q[0] + 5, q[1] + 5]);
@@ -711,526 +841,676 @@ export function PlanCanvas() {
     key,
     keyOpen,
     keyShown,
+    desk,
+    st.shell.minimap,
   ]);
   const placedKeys = new Set(placed.map((l) => l.key));
   const miniTaken: Vec2[] = [];
   const grid = snapStep(st.units) * (k < 8 ? 10 : k < 25 ? 5 : 1);
 
   return (
-    <svg
-      ref={svgRef}
-      class={`plan tool-${st.tool}`}
-      role="application"
-      aria-label="Garden plan. Use the tools to draw; arrow keys move the selected item."
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
-      onPointerLeave={() => setHover(null)}
-    >
-      <defs>
-        <pattern id="grid" width={grid} height={grid} patternUnits="userSpaceOnUse">
-          <path d={`M${grid} 0H0V${grid}`} fill="none" stroke="#d9d2c0" stroke-width={px(0.6)} />
-        </pattern>
-        <pattern
-          id="hatch"
-          width={px(7)}
-          height={px(7)}
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <line x1="0" y1="0" x2="0" y2={px(7)} stroke="#a39a88" stroke-width={px(0.8)} />
-        </pattern>
-        <pattern
-          id="shade"
-          width={px(9)}
-          height={px(9)}
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(-35)"
-        >
-          <line
-            x1="0"
-            y1="0"
-            x2="0"
-            y2={px(9)}
-            stroke="#6f86a3"
-            stroke-width={px(0.8)}
-            opacity="0.5"
-          />
-        </pattern>
-        <pattern id="stipple" width={px(6)} height={px(6)} patternUnits="userSpaceOnUse">
-          <circle cx={px(1.5)} cy={px(1.5)} r={px(0.7)} fill="#b8ad99" />
-          <circle cx={px(4.5)} cy={px(4)} r={px(0.5)} fill="#c7bda9" />
-        </pattern>
-        <pattern id="lawnp" width={px(9)} height={px(9)} patternUnits="userSpaceOnUse">
-          <path
-            d={`M${px(2)} ${px(3)}h${px(2)}M${px(6)} ${px(7.5)}h${px(2)}`}
-            stroke="#8fae6e"
-            stroke-width={px(0.8)}
-          />
-        </pattern>
-        <pattern
-          id="dhatch"
-          width={px(6)}
-          height={px(6)}
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <line x1="0" y1="0" x2="0" y2={px(6)} stroke="#2a2a2a" stroke-width={px(0.7)} />
-        </pattern>
-        <pattern id="tufts" width={px(10)} height={px(10)} patternUnits="userSpaceOnUse">
-          <path
-            d={`M${px(2)} ${px(8)}l${px(1)} ${-px(4)}M${px(3)} ${px(8)}l${px(0.2)} ${-px(5)}M${px(4)} ${px(8)}l${-px(0.6)} ${-px(4)}`}
-            stroke="#4f6b3a"
-            stroke-width={px(0.7)}
-            fill="none"
-            stroke-linecap="round"
-          />
-          <path
-            d={`M${px(7)} ${px(4)}l${px(0.8)} ${-px(3)}M${px(8)} ${px(4)}l${-px(0.5)} ${-px(3.4)}`}
-            stroke="#4f6b3a"
-            stroke-width={px(0.7)}
-            fill="none"
-            stroke-linecap="round"
-          />
-        </pattern>
-      </defs>
-      <rect class="paper" x="0" y="0" width={size.w} height={size.h} />
-      <g transform={`translate(${view.tx} ${view.ty}) scale(${k})`}>
-        <rect
-          x={-500}
-          y={-500}
-          width={1000}
-          height={1000}
-          fill="url(#grid)"
-          pointer-events="none"
-        />
-        {st.underlay?.visible && (
-          <image
-            href={st.underlay.url}
-            x={st.underlay.x}
-            y={st.underlay.y}
-            width={st.underlay.width}
-            opacity={st.underlay.opacity}
-            preserveAspectRatio="xMinYMin meet"
+    <>
+      <svg
+        ref={svgRef}
+        class={`plan tool-${st.tool}${panTool ? ' pan-mode' : ''}`}
+        role="application"
+        aria-label="Garden plan. Use the tools to draw; arrow keys move the selected item."
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onPointerLeave={() => setHover(null)}
+      >
+        <defs>
+          <pattern id="grid" width={grid} height={grid} patternUnits="userSpaceOnUse">
+            <path d={`M${grid} 0H0V${grid}`} fill="none" stroke="#d9d2c0" stroke-width={px(0.6)} />
+          </pattern>
+          <pattern
+            id="hatch"
+            width={px(7)}
+            height={px(7)}
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <line x1="0" y1="0" x2="0" y2={px(7)} stroke="#a39a88" stroke-width={px(0.8)} />
+          </pattern>
+          <pattern
+            id="shade"
+            width={px(9)}
+            height={px(9)}
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(-35)"
+          >
+            <line
+              x1="0"
+              y1="0"
+              x2="0"
+              y2={px(9)}
+              stroke="#6f86a3"
+              stroke-width={px(0.8)}
+              opacity="0.5"
+            />
+          </pattern>
+          <pattern id="stipple" width={px(6)} height={px(6)} patternUnits="userSpaceOnUse">
+            <circle cx={px(1.5)} cy={px(1.5)} r={px(0.7)} fill="#b8ad99" />
+            <circle cx={px(4.5)} cy={px(4)} r={px(0.5)} fill="#c7bda9" />
+          </pattern>
+          <pattern id="lawnp" width={px(9)} height={px(9)} patternUnits="userSpaceOnUse">
+            <path
+              d={`M${px(2)} ${px(3)}h${px(2)}M${px(6)} ${px(7.5)}h${px(2)}`}
+              stroke="#8fae6e"
+              stroke-width={px(0.8)}
+            />
+          </pattern>
+          <pattern
+            id="dhatch"
+            width={px(6)}
+            height={px(6)}
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <line x1="0" y1="0" x2="0" y2={px(6)} stroke="#2a2a2a" stroke-width={px(0.7)} />
+          </pattern>
+          <pattern id="tufts" width={px(10)} height={px(10)} patternUnits="userSpaceOnUse">
+            <path
+              d={`M${px(2)} ${px(8)}l${px(1)} ${-px(4)}M${px(3)} ${px(8)}l${px(0.2)} ${-px(5)}M${px(4)} ${px(8)}l${-px(0.6)} ${-px(4)}`}
+              stroke="#4f6b3a"
+              stroke-width={px(0.7)}
+              fill="none"
+              stroke-linecap="round"
+            />
+            <path
+              d={`M${px(7)} ${px(4)}l${px(0.8)} ${-px(3)}M${px(8)} ${px(4)}l${-px(0.5)} ${-px(3.4)}`}
+              stroke="#4f6b3a"
+              stroke-width={px(0.7)}
+              fill="none"
+              stroke-linecap="round"
+            />
+          </pattern>
+        </defs>
+        <rect class="paper" x="0" y="0" width={size.w} height={size.h} />
+        <g transform={`translate(${view.tx} ${view.ty}) scale(${k})`}>
+          <rect
+            x={-500}
+            y={-500}
+            width={1000}
+            height={1000}
+            fill="url(#grid)"
             pointer-events="none"
           />
-        )}
-        {/* lot */}
-        <path
-          class="lot"
-          d={sketchPath(site.lot, 'lot', 0.03)}
-          stroke-width={px(1.6)}
-          pointer-events="none"
-        />
+          {st.underlay?.visible && (
+            <image
+              href={st.underlay.url}
+              x={st.underlay.x}
+              y={st.underlay.y}
+              width={st.underlay.width}
+              opacity={st.underlay.opacity}
+              preserveAspectRatio="xMinYMin meet"
+              pointer-events="none"
+            />
+          )}
+          {/* lot */}
+          <path
+            class="lot"
+            d={sketchPath(site.lot, 'lot', 0.03)}
+            stroke-width={px(1.6)}
+            pointer-events="none"
+          />
 
-        {/* zones */}
-        {st.showZones && (
-          <g class="zones" opacity={st.mode === 'site' ? 1 : 0.55}>
-            {site.sun.map((z) => {
-              const lvl = lightLevelOf(z.sunHours);
-              return (
+          {/* zones */}
+          {st.showZones && (
+            <g class="zones" opacity={pick === 'plant' ? 0.55 : 1}>
+              {site.sun.map((z) => {
+                const lvl = lightLevelOf(z.sunHours);
+                return (
+                  <g
+                    key={z.id}
+                    transform={off(z.id)}
+                    {...a11y(z.id, `${LIGHT_LABEL[lvl]} zone`, siteSel)}
+                    style={hit(siteSel)}
+                  >
+                    <path class={`zone sun-${lvl}`} d={polyPath(z.polygon)} stroke-width={px(1)} />
+                    {lvl === 'shade' && <path d={polyPath(z.polygon)} fill="url(#shade)" />}
+                  </g>
+                );
+              })}
+              {site.soil.map((z) => (
                 <g
                   key={z.id}
                   transform={off(z.id)}
-                  {...a11y(z.id, `${LIGHT_LABEL[lvl]} zone`, siteSel)}
+                  {...a11y(z.id, `${SOIL_LABEL[z.texture]} soil zone`, siteSel)}
                   style={hit(siteSel)}
                 >
-                  <path class={`zone sun-${lvl}`} d={polyPath(z.polygon)} stroke-width={px(1)} />
-                  {lvl === 'shade' && <path d={polyPath(z.polygon)} fill="url(#shade)" />}
+                  <path class="zone soil" d={polyPath(z.polygon)} stroke-width={px(1)} />
+                  <path d={polyPath(z.polygon)} fill="url(#stipple)" opacity="0.6" />
                 </g>
-              );
-            })}
-            {site.soil.map((z) => (
-              <g
-                key={z.id}
-                transform={off(z.id)}
-                {...a11y(z.id, `${SOIL_LABEL[z.texture]} soil zone`, siteSel)}
-                style={hit(siteSel)}
-              >
-                <path class="zone soil" d={polyPath(z.polygon)} stroke-width={px(1)} />
-                <path d={polyPath(z.polygon)} fill="url(#stipple)" opacity="0.6" />
+              ))}
+              {site.moisture.map((z) => (
+                <g
+                  key={z.id}
+                  transform={off(z.id)}
+                  {...a11y(z.id, `${WATER_LABEL[z.moisture]} spot`, siteSel)}
+                  style={hit(siteSel)}
+                >
+                  <path
+                    class={`zone water-${z.moisture}`}
+                    d={blobPath(z.polygon, 0.3)}
+                    stroke-width={px(1)}
+                  />
+                </g>
+              ))}
+            </g>
+          )}
+
+          {/* hardscape + house */}
+          <g class="site" style={hit(siteSel)}>
+            {site.hardscape.map((h) => (
+              <g key={h.id} transform={off(h.id)} {...a11y(h.id, h.kind, siteSel)}>
+                <path
+                  class={`hard hard-${h.kind}`}
+                  d={sketchPath(h.polygon, h.id, 0.02)}
+                  stroke-width={px(1.1)}
+                />
+                <path
+                  d={polyPath(h.polygon)}
+                  fill="url(#stipple)"
+                  opacity={h.kind === 'drive' ? 0.7 : h.kind === 'street' ? 0.2 : 0.35}
+                  pointer-events="none"
+                />
+                {h.kind === 'street' && streetLabel(h.polygon, px)}
               </g>
             ))}
-            {site.moisture.map((z) => (
-              <g
-                key={z.id}
-                transform={off(z.id)}
-                {...a11y(z.id, `${WATER_LABEL[z.moisture]} spot`, siteSel)}
-                style={hit(siteSel)}
-              >
+            {/* the curb: where the street meets the strip */}
+            {site.roadEdge &&
+              site.roadEdge.length > 1 &&
+              site.hardscape.some((h) => h.kind === 'street') && (
                 <path
-                  class={`zone water-${z.moisture}`}
-                  d={blobPath(z.polygon, 0.3)}
+                  class="curb"
+                  d={`M${site.roadEdge.map((q) => q.join(' ')).join('L')}`}
+                  stroke-width={px(4)}
+                  pointer-events="none"
+                />
+              )}
+            {site.house && (
+              <g transform={off(HOUSE_ID)} {...a11y(HOUSE_ID, 'House', siteSel)}>
+                <path
+                  class="house"
+                  d={sketchPath(site.house.footprint, 'house', 0.02)}
+                  stroke-width={px(1.6)}
+                />
+                <path
+                  d={polyPath(site.house.footprint)}
+                  fill="url(#hatch)"
+                  opacity="0.55"
+                  pointer-events="none"
+                />
+              </g>
+            )}
+            {site.house?.doors.map((d) => (
+              <g key={d.id} transform={off(d.id)} {...a11y(d.id, 'Door', siteSel)}>
+                <circle
+                  cx={d.at[0]}
+                  cy={d.at[1]}
+                  r={Math.max((d.width ?? 0.9) / 2, px(6))}
+                  class="door"
+                  stroke-width={px(1.2)}
+                />
+              </g>
+            ))}
+            {site.house?.windows.map((w) => (
+              <g key={w.id} transform={off(w.id)} {...a11y(w.id, 'Window', siteSel)}>
+                <rect
+                  x={w.at[0] - (w.width ?? 1.2) / 2}
+                  y={w.at[1] - px(4)}
+                  width={w.width ?? 1.2}
+                  height={px(8)}
+                  class="window"
                   stroke-width={px(1)}
                 />
               </g>
             ))}
           </g>
-        )}
 
-        {/* hardscape + house */}
-        <g class="site" style={hit(siteSel)}>
-          {site.hardscape.map((h) => (
-            <g key={h.id} transform={off(h.id)} {...a11y(h.id, h.kind, siteSel)}>
-              <path
-                class={`hard hard-${h.kind}`}
-                d={sketchPath(h.polygon, h.id, 0.02)}
-                stroke-width={px(1.1)}
-              />
-              <path
-                d={polyPath(h.polygon)}
-                fill="url(#stipple)"
-                opacity={h.kind === 'drive' ? 0.7 : h.kind === 'street' ? 0.2 : 0.35}
-                pointer-events="none"
-              />
-              {h.kind === 'street' && streetLabel(h.polygon, px)}
-            </g>
-          ))}
-          {/* the curb: where the street meets the strip */}
-          {site.roadEdge &&
-            site.roadEdge.length > 1 &&
-            site.hardscape.some((h) => h.kind === 'street') && (
-              <path
-                class="curb"
-                d={`M${site.roadEdge.map((q) => q.join(' ')).join('L')}`}
-                stroke-width={px(4)}
-                pointer-events="none"
-              />
-            )}
-          {site.house && (
-            <g transform={off(HOUSE_ID)} {...a11y(HOUSE_ID, 'House', siteSel)}>
-              <path
-                class="house"
-                d={sketchPath(site.house.footprint, 'house', 0.02)}
-                stroke-width={px(1.6)}
-              />
-              <path
-                d={polyPath(site.house.footprint)}
-                fill="url(#hatch)"
-                opacity="0.55"
-                pointer-events="none"
-              />
-            </g>
-          )}
-          {site.house?.doors.map((d) => (
-            <g key={d.id} transform={off(d.id)} {...a11y(d.id, 'Door', siteSel)}>
-              <circle
-                cx={d.at[0]}
-                cy={d.at[1]}
-                r={Math.max((d.width ?? 0.9) / 2, px(6))}
-                class="door"
-                stroke-width={px(1.2)}
-              />
-            </g>
-          ))}
-          {site.house?.windows.map((w) => (
-            <g key={w.id} transform={off(w.id)} {...a11y(w.id, 'Window', siteSel)}>
-              <rect
-                x={w.at[0] - (w.width ?? 1.2) / 2}
-                y={w.at[1] - px(4)}
-                width={w.width ?? 1.2}
-                height={px(8)}
-                class="window"
-                stroke-width={px(1)}
-              />
-            </g>
-          ))}
-        </g>
-
-        {/* planting */}
-        <g class="planting" opacity={st.mode === 'site' ? 0.6 : 1} style={hit(plantSel)}>
-          {pl.lawn.map((l) => (
-            <g key={l.id} transform={off(l.id)} {...a11y(l.id, 'Lawn', plantSel)}>
-              <path class="lawn" d={polyPath(l.polygon)} />
-            </g>
-          ))}
-          {pl.beds.map((b) => (
-            <g key={b.id} transform={off(b.id)} {...a11y(b.id, b.label ?? 'Bed', plantSel)}>
-              <path class="bed" d={sketchPath(b.polygon, b.id, 0.04)} stroke-width={px(1.4)} />
-            </g>
-          ))}
-          {computed.matrix.map((m) => {
-            const it = pl.matrix.find((x) => x.id === m.id)!;
-            return (
-              <g
-                key={m.id}
-                transform={off(m.id)}
-                {...a11y(m.id, `${labelFor(m.speciesId)} matrix`, plantSel)}
-              >
-                <path d={polyPath(it.polygon)} fill={kc(m.speciesId)} class="matrix-ground" />
-                <path
-                  d={polyPath(it.polygon)}
-                  fill="url(#tufts)"
-                  opacity="0.45"
-                  pointer-events="none"
-                />
-                {plugDots.get(m.id) && (
+          {/* planting */}
+          <g class="planting" opacity={pick === 'site' ? 0.6 : 1} style={hit(plantSel)}>
+            {pl.lawn.map((l) => (
+              <g key={l.id} transform={off(l.id)} {...a11y(l.id, 'Lawn', plantSel)}>
+                <path class="lawn" d={polyPath(l.polygon)} />
+              </g>
+            ))}
+            {pl.beds.map((b) => (
+              <g key={b.id} transform={off(b.id)} {...a11y(b.id, b.label ?? 'Bed', plantSel)}>
+                <path class="bed" d={sketchPath(b.polygon, b.id, 0.04)} stroke-width={px(1.4)} />
+              </g>
+            ))}
+            {computed.matrix.map((m) => {
+              const it = pl.matrix.find((x) => x.id === m.id)!;
+              return (
+                <g
+                  key={m.id}
+                  transform={off(m.id)}
+                  {...a11y(m.id, `${labelFor(m.speciesId)} matrix`, plantSel)}
+                >
+                  <path d={polyPath(it.polygon)} fill={kc(m.speciesId)} class="matrix-ground" />
                   <path
-                    d={plugDots.get(m.id)}
-                    fill={ke(m.speciesId)}
-                    opacity="0.55"
-                    class="matrix-plugs"
+                    d={polyPath(it.polygon)}
+                    fill="url(#tufts)"
+                    opacity="0.45"
                     pointer-events="none"
                   />
-                )}
-              </g>
-            );
-          })}
-          {pl.drifts.map((d) => (
-            <g
-              key={d.id}
-              transform={off(d.id)}
-              {...a11y(
-                d.id,
-                `${keyOf.get(d.speciesId)?.n ?? ''} ${labelFor(d.speciesId)} drift, ${d.count} plants`,
-                plantSel,
-              )}
-            >
-              <path
-                class="drift"
-                d={polyPath(d.polygon)}
-                fill={kc(d.speciesId)}
-                stroke={ke(d.speciesId)}
-                stroke-width={px(1.2)}
-              />
-              <path
-                d={polyPath(d.polygon)}
-                fill="url(#dhatch)"
-                opacity="0.35"
-                pointer-events="none"
-              />
-            </g>
-          ))}
-          {pl.scatter.map((s) => {
-            const bulb = speciesById.get(s.speciesId)?.form.unit === 'bulb';
-            const r = Math.max(0.07, px(2.3));
-            return (
+                  {plugDots.get(m.id) && (
+                    <path
+                      d={plugDots.get(m.id)}
+                      fill={ke(m.speciesId)}
+                      opacity="0.55"
+                      class="matrix-plugs"
+                      pointer-events="none"
+                    />
+                  )}
+                </g>
+              );
+            })}
+            {pl.drifts.map((d) => (
               <g
-                key={s.id}
-                transform={off(s.id)}
+                key={d.id}
+                transform={off(d.id)}
                 {...a11y(
-                  s.id,
-                  `${keyOf.get(s.speciesId)?.n ?? ''} ${labelFor(s.speciesId)}, ${s.points.length} ${bulb ? 'clusters of 3' : 'dotted through'}`,
+                  d.id,
+                  `${keyOf.get(d.speciesId)?.n ?? ''} ${labelFor(d.speciesId)} drift, ${d.count} plants`,
                   plantSel,
                 )}
               >
-                {s.points.map((q, i) =>
-                  bulb ? (
-                    <g key={i} class="dot" fill={kc(s.speciesId)} stroke={ke(s.speciesId)}>
-                      <circle cx={q[0]} cy={q[1] - r * 1.1} r={r} stroke-width={px(0.7)} />
-                      <circle
-                        cx={q[0] - r * 1.05}
-                        cy={q[1] + r * 0.65}
-                        r={r}
-                        stroke-width={px(0.7)}
-                      />
-                      <circle
-                        cx={q[0] + r * 1.05}
-                        cy={q[1] + r * 0.65}
-                        r={r}
-                        stroke-width={px(0.7)}
-                      />
-                    </g>
-                  ) : (
-                    <g key={i}>
-                      <circle cx={q[0]} cy={q[1]} r={r * 2.2} fill="transparent" />
-                      <path
-                        d={`M${q[0] - r * 1.6} ${q[1] - r * 1.6}L${q[0] + r * 1.6} ${q[1] + r * 1.6}M${q[0] - r * 1.6} ${q[1] + r * 1.6}L${q[0] + r * 1.6} ${q[1] - r * 1.6}`}
-                        stroke={ke(s.speciesId)}
-                        stroke-width={px(2)}
-                        stroke-linecap="round"
-                      />
-                    </g>
-                  ),
-                )}
-              </g>
-            );
-          })}
-          {pl.plants.map((x) => (
-            <g key={x.id} transform={off(x.id)} {...a11y(x.id, labelFor(x.speciesId), plantSel)}>
-              <circle
-                cx={x.at[0]}
-                cy={x.at[1]}
-                r={Math.max((speciesById.get(x.speciesId)?.size.spread ?? 0.5) / 2, px(4))}
-                fill={kc(x.speciesId)}
-                class="single"
-                stroke-width={px(1)}
-              />
-            </g>
-          ))}
-        </g>
-
-        {/* trees and shrubs (mature crowns) */}
-        <g class="woody">
-          {site.existingTrees.map((t) => (
-            <g
-              key={t.id}
-              transform={off(t.id)}
-              {...a11y(
-                t.id,
-                `Existing tree${t.speciesId ? ': ' + labelFor(t.speciesId) : ''}`,
-                siteSel,
-              )}
-              style={hit(siteSel)}
-            >
-              <path
-                class={`crown existing${t.remove ? ' remove' : ''}`}
-                d={crownPath(t.at, t.crownDiameter / 2, t.id)}
-                stroke-width={px(1.3)}
-              />
-              <circle cx={t.at[0]} cy={t.at[1]} r={px(2.5)} class="trunk" />
-            </g>
-          ))}
-          {pl.woody.map((w) => {
-            const sp = speciesById.get(w.speciesId);
-            const r = (w.crownDiameter ?? sp?.size.spread ?? 2) / 2;
-            return (
-              <g
-                key={w.id}
-                transform={off(w.id)}
-                {...a11y(w.id, labelFor(w.speciesId), plantSel)}
-                style={hit(plantSel)}
-                opacity={st.mode === 'site' ? 0.6 : 1}
-              >
                 <path
-                  class="crown"
-                  d={crownPath(w.at, r, w.id)}
-                  fill={leafOf(w.speciesId)}
+                  class="drift"
+                  d={polyPath(d.polygon)}
+                  fill={kc(d.speciesId)}
+                  stroke={ke(d.speciesId)}
                   stroke-width={px(1.2)}
                 />
-                <circle cx={w.at[0]} cy={w.at[1]} r={px(2)} class="trunk" />
-              </g>
-            );
-          })}
-        </g>
-
-        {/* placed objects: benches, paths, fences, patios... */}
-        <g class="objects" style={hit(plantSel)}>
-          {project.objects.map((o) => (
-            <g
-              key={o.id}
-              transform={off(o.id)}
-              {...a11y(o.id, objectTypeById.get(o.typeId)?.name ?? o.typeId, plantSel)}
-            >
-              <ObjectShape o={o} k={k} />
-            </g>
-          ))}
-        </g>
-
-        {/* utilities */}
-        <g style={hit(siteSel)}>
-          {site.utilities.map((u) =>
-            u.line ? (
-              <g key={u.id} transform={off(u.id)} {...a11y(u.id, 'Overhead wire', siteSel)}>
-                <path d={polyPath(u.line, false)} class="wire-hit" stroke-width={px(14)} />
                 <path
-                  d={polyPath(u.line, false)}
-                  class="wire"
-                  stroke-width={px(1.4)}
-                  stroke-dasharray={`${px(8)} ${px(4)} ${px(2)} ${px(4)}`}
+                  d={polyPath(d.polygon)}
+                  fill="url(#dhatch)"
+                  opacity="0.35"
+                  pointer-events="none"
                 />
               </g>
-            ) : null,
+            ))}
+            {pl.scatter.map((s) => {
+              const bulb = speciesById.get(s.speciesId)?.form.unit === 'bulb';
+              const r = Math.max(0.07, px(2.3));
+              return (
+                <g
+                  key={s.id}
+                  transform={off(s.id)}
+                  {...a11y(
+                    s.id,
+                    `${keyOf.get(s.speciesId)?.n ?? ''} ${labelFor(s.speciesId)}, ${s.points.length} ${bulb ? 'clusters of 3' : 'dotted through'}`,
+                    plantSel,
+                  )}
+                >
+                  {s.points.map((q, i) =>
+                    bulb ? (
+                      <g key={i} class="dot" fill={kc(s.speciesId)} stroke={ke(s.speciesId)}>
+                        <circle cx={q[0]} cy={q[1] - r * 1.1} r={r} stroke-width={px(0.7)} />
+                        <circle
+                          cx={q[0] - r * 1.05}
+                          cy={q[1] + r * 0.65}
+                          r={r}
+                          stroke-width={px(0.7)}
+                        />
+                        <circle
+                          cx={q[0] + r * 1.05}
+                          cy={q[1] + r * 0.65}
+                          r={r}
+                          stroke-width={px(0.7)}
+                        />
+                      </g>
+                    ) : (
+                      <g key={i}>
+                        <circle cx={q[0]} cy={q[1]} r={r * 2.2} fill="transparent" />
+                        <path
+                          d={`M${q[0] - r * 1.6} ${q[1] - r * 1.6}L${q[0] + r * 1.6} ${q[1] + r * 1.6}M${q[0] - r * 1.6} ${q[1] + r * 1.6}L${q[0] + r * 1.6} ${q[1] - r * 1.6}`}
+                          stroke={ke(s.speciesId)}
+                          stroke-width={px(2)}
+                          stroke-linecap="round"
+                        />
+                      </g>
+                    ),
+                  )}
+                </g>
+              );
+            })}
+            {pl.plants.map((x) => (
+              <g key={x.id} transform={off(x.id)} {...a11y(x.id, labelFor(x.speciesId), plantSel)}>
+                <circle
+                  cx={x.at[0]}
+                  cy={x.at[1]}
+                  r={Math.max((speciesById.get(x.speciesId)?.size.spread ?? 0.5) / 2, px(4))}
+                  fill={kc(x.speciesId)}
+                  class="single"
+                  stroke-width={px(1)}
+                />
+              </g>
+            ))}
+          </g>
+
+          {/* trees and shrubs (mature crowns) */}
+          <g class="woody">
+            {site.existingTrees.map((t) => (
+              <g
+                key={t.id}
+                transform={off(t.id)}
+                {...a11y(
+                  t.id,
+                  `Existing tree${t.speciesId ? ': ' + labelFor(t.speciesId) : ''}`,
+                  siteSel,
+                )}
+                style={hit(siteSel)}
+              >
+                <path
+                  class={`crown existing${t.remove ? ' remove' : ''}`}
+                  d={crownPath(t.at, t.crownDiameter / 2, t.id)}
+                  stroke-width={px(1.3)}
+                />
+                <circle cx={t.at[0]} cy={t.at[1]} r={px(2.5)} class="trunk" />
+              </g>
+            ))}
+            {pl.woody.map((w) => {
+              const sp = speciesById.get(w.speciesId);
+              const r = (w.crownDiameter ?? sp?.size.spread ?? 2) / 2;
+              return (
+                <g
+                  key={w.id}
+                  transform={off(w.id)}
+                  {...a11y(w.id, labelFor(w.speciesId), plantSel)}
+                  style={hit(plantSel)}
+                  opacity={pick === 'site' ? 0.6 : 1}
+                >
+                  <path
+                    class="crown"
+                    d={crownPath(w.at, r, w.id)}
+                    fill={leafOf(w.speciesId)}
+                    stroke-width={px(1.2)}
+                  />
+                  <circle cx={w.at[0]} cy={w.at[1]} r={px(2)} class="trunk" />
+                </g>
+              );
+            })}
+          </g>
+
+          {/* placed objects: benches, paths, fences, patios... */}
+          <g class="objects" style={hit(plantSel)}>
+            {project.objects.map((o) => (
+              <g
+                key={o.id}
+                transform={off(o.id)}
+                {...a11y(o.id, objectTypeById.get(o.typeId)?.name ?? o.typeId, plantSel)}
+              >
+                <ObjectShape o={o} k={k} />
+              </g>
+            ))}
+          </g>
+
+          {/* utilities */}
+          <g style={hit(siteSel)}>
+            {site.utilities.map((u) =>
+              u.line ? (
+                <g key={u.id} transform={off(u.id)} {...a11y(u.id, 'Overhead wire', siteSel)}>
+                  <path d={polyPath(u.line, false)} class="wire-hit" stroke-width={px(14)} />
+                  <path
+                    d={polyPath(u.line, false)}
+                    class="wire"
+                    stroke-width={px(1.4)}
+                    stroke-dasharray={`${px(8)} ${px(4)} ${px(2)} ${px(4)}`}
+                  />
+                </g>
+              ) : null,
+            )}
+          </g>
+
+          {/* selection */}
+          {sel && !st.aiPreview && <Selection project={project} id={sel} k={k} offset={off(sel)} />}
+
+          {/* AI preview: added (green), changed (amber), removed (red, dashed) */}
+          {st.aiPreview && (
+            <g class="diff-marks" pointer-events="none" data-testid="diff-marks">
+              {st.aiPreview.diff.added.map((id) => (
+                <DiffMark key={`a-${id}`} project={project} id={id} k={k} kind="add" />
+              ))}
+              {st.aiPreview.diff.changed.map((id) => (
+                <DiffMark key={`c-${id}`} project={project} id={id} k={k} kind="chg" />
+              ))}
+              {st.aiPreview.diff.removed.map((id) => (
+                <DiffMark key={`r-${id}`} project={st.session!.project} id={id} k={k} kind="del" />
+              ))}
+            </g>
+          )}
+
+          {/* draft shape */}
+          {(st.draft.length > 0 || freehand) && (
+            <g class="draft" pointer-events="none">
+              <path
+                d={polyPath(freehand ?? (hover ? [...st.draft, hover] : st.draft), false)}
+                stroke-width={px(2)}
+                stroke-dasharray={`${px(6)} ${px(4)}`}
+              />
+              {st.draft.map((q, i) => (
+                <circle
+                  key={i}
+                  cx={q[0]}
+                  cy={q[1]}
+                  r={px(i === 0 ? 7 : 4.5)}
+                  class={i === 0 ? 'first' : ''}
+                  stroke-width={px(1.5)}
+                />
+              ))}
+            </g>
+          )}
+          {hover && drawing && !st.draft.length && (
+            <circle cx={hover[0]} cy={hover[1]} r={px(4)} class="hover-pt" pointer-events="none" />
           )}
         </g>
-
-        {/* selection */}
-        {sel && !st.aiPreview && <Selection project={project} id={sel} k={k} offset={off(sel)} />}
-
-        {/* AI preview: added (green), changed (amber), removed (red, dashed) */}
-        {st.aiPreview && (
-          <g class="diff-marks" pointer-events="none" data-testid="diff-marks">
-            {st.aiPreview.diff.added.map((id) => (
-              <DiffMark key={`a-${id}`} project={project} id={id} k={k} kind="add" />
-            ))}
-            {st.aiPreview.diff.changed.map((id) => (
-              <DiffMark key={`c-${id}`} project={project} id={id} k={k} kind="chg" />
-            ))}
-            {st.aiPreview.diff.removed.map((id) => (
-              <DiffMark key={`r-${id}`} project={st.session!.project} id={id} k={k} kind="del" />
-            ))}
-          </g>
-        )}
-
-        {/* draft shape */}
-        {(st.draft.length > 0 || freehand) && (
-          <g class="draft" pointer-events="none">
-            <path
-              d={polyPath(freehand ?? (hover ? [...st.draft, hover] : st.draft), false)}
-              stroke-width={px(2)}
-              stroke-dasharray={`${px(6)} ${px(4)}`}
-            />
-            {st.draft.map((q, i) => (
-              <circle
-                key={i}
-                cx={q[0]}
-                cy={q[1]}
-                r={px(i === 0 ? 7 : 4.5)}
-                class={i === 0 ? 'first' : ''}
-                stroke-width={px(1.5)}
-              />
-            ))}
-          </g>
-        )}
-        {hover && drawing && !st.draft.length && (
-          <circle cx={hover[0]} cy={hover[1]} r={px(4)} class="hover-pt" pointer-events="none" />
-        )}
-      </g>
-      <g class="labels" pointer-events="none" aria-hidden="true">
-        {/* a drift with no room for a full-size number still gets its number, in a small
+        <g class="labels" pointer-events="none" aria-hidden="true">
+          {/* a drift with no room for a full-size number still gets its number, in a small
             badge drawn under the other labels, so every drift is marked the same way */}
-        {project.planting.drifts
-          .filter((d) => !placedKeys.has(d.id))
-          .map((d) => {
-            const sh = shapeOf(d.polygon);
-            const c0 = pointOnSurface(sh);
-            // first spot inside the drift that is clear of the other labels and badges
-            const cands: Vec2[] = [c0];
-            for (const f of [0.35, 0.6])
-              d.polygon.forEach((v, i) => {
-                if (i % 2 === 0)
-                  cands.push([c0[0] + (v[0] - c0[0]) * f, c0[1] + (v[1] - c0[1]) * f]);
-              });
-            const free = (q: Vec2) => {
-              const sx = view.tx + q[0] * k;
-              const sy = view.ty + q[1] * k;
+          {project.planting.drifts
+            .filter((d) => !placedKeys.has(d.id))
+            .map((d) => {
+              const sh = shapeOf(d.polygon);
+              const c0 = pointOnSurface(sh);
+              // first spot inside the drift that is clear of the other labels and badges
+              const cands: Vec2[] = [c0];
+              for (const f of [0.35, 0.6])
+                d.polygon.forEach((v, i) => {
+                  if (i % 2 === 0)
+                    cands.push([c0[0] + (v[0] - c0[0]) * f, c0[1] + (v[1] - c0[1]) * f]);
+                });
+              const free = (q: Vec2) => {
+                const sx = view.tx + q[0] * k;
+                const sy = view.ty + q[1] * k;
+                return (
+                  placed.every(
+                    (l) => Math.abs(l.x - sx) > l.w / 2 + 7 || Math.abs(l.y - sy) > l.h / 2 + 7,
+                  ) && miniTaken.every((m) => Math.hypot(m[0] - sx, m[1] - sy) >= 14)
+                );
+              };
+              const q = cands.find((c) => contains(sh, c) && free(c)) ?? c0;
+              const e = keyOf.get(d.speciesId);
+              const x = view.tx + q[0] * k;
+              const y = view.ty + q[1] * k;
+              miniTaken.push([x, y]);
               return (
-                placed.every(
-                  (l) => Math.abs(l.x - sx) > l.w / 2 + 7 || Math.abs(l.y - sy) > l.h / 2 + 7,
-                ) && miniTaken.every((m) => Math.hypot(m[0] - sx, m[1] - sy) >= 14)
+                <g key={`dm-${d.id}`} class="drift-mini">
+                  <circle cx={x} cy={y} r={6.5} class="drift-dot" stroke={e?.edge ?? '#555'} />
+                  <text x={x} y={y + 2.9} font-size={8} class="lbl lbl-num" fill={e?.edge}>
+                    {e?.n ?? ''}
+                  </text>
+                </g>
               );
-            };
-            const q = cands.find((c) => contains(sh, c) && free(c)) ?? c0;
-            const e = keyOf.get(d.speciesId);
-            const x = view.tx + q[0] * k;
-            const y = view.ty + q[1] * k;
-            miniTaken.push([x, y]);
-            return (
-              <g key={`dm-${d.id}`} class="drift-mini">
-                <circle cx={x} cy={y} r={6.5} class="drift-dot" stroke={e?.edge ?? '#555'} />
-                <text x={x} y={y + 2.9} font-size={8} class="lbl lbl-num" fill={e?.edge}>
-                  {e?.n ?? ''}
-                </text>
-              </g>
-            );
-          })}
-        {placed.map((l) => (l.leaderFrom ? <Leader key={`ld-${l.key}`} l={l} /> : null))}
-        {placed.map((l) => (
-          <ScreenLabel key={l.key} l={l} />
-        ))}
-      </g>
-      <MapKey k={k} units={st.units} h={size.h} kinds={pavingKinds} />
-      {keyShown && (
-        <PlanKey
-          entries={key}
-          open={keyOpen}
-          maxRows={Math.max(3, Math.floor((size.h - 140) / 19))}
-          onToggle={() => setKeyPref(!keyOpen)}
+            })}
+          {placed.map((l) => (l.leaderFrom ? <Leader key={`ld-${l.key}`} l={l} /> : null))}
+          {placed.map((l) => (
+            <ScreenLabel key={l.key} l={l} />
+          ))}
+        </g>
+        <MapKey k={k} units={st.units} y={desk ? 10 : size.h - 38} kinds={pavingKinds} />
+        {keyShown && (
+          <PlanKey
+            entries={key}
+            open={keyOpen}
+            maxRows={Math.max(3, Math.floor((size.h - 140) / 19))}
+            onToggle={() => setKeyPref(!keyOpen)}
+          />
+        )}
+        <NorthArrow w={size.w} />
+      </svg>
+      {desk && (
+        <NavControls
+          k={k}
+          canSelect={!!sel}
+          onZoom={(f) => zoomCentre(f)}
+          onReset={() => setView((v) => zoomTo(v, size.w / 2, size.h / 2, BASE_K))}
         />
       )}
-      <NorthArrow w={size.w} />
-    </svg>
+      {desk && st.shell.minimap && (
+        <Minimap
+          project={project}
+          view={view}
+          size={size}
+          onJump={(w) =>
+            setView((v) => ({ ...v, tx: size.w / 2 - w[0] * v.k, ty: size.h / 2 - w[1] * v.k }))
+          }
+        />
+      )}
+    </>
+  );
+}
+
+/** Desktop zoom controls, bottom right: − % +, fit, zoom to selection, and view toggles. */
+function NavControls(props: {
+  k: number;
+  canSelect: boolean;
+  onZoom: (f: number) => void;
+  onReset: () => void;
+}) {
+  const st = useStore();
+  const fit = (to: 'lot' | 'selection') => setState({ fitRev: getState().fitRev + 1, fitTo: to });
+  return (
+    <div class="navctl" role="group" aria-label="Zoom and view">
+      <button aria-label="Zoom out" title="Zoom out (−)" onClick={() => props.onZoom(0.8)}>
+        −
+      </button>
+      <button
+        class="pct"
+        aria-label={`Zoom ${zoomPercent(props.k)}%. Reset to 100%`}
+        title="Zoom to 100% (Shift+0)"
+        data-testid="zoom-pct"
+        onClick={props.onReset}
+      >
+        {zoomPercent(props.k)}%
+      </button>
+      <button aria-label="Zoom in" title="Zoom in (+)" onClick={() => props.onZoom(1.25)}>
+        +
+      </button>
+      <span class="nsep" aria-hidden="true" />
+      <button
+        aria-label="Fit the lot in view"
+        title="Fit garden (Shift+1)"
+        onClick={() => fit('lot')}
+      >
+        ⤢
+      </button>
+      <button
+        aria-label="Zoom to selection"
+        title="Zoom to selection (Shift+2)"
+        disabled={!props.canSelect}
+        onClick={() => fit('selection')}
+      >
+        ⊙
+      </button>
+      <span class="nsep" aria-hidden="true" />
+      <button
+        aria-pressed={st.snap}
+        onClick={() => setState({ snap: !st.snap })}
+        title="Snap to grid"
+        aria-label="Snap to grid"
+      >
+        ⌗
+      </button>
+      <button
+        aria-pressed={st.showZones}
+        onClick={() => setState({ showZones: !st.showZones })}
+        title="Show sun, soil and wet zones"
+        aria-label="Show zones"
+      >
+        ◐
+      </button>
+      <button
+        aria-pressed={st.shell.minimap}
+        onClick={() => setState({ shell: { ...st.shell, minimap: !st.shell.minimap } })}
+        title="Minimap"
+        aria-label="Show minimap"
+      >
+        ▣
+      </button>
+    </div>
+  );
+}
+
+/** A small overview of the lot with the visible area; click or drag to move there. */
+function Minimap(props: {
+  project: Project;
+  view: View;
+  size: { w: number; h: number };
+  onJump: (w: Vec2) => void;
+}) {
+  const p = props.project;
+  const lot = bounds(p.site.lot);
+  if (!lot.w || !lot.h) return null;
+  const s = Math.min(180 / lot.w, 130 / lot.h);
+  const W = lot.w * s;
+  const H = lot.h * s;
+  const v = props.view;
+  const vis = { x: -v.tx / v.k, y: -v.ty / v.k, w: props.size.w / v.k, h: props.size.h / v.k };
+  const jump = (e: PointerEvent) => {
+    const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
+    props.onJump([
+      lot.x + ((e.clientX - r.left) / r.width) * lot.w,
+      lot.y + ((e.clientY - r.top) / r.height) * lot.h,
+    ]);
+  };
+  return (
+    <div class="minimap" data-testid="minimap">
+      <svg
+        width={W}
+        height={H}
+        viewBox={`${lot.x} ${lot.y} ${lot.w} ${lot.h}`}
+        aria-label="Minimap: click to move the view"
+        role="img"
+        onPointerDown={(e) => {
+          (e.currentTarget as Element).setPointerCapture(e.pointerId);
+          jump(e);
+        }}
+        onPointerMove={(e) => e.buttons && jump(e)}
+      >
+        <path d={polyPath(p.site.lot)} class="mm-lot" />
+        {p.site.hardscape.map((h) => (
+          <path key={h.id} d={polyPath(h.polygon)} class="mm-hard" />
+        ))}
+        {p.site.house && <path d={polyPath(p.site.house.footprint)} class="mm-house" />}
+        {p.planting.beds.map((b) => (
+          <path key={b.id} d={polyPath(b.polygon)} class="mm-bed" />
+        ))}
+        <rect
+          x={vis.x}
+          y={vis.y}
+          width={vis.w}
+          height={vis.h}
+          class="mm-view"
+          stroke-width={2 / s}
+        />
+      </svg>
+    </div>
   );
 }
 
@@ -1463,12 +1743,12 @@ const PAVING: Record<string, [string, string]> = {
 function MapKey({
   k,
   units,
-  h,
+  y,
   kinds,
 }: {
   k: number;
   units: 'ft' | 'm';
-  h: number;
+  y: number;
   kinds: string[];
 }) {
   const unitM = units === 'm' ? 1 : 0.3048;
@@ -1485,12 +1765,7 @@ function MapKey({
     return it;
   });
   return (
-    <g
-      class="mapkey"
-      transform={`translate(10 ${h - 38})`}
-      aria-hidden="true"
-      pointer-events="none"
-    >
+    <g class="mapkey" transform={`translate(10 ${y})`} aria-hidden="true" pointer-events="none">
       <rect x="0" y="0" width={x + 2} height="30" rx="8" class="scale-bg" />
       <g transform="translate(10 19)" class="scalebar">
         <path d={`M0 0H${len}M0 -5V0M${len} -5V0M${len / 2} -3V0`} />
