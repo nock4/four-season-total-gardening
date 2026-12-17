@@ -8,7 +8,7 @@ import { conditionsAt, executeAll, findItem } from '@fstg/engine';
 import { saveProject } from '../core/storage';
 import {
   fmtArea,
-  fmtLen,
+  fmtFtIn,
   localizeMessage,
   parseLen,
   toDisplay,
@@ -59,7 +59,7 @@ export function suitsText(st: Starter): string {
 }
 
 const sizeText = (st: Starter, u: UnitSystem) =>
-  `${fmtLen(st.bed.width, u)} × ${fmtLen(st.bed.depth, u)}`;
+  `${fmtFtIn(st.bed.width, u)} × ${fmtFtIn(st.bed.depth, u)}`;
 
 /** Heights offered for a plan with a height limit (metres): 18, 24, 30 and 36 in. */
 const CAPS = [0.4572, 0.6096, 0.762, 0.9144];
@@ -180,7 +180,7 @@ function StarterDetail({ st, u }: { st: Starter; u: UnitSystem }) {
                 .sort((a, b) => a - b)
                 .map((c) => (
                   <option key={c} value={String(c)}>
-                    {fmtLen(c, u)}
+                    {fmtFtIn(c, u)}
                   </option>
                 ))}
             </select>

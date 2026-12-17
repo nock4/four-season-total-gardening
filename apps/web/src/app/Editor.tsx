@@ -48,6 +48,7 @@ import { View3D } from './View3D';
 import { AboutSheet, HelpSheet } from './Welcome';
 import { isDesktop, useDesktop } from './desktop';
 import { DeskToolbar, LayersPanel, Resizer, setShell, showInspector, TOOL_ICON } from './Shell';
+import { Icon } from './icons';
 import { shortcutFor, togglePanels } from '../core/shell';
 import { nudgeStep } from '../core/selection';
 
@@ -523,7 +524,7 @@ export function Editor() {
               aria-label="Fit the lot in view"
               title="Fit lot"
             >
-              ⤢
+              <Icon name="fit" />
             </button>
             <button
               aria-pressed={st.snap}
@@ -531,7 +532,7 @@ export function Editor() {
               title="Snap to grid"
               aria-label="Snap to grid"
             >
-              ⌗
+              <Icon name="grid" />
             </button>
             <button
               aria-pressed={st.showZones}
@@ -539,7 +540,7 @@ export function Editor() {
               title="Show sun, soil and wet zones"
               aria-label="Show zones"
             >
-              ◐
+              <Icon name="zones" />
             </button>
           </div>
         )}

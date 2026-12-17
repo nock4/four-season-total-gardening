@@ -7,6 +7,7 @@
  */
 import type { Project } from '@fstg/schemas';
 import { HOUSE_ID, LOT_ID } from './edit';
+import { SOIL_LABEL } from './plants';
 import { carriedBy } from './selection';
 
 export type LayerKind =
@@ -31,8 +32,10 @@ export interface LayerRow {
   kind: LayerKind;
   /** Species shown in the row (planting only). */
   speciesId?: string;
-  /** Short right-hand note: "×18", "ground", "×7 dotted" (kept apart so it never truncates). */
-  meta?: string;
+  /** Plants in a planting row, or the rows a bed carries (0 for an empty bed). */
+  count?: number;
+  /** How a planting row is laid out, shown as a small icon next to the count. */
+  mode?: 'drift' | 'matrix' | 'scatter' | 'plant' | 'woody';
   children?: LayerRow[];
 }
 
@@ -47,6 +50,27 @@ export interface LayerTree {
 export interface LayerNames {
   species: (id: string) => string;
   objectType: (id: string) => string;
+  /** Plugs a matrix fill takes once drifts are cut out (from the engine's compute). */
+  matrixCount?: (id: string) => number | undefined;
+}
+
+/** Plain words for how a planting row is laid out (tooltips and screen readers). */
+export const MODE_NAME: Record<NonNullable<LayerRow['mode']>, string> = {
+  drift: 'drift',
+  matrix: 'ground layer',
+  scatter: 'dotted through',
+  plant: 'single plant',
+  woody: 'shrub or tree',
+};
+
+/** Give repeated names a distinguishing number: "Sun zone", "Sun zone (2)". */
+export function uniqueNames<T extends { name: string }>(rows: T[]): T[] {
+  const seen = new Map<string, number>();
+  return rows.map((r) => {
+    const n = (seen.get(r.name) ?? 0) + 1;
+    seen.set(r.name, n);
+    return n > 1 ? { ...r, name: `${r.name} (${n})` } : r;
+  });
 }
 
 const PAVING: Record<string, string> = {
@@ -92,28 +116,38 @@ export function layerTree(p: Project, names: LayerNames): LayerTree {
       kind: 'tree',
     });
   for (const u of s.utilities) site.push({ id: u.id, name: 'Overhead wire', kind: 'wire' });
-  for (const z of s.sun) site.push({ id: z.id, name: 'Sun zone', kind: 'zone' });
-  for (const z of s.soil) site.push({ id: z.id, name: 'Soil zone', kind: 'zone' });
-  for (const z of s.moisture) site.push({ id: z.id, name: 'Wet / dry spot', kind: 'zone' });
+  for (const z of s.sun) site.push({ id: z.id, name: `Sun zone · ${z.sunHours} h`, kind: 'zone' });
+  for (const z of s.soil)
+    site.push({ id: z.id, name: `Soil zone · ${SOIL_LABEL[z.texture]}`, kind: 'zone' });
+  for (const z of s.moisture)
+    site.push({
+      id: z.id,
+      name: z.moisture === 'wet' ? 'Wet spot' : z.moisture === 'dry' ? 'Dry spot' : 'Average spot',
+      kind: 'zone',
+    });
   for (const l of p.planting.lawn) site.push({ id: l.id, name: 'Lawn', kind: 'lawn' });
 
   const pl = p.planting;
   const planted = (id: string): LayerRow | null => {
     const m = pl.matrix.find((x) => x.id === id);
-    if (m)
+    if (m) {
+      const n = names.matrixCount?.(id);
       return {
         id,
         name: names.species(m.speciesId),
-        meta: 'ground',
+        ...(n !== undefined ? { count: n } : {}),
+        mode: 'matrix',
         kind: 'matrix',
         speciesId: m.speciesId,
       };
+    }
     const d = pl.drifts.find((x) => x.id === id);
     if (d)
       return {
         id,
         name: names.species(d.speciesId),
-        meta: `×${d.count}`,
+        count: d.count,
+        mode: 'drift',
         kind: 'drift',
         speciesId: d.speciesId,
       };
@@ -122,25 +156,44 @@ export function layerTree(p: Project, names: LayerNames): LayerTree {
       return {
         id,
         name: names.species(sc.speciesId),
-        meta: `×${sc.points.length} dotted`,
+        count: sc.points.length,
+        mode: 'scatter',
         kind: 'scatter',
         speciesId: sc.speciesId,
       };
     const x = pl.plants.find((q) => q.id === id);
-    if (x) return { id, name: names.species(x.speciesId), kind: 'plant', speciesId: x.speciesId };
+    if (x)
+      return {
+        id,
+        name: names.species(x.speciesId),
+        count: 1,
+        mode: 'plant',
+        kind: 'plant',
+        speciesId: x.speciesId,
+      };
     const w = pl.woody.find((q) => q.id === id);
-    if (w) return { id, name: names.species(w.speciesId), kind: 'woody', speciesId: w.speciesId };
+    if (w)
+      return {
+        id,
+        name: names.species(w.speciesId),
+        count: 1,
+        mode: 'woody',
+        kind: 'woody',
+        speciesId: w.speciesId,
+      };
     return null;
   };
   const inBed = new Set<string>();
   const beds: LayerRow[] = pl.beds.map((b, i) => {
     const kids = carriedBy(p, b.id).filter((id) => !inBed.has(id));
     kids.forEach((id) => inBed.add(id));
+    const children = kids.map(planted).filter((r): r is LayerRow => !!r);
     return {
       id: b.id,
       name: b.label?.trim() || `Bed ${i + 1}`,
       kind: 'bed',
-      children: kids.map(planted).filter((r): r is LayerRow => !!r),
+      count: children.length,
+      children,
     };
   });
   const loose = [...pl.matrix, ...pl.drifts, ...pl.scatter, ...pl.plants, ...pl.woody]
@@ -152,7 +205,7 @@ export function layerTree(p: Project, names: LayerNames): LayerTree {
     name: o.label?.trim() || names.objectType(o.typeId),
     kind: 'thing',
   }));
-  return { site, beds, loose, things };
+  return { site: uniqueNames(site), beds, loose, things: uniqueNames(things) };
 }
 
 /** Ids a hide or lock applies to: a bed takes its planting along, the house its openings. */

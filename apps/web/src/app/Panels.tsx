@@ -12,7 +12,7 @@ import {
   spotConditions,
   WATER_LABEL,
 } from '../core/plants';
-import { fmtArea, fmtLen, localizeMessage, parseLen, toDisplay } from '../core/units';
+import { fmtArea, fmtFtIn, fmtLen, localizeMessage, parseLen, toDisplay } from '../core/units';
 import { matrixSpacingText, plantKey } from '../core/key';
 import { deleteSelected, moveSelected, rotateSelected, updateSelectedSite } from './actions';
 import { allSpecies, objectTypeById, run, setState, speciesById, useStore } from './store';
@@ -310,7 +310,7 @@ export function Details() {
     body = (
       <>
         <p>
-          {fmtLen(size.w, u)} × {fmtLen(size.d, u)}
+          {fmtFtIn(size.w, u)} × {fmtFtIn(size.d, u)}
           {t?.blocksPlanting ? ' · nothing is planted under it' : ' · plants can grow around it'}
         </p>
         {t?.params

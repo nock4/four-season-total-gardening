@@ -165,7 +165,7 @@ function Menu({ items, onDone }: { items: Item[]; onDone: () => void }) {
   );
 }
 
-const GAP = 10;
+const GAP = 14;
 /** Room the dims readout takes under the selection box. */
 const DIMS = 30;
 
@@ -308,7 +308,10 @@ export function ActionBar() {
   const p = st.session?.project;
   const loc = p && st.multi.length === 1 ? locate(p, st.multi[0]!) : null;
   const isThing = loc?.where === 'planting' && loc.collection === 'objects';
-  const pos = barPlace(box, size.w ? size : { w: 320, h: 36 }, stage, isThing ? 36 : 0);
+  // keep clear of the zoom rail on the plan's right edge
+  const rail = document.querySelector('.navctl')?.getBoundingClientRect();
+  const room = rail ? { ...stage, w: Math.min(stage.w, rail.left - stage.x - 4) } : stage;
+  const pos = barPlace(box, size.w ? size : { w: 240, h: 36 }, room, isThing ? 36 : 0);
   const plants = plantIds().length > 0;
   const locked = st.multi.every((id) => st.locked.includes(id));
   return (
@@ -317,23 +320,24 @@ export function ActionBar() {
         ref={ref}
         class={`action-bar${pos.below ? ' below' : ''}${size.w ? '' : ' measuring'}`}
         role="toolbar"
-        aria-label="Selection actions"
+        aria-label={`Actions for ${selectionName()}`}
         data-testid="action-bar"
         style={{ transform: `translate3d(${Math.round(pos.x)}px, ${Math.round(pos.y)}px, 0)` }}
       >
-        <span class="ab-name" title={selectionName()}>
-          {selectionName()}
-        </span>
         {plants && (
           <button
+            class="ab-swap"
             aria-haspopup="dialog"
             aria-expanded={open === 'swap'}
+            aria-label="Swap plant"
+            title="Swap plant"
             onClick={() => setOpen(open === 'swap' ? null : 'swap')}
           >
-            Swap plant
+            <Icon name="swap" />
+            <span>Swap</span>
           </button>
         )}
-        <button onClick={() => duplicateSelected()} title="Duplicate (⌘D)" aria-label="Duplicate">
+        <button onClick={() => duplicateSelected()} title="Duplicate  ⌘D" aria-label="Duplicate">
           <Icon name="dup" />
         </button>
         <button
@@ -358,16 +362,17 @@ export function ActionBar() {
           </>
         )}
         <span class="ab-sep" aria-hidden="true" />
-        <button class="ab-del" onClick={deleteSelected} title="Delete (Del)" aria-label="Delete">
+        <button class="ab-del" onClick={deleteSelected} title="Delete  Del" aria-label="Delete">
           <Icon name="trash" />
         </button>
         <button
           aria-haspopup="menu"
           aria-expanded={open === 'more'}
           aria-label="More actions"
+          title="More: copy, paste, select all of this plant"
           onClick={() => setOpen(open === 'more' ? null : 'more')}
         >
-          More…
+          <Icon name="more" />
         </button>
         {open === 'more' && (
           <div class={`ab-pop menu${pos.below ? ' up' : ''}`} role="menu" aria-label="More actions">

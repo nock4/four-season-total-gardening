@@ -7,6 +7,7 @@ import { Wizard } from './app/Wizard';
 import { openDemo, openSaved } from './app/files';
 import { flushSave, getState, openProject, run, setState, useStore } from './app/store';
 import './app/app.css';
+import './app/ux4.css';
 
 function App() {
   const st = useStore();

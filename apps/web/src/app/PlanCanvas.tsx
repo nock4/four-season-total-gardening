@@ -43,7 +43,8 @@ import { plantKey, baseColour, type KeyEntry } from '../core/key';
 import { layoutLabels, type Box, type LabelSpec, type PlacedLabel } from '../core/labels';
 import { HOUSE_ID, itemPoints, locate } from '../core/edit';
 import { blobPath, crownPath, polyPath, sketchPath } from '../core/sketch';
-import { fmtLen, snapStep } from '../core/units';
+import { fmtFtIn, snapStep } from '../core/units';
+import { Icon } from './icons';
 import { lightLevelOf, LIGHT_LABEL, SOIL_LABEL, WATER_LABEL } from '../core/plants';
 import { finishDraft, LINE_TOOLS, POLY_TOOLS, tapPoint, addPolygon } from './actions';
 import { moveCommands } from '../core/edit';
@@ -307,7 +308,7 @@ export function PlanCanvas() {
     // Phone: room for the tool hint (top), zoom buttons (right; touch taps snap to nearby
     // buttons) and scale bar (bottom), so the lot corners stay tappable while drawing.
     const pad = deskRef.current
-      ? { l: 32, r: 64, t: 120, b: 116 }
+      ? { l: 32, r: 84, t: 120, b: 116 }
       : { l: phone ? 16 : 28, r: 70, t: phone ? 172 : 116, b: 48 };
     // A stage squeezed by the phone sheet gives a useless zoomed-out fit (and with it a
     // huge snapping reach in plan units). Fit later, once the stage is big enough again.
@@ -1306,7 +1307,7 @@ export function PlanCanvas() {
       if (u.line)
         L.push({
           key: u.id,
-          text: `overhead wire${u.height ? ' · ' + fmtLen(u.height, st.units) : ''}`,
+          text: `overhead wire${u.height ? ' · ' + fmtFtIn(u.height, st.units) : ''}`,
           cls: 'lbl-tiny',
           fs: 10,
           at: shift(u.id, S(u.line[0]!)),
@@ -1993,45 +1994,41 @@ function NavControls(props: {
   const fit = (to: 'lot' | 'selection') => setState({ fitRev: getState().fitRev + 1, fitTo: to });
   return (
     <div class="navctl" role="group" aria-label="Zoom and view">
-      <button aria-label="Zoom out" title="Zoom out (−)" onClick={() => props.onZoom(0.8)}>
+      <button aria-label="Zoom out" title="Zoom out  −" onClick={() => props.onZoom(0.8)}>
         −
       </button>
       <button
         class="pct"
         aria-label={`Zoom ${zoomPercent(props.k)}%. Reset to 100%`}
-        title="Zoom to 100% (Shift+0)"
+        title="Zoom to 100%  ⇧0"
         data-testid="zoom-pct"
         onClick={props.onReset}
       >
         {zoomPercent(props.k)}%
       </button>
-      <button aria-label="Zoom in" title="Zoom in (+)" onClick={() => props.onZoom(1.25)}>
+      <button aria-label="Zoom in" title="Zoom in  +" onClick={() => props.onZoom(1.25)}>
         +
       </button>
       <span class="nsep" aria-hidden="true" />
-      <button
-        aria-label="Fit the lot in view"
-        title="Fit garden (Shift+1)"
-        onClick={() => fit('lot')}
-      >
-        ⤢
+      <button aria-label="Fit the lot in view" title="Fit garden  ⇧1" onClick={() => fit('lot')}>
+        <Icon name="fit" />
       </button>
       <button
         aria-label="Zoom to selection"
-        title="Zoom to selection (Shift+2)"
+        title="Zoom to selection  ⇧2"
         disabled={!props.canSelect}
         onClick={() => fit('selection')}
       >
-        ⊙
+        <Icon name="target" />
       </button>
       <span class="nsep" aria-hidden="true" />
       <button
         aria-pressed={st.snap}
         onClick={() => setState({ snap: !st.snap })}
-        title="Snap to grid"
+        title="Snap to grid (hold ⌘ while dragging to skip)"
         aria-label="Snap to grid"
       >
-        ⌗
+        <Icon name="grid" />
       </button>
       <button
         aria-pressed={st.showZones}
@@ -2039,16 +2036,16 @@ function NavControls(props: {
         title="Show sun, soil and wet zones"
         aria-label="Show zones"
       >
-        ◐
+        <Icon name="zones" />
       </button>
       <button
         aria-pressed={st.shell.numbers}
         onClick={() => setState({ shell: { ...st.shell, numbers: !st.shell.numbers } })}
-        title="Show plant numbers (names show on hover)"
+        title="Plant numbers (names show on hover)"
         aria-label="Show plant numbers"
         data-testid="numbers-toggle"
       >
-        №
+        <Icon name="numbers" />
       </button>
       <button
         aria-pressed={st.shell.minimap}
@@ -2056,7 +2053,7 @@ function NavControls(props: {
         title="Minimap"
         aria-label="Show minimap"
       >
-        ▣
+        <Icon name="minimap" />
       </button>
     </div>
   );

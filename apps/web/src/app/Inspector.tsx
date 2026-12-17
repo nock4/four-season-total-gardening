@@ -20,7 +20,7 @@ import {
   spotConditions,
   WATER_LABEL,
 } from '../core/plants';
-import { fmtArea, fmtLen, parseLen, toDisplay } from '../core/units';
+import { fmtArea, fmtFtIn, parseLen, toDisplay } from '../core/units';
 import {
   copySelected,
   deleteSelected,
@@ -179,13 +179,13 @@ function ItemActions({ extra }: { extra?: preact.ComponentChildren }) {
   return (
     <div class="row insp-actions">
       {extra}
-      <button class="ghost" onClick={() => duplicateSelected()} title="Duplicate (⌘D)">
+      <button class="ghost" onClick={() => duplicateSelected()} title="Duplicate  ⌘D">
         Duplicate
       </button>
-      <button class="ghost" onClick={copySelected} title="Copy (⌘C)">
+      <button class="ghost" onClick={copySelected} title="Copy  ⌘C">
         Copy
       </button>
-      <button class="danger ghost" onClick={deleteSelected} title="Delete (Del)">
+      <button class="danger ghost insp-del" onClick={deleteSelected} title="Delete  Del">
         Delete
       </button>
     </div>
@@ -232,7 +232,7 @@ function PlantInspector({ id, sid, layer }: { id: string; sid: string; layer: Pl
         <em>{s.scientificName}</em>{' '}
         <span class={`tag ${s.nativity.regionNative ? 'native' : 'warn'}`}>{s.nativity.label}</span>
       </p>
-      <CardPhoto key={s.id} s={s} />
+      <CardPhoto key={s.id} s={s} eager />
       <BloomStrip s={s} />
       {fit && (
         <div class={`fitbox fit-${fit.level}`}>
@@ -311,7 +311,7 @@ function PlantInspector({ id, sid, layer }: { id: string; sid: string; layer: Pl
         )}
       </div>
       <p class="muted small">
-        Plant about {fmtLen(s.size.spacing, u)} apart; grows {fmtLen(s.size.height, u)} tall.
+        Plant about {fmtFtIn(s.size.spacing, u)} apart; grows {fmtFtIn(s.size.height, u)} tall.
       </p>
       <ItemActions
         extra={
@@ -356,6 +356,14 @@ function BedInspector({ id }: { id: string }) {
   const style = p.styleId ? allStyles.find((x) => x.id === p.styleId) : undefined;
   const shown = all ? ranked : ranked.slice(0, 10);
   const good = ranked.filter((x) => x.fit.level === 'good').length;
+  const inBed = new Set(
+    kids.map((k) => {
+      const l = locate(p, k);
+      return l && 'item' in l ? (l.item.speciesId as string | undefined) : undefined;
+    }),
+  );
+  const defaultName = bed ? `Bed ${p.planting.beds.indexOf(bed) + 1}` : 'Bed';
+  const bedName = bed?.label?.trim() || defaultName;
   const addOne = (s: Species) => {
     const at = freeSpotInBed(p, poly);
     if (!at) return toast('No free spot in this bed.', 'error');
@@ -375,14 +383,15 @@ function BedInspector({ id }: { id: string }) {
         <label class="field insp-field insp-name">
           Bed name
           <input
-            defaultValue={bed.label ?? ''}
+            defaultValue={bed.label?.trim() || defaultName}
             key={`${id}-${bed.label ?? ''}`}
-            placeholder={`Bed ${p.planting.beds.indexOf(bed) + 1}`}
             maxLength={80}
             onChange={(e) => {
               const v = (e.target as HTMLInputElement).value.trim();
-              if (v !== (bed.label ?? ''))
-                run([{ type: 'updateItem', id, set: { label: v || null } }], 'Rename bed');
+              // the shown default ("Bed 4") isn't a name of its own
+              const next = v === defaultName && !bed.label ? '' : v;
+              if (next !== (bed.label ?? ''))
+                run([{ type: 'updateItem', id, set: { label: next || null } }], 'Rename bed');
             }}
           />
         </label>
@@ -408,10 +417,10 @@ function BedInspector({ id }: { id: string }) {
           </dd>
         </dl>
       )}
-      <h3 class="insp-sub">
-        Plants that fit this bed{' '}
+      <h3 class="insp-sub" data-testid="fit-head">
+        Best fits for {bedName}{' '}
         <span class="muted">
-          ({good} good, {ranked.length - good} OK)
+          ({good} good{ranked.length > good ? `, ${ranked.length - good} OK` : ''})
         </span>
       </h3>
       <p class="muted small">Drag one onto the bed, or press + to add one in a free spot.</p>
@@ -419,11 +428,16 @@ function BedInspector({ id }: { id: string }) {
         {shown.map(({ s, fit }) => (
           <li key={s.id} onPointerDown={(e) => startLibDrag(e, s.id)} data-sid={s.id}>
             <Thumb s={s} size={36} />
-            <button class="fl-name linkish" onClick={() => setState({ infoId: s.id })}>
-              {s.commonName}
-            </button>
-            {/* good fits come first; only the OK ones need a badge */}
-            {fit.level === 'good' ? <span /> : <FitBadge fit={fit} />}
+            <span class="fl-text">
+              <button class="fl-name linkish" onClick={() => setState({ infoId: s.id })}>
+                {s.commonName}
+              </button>
+              <span class="fl-size muted">
+                {fmtFtIn(s.size.height, u)} tall · {fmtFtIn(s.size.spread, u)} wide
+                {inBed.has(s.id) ? ' · in this bed' : ''}
+              </span>
+            </span>
+            <FitBadge fit={fit} short />
             <button
               class="ghost icon fl-add"
               aria-label={`Add one ${s.commonName} to this bed`}
@@ -496,7 +510,7 @@ function ObjectInspector({ id }: { id: string }) {
   return (
     <section class="insp insp-object" aria-label="Selected thing" data-testid="insp-object">
       <p class="insp-kind">
-        Thing · {fmtLen(size.w, st.units)} × {fmtLen(size.d, st.units)}
+        Thing · {fmtFtIn(size.w, st.units)} × {fmtFtIn(size.d, st.units)}
       </p>
       <h2 class="insp-title">{name}</h2>
       <p class="muted small">
