@@ -41,6 +41,7 @@ import {
   yearThreeText,
 } from '../core/card';
 import { usePlant } from './actions';
+import { CardPhoto } from './CardPhoto';
 import { GoesWellWith } from './Starters';
 import { allSpecies, getState, setState, speciesById, useStore } from './store';
 
@@ -538,6 +539,7 @@ export function InfoCard() {
             {s.review === 'unreviewed' && <span class="tag">Facts not yet reviewed</span>}
           </p>
         </header>
+        <CardPhoto key={s.id} s={s} />
         <BloomStrip s={s} />
         {cautions.length > 0 && (
           <section class="cautions" aria-label="Cautions">

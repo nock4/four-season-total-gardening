@@ -182,3 +182,28 @@ export const AFFINITY: Record<string, string> = {
   acid: 'acid-lover',
   calcicole: 'lime-lover (calcicole)',
 };
+
+/** Short licence names for photo credit lines. */
+const PHOTO_LICENSE_SHORT: Record<string, string> = {
+  'CC0-1.0': 'CC0',
+  'CC-BY-4.0': 'CC BY 4.0',
+  'CC-BY-3.0': 'CC BY 3.0',
+  'CC-BY-2.0': 'CC BY 2.0',
+  'US-PD-federal': 'public domain',
+  PD: 'public domain',
+};
+
+/** "Photo: <author>, <licence short> via <source>" under a plant photo. */
+export function photoCreditText(p: { author: string; license: string; source: string }): string {
+  return `Photo: ${p.author}, ${PHOTO_LICENSE_SHORT[p.license] ?? p.license} via ${p.source}`;
+}
+
+/** Alt text for a plant photo: "<common name> (<latin>)". */
+export function photoAltText(s: Pick<Species, 'commonName' | 'scientificName'>): string {
+  return `${s.commonName} (${s.scientificName})`;
+}
+
+/** URL of a pack photo file (served next to the app, see vite.config.ts packPhotos). */
+export function photoUrl(file: string): string {
+  return `./photos/${file}`;
+}

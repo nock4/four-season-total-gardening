@@ -1,0 +1,44 @@
+/* Plant card photo (CardPhoto.tsx). Kept apart from app.css so card layout passes stay small. */
+.card-photo {
+  margin: 0 auto 10px;
+  max-width: 420px; /* about 420x315 on desktop, so the facts stay in view */
+}
+.card-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--paper);
+}
+.card-photo-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 12px;
+}
+.card-photo-btn:focus-visible {
+  outline: 3px solid var(--sel);
+  outline-offset: 2px;
+}
+.card-photo-count {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: 0.8rem;
+}
+.card-photo figcaption {
+  margin-top: 6px;
+}
+.card-photo figcaption a {
+  color: inherit;
+}

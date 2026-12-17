@@ -4,7 +4,10 @@
  */
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
+import { photoCredits } from '@fstg/region-us-mi-se';
 import { openDemo } from './files';
+import { photoCreditText } from '../core/card';
+import { speciesById } from './store';
 import { setState } from './store';
 
 export const WELCOME_KEY = 'fstg.welcomed';
@@ -200,6 +203,45 @@ const DATA_SOURCES: [string, string, string][] = [
   ['Michigan Flora', 'https://michiganflora.net', 'cited by record, nothing copied'],
 ];
 
+/** Every plant photo with its author, licence and source page (from photos/credits.json). */
+function PhotoCreditsList() {
+  const rows = Object.entries(photoCredits.photos).flatMap(([id, list]) =>
+    list.map((p, i) => ({ id, i, p, name: speciesById.get(id)?.commonName ?? id })),
+  );
+  if (rows.length === 0) return null;
+  rows.sort((a, b) => a.name.localeCompare(b.name) || a.i - b.i);
+  return (
+    <>
+      <h3>Plant photos</h3>
+      <p class="small">
+        Plant photos are by iNaturalist and Wikimedia Commons contributors, used under CC0, CC BY or
+        public domain terms. Each card links to the original.
+      </p>
+      <details class="small photo-credits" data-testid="photo-credits">
+        <summary>All {rows.length} photo credits</summary>
+        <ul>
+          {rows.map(({ id, i, p, name }) => (
+            <li key={`${id}-${i}`}>
+              {name}
+              {i > 0 ? ' (2)' : ''}:{' '}
+              <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer">
+                {photoCreditText(p)}
+              </a>{' '}
+              <span class="muted">
+                (
+                <a href={p.licenseUrl} target="_blank" rel="noopener noreferrer">
+                  licence
+                </a>
+                )
+              </span>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </>
+  );
+}
+
 /** Credits, data sources, licences and the privacy promise. */
 export function AboutSheet() {
   const close = () => setState({ dialog: null });
@@ -255,6 +297,7 @@ export function AboutSheet() {
           </li>
         ))}
       </ul>
+      <PhotoCreditsList />
       <p class="muted small">
         Full list with versions and licence texts: THIRD_PARTY.md in the source code.
       </p>

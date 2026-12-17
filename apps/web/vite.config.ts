@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { resolve } from 'node:path';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
 /**
@@ -15,7 +16,10 @@ function offline(): Plugin {
     apply: 'build',
     generateBundle(_opts, bundle) {
       const files = Object.keys(bundle).filter(
-        (f) => !/(^|\/)(demo3d|demo-3d|weeds)[-.]/.test(f) && !f.endsWith('.map'),
+        (f) =>
+          !/(^|\/)(demo3d|demo-3d|weeds)[-.]/.test(f) &&
+          !f.endsWith('.map') &&
+          !f.startsWith('photos/'),
       );
       const assets = [
         './',
@@ -77,10 +81,52 @@ self.addEventListener('fetch', (e) => {
   };
 }
 
+/**
+ * Plant photos from the region pack (regions/us-mi-se/photos/<id>/*.webp), served at
+ * ./photos/<id>/<n>.webp. They are NOT precached (about 10 MB); the service worker's
+ * cache-first fetch handler stores each one the first time a card shows it, so plants
+ * you have looked at keep their photos offline.
+ */
+const PHOTOS_DIR = resolve(import.meta.dirname, '../../regions/us-mi-se/photos');
+function packPhotos(): Plugin {
+  const list = (dir: string, rel = ''): string[] =>
+    existsSync(dir)
+      ? readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+          e.isDirectory()
+            ? list(join(dir, e.name), `${rel}${e.name}/`)
+            : e.name.endsWith('.webp')
+              ? [`${rel}${e.name}`]
+              : [],
+        )
+      : [];
+  return {
+    name: 'fstg-pack-photos',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const m = /^\/photos\/([a-z0-9-]+\/[12](-thumb)?\.webp)$/.exec(
+          (req.url ?? '').split('?')[0]!,
+        );
+        const file = m ? join(PHOTOS_DIR, m[1]!) : '';
+        if (!file || !existsSync(file)) return next();
+        res.setHeader('Content-Type', 'image/webp');
+        res.end(readFileSync(file));
+      });
+    },
+    generateBundle() {
+      for (const f of list(PHOTOS_DIR))
+        this.emitFile({
+          type: 'asset',
+          fileName: `photos/${f}`,
+          source: readFileSync(join(PHOTOS_DIR, f)),
+        });
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
   oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
-  plugins: [offline()],
+  plugins: [packPhotos(), offline()],
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 2000,
