@@ -219,6 +219,24 @@ export function plantFit(s: Species, c: SpotConditions): Fit {
   return { level, reasons, unknown };
 }
 
+/**
+ * Safety wording. `null` means nobody has checked yet: it must never read as "No" or
+ * "Not known to be toxic".
+ */
+export function toxicText(t: boolean | null): string {
+  if (t === null) return 'Not checked yet';
+  return t ? 'Yes, keep away from pets and children' : 'Not known to be toxic';
+}
+export function edibleText(e: boolean | null): string {
+  if (e === null) return 'Not checked yet';
+  return e ? 'Yes' : 'No';
+}
+/** The note after a safety answer, in brackets, without repeating "Not checked yet". */
+export function safetyNote(note: string | undefined): string {
+  const n = (note ?? '').replace(/^Not checked yet\.?\s*/i, '').trim();
+  return n ? ` (${n})` : '';
+}
+
 /** Is a trait (dotted path like "water.drought") an estimate? */
 export function isEstimate(s: Species, group: keyof Species, field?: string): boolean {
   const g = s[group] as { src?: string } | undefined;

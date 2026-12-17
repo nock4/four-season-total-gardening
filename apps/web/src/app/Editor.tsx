@@ -9,7 +9,7 @@ import { parseLen, toDisplay } from '../core/units';
 import { LIGHT_DEFAULT_HOURS, LIGHT_LABEL } from '../core/plants';
 import { PlanCanvas } from './PlanCanvas';
 import { InfoCard, Palette } from './Plants';
-import { Details, Totals } from './Panels';
+import { Checks, Details, Totals } from './Panels';
 import {
   addRectangle,
   deleteSelected,
@@ -24,6 +24,7 @@ import {
 import {
   closeProject,
   getState,
+  objectTypes,
   redo,
   setState,
   speciesById,
@@ -33,6 +34,8 @@ import {
   type Panel,
 } from './store';
 import { importFile } from './files';
+import { RestyleDialog } from './Wizard';
+import { PrintSheet } from './Print';
 
 const SITE_TOOLS: ToolId[] = [
   'select',
@@ -47,7 +50,7 @@ const SITE_TOOLS: ToolId[] = [
   'soil',
   'moisture',
 ];
-const PLANT_TOOLS_UI: ToolId[] = ['select', 'bed', 'drift', 'matrix', 'scatter', 'plant'];
+const PLANT_TOOLS_UI: ToolId[] = ['select', 'bed', 'drift', 'matrix', 'scatter', 'plant', 'object'];
 const ICON: Record<ToolId, string> = {
   select: '↖',
   lot: '▱',
@@ -65,6 +68,7 @@ const ICON: Record<ToolId, string> = {
   matrix: '▒',
   scatter: '∴',
   plant: '•',
+  object: '⊡',
 };
 
 export function Editor() {
@@ -163,6 +167,7 @@ export function Editor() {
   };
 
   const tools = st.mode === 'site' ? SITE_TOOLS : PLANT_TOOLS_UI;
+  if (st.dialog === 'print') return <PrintSheet />;
   const plant = st.plantId ? speciesById.get(st.plantId) : null;
 
   return (
@@ -186,6 +191,7 @@ export function Editor() {
             ↶<span class="wide-only"> Undo</span>
           </button>
           <button
+            class="redo-btn"
             onClick={redo}
             disabled={!canRedo(s)}
             aria-label="Redo"
@@ -220,6 +226,45 @@ export function Editor() {
             </button>
             {menu && (
               <div class="menu" role="menu">
+                <button
+                  role="menuitem"
+                  class="narrow-only"
+                  disabled={!canRedo(s)}
+                  onClick={() => {
+                    setMenu(false);
+                    redo();
+                  }}
+                >
+                  Redo
+                </button>
+                <button
+                  role="menuitem"
+                  class="narrow-only"
+                  onClick={() => {
+                    setMenu(false);
+                    setState({ units: st.units === 'ft' ? 'm' : 'ft' });
+                  }}
+                >
+                  Show sizes in {st.units === 'ft' ? 'metres' : 'feet'}
+                </button>
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setMenu(false);
+                    setState({ dialog: 'restyle', mode: 'plant' });
+                  }}
+                >
+                  Plant beds in a style…
+                </button>
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setMenu(false);
+                    setState({ dialog: 'print' });
+                  }}
+                >
+                  Plan sheet, plant list and install sheet (print / PDF)
+                </button>
                 <button role="menuitem" onClick={exportFile}>
                   Save a copy to a file
                 </button>
@@ -351,6 +396,7 @@ export function Editor() {
               ['plants', 'Plants'],
               ['details', 'Details'],
               ['totals', 'Totals'],
+              ['checks', 'Checks'],
             ] as [Panel, string][]
           ).map(([k, label]) => (
             <button
@@ -360,7 +406,7 @@ export function Editor() {
               onClick={() => setState({ panel: k, sheetOpen: true })}
             >
               {label}
-              {k === 'totals' && countIssues(st) > 0 && (
+              {k === 'checks' && countIssues(st) > 0 && (
                 <span class="count" aria-label={`, ${countIssues(st)} things to check`}>
                   {countIssues(st)}
                 </span>
@@ -372,12 +418,14 @@ export function Editor() {
           {st.panel === 'plants' && <Palette />}
           {st.panel === 'details' && <Details />}
           {st.panel === 'totals' && <Totals />}
+          {st.panel === 'checks' && <Checks />}
         </div>
       </aside>
 
       <InfoCard />
       {st.dialog === 'dims' && <DimsDialog />}
       {st.dialog === 'underlay' && <UnderlayDialog />}
+      {st.dialog === 'restyle' && <RestyleDialog />}
       {st.toast && (
         <div class={`toast ${st.toast.kind}`} role={st.toast.kind === 'error' ? 'alert' : 'status'}>
           {st.toast.text}
@@ -472,6 +520,19 @@ function ToolBar() {
             />{' '}
             Freehand
           </label>
+        )}
+        {st.tool === 'object' && (
+          <select
+            aria-label="Thing to place"
+            value={o.objectType}
+            onChange={(e) => setO({ objectType: (e.target as HTMLSelectElement).value })}
+          >
+            {objectTypes.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
         )}
         {st.tool === 'scatter' && (
           <label class="check">

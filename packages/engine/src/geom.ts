@@ -126,6 +126,32 @@ export function distanceToShape(s: Shape, p: Vec2): number {
 
 export const ringToVecs = (r: Ring): Vec2[] => r.map(toVec);
 
+/** Each outer ring as its own polygon (holes dropped), largest first. */
+export function outerRings(s: Shape): Vec2[][] {
+  const sign = outerSign(s);
+  return s
+    .map((r) => ({ r, a: ClipperLib.Clipper.Area(r) }))
+    .filter((x) => Math.sign(x.a) === sign)
+    .sort((a, b) => Math.abs(b.a) - Math.abs(a.a))
+    .map((x) => x.r.map(toVec));
+}
+
+/** Signed-area sign of outer rings (the largest ring is always an outer ring). */
+function outerSign(s: Shape): number {
+  let best = 0;
+  for (const r of s) {
+    const a = ClipperLib.Clipper.Area(r);
+    if (Math.abs(a) > Math.abs(best)) best = a;
+  }
+  return Math.sign(best);
+}
+
+/** True when the shape has a hole. */
+export function hasHoles(s: Shape): boolean {
+  const sign = outerSign(s);
+  return s.some((r) => Math.sign(ClipperLib.Clipper.Area(r)) === -sign);
+}
+
 /** Outer ring with the largest area. */
 export function exterior(s: Shape): Vec2[] {
   let best: Ring | null = null;

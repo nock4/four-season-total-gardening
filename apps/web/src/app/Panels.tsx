@@ -1,6 +1,6 @@
 /** Details (selected item) and Totals & checks panels. */
-import type { LightLevel, Vec2 } from '@fstg/schemas';
-import { area, shapeOf } from '@fstg/engine';
+import type { LightLevel, PlacedObject, Vec2 } from '@fstg/schemas';
+import { area, objectSize, shapeOf } from '@fstg/engine';
 import { locate, HOUSE_ID } from '../core/edit';
 import {
   LIGHT_DEFAULT_HOURS,
@@ -12,9 +12,10 @@ import {
   spotConditions,
   WATER_LABEL,
 } from '../core/plants';
-import { fmtArea, fmtLen, parseLen, toDisplay } from '../core/units';
+import { fmtArea, fmtLen, localizeMessage, parseLen, toDisplay } from '../core/units';
+import { plantKey } from '../core/key';
 import { deleteSelected, moveSelected, rotateSelected, updateSelectedSite } from './actions';
-import { allSpecies, run, setState, speciesById, useStore } from './store';
+import { allSpecies, objectTypeById, run, setState, speciesById, useStore } from './store';
 import { FitBadge, BloomStrip } from './Plants';
 
 const KIND_NAME: Record<string, string> = {
@@ -24,6 +25,7 @@ const KIND_NAME: Record<string, string> = {
   'planting.scatter': 'Scattered plants',
   'planting.plants': 'Single plant',
   'planting.woody': 'Shrub or tree',
+  objects: 'Object',
   hardscape: 'Paving',
   existingTrees: 'Existing tree',
   utilities: 'Overhead wire',
@@ -288,6 +290,51 @@ export function Details() {
         </>
       );
     }
+  } else if (loc.where === 'planting' && loc.collection === 'objects') {
+    const o = loc.item as unknown as PlacedObject;
+    const t = objectTypeById.get(o.typeId);
+    const size = objectSize(o, t);
+    title = t?.name ?? 'Object';
+    const setParam = (name: string, v: number) => {
+      const param = t?.params.find((x) => x.name === name);
+      const clamped = Math.max(param?.min ?? 0.05, Math.min(param?.max ?? 100, v));
+      run(
+        [
+          { type: 'removeItem', id: o.id },
+          { type: 'placeObject', object: { ...o, params: { ...o.params, [name]: clamped } } },
+        ],
+        `Resize ${title.toLowerCase()}`,
+      );
+    };
+    body = (
+      <>
+        <p>
+          {fmtLen(size.w, u)} × {fmtLen(size.d, u)}
+          {t?.blocksPlanting ? ' · nothing is planted under it' : ' · plants can grow around it'}
+        </p>
+        {t?.params
+          .filter((x) => x.kind === 'number')
+          .map((x) => (
+            <LenInput
+              key={x.name}
+              label={
+                x.name === 'length'
+                  ? 'Length'
+                  : x.name === 'width'
+                    ? 'Width'
+                    : x.name === 'depth'
+                      ? 'Depth'
+                      : 'Height'
+              }
+              value={(o.params?.[x.name] as number | undefined) ?? (x.default as number)}
+              onCommit={(m) => setParam(x.name, m)}
+            />
+          ))}
+        <p class="muted small">
+          Drag it to move. Rotate with the buttons below or the [ and ] keys.
+        </p>
+      </>
+    );
   } else if (loc.where === 'planting') {
     const it = loc.item as Record<string, unknown> & {
       speciesId?: string;
@@ -456,17 +503,12 @@ export function Totals() {
   const r = st.session!.report;
   const t = r.totals;
   const u = st.units;
-  const errors = r.issues.filter((i) => i.severity === 'error');
-  const warns = r.issues.filter((i) => i.severity === 'warning');
-  const infos = r.issues.filter((i) => i.severity === 'info');
-  const qty = t
-    ? Object.entries(t.quantities)
-        .filter(([, n]) => n > 0)
-        .sort((a, b) => b[1] - a[1])
-    : [];
+  const p = st.session!.project;
+  const key = plantKey(p, t, speciesById).filter((e) => e.count > 0);
+  const buyTotal = key.reduce((a, e) => a + e.buy, 0);
   const maxBloom = t ? Math.max(1, ...t.bloomMonths) : 1;
   return (
-    <section class="totals" aria-label="Totals and checks">
+    <section class="totals" aria-label="Totals">
       {t && (
         <>
           <div class="stat-grid">
@@ -494,6 +536,12 @@ export function Totals() {
               <span class="stat-l">lawn</span>
             </div>
           </div>
+          {t.areas.remainder > 1 && (
+            <p class="muted small">
+              {fmtArea(t.areas.remainder, u)} of the yard is not planned yet (not bed, lawn or
+              paving).
+            </p>
+          )}
           <p class="muted small">
             {t.units.plug} plugs, {t.units.bulb} bulbs, {t.units.shrub} shrubs, {t.units.tree}{' '}
             trees.
@@ -511,55 +559,163 @@ export function Totals() {
               </div>
             ))}
           </div>
-          {qty.length > 0 && (
+          {key.length > 0 && (
             <>
               <h3>Plant list</h3>
               <ul class="qty">
-                {qty.map(([sid, n]) => (
-                  <li key={sid}>
+                {key.map((e) => (
+                  <li key={e.id}>
                     <span
-                      class="swatch"
-                      style={{ background: speciesById.get(sid)?.bloom.colour }}
-                    />
-                    <button class="link" onClick={() => setState({ infoId: sid })}>
-                      {speciesById.get(sid)?.commonName ?? sid}
+                      class="keyno"
+                      style={{ background: e.colour, borderColor: e.edge, color: e.edge }}
+                    >
+                      {e.n}
+                    </span>
+                    <button class="link" onClick={() => setState({ infoId: e.id })}>
+                      {e.name}
                     </button>
-                    <span class="n">{n}</span>
+                    <span class="n">
+                      {e.bulb ? `${e.count} spots × 3 = ${e.buy}` : e.buy.toLocaleString('en-US')}
+                    </span>
                   </li>
                 ))}
+                <li class="qty-total">
+                  <span />
+                  <strong>Total to buy</strong>
+                  <strong class="n">{buyTotal.toLocaleString('en-US')}</strong>
+                </li>
               </ul>
+              {key.some((e) => e.layer === 'matrix') && (
+                <p class="muted small">
+                  The ground layer (matrix) goes in as plugs about 12 in apart, roughly one per sq
+                  ft; drifts use each plant's own spacing.
+                </p>
+              )}
             </>
           )}
         </>
       )}
+    </section>
+  );
+}
+
+export function Checks() {
+  const st = useStore();
+  const r = st.session!.report;
+  const u = st.units;
+  const p = st.session!.project;
+  const bedLabel = (id: string) => p.planting.beds.find((b) => b.id === id)?.label;
+  const errors = r.issues.filter((i) => i.severity === 'error');
+  const warns = r.issues.filter((i) => i.severity === 'warning');
+  const infos = r.issues.filter((i) => i.severity === 'info');
+  return (
+    <section class="totals" aria-label="Checks">
       <h3>Checks</h3>
       {!r.issues.length && <p class="ok">No problems found.</p>}
-      <ul class="issues">
-        {[...errors, ...warns, ...infos].map((i, n) => (
-          <li key={n} class={`issue ${i.severity}`}>
-            <span class="sev">
-              {i.severity === 'error' ? 'Problem' : i.severity === 'warning' ? 'Check' : 'Note'}
-            </span>
-            {i.itemId ? (
-              <button
-                class="link"
-                onClick={() =>
-                  setState({ selected: i.itemId!, panel: 'details', mode: modeFor(i.itemId!) })
-                }
-              >
-                {i.message}
-              </button>
-            ) : (
-              <span>{i.message}</span>
-            )}
-          </li>
-        ))}
-      </ul>
+      {(
+        [
+          ['error', 'Problems to fix', errors],
+          ['warning', 'Worth checking', warns],
+          ['info', 'Notes', infos],
+        ] as const
+      ).map(([sev, heading, list]) =>
+        list.length ? (
+          <section key={sev} class={`issue-group ${sev}`} aria-label={heading}>
+            <h4>
+              {heading} <span class="n">{list.length}</span>
+            </h4>
+            <ul class="issues">
+              {groupByCode(list).map(([code, items]) =>
+                items.length === 1 ? (
+                  <IssueItem key={code} i={items[0]!} u={u} bedLabel={bedLabel} />
+                ) : (
+                  <li key={code} class={`issue ${sev}`}>
+                    <details>
+                      <summary>
+                        {CODE_TITLE[code] ?? code} <span class="n">{items.length}</span>
+                      </summary>
+                      <ul>
+                        {items.map((i, n) => (
+                          <IssueItem key={n} i={i} u={u} bedLabel={bedLabel} />
+                        ))}
+                      </ul>
+                    </details>
+                  </li>
+                ),
+              )}
+            </ul>
+          </section>
+        ) : null,
+      )}
       <p class="muted small">
         Height limits near wires and corners follow common utility and city rules. Check your city's
         rules before planting.
       </p>
     </section>
+  );
+}
+
+type IssueT = NonNullable<ReturnType<typeof useStore>['session']>['report']['issues'][number];
+
+const CODE_TITLE: Record<string, string> = {
+  E_OVERLAP: 'Drifts overlap',
+  E_HARDSCAPE: 'Plants on paving',
+  E_OUTSIDE: 'Outside the lot',
+  E_COUNT: 'Plant count looks wrong',
+  E_DRIFTSIZE: 'Drift too small or too big',
+  E_SIGHT: 'Too tall for a sight line',
+  E_WIRE_HEIGHT: 'Too tall under wires',
+  E_WALL: 'Tree too close to the house',
+  E_WIDTH: 'Drift too narrow',
+  E_BASIN: 'Dry-ground plant in a rain garden',
+  W_SOIL: 'Soil type is not ideal',
+  W_LIGHT: 'Light is not ideal',
+  W_WATER: 'Moisture is not ideal',
+  W_PILL: 'Drifts standing on their own',
+  W_BLOB: 'Round drifts (long sweeps read better)',
+  W_THIN: 'Partly narrow drifts',
+  W_SHRUB: 'Drifts under shrubs',
+  W_SHADE: 'Sun plants under trees',
+  W_PATH: 'Drifts under a path',
+  W_OBJECT: 'Drifts under an object',
+  W_ROWEDGE: 'Tall plants by the road',
+  W_NOT_NATIVE: 'Not native here',
+  I_NOT_REGION_NATIVE: 'Not native to Michigan',
+  I_WIRE: 'Distance to wires',
+  I_FEW_KINDS: 'Few plants in the list suit this spot yet',
+};
+
+function groupByCode(list: readonly IssueT[]): [string, IssueT[]][] {
+  const m = new Map<string, IssueT[]>();
+  for (const i of list) m.set(i.code, [...(m.get(i.code) ?? []), i]);
+  return [...m.entries()];
+}
+
+function IssueItem({
+  i,
+  u,
+  bedLabel,
+}: {
+  i: IssueT;
+  u: 'ft' | 'm';
+  bedLabel: (id: string) => string | undefined;
+}) {
+  const msg = localizeMessage(i.message, u, bedLabel);
+  return (
+    <li class={`issue ${i.severity}`}>
+      {i.itemId ? (
+        <button
+          class="link"
+          onClick={() =>
+            setState({ selected: i.itemId!, panel: 'details', mode: modeFor(i.itemId!) })
+          }
+        >
+          {msg}
+        </button>
+      ) : (
+        <span>{msg}</span>
+      )}
+    </li>
   );
 }
 

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { planToPage } from './plan';
 
 type Vec2 = [number, number];
 interface AppState {
@@ -36,21 +37,20 @@ const state = (page: Page) =>
 
 /** Tap a plan point given in metres. */
 async function tap(page: Page, w: Vec2) {
-  // let layout and resize observers settle (the panel may have just opened or closed)
-  await page.evaluate(
-    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-  );
-  const p = await page.evaluate(
-    (w) =>
-      (window as unknown as { __fstgPlan: { toPage: (w: Vec2) => Vec2 } }).__fstgPlan.toPage(w),
-    w,
-  );
+  const p = await planToPage(page, w);
   if (test.info().project.name === 'phone') await page.touchscreen.tap(p[0], p[1]);
   else await page.mouse.click(p[0], p[1]);
 }
 
 async function drawPoly(page: Page, pts: Vec2[]) {
   for (const p of pts) await tap(page, p);
+  // every tap became its own corner (none merged by snapping or a view change)
+  const draft = await page.evaluate(() => {
+    const g = (window as unknown as { __fstgApp: { getState: () => { draft: Vec2[] } } }).__fstgApp;
+    return g.getState().draft;
+  });
+  expect(draft.length, JSON.stringify(draft)).toBe(pts.length);
+  expect(new Set(draft.map((d) => d.join(','))).size, JSON.stringify(draft)).toBe(pts.length);
   await page.getByRole('button', { name: 'Done', exact: true }).click();
 }
 
@@ -115,14 +115,17 @@ test('create, draw, plant, undo/redo, reload, export/import', async ({ page }) =
   const drift = s.session!.project.planting.drifts[0]!;
   expect(drift.speciesId).toBe('wild-bergamot');
   expect(drift.count).toBeGreaterThan(0);
-  await expect(
-    page.locator('text.lbl-plant', { hasText: `Wild bergamot · ${drift.count}` }),
-  ).toBeVisible();
+  // the drift carries its plant-key number
+  await expect(page.locator('text.lbl-num', { hasText: /^1$/ })).toBeVisible();
 
   // undo / redo
   await page.getByRole('button', { name: 'Undo' }).click();
   expect((await state(page)).session!.project.planting.drifts).toHaveLength(0);
-  await page.getByRole('button', { name: 'Redo' }).click();
+  if (test.info().project.name === 'phone') {
+    // narrow screens keep Redo in the project menu
+    await page.getByRole('button', { name: 'Project menu' }).click();
+    await page.getByRole('menuitem', { name: 'Redo' }).click();
+  } else await page.getByRole('button', { name: 'Redo' }).click();
   expect((await state(page)).session!.project.planting.drifts).toHaveLength(1);
   await page.keyboard.press('Escape');
 
@@ -190,6 +193,18 @@ test('demo yard: palette fit, info card, totals (screenshots)', async ({ page })
   await expect(page.getByRole('dialog')).toContainText('Is it native here?');
   await shot(page, '4-info-card');
   await page.getByRole('button', { name: 'Close plant info' }).click();
+
+  // safety wording: a checked toxic plant says so; unchecked never reads as "No"
+  await page.getByLabel('Search plants').fill('common milkweed');
+  await page.getByRole('button', { name: 'About Common milkweed' }).click();
+  const card = page.getByRole('dialog');
+  await expect(card).toContainText('Yes, keep away from pets and children');
+  await expect(card).toContainText(/Edible\s*Not checked yet/);
+  await expect(card).not.toContainText(/Edible\s*No\b/);
+  await card.getByText('Toxic', { exact: true }).scrollIntoViewIfNeeded();
+  await shot(page, '4b-info-card-milkweed-toxic');
+  await page.getByRole('button', { name: 'Close plant info' }).click();
+  await page.getByLabel('Search plants').fill('');
 
   // totals + checks
   await openPanel(page, /Totals/);

@@ -12,7 +12,16 @@ import {
 } from '../core/edit';
 import { dist, polyArea, polyCentroid, roundPt, selfIntersects } from '../core/geo';
 import { rectPoly } from '../core/projectFile';
-import { getState, PLANT_TOOLS, run, setState, speciesById, toast, type ToolId } from './store';
+import {
+  getState,
+  objectTypeById,
+  PLANT_TOOLS,
+  run,
+  setState,
+  speciesById,
+  toast,
+  type ToolId,
+} from './store';
 
 export const POLY_TOOLS: ToolId[] = [
   'lot',
@@ -27,7 +36,7 @@ export const POLY_TOOLS: ToolId[] = [
   'scatter',
 ];
 export const LINE_TOOLS: ToolId[] = ['wire'];
-export const POINT_TOOLS: ToolId[] = ['tree', 'plant', 'door', 'window'];
+export const POINT_TOOLS: ToolId[] = ['tree', 'plant', 'door', 'window', 'object'];
 
 export const TOOL_INFO: Record<ToolId, { label: string; hint: string }> = {
   select: {
@@ -60,6 +69,10 @@ export const TOOL_INFO: Record<ToolId, { label: string; hint: string }> = {
   },
   matrix: { label: 'Matrix', hint: 'Outline an area to fill evenly with the chosen plant.' },
   scatter: { label: 'Scatter', hint: 'Outline an area to sprinkle the chosen plant through.' },
+  object: {
+    label: 'Things',
+    hint: 'Pick a thing (bench, path, fence...), then tap the plan to place it.',
+  },
   plant: {
     label: 'Single',
     hint: 'Tap to place one of the chosen plant. Shrubs and trees show their mature size.',
@@ -261,6 +274,20 @@ export function tapPoint(at: Vec2): void {
       run(
         [{ type: 'placePlant', id, speciesId: sid, at: roundPt(at) }],
         `Place ${speciesById.get(sid)!.commonName}`,
+      )
+    )
+      doneSelect(id);
+    return;
+  }
+  if (tool === 'object') {
+    const typeId = s.opts.objectType;
+    const t = objectTypeById.get(typeId);
+    if (!t) return toast('Pick a thing to place first.', 'error');
+    const id = nextId(p, typeId);
+    if (
+      run(
+        [{ type: 'placeObject', object: { id, typeId, at: roundPt(at), rotation: 0 } }],
+        `Place ${t.name.toLowerCase()}`,
       )
     )
       doneSelect(id);

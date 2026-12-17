@@ -20,6 +20,7 @@ import {
 import { roundHalfEven } from './rng';
 import type { EngineContext, SpeciesTraits } from './traits';
 import { K } from './constants';
+import { objectFootprint } from './objects';
 
 export interface DriftGeom {
   index: number;
@@ -70,6 +71,10 @@ export interface Computed {
   beds: Shape;
   yard: Shape;
   remainder: Shape;
+  /** Footprints of placed objects that keep plants out (bench, patio, raised bed...). */
+  blocked: Shape;
+  /** Footprints of every placed object. */
+  objects: { id: string; typeId: string; shape: Shape; blocks: boolean }[];
 }
 
 export function speciesOf(ctx: EngineContext, id: string): SpeciesTraits {
@@ -162,7 +167,17 @@ export function compute(p: Project, ctx: EngineContext): Computed {
   for (const pt of pl.plants)
     points.push({ kind: 'plant', id: pt.id, speciesId: pt.speciesId, at: pt.at });
 
-  let taken = union([hard, driftUnion, pathUnion, shrubDisks, trunkDisks]);
+  const objects = p.objects.map((o) => {
+    const t = ctx.objects?.[o.typeId];
+    return {
+      id: o.id,
+      typeId: o.typeId,
+      shape: shapeOf(objectFootprint(o, t)),
+      blocks: t ? t.blocksPlanting : true,
+    };
+  });
+  const blocked = union(objects.filter((o) => o.blocks).map((o) => o.shape));
+  let taken = union([hard, driftUnion, pathUnion, shrubDisks, trunkDisks, blocked]);
   const region = siteRegion(p);
   const matrix: MatrixGeom[] = [];
   pl.matrix.forEach((m, index) => {
@@ -192,7 +207,7 @@ export function compute(p: Project, ctx: EngineContext): Computed {
     ? union(pl.beds.map((b) => shapeOf(b.polygon)))
     : union([...matrix.map((m) => m.shape), driftUnion, rain]);
   const yard = difference(region, house);
-  const remainder = difference(yard, union([hard, beds, lawn, pathUnion]));
+  const remainder = difference(yard, union([hard, beds, lawn, pathUnion, blocked]));
   return {
     house,
     hard,
@@ -209,6 +224,8 @@ export function compute(p: Project, ctx: EngineContext): Computed {
     beds,
     yard,
     remainder,
+    blocked,
+    objects,
   };
 }
 

@@ -154,5 +154,161 @@
       "colour": "#b9b2a5"
     },
     "blocksPlanting": true
+  },
+  {
+    "schema": "fstg.object-type",
+    "version": 1,
+    "id": "gravel-path",
+    "name": "Gravel path",
+    "category": "path",
+    "footprint": {
+      "shape": "rect",
+      "width": 4,
+      "depth": 0.9,
+      "height": 0.03
+    },
+    "params": [
+      {
+        "name": "length",
+        "kind": "number",
+        "default": 4,
+        "min": 0.5,
+        "max": 40
+      },
+      {
+        "name": "depth",
+        "kind": "number",
+        "default": 0.9,
+        "min": 0.4,
+        "max": 2.5
+      }
+    ],
+    "render": {
+      "primitive": "slab",
+      "colour": "#cfc4ad"
+    },
+    "blocksPlanting": true
+  },
+  {
+    "schema": "fstg.object-type",
+    "version": 1,
+    "id": "stepping-stones",
+    "name": "Stepping stones",
+    "category": "path",
+    "footprint": {
+      "shape": "rect",
+      "width": 3,
+      "depth": 0.45,
+      "height": 0.04
+    },
+    "params": [
+      {
+        "name": "length",
+        "kind": "number",
+        "default": 3,
+        "min": 0.6,
+        "max": 30
+      }
+    ],
+    "render": {
+      "primitive": "slab",
+      "colour": "#a8a196"
+    },
+    "blocksPlanting": false
+  },
+  {
+    "schema": "fstg.object-type",
+    "version": 1,
+    "id": "fence",
+    "name": "Fence",
+    "category": "fence",
+    "footprint": {
+      "shape": "line",
+      "width": 3,
+      "depth": 0.1,
+      "height": 1.2
+    },
+    "params": [
+      {
+        "name": "length",
+        "kind": "number",
+        "default": 3,
+        "min": 0.5,
+        "max": 40
+      },
+      {
+        "name": "height",
+        "kind": "number",
+        "default": 1.2,
+        "min": 0.6,
+        "max": 2.4
+      }
+    ],
+    "render": {
+      "primitive": "box",
+      "colour": "#8b6f4e"
+    },
+    "blocksPlanting": true
+  },
+  {
+    "schema": "fstg.object-type",
+    "version": 1,
+    "id": "edging",
+    "name": "Steel edging",
+    "category": "edging",
+    "footprint": {
+      "shape": "line",
+      "width": 3,
+      "depth": 0.05,
+      "height": 0.1
+    },
+    "params": [
+      {
+        "name": "length",
+        "kind": "number",
+        "default": 3,
+        "min": 0.3,
+        "max": 40
+      }
+    ],
+    "render": {
+      "primitive": "box",
+      "colour": "#4a4a46"
+    },
+    "blocksPlanting": false
+  },
+  {
+    "schema": "fstg.object-type",
+    "version": 1,
+    "id": "raised-bed",
+    "name": "Raised bed",
+    "category": "raisedbed",
+    "footprint": {
+      "shape": "rect",
+      "width": 2.4,
+      "depth": 1.2,
+      "height": 0.3
+    },
+    "params": [
+      {
+        "name": "length",
+        "kind": "number",
+        "default": 2.4,
+        "min": 0.6,
+        "max": 6
+      },
+      {
+        "name": "depth",
+        "kind": "number",
+        "default": 1.2,
+        "min": 0.6,
+        "max": 2
+      }
+    ],
+    "render": {
+      "primitive": "box",
+      "colour": "#9b7a52"
+    },
+    "blocksPlanting": true
   }
 ]

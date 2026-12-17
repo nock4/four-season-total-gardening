@@ -12,6 +12,7 @@ command, ctx)` returns:
 | Command                                  | What it does                                                   |
 | ---------------------------------------- | -------------------------------------------------------------- |
 | `addBed`                                 | add a bed outline                                              |
+| `addLawn`                                | add a mown lawn area                                           |
 | `drawDrift`                              | a drift of one species; count defaults to area / spacing²      |
 | `fillMatrix`                             | a matrix fill mask; earlier masks win where they overlap       |
 | `scatter`                                | single plants at points, or `count` seeded points in a polygon |
@@ -21,7 +22,7 @@ command, ctx)` returns:
 | `restoreItem`                            | insert an item at an index (used by undo)                      |
 | `swapSpecies`                            | change species on items                                        |
 | `setSiteFact`                            | replace one site fact (lot, house, wires, sun zones...)        |
-| `applyStyle`                             | set the style (style generation arrives in phase 1)            |
+| `applyStyle`                             | set the style; with `beds` also plants them in it (generated)  |
 | `addNote`                                | add a note                                                     |
 | `query`                                  | totals, validate, item, fit, species; no change                |
 

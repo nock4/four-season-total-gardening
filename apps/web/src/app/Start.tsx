@@ -35,9 +35,13 @@ export function Start() {
           <NewForm units={st.units} onCancel={() => setCreating(false)} />
         ) : (
           <div class="start-actions">
-            <button class="card-btn primary" onClick={() => setCreating(true)}>
+            <button class="card-btn primary" onClick={() => setState({ screen: 'wizard' })}>
+              <strong>Plan my garden with 5 questions</strong>
+              <span>Yard size, sun, soil, look, upkeep and budget; then pick a style.</span>
+            </button>
+            <button class="card-btn" onClick={() => setCreating(true)}>
               <strong>Start a new garden</strong>
-              <span>Begin with your lot size; you can redraw it any time.</span>
+              <span>A blank lot you draw and plant yourself.</span>
             </button>
             <button class="card-btn" onClick={() => void openDemo()}>
               <strong>Explore the demo yard</strong>

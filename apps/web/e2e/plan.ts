@@ -1,0 +1,54 @@
+import type { Page } from '@playwright/test';
+
+type Vec2 = [number, number];
+interface PlanHook {
+  toPage: (w: Vec2) => Vec2 | null;
+  settleKey: () => string;
+}
+
+/**
+ * Wait until the plan has stopped moving on screen. Opening or closing the phone sheet
+ * resizes the plan, and the resize observer then shifts or refits the view a frame or two
+ * later; a tap computed before that lands in the wrong place. Waiting a fixed two frames
+ * was not enough under load, so wait for the view, size and position to hold still for
+ * four frames in a row.
+ */
+export async function settlePlan(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const hook = () => (window as unknown as { __fstgPlan?: PlanHook }).__fstgPlan;
+        let last = hook()?.settleKey() ?? '';
+        let still = 0;
+        let frames = 0;
+        const step = () => {
+          const k = hook()?.settleKey() ?? '';
+          if (k === last && k) still++;
+          else {
+            still = 0;
+            last = k;
+          }
+          if (still >= 4 || ++frames > 120) done();
+          else requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }),
+  );
+}
+
+/** Page coordinates of a plan point, after the plan has settled. */
+export async function planToPage(page: Page, w: Vec2): Promise<Vec2> {
+  await settlePlan(page);
+  const p = await page.evaluate(
+    (w) => (window as unknown as { __fstgPlan: PlanHook }).__fstgPlan.toPage(w),
+    w,
+  );
+  if (!p) throw new Error('plan is not on screen');
+  // the tap must reach the plan itself, not an overlay on top of it
+  const hit = await page.evaluate(
+    ([x, y]) => !!document.elementFromPoint(x, y)?.closest('svg.plan'),
+    p,
+  );
+  if (!hit) throw new Error(`plan point ${w.join(',')} is covered at ${p.join(',')}`);
+  return p;
+}

@@ -1,15 +1,26 @@
 /** The 2D plan: SVG drawing of the site and planting, with pan/zoom and the drawing tools. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Project, Vec2 } from '@fstg/schemas';
-import { compute, pointOnSurface, shapeOf } from '@fstg/engine';
+import {
+  compute,
+  contains,
+  objectFootprint,
+  objectSize,
+  pointOnSurface,
+  shapeOf,
+  type Shape,
+} from '@fstg/engine';
+import type { PlacedObject } from '@fstg/schemas';
 import { bounds, dist, simplify, snapPoint } from '../core/geo';
+import { plantKey, baseColour, type KeyEntry } from '../core/key';
+import { layoutLabels, type Box, type LabelSpec, type PlacedLabel } from '../core/labels';
 import { HOUSE_ID, itemPoints, locate } from '../core/edit';
 import { blobPath, crownPath, polyPath, sketchPath } from '../core/sketch';
 import { fmtLen, snapStep } from '../core/units';
 import { lightLevelOf, LIGHT_LABEL, SOIL_LABEL, WATER_LABEL } from '../core/plants';
 import { finishDraft, LINE_TOOLS, POLY_TOOLS, tapPoint, addPolygon } from './actions';
 import { moveCommands } from '../core/edit';
-import { ctx, getState, run, setState, speciesById, useStore } from './store';
+import { ctx, getState, objectTypeById, run, setState, speciesById, useStore } from './store';
 
 interface View {
   tx: number;
@@ -23,7 +34,10 @@ function labelFor(id: string): string {
   return speciesById.get(id)?.commonName ?? id;
 }
 
-const colourOf = (sid: string) => speciesById.get(sid)?.bloom.colour ?? '#7a8f5a';
+/** Drift fill: the flower colour, pulled toward the leaf colour when it is too pale to see. */
+export function driftColour(sid: string): string {
+  return baseColour(speciesById.get(sid));
+}
 const leafOf = (sid: string) => speciesById.get(sid)?.render.summerColour ?? '#6f8f4e';
 
 export function PlanCanvas() {
@@ -47,42 +61,105 @@ export function PlanCanvas() {
   const pinch = useRef<{ d: number; mid: { x: number; y: number }; view: View } | null>(null);
 
   const computed = useMemo(() => compute(project, ctx), [project]);
+  const report = st.session!.report;
+  const key = useMemo(() => plantKey(project, report.totals, speciesById), [project, report]);
+  const keyOf = useMemo(() => new Map(key.map((e) => [e.id, e])), [key]);
+  const kc = (sid: string) => keyOf.get(sid)?.colour ?? driftColour(sid);
+  const ke = (sid: string) => keyOf.get(sid)?.edge ?? '#555';
+  const [keyPref, setKeyPref] = useState<boolean | null>(null);
+  const keyShown = key.length > 0 && st.tool === 'select';
+  const keyOpen = keyShown && (keyPref ?? size.w >= 700);
 
   // size tracking
+  const lastFit = useRef(0);
+  const lotRef = useRef(project.site.lot);
+  lotRef.current = project.site.lot;
+  /** Set when a fit was skipped because the stage was too small (phone sheet open). */
+  const fitPending = useRef(false);
+  /** Fit the whole lot in view (on open, after the lot is redrawn, and from the Fit button). */
+  const fitNow = () => {
+    const el = svgRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const b = bounds(lotRef.current);
+    // leave room for the tool hint (top), zoom buttons (right) and scale bar (bottom)
+    const phone = r.width < 700;
+    // top: room for the tool hint card, so the lot corners stay tappable while drawing
+    // right: keep clear of the zoom buttons (touch taps snap to nearby buttons)
+    const pad = { l: phone ? 16 : 28, r: 70, t: phone ? 172 : 116, b: 48 };
+    const aw = r.width - pad.l - pad.r;
+    const ah = r.height - pad.t - pad.b;
+    // A stage squeezed by the phone sheet gives a useless zoomed-out fit (and with it a
+    // huge snapping reach in plan units). Fit later, once the stage is big enough again.
+    if (aw < 120 || ah < 120) {
+      fitPending.current = true;
+      return;
+    }
+    fitPending.current = false;
+    const k = Math.max(2, Math.min(aw / (b.w || 1), ah / (b.h || 1), 200));
+    lastFit.current = performance.now();
+    setView({
+      k,
+      tx: pad.l + aw / 2 - (b.x + b.w / 2) * k,
+      ty: pad.t + ah / 2 - (b.y + b.h / 2) * k,
+    });
+  };
   useEffect(() => {
     const el = svgRef.current!;
     let last = el.getBoundingClientRect();
     const ro = new ResizeObserver(() => {
       const r = el.getBoundingClientRect();
+      setSize({ w: r.width, h: r.height });
       // keep the middle of the plan in the middle when the panel opens or closes
       const dx = (r.width - last.width) / 2;
       const dy = (r.height - last.height) / 2;
       last = r;
-      if (dx || dy) setView((v) => ({ ...v, tx: v.tx + dx, ty: v.ty + dy }));
-      setSize({ w: r.width, h: r.height });
+      if (!dx && !dy) return;
+      if (fitPending.current && getState().draft.length === 0) {
+        queueMicrotask(fitNow);
+        return;
+      }
+      setView((v) => {
+        const next = { ...v, tx: v.tx + dx, ty: v.ty + dy };
+        // if the shift would push the lot out of view, fit it again instead
+        const b = bounds(lotRef.current);
+        const x0 = next.tx + b.x * next.k;
+        const y0 = next.ty + b.y * next.k;
+        const x1 = x0 + b.w * next.k;
+        const y1 = y0 + b.h * next.k;
+        const wasIn = viewRef.current.inView;
+        // never refit (change the zoom) while a shape is being drawn: only shift it
+        if (
+          getState().draft.length === 0 &&
+          wasIn &&
+          (x0 < 0 || y0 < 0 || x1 > r.width || y1 > r.height)
+        ) {
+          queueMicrotask(fitNow);
+          return v;
+        }
+        return next;
+      });
     });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
   // fit lot in view when asked (project opened, lot redrawn, Fit button)
-  useEffect(() => {
-    const el = svgRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const b = bounds(project.site.lot);
-    // leave room for the tool hint (top) and the zoom buttons (right)
-    const pad = { l: 24, r: 68, t: r.width < 700 ? 132 : 112, b: 36 };
-    const aw = r.width - pad.l - pad.r;
-    const ah = r.height - pad.t - pad.b;
-    const k = Math.max(2, Math.min(aw / (b.w || 1), ah / (b.h || 1), 200));
-    setView({
-      k,
-      tx: pad.l + aw / 2 - (b.x + b.w / 2) * k,
-      ty: pad.t + ah / 2 - (b.y + b.h / 2) * k,
-    });
+  useLayoutEffect(() => {
+    fitNow();
+    const t = requestAnimationFrame(() => requestAnimationFrame(fitNow));
+    return () => cancelAnimationFrame(t);
   }, [st.fitRev, project.id]);
 
+  // remember whether the whole lot is on screen (used when the stage resizes)
+  const viewRef = useRef({ inView: true });
+  {
+    const b = bounds(project.site.lot);
+    const x0 = view.tx + b.x * view.k;
+    const y0 = view.ty + b.y * view.k;
+    viewRef.current.inView =
+      x0 >= -1 && y0 >= -1 && x0 + b.w * view.k <= size.w + 1 && y0 + b.h * view.k <= size.h + 1;
+  }
   const toWorld = (sx: number, sy: number, v = view): Vec2 => [
     (sx - v.tx) / v.k,
     (sy - v.ty) / v.k,
@@ -102,8 +179,11 @@ export function PlanCanvas() {
     snapPoint(w, {
       step: snapStep(st.units),
       enabled: st.snap,
-      vertices: [...vertices, ...st.draft],
-      reach: 10 / view.k,
+      // the draft's own corners don't attract new taps (that collapsed shapes on small
+      // screens); only its first corner does, so the outline can be closed on it
+      vertices: st.draft.length ? [...vertices, st.draft[0]!] : vertices,
+      // at most 0.6 m (2 ft), however far the plan is zoomed out
+      reach: Math.min(10 / view.k, 0.6),
     });
 
   const drawing = POLY_TOOLS.includes(st.tool) || LINE_TOOLS.includes(st.tool);
@@ -242,46 +322,21 @@ export function PlanCanvas() {
     return () => el.removeEventListener('wheel', onWheel);
   });
 
-  // Hide labels that would collide with a more important one (keeps the plan readable).
-  useLayoutEffect(() => {
-    const svg = svgRef.current;
-    if (!svg) return;
-    const order = [
-      'lbl-site',
-      'lbl-bed',
-      'lbl-plant',
-      'lbl-woody',
-      'lbl-matrix',
-      'lbl-tiny',
-      'lbl-zone',
-    ];
-    const els = [...svg.querySelectorAll<SVGTextElement>('text.lbl')];
-    const rank = (e: Element) => {
-      const i = order.findIndex((c) => e.classList.contains(c));
-      return i < 0 ? order.length : i;
-    };
-    els.sort((a, b) => rank(a) - rank(b));
-    const placed: DOMRect[] = [];
-    for (const e of els) {
-      e.style.visibility = '';
-      const r = e.getBoundingClientRect();
-      const hit = placed.some(
-        (q) =>
-          r.left < q.right - 1 &&
-          r.right > q.left + 1 &&
-          r.top < q.bottom - 1 &&
-          r.bottom > q.top + 1,
-      );
-      if (hit) e.style.visibility = 'hidden';
-      else placed.push(r);
-    }
-  });
-
   // test/automation hook: plan metres -> page pixels
   (window as unknown as { __fstgPlan: unknown }).__fstgPlan = {
     toPage: (w: Vec2) => {
       const r = svgRef.current?.getBoundingClientRect();
       return r ? [r.left + view.tx + w[0] * view.k, r.top + view.ty + w[1] * view.k] : null;
+    },
+    // changes whenever the plan moves on screen (view, size or position), so tests can wait
+    // for it to stop changing before they tap
+    settleKey: () => {
+      const r = svgRef.current?.getBoundingClientRect();
+      return r
+        ? [view.tx, view.ty, view.k, r.left, r.top, r.width, r.height]
+            .map((v) => v.toFixed(2))
+            .join('|')
+        : '';
     },
   };
   const k = view.k;
@@ -311,6 +366,220 @@ export function PlanCanvas() {
 
   const site = project.site;
   const pl = project.planting;
+  const S = (w: Vec2): [number, number] => [view.tx + w[0] * k, view.ty + w[1] * k];
+  const sbox = (pts: readonly Vec2[]): Box => {
+    const b = bounds(pts);
+    return [
+      view.tx + b.x * k,
+      view.ty + b.y * k,
+      view.tx + (b.x + b.w) * k,
+      view.ty + (b.y + b.h) * k,
+    ];
+  };
+  const shift = (id: string, q: [number, number]): [number, number] =>
+    drag && drag.id === id ? [q[0] + drag.by[0] * k, q[1] + drag.by[1] * k] : q;
+  const pavingKinds = [
+    ...new Set([
+      ...site.hardscape.map((h) => h.kind),
+      ...(pl.lawn.length ? ['lawn'] : []),
+      ...(project.objects.some((o) => objectTypeById.get(o.typeId)?.category === 'path')
+        ? ['path']
+        : []),
+    ]),
+  ];
+  const placed = useMemo(() => {
+    const L: LabelSpec[] = [];
+    const W = (x: number, y: number): Vec2 => [(x - view.tx) / k, (y - view.ty) / k];
+    const inShape = (sh: Shape) => (x: number, y: number) => contains(sh, W(x, y));
+    if (site.house)
+      L.push({
+        key: 'house',
+        text: 'House',
+        cls: 'lbl-site',
+        fs: 12,
+        at: shift(HOUSE_ID, S(centroidOf(site.house.footprint))),
+        priority: 0,
+        inside: sbox(site.house.footprint),
+        leader: false,
+        onWalls: true,
+      });
+    for (const b of pl.beds)
+      if (b.label) {
+        const bb = sbox(b.polygon);
+        L.push({
+          key: b.id,
+          text: b.label,
+          cls: 'lbl-bed',
+          fs: 11.5,
+          at: shift(b.id, [(bb[0] + bb[2]) / 2, bb[1] + 11]),
+          priority: 1,
+          inside: bb,
+          leader: false,
+          strict: true,
+        });
+      }
+    for (const w of pl.woody)
+      L.push({
+        key: w.id,
+        text: labelFor(w.speciesId),
+        cls: 'lbl-woody',
+        fs: 11,
+        at: shift(w.id, S([w.at[0], w.at[1]])),
+        priority: 2,
+        leader: true,
+      });
+    for (const t of site.existingTrees)
+      L.push({
+        key: t.id,
+        text: `existing ${t.speciesId ? labelFor(t.speciesId).toLowerCase() : 'tree'}${t.remove ? ' (remove)' : ''}`,
+        cls: 'lbl-woody',
+        fs: 11,
+        at: shift(t.id, S(t.at)),
+        priority: 2,
+        leader: true,
+      });
+    const drifts = computed.drifts
+      .map((d) => ({ d, it: pl.drifts.find((x) => x.id === d.id)! }))
+      .sort((a, b) => b.d.area - a.d.area);
+    // every drift gets its key number in a circle, kept inside the drift itself
+    drifts.forEach(({ d, it }, i) => {
+      const e = keyOf.get(d.speciesId);
+      L.push({
+        key: d.id,
+        text: `${e?.n ?? '?'}`,
+        cls: 'lbl-num',
+        fs: 10.5,
+        at: shift(d.id, S(pointOnSurface(shapeOf(it.polygon)))),
+        priority: 3 + i / 1000,
+        inside: sbox(it.polygon),
+        strict: true,
+        test: drag ? undefined : inShape(d.shape),
+        colour: e?.edge,
+      });
+    });
+    for (const m of computed.matrix) {
+      const it = pl.matrix.find((x) => x.id === m.id)!;
+      const e = keyOf.get(m.speciesId);
+      if (!m.shape.length) continue;
+      L.push({
+        key: m.id,
+        text: `${e?.n ?? '?'}`,
+        cls: 'lbl-num lbl-num-ground',
+        fs: 10.5,
+        at: shift(m.id, S(pointOnSurface(m.shape))),
+        priority: 4,
+        inside: sbox(it.polygon),
+        strict: true,
+        test: drag ? undefined : inShape(m.shape),
+        colour: e?.edge,
+      });
+    }
+    for (const sc of pl.scatter)
+      if (sc.points.length) {
+        const e = keyOf.get(sc.speciesId);
+        const q = sc.points[Math.floor(sc.points.length / 2)]!;
+        const bed = pl.beds.find((b) => sc.id.startsWith(`${b.id}.`));
+        const ground = bed ? computed.matrix.find((m) => m.id === `${bed.id}.m`) : undefined;
+        L.push({
+          key: sc.id,
+          text: `${e?.n ?? '?'}`,
+          cls: 'lbl-num lbl-num-dot',
+          fs: 10,
+          at: shift(sc.id, S([q[0], q[1]])),
+          priority: 5,
+          inside: bed ? sbox(bed.polygon) : sbox(sc.points),
+          strict: !!bed,
+          test: ground && !drag ? inShape(ground.shape) : undefined,
+          colour: e?.edge,
+        });
+      }
+    for (const o of project.objects) {
+      const t = objectTypeById.get(o.typeId);
+      if (!t) continue;
+      L.push({
+        key: o.id,
+        text: t.name.toLowerCase(),
+        cls: 'lbl-tiny',
+        fs: 10,
+        at: shift(o.id, S(o.at)),
+        priority: 5.5,
+        leader: true,
+      });
+    }
+    for (const u of site.utilities)
+      if (u.line)
+        L.push({
+          key: u.id,
+          text: `overhead wire${u.height ? ' · ' + fmtLen(u.height, st.units) : ''}`,
+          cls: 'lbl-tiny',
+          fs: 10,
+          at: shift(u.id, S(u.line[0]!)),
+          priority: 6,
+          leader: false,
+          align: 'start',
+        });
+    if (st.showZones) {
+      const tag = (id: string, poly: Vec2[], text: string, row: number) => {
+        const bb = sbox(poly);
+        L.push({
+          key: `tag-${id}`,
+          text,
+          cls: 'lbl-zone',
+          fs: 10,
+          at: shift(id, [bb[0] + 6, bb[1] + 10 + row * 15]),
+          priority: 7,
+          inside: bb,
+          leader: false,
+          align: 'start',
+        });
+      };
+      site.sun.forEach((z) =>
+        tag(z.id, z.polygon, `${LIGHT_LABEL[lightLevelOf(z.sunHours)]} · ${z.sunHours} h`, 0),
+      );
+      site.soil.forEach((z) => tag(z.id, z.polygon, `${SOIL_LABEL[z.texture]} soil`, 1));
+      site.moisture.forEach((z) =>
+        tag(
+          z.id,
+          z.polygon,
+          z.moisture === 'medium' ? 'Average moisture' : `${WATER_LABEL[z.moisture]} spot`,
+          2,
+        ),
+      );
+    }
+    const obstacles: Box[] = [
+      [size.w - 52, 10, size.w - 8, 56], // north arrow
+      [size.w - 62, size.h - 170, size.w, size.h], // zoom buttons
+      [0, size.h - 46, 360, size.h], // map key
+    ];
+    if (st.tool !== 'select') obstacles.push([0, 0, size.w, 118]); // tool hint
+    for (const w of pl.woody) {
+      const q = shift(w.id, S(w.at));
+      obstacles.push([q[0] - 5, q[1] - 5, q[0] + 5, q[1] + 5]);
+    }
+    if (keyShown) obstacles.push([0, 0, keyOpen ? 262 : 120, keyOpen ? 48 + key.length * 19 : 42]); // plant key
+    const lot = sbox(site.lot);
+    return layoutLabels(L, {
+      viewport: [4, 4, size.w - 4, size.h - 4],
+      bounds: [lot[0] - 2, lot[1] - 2, lot[2] + 2, lot[3] + 2],
+      obstacles,
+      // plant labels never sit on the house walls
+      walls: site.house ? [sbox(site.house.footprint)] : [],
+    });
+  }, [
+    project,
+    computed,
+    view,
+    size,
+    drag,
+    st.showZones,
+    st.tool,
+    st.units,
+    key,
+    keyOpen,
+    keyShown,
+  ]);
+  const placedKeys = new Set(placed.map((l) => l.key));
+  const miniTaken: Vec2[] = [];
   const grid = snapStep(st.units) * (k < 8 ? 10 : k < 25 ? 5 : 1);
 
   return (
@@ -358,6 +627,22 @@ export function PlanCanvas() {
         <pattern id="stipple" width={px(6)} height={px(6)} patternUnits="userSpaceOnUse">
           <circle cx={px(1.5)} cy={px(1.5)} r={px(0.7)} fill="#b8ad99" />
           <circle cx={px(4.5)} cy={px(4)} r={px(0.5)} fill="#c7bda9" />
+        </pattern>
+        <pattern id="lawnp" width={px(9)} height={px(9)} patternUnits="userSpaceOnUse">
+          <path
+            d={`M${px(2)} ${px(3)}h${px(2)}M${px(6)} ${px(7.5)}h${px(2)}`}
+            stroke="#8fae6e"
+            stroke-width={px(0.8)}
+          />
+        </pattern>
+        <pattern
+          id="dhatch"
+          width={px(6)}
+          height={px(6)}
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <line x1="0" y1="0" x2="0" y2={px(6)} stroke="#2a2a2a" stroke-width={px(0.7)} />
         </pattern>
         <pattern id="tufts" width={px(10)} height={px(10)} patternUnits="userSpaceOnUse">
           <path
@@ -419,12 +704,6 @@ export function PlanCanvas() {
                 >
                   <path class={`zone sun-${lvl}`} d={polyPath(z.polygon)} stroke-width={px(1)} />
                   {lvl === 'shade' && <path d={polyPath(z.polygon)} fill="url(#shade)" />}
-                  <ZoneLabel
-                    poly={z.polygon}
-                    k={k}
-                    text={`${LIGHT_LABEL[lvl]} · ${z.sunHours} h`}
-                    cls="zl-sun"
-                  />
                 </g>
               );
             })}
@@ -437,13 +716,6 @@ export function PlanCanvas() {
               >
                 <path class="zone soil" d={polyPath(z.polygon)} stroke-width={px(1)} />
                 <path d={polyPath(z.polygon)} fill="url(#stipple)" opacity="0.6" />
-                <ZoneLabel
-                  poly={z.polygon}
-                  k={k}
-                  text={`${SOIL_LABEL[z.texture]} soil`}
-                  cls="zl-soil"
-                  dy={14}
-                />
               </g>
             ))}
             {site.moisture.map((z) => (
@@ -457,15 +729,6 @@ export function PlanCanvas() {
                   class={`zone water-${z.moisture}`}
                   d={blobPath(z.polygon, 0.3)}
                   stroke-width={px(1)}
-                />
-                <ZoneLabel
-                  poly={z.polygon}
-                  k={k}
-                  text={
-                    z.moisture === 'medium' ? 'Average moisture' : `${WATER_LABEL[z.moisture]} spot`
-                  }
-                  cls="zl-water"
-                  dy={-14}
                 />
               </g>
             ))}
@@ -502,7 +765,6 @@ export function PlanCanvas() {
                 opacity="0.55"
                 pointer-events="none"
               />
-              <Label at={centroidOf(site.house.footprint)} k={k} text="House" cls="lbl-site" />
             </g>
           )}
           {site.house?.doors.map((d) => (
@@ -514,7 +776,6 @@ export function PlanCanvas() {
                 class="door"
                 stroke-width={px(1.2)}
               />
-              <Label at={[d.at[0], d.at[1] + px(16)]} k={k} text="door" cls="lbl-tiny" />
             </g>
           ))}
           {site.house?.windows.map((w) => (
@@ -533,6 +794,11 @@ export function PlanCanvas() {
 
         {/* planting */}
         <g class="planting" opacity={st.mode === 'site' ? 0.6 : 1} style={hit(plantSel)}>
+          {pl.lawn.map((l) => (
+            <g key={l.id} transform={off(l.id)} {...a11y(l.id, 'Lawn', plantSel)}>
+              <path class="lawn" d={polyPath(l.polygon)} />
+            </g>
+          ))}
           {pl.beds.map((b) => (
             <g key={b.id} transform={off(b.id)} {...a11y(b.id, b.label ?? 'Bed', plantSel)}>
               <path class="bed" d={sketchPath(b.polygon, b.id, 0.04)} stroke-width={px(1.4)} />
@@ -546,8 +812,13 @@ export function PlanCanvas() {
                 transform={off(m.id)}
                 {...a11y(m.id, `${labelFor(m.speciesId)} matrix`, plantSel)}
               >
-                <path d={polyPath(it.polygon)} fill={leafOf(m.speciesId)} opacity="0.18" />
-                <path d={polyPath(it.polygon)} fill="url(#tufts)" opacity="0.8" />
+                <path d={polyPath(it.polygon)} fill={kc(m.speciesId)} class="matrix-ground" />
+                <path
+                  d={polyPath(it.polygon)}
+                  fill="url(#tufts)"
+                  opacity="0.45"
+                  pointer-events="none"
+                />
               </g>
             );
           })}
@@ -555,43 +826,79 @@ export function PlanCanvas() {
             <g
               key={d.id}
               transform={off(d.id)}
-              {...a11y(d.id, `${labelFor(d.speciesId)} drift`, plantSel)}
+              {...a11y(
+                d.id,
+                `${keyOf.get(d.speciesId)?.n ?? ''} ${labelFor(d.speciesId)} drift, ${d.count} plants`,
+                plantSel,
+              )}
             >
               <path
                 class="drift"
-                d={blobPath(d.polygon, 0.45)}
-                fill={colourOf(d.speciesId)}
-                stroke={colourOf(d.speciesId)}
-                stroke-width={px(1.3)}
+                d={polyPath(d.polygon)}
+                fill={kc(d.speciesId)}
+                stroke={ke(d.speciesId)}
+                stroke-width={px(1.2)}
+              />
+              <path
+                d={polyPath(d.polygon)}
+                fill="url(#dhatch)"
+                opacity="0.35"
+                pointer-events="none"
               />
             </g>
           ))}
-          {pl.scatter.map((s) => (
-            <g
-              key={s.id}
-              transform={off(s.id)}
-              {...a11y(s.id, `${labelFor(s.speciesId)} scatter`, plantSel)}
-            >
-              {s.points.map((q, i) => (
-                <circle
-                  key={i}
-                  cx={q[0]}
-                  cy={q[1]}
-                  r={Math.max(0.12, px(3))}
-                  fill={colourOf(s.speciesId)}
-                  class="dot"
-                  stroke-width={px(0.8)}
-                />
-              ))}
-            </g>
-          ))}
+          {pl.scatter.map((s) => {
+            const bulb = speciesById.get(s.speciesId)?.form.unit === 'bulb';
+            const r = Math.max(0.07, px(2.3));
+            return (
+              <g
+                key={s.id}
+                transform={off(s.id)}
+                {...a11y(
+                  s.id,
+                  `${keyOf.get(s.speciesId)?.n ?? ''} ${labelFor(s.speciesId)}, ${s.points.length} ${bulb ? 'clusters of 3' : 'dotted through'}`,
+                  plantSel,
+                )}
+              >
+                {s.points.map((q, i) =>
+                  bulb ? (
+                    <g key={i} class="dot" fill={kc(s.speciesId)} stroke={ke(s.speciesId)}>
+                      <circle cx={q[0]} cy={q[1] - r * 1.1} r={r} stroke-width={px(0.7)} />
+                      <circle
+                        cx={q[0] - r * 1.05}
+                        cy={q[1] + r * 0.65}
+                        r={r}
+                        stroke-width={px(0.7)}
+                      />
+                      <circle
+                        cx={q[0] + r * 1.05}
+                        cy={q[1] + r * 0.65}
+                        r={r}
+                        stroke-width={px(0.7)}
+                      />
+                    </g>
+                  ) : (
+                    <g key={i}>
+                      <circle cx={q[0]} cy={q[1]} r={r * 2.2} fill="transparent" />
+                      <path
+                        d={`M${q[0] - r * 1.6} ${q[1] - r * 1.6}L${q[0] + r * 1.6} ${q[1] + r * 1.6}M${q[0] - r * 1.6} ${q[1] + r * 1.6}L${q[0] + r * 1.6} ${q[1] - r * 1.6}`}
+                        stroke={ke(s.speciesId)}
+                        stroke-width={px(2)}
+                        stroke-linecap="round"
+                      />
+                    </g>
+                  ),
+                )}
+              </g>
+            );
+          })}
           {pl.plants.map((x) => (
             <g key={x.id} transform={off(x.id)} {...a11y(x.id, labelFor(x.speciesId), plantSel)}>
               <circle
                 cx={x.at[0]}
                 cy={x.at[1]}
                 r={Math.max((speciesById.get(x.speciesId)?.size.spread ?? 0.5) / 2, px(4))}
-                fill={colourOf(x.speciesId)}
+                fill={kc(x.speciesId)}
                 class="single"
                 stroke-width={px(1)}
               />
@@ -643,6 +950,19 @@ export function PlanCanvas() {
           })}
         </g>
 
+        {/* placed objects: benches, paths, fences, patios... */}
+        <g class="objects" style={hit(plantSel)}>
+          {project.objects.map((o) => (
+            <g
+              key={o.id}
+              transform={off(o.id)}
+              {...a11y(o.id, objectTypeById.get(o.typeId)?.name ?? o.typeId, plantSel)}
+            >
+              <ObjectShape o={o} k={k} />
+            </g>
+          ))}
+        </g>
+
         {/* utilities */}
         <g style={hit(siteSel)}>
           {site.utilities.map((u) =>
@@ -655,93 +975,9 @@ export function PlanCanvas() {
                   stroke-width={px(1.4)}
                   stroke-dasharray={`${px(8)} ${px(4)} ${px(2)} ${px(4)}`}
                 />
-                <Label
-                  at={[u.line[0]![0] + px(40), u.line[0]![1] - px(8)]}
-                  k={k}
-                  text={`overhead wire${u.height ? ' · ' + fmtLen(u.height, st.units) : ''}`}
-                  cls="lbl-tiny"
-                />
               </g>
             ) : null,
           )}
-        </g>
-
-        {/* labels: common names with counts, Oudolf-plan style */}
-        <g class="labels" pointer-events="none">
-          {[
-            ...pl.beds
-              .filter((b) => b.label)
-              .map((b) => (
-                <Label
-                  key={b.id}
-                  at={[bounds(b.polygon).x + bounds(b.polygon).w / 2, bounds(b.polygon).y]}
-                  k={k}
-                  text={b.label!}
-                  cls="lbl-bed"
-                  dy={14}
-                />
-              )),
-            ...computed.drifts.map((d) => {
-              const it = pl.drifts.find((x) => x.id === d.id)!;
-              return (
-                <Label
-                  key={d.id}
-                  at={pointOnSurface(shapeOf(it.polygon))}
-                  k={k}
-                  text={`${labelFor(d.speciesId)} · ${it.count}`}
-                  cls="lbl-plant"
-                  offset={off(d.id)}
-                />
-              );
-            }),
-            ...computed.matrix.map((m) => {
-              const it = pl.matrix.find((x) => x.id === m.id)!;
-              const b = bounds(it.polygon);
-              return (
-                <Label
-                  key={m.id}
-                  at={[b.x + b.w / 2, b.y + b.h - px(10)]}
-                  k={k}
-                  text={`${labelFor(m.speciesId)} matrix · ${m.count}`}
-                  cls="lbl-matrix"
-                  offset={off(m.id)}
-                />
-              );
-            }),
-            ...pl.scatter.map((s) => {
-              const b = bounds(s.points);
-              return s.points.length ? (
-                <Label
-                  key={s.id}
-                  at={[b.x + b.w / 2, b.y - px(6)]}
-                  k={k}
-                  text={`${labelFor(s.speciesId)} · ${s.points.length} scattered`}
-                  cls="lbl-tiny"
-                  offset={off(s.id)}
-                />
-              ) : null;
-            }),
-            ...pl.woody.map((w) => (
-              <Label
-                key={w.id}
-                at={[w.at[0], w.at[1] + px(14)]}
-                k={k}
-                text={labelFor(w.speciesId)}
-                cls="lbl-woody"
-                offset={off(w.id)}
-              />
-            )),
-            ...site.existingTrees.map((t) => (
-              <Label
-                key={t.id}
-                at={[t.at[0], t.at[1] + px(14)]}
-                k={k}
-                text={`existing ${t.speciesId ? labelFor(t.speciesId).toLowerCase() : 'tree'}${t.remove ? ' (remove)' : ''}`}
-                cls="lbl-woody"
-                offset={off(t.id)}
-              />
-            )),
-          ]}
         </g>
 
         {/* selection */}
@@ -771,54 +1007,168 @@ export function PlanCanvas() {
           <circle cx={hover[0]} cy={hover[1]} r={px(4)} class="hover-pt" pointer-events="none" />
         )}
       </g>
-      <ScaleBar k={k} units={st.units} h={size.h} />
+      <g class="labels" pointer-events="none" aria-hidden="true">
+        {/* a drift with no room for a full-size number still gets its number, in a small
+            badge drawn under the other labels, so every drift is marked the same way */}
+        {project.planting.drifts
+          .filter((d) => !placedKeys.has(d.id))
+          .map((d) => {
+            const sh = shapeOf(d.polygon);
+            const c0 = pointOnSurface(sh);
+            // first spot inside the drift that is clear of the other labels and badges
+            const cands: Vec2[] = [c0];
+            for (const f of [0.35, 0.6])
+              d.polygon.forEach((v, i) => {
+                if (i % 2 === 0)
+                  cands.push([c0[0] + (v[0] - c0[0]) * f, c0[1] + (v[1] - c0[1]) * f]);
+              });
+            const free = (q: Vec2) => {
+              const sx = view.tx + q[0] * k;
+              const sy = view.ty + q[1] * k;
+              return (
+                placed.every(
+                  (l) => Math.abs(l.x - sx) > l.w / 2 + 7 || Math.abs(l.y - sy) > l.h / 2 + 7,
+                ) && miniTaken.every((m) => Math.hypot(m[0] - sx, m[1] - sy) >= 14)
+              );
+            };
+            const q = cands.find((c) => contains(sh, c) && free(c)) ?? c0;
+            const e = keyOf.get(d.speciesId);
+            const x = view.tx + q[0] * k;
+            const y = view.ty + q[1] * k;
+            miniTaken.push([x, y]);
+            return (
+              <g key={`dm-${d.id}`} class="drift-mini">
+                <circle cx={x} cy={y} r={6.5} class="drift-dot" stroke={e?.edge ?? '#555'} />
+                <text x={x} y={y + 2.9} font-size={8} class="lbl lbl-num" fill={e?.edge}>
+                  {e?.n ?? ''}
+                </text>
+              </g>
+            );
+          })}
+        {placed.map((l) => (l.leaderFrom ? <Leader key={`ld-${l.key}`} l={l} /> : null))}
+        {placed.map((l) => (
+          <ScreenLabel key={l.key} l={l} />
+        ))}
+      </g>
+      <MapKey k={k} units={st.units} h={size.h} kinds={pavingKinds} />
+      {keyShown && (
+        <PlanKey
+          entries={key}
+          open={keyOpen}
+          maxRows={Math.max(3, Math.floor((size.h - 140) / 19))}
+          onToggle={() => setKeyPref(!keyOpen)}
+        />
+      )}
       <NorthArrow w={size.w} />
     </svg>
   );
 }
 
+export function ObjectShape({ o, k }: { o: PlacedObject; k: number }) {
+  const t = objectTypeById.get(o.typeId);
+  const poly = objectFootprint(o, t);
+  const px = (n: number) => n / k;
+  const cat = t?.category ?? 'other';
+  const colour = t?.render.colour ?? '#8a8172';
+  const { w } = objectSize(o, t);
+  const ax: Vec2 = [Math.cos(o.rotation), -Math.sin(o.rotation)];
+  const along = (f: number): Vec2 => [o.at[0] + ax[0] * f * w, o.at[1] + ax[1] * f * w];
+  if (cat === 'fence' || cat === 'edging') {
+    const a = along(-0.5);
+    const b = along(0.5);
+    const posts: Vec2[] = [];
+    if (cat === 'fence') for (let f = 0; f <= w + 1e-6; f += 2.4) posts.push(along(f / w - 0.5));
+    return (
+      <g class={`obj obj-${cat}`}>
+        <path d={`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`} class="obj-hit" stroke-width={px(14)} />
+        <path
+          d={`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`}
+          stroke={colour}
+          stroke-width={Math.max(px(cat === 'fence' ? 3 : 2), 0.06)}
+          stroke-linecap="round"
+          fill="none"
+        />
+        {posts.map((q, i) => (
+          <rect
+            key={i}
+            x={q[0] - px(2.5)}
+            y={q[1] - px(2.5)}
+            width={px(5)}
+            height={px(5)}
+            fill={colour}
+          />
+        ))}
+      </g>
+    );
+  }
+  if (o.typeId === 'stepping-stones') {
+    const n = Math.max(2, Math.round(w / 0.6));
+    return (
+      <g class="obj obj-stones">
+        <path d={polyPath(poly)} class="obj-hit" />
+        {Array.from({ length: n }, (_, i) => {
+          const q = along((i + 0.5) / n - 0.5);
+          return (
+            <ellipse
+              key={i}
+              cx={q[0]}
+              cy={q[1]}
+              rx={0.24}
+              ry={0.19}
+              fill={colour}
+              stroke="#6e675c"
+              stroke-width={px(0.8)}
+              transform={`rotate(${(-o.rotation * 180) / Math.PI + (i % 2 ? 12 : -8)} ${q[0]} ${q[1]})`}
+            />
+          );
+        })}
+      </g>
+    );
+  }
+  const circle = t?.footprint.shape === 'circle';
+  return (
+    <g class={`obj obj-${cat}`}>
+      <path
+        d={circle && cat === 'boulder' ? blobPath(poly, 0.35) : polyPath(poly)}
+        fill={colour}
+        fill-opacity={cat === 'path' || cat === 'patio' ? 0.55 : 0.85}
+        stroke="#4b463d"
+        stroke-width={px(1.1)}
+      />
+      {(cat === 'path' || cat === 'patio') && (
+        <path d={polyPath(poly)} fill={cat === 'patio' ? 'url(#hatch)' : 'url(#stipple)'} />
+      )}
+      {cat === 'birdbath' && (
+        <circle
+          cx={o.at[0]}
+          cy={o.at[1]}
+          r={0.16}
+          fill="#bcd3df"
+          stroke="#4b463d"
+          stroke-width={px(0.8)}
+        />
+      )}
+      {cat === 'raisedbed' && (
+        <path d={polyPath(insetRect(o, t))} fill="#7a5a3a" fill-opacity="0.5" />
+      )}
+    </g>
+  );
+}
+
+function insetRect(o: PlacedObject, t: ReturnType<typeof objectTypeById.get>): Vec2[] {
+  const { w, d } = objectSize(o, t);
+  const m = 0.12;
+  return objectFootprint(
+    {
+      ...o,
+      params: { ...o.params, length: Math.max(0.1, w - 2 * m), depth: Math.max(0.1, d - 2 * m) },
+    },
+    t,
+  );
+}
+
 function centroidOf(poly: Vec2[]): Vec2 {
   return pointOnSurface(shapeOf(poly));
-}
-
-function Label(props: {
-  at: Vec2;
-  k: number;
-  text: string;
-  cls: string;
-  dy?: number;
-  offset?: string | undefined;
-}) {
-  const fs = (props.cls === 'lbl-tiny' ? 10 : props.cls === 'lbl-bed' ? 13 : 12) / props.k;
-  return (
-    <text
-      x={props.at[0]}
-      y={props.at[1] + (props.dy ?? 0) / props.k}
-      font-size={fs}
-      class={`lbl ${props.cls}`}
-      text-anchor="middle"
-      dominant-baseline="middle"
-      stroke-width={3 / props.k}
-      transform={props.offset}
-    >
-      {props.text}
-    </text>
-  );
-}
-
-function ZoneLabel(props: { poly: Vec2[]; k: number; text: string; cls: string; dy?: number }) {
-  const b = bounds(props.poly);
-  return (
-    <Label
-      at={[
-        b.x + 6 / props.k,
-        b.y + 10 / props.k + (props.dy && props.dy > 0 ? props.dy / props.k : 0),
-      ]}
-      k={props.k}
-      text={props.text}
-      cls={`lbl-zone ${props.cls}`}
-    />
-  );
 }
 
 function Selection(props: {
@@ -832,11 +1182,15 @@ function Selection(props: {
   let pts: Vec2[];
   if (loc.where === 'house') pts = props.project.site.house!.footprint;
   else if (loc.where === 'lot') pts = props.project.site.lot;
-  else pts = itemPoints(loc.item);
+  else if (loc.where === 'planting' && loc.collection === 'objects') {
+    const o = loc.item as unknown as PlacedObject;
+    pts = objectFootprint(o, objectTypeById.get(o.typeId));
+  } else pts = itemPoints(loc.item);
+  const isObject = loc.where === 'planting' && loc.collection === 'objects';
   if (!pts.length) return null;
   const b = bounds(pts);
   let pad = 6 / props.k;
-  if (loc.where !== 'house' && loc.where !== 'lot') {
+  if (loc.where !== 'house' && loc.where !== 'lot' && !isObject) {
     const item = loc.item as { crownDiameter?: number; speciesId?: string; at?: Vec2 };
     if (item.at && !('polygon' in loc.item)) {
       const r =
@@ -864,18 +1218,112 @@ function Selection(props: {
   );
 }
 
-function ScaleBar({ k, units, h }: { k: number; units: 'ft' | 'm'; h: number }) {
+const PAVING: Record<string, [string, string]> = {
+  drive: ['Driveway', 'hard-drive'],
+  walk: ['Walk', 'hard-walk'],
+  patio: ['Patio', 'hard-patio'],
+  stoop: ['Stoop', 'hard-stoop'],
+  gravel: ['Gravel', 'hard-gravel'],
+  deck: ['Deck', 'hard-deck'],
+  path: ['Path', 'obj-path'],
+  lawn: ['Lawn', 'lawn-sw'],
+};
+
+/** Scale bar plus a paving key, in one box at the bottom left (kept clear of the plan). */
+function MapKey({
+  k,
+  units,
+  h,
+  kinds,
+}: {
+  k: number;
+  units: 'ft' | 'm';
+  h: number;
+  kinds: string[];
+}) {
   const unitM = units === 'm' ? 1 : 0.3048;
   const nice = [1, 2, 5, 10, 20, 25, 50, 100, 200];
-  const target = 90 / (k * unitM);
+  const target = 70 / (k * unitM);
   const n = nice.find((x) => x >= target) ?? 200;
   const len = n * unitM * k;
+  const scaleW = len + 46;
+  let x = scaleW + 8;
+  const items = kinds.map((kd) => {
+    const [name, cls] = PAVING[kd] ?? [kd, 'hard-other'];
+    const it = { x, name, cls };
+    x += 22 + name.length * 6.6 + 10;
+    return it;
+  });
   return (
-    <g class="scalebar" transform={`translate(14 ${h - 22})`} aria-hidden="true">
-      <rect x="-6" y="-16" width={len + 12 + 50} height="28" rx="6" class="scale-bg" />
-      <path d={`M0 0H${len}M0 -5V0M${len} -5V0M${len / 2} -3V0`} />
-      <text x={len + 8} y="2">
-        {n} {units === 'm' ? 'm' : 'ft'}
+    <g
+      class="mapkey"
+      transform={`translate(10 ${h - 38})`}
+      aria-hidden="true"
+      pointer-events="none"
+    >
+      <rect x="0" y="0" width={x + 2} height="30" rx="8" class="scale-bg" />
+      <g transform="translate(10 19)" class="scalebar">
+        <path d={`M0 0H${len}M0 -5V0M${len} -5V0M${len / 2} -3V0`} />
+        <text x={len + 6} y="4">
+          {n} {units === 'm' ? 'm' : 'ft'}
+        </text>
+      </g>
+      {items.map((it) => (
+        <g key={it.name} transform={`translate(${it.x} 8)`}>
+          <rect width="16" height="14" rx="2" class={`key-swatch ${it.cls}`} />
+          <text x="21" y="11" class="key-text">
+            {it.name}
+          </text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function Leader({ l }: { l: PlacedLabel }) {
+  const lf = l.leaderFrom!;
+  const x0 = l.x - l.w / 2;
+  const y0 = l.y - l.h / 2;
+  const ex = Math.max(x0, Math.min(x0 + l.w, lf[0]));
+  const ey = Math.max(y0, Math.min(y0 + l.h, lf[1]));
+  return (
+    <g>
+      <line x1={lf[0]} y1={lf[1]} x2={ex} y2={ey} class="leader" />
+      <circle cx={lf[0]} cy={lf[1]} r="2" class="leader-dot" />
+    </g>
+  );
+}
+
+function ScreenLabel({ l }: { l: PlacedLabel }) {
+  if (l.cls.includes('lbl-num'))
+    return (
+      <g class={`lblg ${l.cls}`}>
+        <rect
+          x={l.x - l.w / 2}
+          y={l.y - l.h / 2}
+          width={l.w}
+          height={l.h}
+          rx={l.h / 2}
+          class="num-ring"
+          stroke={l.colour}
+        />
+        <text x={l.x} y={l.y + l.fs * 0.36} font-size={l.fs} class="lbl lbl-num" fill={l.colour}>
+          {l.text}
+        </text>
+      </g>
+    );
+  return (
+    <g class={`lblg ${l.cls}`}>
+      <rect
+        x={l.x - l.w / 2}
+        y={l.y - l.h / 2}
+        width={l.w}
+        height={l.h}
+        rx={l.h / 2.4}
+        class="pill"
+      />
+      <text x={l.x} y={l.y + l.fs * 0.36} font-size={l.fs} class={`lbl ${l.cls}`}>
+        {l.text}
       </text>
     </g>
   );
@@ -883,12 +1331,96 @@ function ScaleBar({ k, units, h }: { k: number; units: 'ft' | 'm'; h: number }) 
 
 function NorthArrow({ w }: { w: number }) {
   return (
-    <g class="north" transform={`translate(${w - 30} 34)`} aria-hidden="true">
+    <g class="north" transform={`translate(${w - 30} 34)`} aria-hidden="true" pointer-events="none">
       <circle r="16" class="scale-bg" />
       <path d="M0 -11L5 5L0 2L-5 5Z" />
       <text y="-17" text-anchor="middle">
         N
       </text>
+    </g>
+  );
+}
+
+/** The plant key drawn on the plan: number, colour and name for every plant. */
+function PlanKey({
+  entries,
+  open,
+  maxRows,
+  onToggle,
+}: {
+  entries: KeyEntry[];
+  open: boolean;
+  maxRows: number;
+  onToggle: () => void;
+}) {
+  const rows = entries.slice(0, maxRows);
+  const W = 254;
+  const note = (e: KeyEntry) =>
+    e.layer === 'matrix'
+      ? 'ground'
+      : e.layer === 'scatter'
+        ? e.bulb
+          ? 'dots of 3'
+          : 'dotted'
+        : e.layer === 'single'
+          ? 'single'
+          : e.layer === 'woody'
+            ? 'shrub/tree'
+            : '';
+  return (
+    <g class="plankey" transform="translate(8 8)">
+      <g
+        class="plankey-toggle"
+        role="button"
+        tabindex={0}
+        aria-expanded={open}
+        aria-label={open ? 'Hide plant key' : 'Show plant key'}
+        onPointerDown={(e) => e.stopPropagation()}
+        onPointerUp={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggle();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onToggle();
+          }
+        }}
+      >
+        <rect width={open ? W : 112} height="34" rx="9" class="scale-bg" />
+        <text x="12" y="22" class="plankey-title">
+          Plant key {open ? '▴' : `(${entries.length}) ▾`}
+        </text>
+      </g>
+      {open && (
+        <g transform="translate(0 38)" aria-label="Plant key" role="list">
+          <rect width={W} height={rows.length * 19 + 10} rx="9" class="scale-bg" />
+          {rows.map((e, i) => (
+            <g key={e.id} transform={`translate(0 ${14 + i * 19})`} role="listitem">
+              <rect
+                x="8"
+                y="-7"
+                width="14"
+                height="14"
+                rx={e.layer === 'drift' ? 3 : 7}
+                fill={e.colour}
+                stroke={e.edge}
+              />
+              <text x="34" y="4" text-anchor="middle" class="plankey-n" fill={e.edge}>
+                {e.n}
+              </text>
+              <text x="46" y="4" class="plankey-name">
+                {e.name.length > 22 ? `${e.name.slice(0, 21)}…` : e.name}
+                {note(e) && <tspan class="plankey-note"> {note(e)}</tspan>}
+              </text>
+              <text x={W - 8} y="4" text-anchor="end" class="plankey-count">
+                {e.count}
+              </text>
+            </g>
+          ))}
+        </g>
+      )}
     </g>
   );
 }

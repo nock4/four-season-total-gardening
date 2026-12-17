@@ -1,6 +1,6 @@
 import { Type, type Static } from '@sinclair/typebox';
 import { Id, NonNegMetres, Obj, Polygon, Vec2 } from './common';
-import { Bed, MatrixFill, Note, PlacedObject } from './project';
+import { Bed, Lawn, MatrixFill, Note, PlacedObject } from './project';
 import { Polyline } from './common';
 
 const Cmd = <T extends string, P extends Parameters<typeof Obj>[0]>(
@@ -42,6 +42,7 @@ export const COLLECTIONS = [
 export type Collection = (typeof COLLECTIONS)[number];
 
 export const AddBed = Cmd('addBed', { bed: Bed }, 'Add a planting bed outline.');
+export const AddLawn = Cmd('addLawn', { lawn: Lawn }, 'Add a mown lawn area.');
 export const DrawDrift = Cmd(
   'drawDrift',
   {
@@ -120,10 +121,21 @@ export const SetSiteFact = Cmd(
   { fact: Type.Union(SITE_FACTS.map((f) => Type.Literal(f))), value: Type.Unknown() },
   'Replace one site fact (lot, house, utilities, sun zones, ...).',
 );
+const Level = Type.Union([Type.Literal('low'), Type.Literal('medium'), Type.Literal('high')]);
 export const ApplyStyle = Cmd(
   'applyStyle',
-  { styleId: Type.Union([Id, Type.Null()]) },
-  'Set the project style (generation from a style arrives in phase 1).',
+  {
+    styleId: Type.Union([Id, Type.Null()]),
+    beds: Type.Optional(
+      Type.Array(Id, {
+        description:
+          'Beds to (re)plant in this style. Items an earlier run generated in these beds are replaced; hand-drawn ones stay.',
+      }),
+    ),
+    upkeep: Type.Optional(Level),
+    budget: Type.Optional(Level),
+  },
+  'Set the project style; with `beds`, also plant those beds in it (drifts, matrix, scatter, shrubs). Undo removes everything it added.',
 );
 export const AddNote = Cmd('addNote', { note: Note }, 'Add a note.');
 export const Query = Cmd(
@@ -138,6 +150,7 @@ export const Query = Cmd(
 export const Command = Type.Union(
   [
     AddBed,
+    AddLawn,
     DrawDrift,
     FillMatrix,
     ScatterCmd,
