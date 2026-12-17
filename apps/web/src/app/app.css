@@ -802,13 +802,13 @@ input[type='number'] {
   background: #7d2c20;
 }
 @media (max-width: 820px) {
-  /* phone: a slim bar at the foot of the plan, just above the panel, so it never covers
-     the title, the plant key or a plant's name */
+  /* phone: a slim bar inside the plan, under the plant key chip and clear of the north
+     arrow, so it never covers the title, the panel or a plant's name (and stays off the
+     lower plan where people tap to draw) */
   .toast {
-    top: auto;
-    bottom: 10px;
+    top: 52px;
     left: 12px;
-    right: 12px;
+    right: 56px;
     transform: none;
     max-width: none;
     padding: 7px 12px;
