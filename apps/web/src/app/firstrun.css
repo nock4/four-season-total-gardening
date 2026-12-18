@@ -611,6 +611,49 @@ button.big {
   color: #fff;
   min-height: 44px;
 }
+/* tour step 1: one plant's number pulses, the rest step back */
+.spot-ring {
+  display: none;
+  fill: none;
+  stroke-width: 3;
+  pointer-events: none;
+}
+body.tour-spot .lblg.lbl-first .spot-ring {
+  display: inline;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spot-pulse 1.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+body.tour-spot .lblg.lbl-num:not(.lbl-first) {
+  opacity: 0.75;
+}
+body.tour-spot svg.plan .matrix-plugs {
+  opacity: 0.35;
+}
+@keyframes spot-pulse {
+  0% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.tour-spot .lblg.lbl-first .spot-ring {
+    animation: none;
+    transform: scale(1.2);
+  }
+}
+/* calm editor: no wobbly lot outline (the photo or drawing already shows the edge) */
+svg.plan.calm .lot {
+  stroke: none;
+}
+.undo-word {
+  margin-left: 2px;
+  font-size: 0.85rem;
+}
 body.tour-undo .topbar button[aria-label='Undo'] {
   box-shadow: 0 0 0 3px #e6a23c;
 }

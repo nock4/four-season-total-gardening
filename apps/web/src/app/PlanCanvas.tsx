@@ -209,6 +209,8 @@ function streetLabel(poly: Vec2[], px: (v: number) => number) {
 export function fitBounds(
   p: Project,
   to: 'auto' | 'lot',
+  /** A small margin round the beds (the calm editor's first look). */
+  snug = false,
 ): { x: number; y: number; w: number; h: number } {
   const lot = bounds(p.site.lot);
   const pl = p.planting;
@@ -217,7 +219,7 @@ export function fitBounds(
     0;
   if (to === 'lot' || !planted || !pl.beds.length || !lot.w) return lot;
   const b = bounds(pl.beds.flatMap((x) => x.polygon));
-  const m = Math.max(1.5, 0.12 * Math.max(b.w, b.h));
+  const m = snug ? 0.4 : Math.max(1.5, 0.12 * Math.max(b.w, b.h));
   const x0 = Math.max(lot.x, b.x - m);
   const y0 = Math.max(lot.y, b.y - m);
   const x1 = Math.min(lot.x + lot.w, b.x + b.w + m);
@@ -314,7 +316,9 @@ export function PlanCanvas() {
     const r = el.getBoundingClientRect();
     const g = getState();
     const sb = g.fitTo === 'selection' ? selectionBounds(projRef.current, g.selected) : null;
-    const b = sb ?? fitBounds(projRef.current, g.fitTo === 'selection' ? 'lot' : g.fitTo);
+    // the calm editor frames a new bed tightly, clear of the plant key and the tour card
+    const snug = g.beginner && g.fitTo === 'auto' && !sb;
+    const b = sb ?? fitBounds(projRef.current, g.fitTo === 'selection' ? 'lot' : g.fitTo, snug);
     const phone = r.width < 700;
     // Desktop: the side panels are grid columns, so the stage is already clear of them;
     // leave room for the scale bar and north arrow (top), the tool hint while drawing,
@@ -323,7 +327,9 @@ export function PlanCanvas() {
     // buttons) and scale bar (bottom), so the lot corners stay tappable while drawing.
     const pad = deskRef.current
       ? { l: 32, r: 84, t: 120, b: 116 }
-      : { l: phone ? 16 : 28, r: 70, t: phone ? 172 : 116, b: 48 };
+      : snug && phone
+        ? { l: 16, r: 16, t: 64, b: 150 }
+        : { l: phone ? 16 : 28, r: 70, t: phone ? 172 : 116, b: 48 };
     // A stage squeezed by the phone sheet gives a useless zoomed-out fit (and with it a
     // huge snapping reach in plan units). Fit later, once the stage is big enough again.
     const v = fitView(
@@ -1304,8 +1310,8 @@ export function PlanCanvas() {
         L.push({
           key: d.id,
           text: `${e?.n ?? '?'}`,
-          cls: 'lbl-num',
-          fs: 10.5,
+          cls: i === 0 ? 'lbl-num lbl-first' : 'lbl-num',
+          fs: i === 0 ? (st.beginner ? 16 : 10.5) : st.beginner ? 15 : 10.5,
           at: shift(d.id, S(pointOnSurface(shapeOf(it.polygon)))),
           priority: 3 + i / 1000,
           inside: sbox(it.polygon),
@@ -1469,6 +1475,7 @@ export function PlanCanvas() {
     st.multi,
     showNums,
     pins,
+    st.beginner,
   ]);
   const placedKeys = new Set(placed.map((l) => l.key));
   // doors and windows look like edit handles on a small plan: only when close or selected
@@ -1488,7 +1495,7 @@ export function PlanCanvas() {
     <>
       <svg
         ref={svgRef}
-        class={`plan tool-${st.tool}${panTool ? ' pan-mode' : ''}${deskSelect ? ' desk-select' : ''}${site.backdrop && !site.backdrop.hidden ? ' has-backdrop' : ''}`}
+        class={`plan tool-${st.tool}${st.beginner ? ' calm' : ''}${panTool ? ' pan-mode' : ''}${deskSelect ? ' desk-select' : ''}${site.backdrop && !site.backdrop.hidden ? ' has-backdrop' : ''}`}
         role="application"
         aria-label="Garden plan. Use the tools to draw; arrow keys move the selected item."
         onPointerDown={onPointerDown}
@@ -2507,6 +2514,9 @@ function ScreenLabel({ l }: { l: PlacedLabel }) {
   if (l.cls.includes('lbl-num'))
     return (
       <g class={`lblg ${l.cls}`} data-key={l.key}>
+        {l.cls.includes('lbl-first') && (
+          <circle cx={l.x} cy={l.y} r={l.h * 1.1} class="spot-ring" stroke={l.colour} />
+        )}
         <rect
           x={l.x - l.w / 2}
           y={l.y - l.h / 2}

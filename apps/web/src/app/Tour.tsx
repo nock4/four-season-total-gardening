@@ -5,11 +5,12 @@
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { TOUR_KEY } from '../core/firstrun';
+import { isDesktop } from './desktop';
 import { setState, useStore } from './store';
 
 const STEPS = [
   { title: 'Tap a plant', text: 'Tap a plant in your bed to see what it is.' },
-  { title: 'Drag it', text: 'Press on a plant group and drag it to move it.' },
+  { title: 'Drag it', text: 'Press on a plant patch and drag it to move it.' },
   { title: 'Undo', text: 'Changed your mind? Tap ↶ at the top to take it back.' },
 ] as const;
 
@@ -49,14 +50,19 @@ export function Tour() {
   }, [step, st.selected, st.infoId, past, future]);
   useEffect(() => {
     document.body.classList.toggle('tour-undo', step === 2);
-    return () => document.body.classList.remove('tour-undo');
-  }, [step]);
+    // step 1 spotlights one plant's number on the plan (see .spot-ring)
+    document.body.classList.toggle('tour-spot', step === 0 && st.view === 'plan');
+    return () => document.body.classList.remove('tour-undo', 'tour-spot');
+  }, [step, st.view]);
   const finish = () => {
     markDone();
     setStep(null);
   };
   if (step === null || !st.beginner || st.view !== 'plan') return null;
-  const t = STEPS[step]!;
+  const t =
+    step === 0 && !isDesktop()
+      ? { ...STEPS[0], text: 'Tap the pulsing number to see what that plant is.' }
+      : STEPS[step]!;
   return (
     <div class="tour" role="dialog" aria-label="Quick tour" data-testid="tour">
       <p class="tour-step muted small">
@@ -66,7 +72,7 @@ export function Tour() {
       <p class="tour-text">{t.text}</p>
       <div class="tour-actions">
         <button class="ghost" onClick={finish}>
-          Skip tour
+          End tour
         </button>
         {step < 2 && (
           <button
@@ -77,7 +83,7 @@ export function Tour() {
               setStep(step + 1);
             }}
           >
-            Next
+            Skip this step
           </button>
         )}
       </div>

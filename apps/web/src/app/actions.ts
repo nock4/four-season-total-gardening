@@ -79,8 +79,8 @@ export const TOOL_INFO: Record<ToolId, { label: string; hint: string }> = {
     hint: 'Tap the corners of a planting bed, then tap the first corner (or Done).',
   },
   drift: {
-    label: 'Group of one plant',
-    hint: 'Outline a group of the chosen plant. Turn on Freehand to draw it in one stroke.',
+    label: 'Plant patch',
+    hint: 'Outline a patch of the chosen plant. Turn on Freehand to draw it in one stroke.',
   },
   matrix: {
     label: 'Ground cover planting',

@@ -373,9 +373,12 @@ test('Edit the plan: the calmer editor, its 3-step tour, and Show all tools', as
   await shot(page, '09-editor-tour');
   if (phone) {
     // no Site/Plant switch; four plain tools; checks read as tips
+    // step 1 points at one plant: its number pulses; Undo has a word on it
+    await expect(page.locator('.lblg.lbl-first .spot-ring')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Undo' })).toContainText('Undo');
     await expect(page.getByRole('radiogroup', { name: 'Mode' })).toBeHidden();
     await expect(page.locator('.toolbar .tool')).toHaveCount(4);
-    await expect(page.locator('.toolbar')).toContainText('Group of one plant');
+    await expect(page.locator('.toolbar')).toContainText('Plant patch');
     await expect(page.locator('.toolbar')).not.toContainText(/Matrix|Scatter|Ground cover/);
     await expect(page.getByRole('tab', { name: /Tips/ })).toBeVisible();
   } else {
@@ -395,7 +398,9 @@ test('Edit the plan: the calmer editor, its 3-step tour, and Show all tools', as
   ]);
   await page.mouse.click(at[0], at[1]);
   await expect(tour).toContainText('2 of 3');
-  await page.getByRole('button', { name: 'Skip tour' }).click();
+  await page.getByRole('button', { name: 'Skip this step' }).click();
+  await expect(tour).toContainText('3 of 3');
+  await page.getByRole('button', { name: 'End tour' }).click();
   await expect(tour).toHaveCount(0);
   // Show all tools brings the rest back (and stays off after a reload)
   await page.getByRole('button', { name: 'Project menu' }).click();

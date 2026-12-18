@@ -281,7 +281,7 @@ export function Editor() {
             </button>
           </div>
           <button onClick={undo} disabled={!canUndo(s)} aria-label="Undo" title="Undo (Ctrl+Z)">
-            ↶<span class="wide-only"> Undo</span>
+            ↶<span class={st.beginner ? 'undo-word' : 'wide-only'}> Undo</span>
           </button>
           <button
             class="redo-btn"
