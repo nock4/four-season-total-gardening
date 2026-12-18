@@ -1,0 +1,96 @@
+/* ---------- stake-out sheet (print preview) ---------- */
+.stake-sheet .print-bar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.stake-sheet .print-bar select {
+  width: auto;
+  min-height: 34px;
+}
+.stake-start {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-left: 4px solid #2f5a1f;
+  background: #f4f8ef;
+}
+.stake-svg {
+  display: block;
+  width: 100%;
+  max-height: none;
+  background: #fffdf8;
+  border: 1px solid var(--line);
+}
+.st-area {
+  fill: #f3efe3;
+  stroke: #3a4234;
+}
+.st-house {
+  fill: #d9d4c7;
+  stroke: #6b665a;
+}
+.st-shape {
+  fill-opacity: 0.55;
+}
+.st-matrix {
+  fill-opacity: 0.25;
+  stroke-dasharray: 0.2 0.15;
+}
+.st-grid {
+  stroke: #56636f;
+  stroke-opacity: 0.85;
+}
+.st-house-l {
+  font-family: var(--sans);
+  text-anchor: middle;
+  fill: #4d493f;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.st-lbl,
+.st-count,
+.st-star {
+  font-family: var(--sans);
+  text-anchor: middle;
+  fill: #2b2a26;
+}
+.st-lbl {
+  font-weight: 700;
+}
+.st-count {
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: #fffdf8;
+}
+.st-star {
+  fill: #b2361b;
+}
+.stake-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+.stake-cells .sq {
+  font-weight: 700;
+  white-space: nowrap;
+  width: 4.5em;
+}
+.cell-count .keyno {
+  min-width: 18px;
+  height: 18px;
+  font-size: 0.7rem;
+}
+@media print {
+  .stake-svg {
+    max-height: 7.4in;
+  }
+  .stake-page.land .stake-svg {
+    max-height: 5.6in;
+  }
+  .stake-cells {
+    font-size: 9pt;
+  }
+}

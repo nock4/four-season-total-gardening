@@ -1,0 +1,72 @@
+/* ---------- the measure tool: its own layer over the plan, and a bar at the top ---------- */
+.m-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 14;
+  touch-action: none;
+  overflow: visible;
+  cursor: crosshair;
+}
+.m-line {
+  fill: none;
+  stroke: #1f6f8b;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.m-area {
+  fill: rgba(31, 111, 139, 0.14);
+  stroke: #1f6f8b;
+  stroke-linejoin: round;
+}
+.m-end {
+  fill: #fff;
+  stroke: #1f6f8b;
+}
+.m-first {
+  fill: #dff1f7;
+}
+.m-bar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  z-index: 16;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  max-width: min(1000px, calc(100% - 24px));
+  padding: 8px 10px 8px 14px;
+  border: 1px solid rgba(35, 48, 31, 0.14);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 6px 24px rgba(35, 48, 31, 0.16);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.m-bar strong {
+  font-variant-numeric: tabular-nums;
+}
+.m-calc {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.m-bar select {
+  min-height: 32px;
+  width: auto;
+}
+.m-bar button {
+  min-height: 32px;
+}
+@media (max-width: 700px) {
+  .m-bar {
+    top: 8px;
+    font-size: 13px;
+    max-width: calc(100% - 16px);
+  }
+}
