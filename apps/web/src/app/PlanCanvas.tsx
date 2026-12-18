@@ -41,8 +41,11 @@ import { rotateCommands } from '../core/edit';
 import { toast } from './store';
 import { plantKey, baseColour, type KeyEntry } from '../core/key';
 import {
+  bedLabelRule,
   declutterLabels,
+  FAR_K,
   layoutLabels,
+  showSiteMarks,
   type Box,
   type LabelSpec,
   type PlacedLabel,
@@ -52,7 +55,7 @@ import { blobPath, crownPath, polyPath, sketchPath } from '../core/sketch';
 import { fmtFtIn, snapStep } from '../core/units';
 import { Icon } from './icons';
 import { CheckPins } from './Pins';
-import { checkPins } from '../core/pins';
+import { checkPins, clusterPins, type PxBox, yieldToSelection } from '../core/pins';
 import { lightLevelOf, LIGHT_LABEL, SOIL_LABEL, WATER_LABEL } from '../core/plants';
 import { finishDraft, LINE_TOOLS, POLY_TOOLS, tapPoint, addPolygon } from './actions';
 import { moveCommands } from '../core/edit';
@@ -1191,19 +1194,29 @@ export function PlanCanvas() {
   const showNums = !desk || st.shell.numbers;
   // check pins (desktop): one per item with a problem; labels keep clear of them
   const showPins = desk && !st.aiPreview && st.shell.pins;
-  const pins = useMemo(
-    () =>
-      // none on the selection (its handles are there) and none when zoomed far out
-      showPins && k >= 9
-        ? checkPins(
-            report.issues,
-            (id) =>
-              st.hidden.includes(id) || st.multi.includes(id) ? null : selectionBounds(project, id),
-            26 / Math.max(k, 1),
-          )
-        : [],
-    [showPins, report, project, st.hidden, st.multi, k],
-  );
+  const pins = useMemo(() => {
+    // none on the selection, none over its handles, none when zoomed far out; zoomed
+    // out a little, pins that crowd each other merge into one
+    if (!showPins || k < FAR_K) return [];
+    const toPx = (w: Vec2) => [view.tx + w[0] * k, view.ty + w[1] * k] as const;
+    const all = checkPins(
+      report.issues,
+      (id) =>
+        st.hidden.includes(id) || st.multi.includes(id) ? null : selectionBounds(project, id),
+      26 / Math.max(k, 1),
+    );
+    let sel: PxBox | null = null;
+    for (const id of st.multi) {
+      const b = selectionBounds(project, id);
+      if (!b) continue;
+      const [x0, y0] = toPx([b.x, b.y]);
+      const [x1, y1] = toPx([b.x + b.w, b.y + b.h]);
+      sel = sel
+        ? [Math.min(sel[0], x0), Math.min(sel[1], y0), Math.max(sel[2], x1), Math.max(sel[3], y1)]
+        : [x0, y0, x1, y1];
+    }
+    return clusterPins(yieldToSelection(all, sel, toPx), k, toPx);
+  }, [showPins, report, project, st.hidden, st.multi, view]);
   const placed = useMemo(() => {
     const L: LabelSpec[] = [];
     const W = (x: number, y: number): Vec2 => [(x - view.tx) / k, (y - view.ty) / k];
@@ -1226,15 +1239,16 @@ export function PlanCanvas() {
         L.push({
           key: b.id,
           text: b.label,
-          cls: 'lbl-bed',
-          fs: 11.5,
+          cls: k < FAR_K ? 'lbl-bed lbl-far' : 'lbl-bed',
           at: shift(b.id, [(bb[0] + bb[2]) / 2, bb[1] + 11]),
           priority: 1,
           inside: bb,
           leader: false,
           strict: true,
-          // zoomed out a small bed's name may not fit inside: set it beside, with a leader
-          leaderFallback: true,
+          // close up a name that doesn't fit may sit beside with a leader; zoomed out it
+          // shrinks, abbreviates ("Front m.") and stays inside its own bed or is dropped
+          ...bedLabelRule(b.label, k),
+          test: k < FAR_K && !drag ? inShape(shapeOf(b.polygon)) : undefined,
         });
       }
     for (const w of pl.woody)
@@ -1424,6 +1438,16 @@ export function PlanCanvas() {
     pins,
   ]);
   const placedKeys = new Set(placed.map((l) => l.key));
+  // doors and windows look like edit handles on a small plan: only when close or selected
+  const siteMarks = showSiteMarks(
+    k,
+    st.multi.some(
+      (id) =>
+        id === HOUSE_ID ||
+        !!site.house?.doors.some((d) => d.id === id) ||
+        !!site.house?.windows.some((w) => w.id === id),
+    ),
+  );
   const miniTaken: Vec2[] = [];
   const grid = snapStep(st.units) * (k < 8 ? 10 : k < 25 ? 5 : 1);
 
@@ -1640,29 +1664,31 @@ export function PlanCanvas() {
                 />
               </g>
             )}
-            {site.house?.doors.map((d) => (
-              <g key={d.id} transform={off(d.id)} {...a11y(d.id, 'Door', siteSel)}>
-                <circle
-                  cx={d.at[0]}
-                  cy={d.at[1]}
-                  r={Math.max((d.width ?? 0.9) / 2, px(6))}
-                  class="door"
-                  stroke-width={px(1.2)}
-                />
-              </g>
-            ))}
-            {site.house?.windows.map((w) => (
-              <g key={w.id} transform={off(w.id)} {...a11y(w.id, 'Window', siteSel)}>
-                <rect
-                  x={w.at[0] - (w.width ?? 1.2) / 2}
-                  y={w.at[1] - px(4)}
-                  width={w.width ?? 1.2}
-                  height={px(8)}
-                  class="window"
-                  stroke-width={px(1)}
-                />
-              </g>
-            ))}
+            {siteMarks &&
+              site.house?.doors.map((d) => (
+                <g key={d.id} transform={off(d.id)} {...a11y(d.id, 'Door', siteSel)}>
+                  <circle
+                    cx={d.at[0]}
+                    cy={d.at[1]}
+                    r={Math.max((d.width ?? 0.9) / 2, px(6))}
+                    class="door"
+                    stroke-width={px(1.2)}
+                  />
+                </g>
+              ))}
+            {siteMarks &&
+              site.house?.windows.map((w) => (
+                <g key={w.id} transform={off(w.id)} {...a11y(w.id, 'Window', siteSel)}>
+                  <rect
+                    x={w.at[0] - (w.width ?? 1.2) / 2}
+                    y={w.at[1] - px(4)}
+                    width={w.width ?? 1.2}
+                    height={px(8)}
+                    class="window"
+                    stroke-width={px(1)}
+                  />
+                </g>
+              ))}
           </g>
 
           {/* planting */}
@@ -2450,7 +2476,7 @@ function Leader({ l }: { l: PlacedLabel }) {
 function ScreenLabel({ l }: { l: PlacedLabel }) {
   if (l.cls.includes('lbl-num'))
     return (
-      <g class={`lblg ${l.cls}`}>
+      <g class={`lblg ${l.cls}`} data-key={l.key}>
         <rect
           x={l.x - l.w / 2}
           y={l.y - l.h / 2}
@@ -2467,7 +2493,7 @@ function ScreenLabel({ l }: { l: PlacedLabel }) {
     );
   // halo text (a soft outline in the paper colour), not a white box over the plan
   return (
-    <g class={`lblg ${l.cls}`}>
+    <g class={`lblg ${l.cls}`} data-key={l.key}>
       <text x={l.x} y={l.y + l.fs * 0.36} font-size={l.fs} class={`lbl halo ${l.cls}`}>
         {l.text}
       </text>

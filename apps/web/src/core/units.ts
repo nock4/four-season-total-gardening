@@ -107,3 +107,15 @@ export function dimsText(
   }
   return `${len} · ${fmtArea(a, u)}`;
 }
+
+/** "1 shrub", "2 shrubs", "1,013 plugs"; `many` for irregular plurals. */
+export function plural(n: number, one: string, many = `${one}s`): string {
+  return `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
+}
+
+/** The counts that aren't zero, as a sentence part: "1,013 plugs, 1 shrub and 1 new tree". */
+export function countList(parts: readonly [number, string, string?][]): string {
+  const xs = parts.filter(([n]) => n > 0).map(([n, one, many]) => plural(n, one, many));
+  if (xs.length < 2) return xs[0] ?? '';
+  return `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
+}

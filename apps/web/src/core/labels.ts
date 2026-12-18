@@ -31,6 +31,8 @@ export interface LabelSpec {
   test?: ((x: number, y: number) => boolean) | undefined;
   /** A strict label that finds no room inside may sit just outside with a leader line. */
   leaderFallback?: boolean;
+  /** Shorter texts to try (in order) when the full text finds no room inside a strict item. */
+  alts?: readonly string[];
 }
 
 /** Clear space kept between two labels, px. */
@@ -52,6 +54,37 @@ export function declutterLabels<T extends Pick<LabelSpec, 'cls'>>(
     return k >= 14;
   });
 }
+
+/** Below this zoom (k, px per metre; 9 = 45%) bed names shrink, abbreviate and stay inside. */
+export const FAR_K = 9;
+
+/** "Front meadow" -> "Front m."; a one-word name has no shorter form. */
+export function abbreviate(text: string): string | null {
+  const w = text.trim().split(/\s+/);
+  if (w.length < 2) return null;
+  return `${w[0]} ${w
+    .slice(1)
+    .map((x) => `${x[0]!.toLowerCase()}.`)
+    .join(' ')}`;
+}
+
+/**
+ * How a bed name is set at a zoom level. Close up: full size, and a name that doesn't fit
+ * inside may sit just outside with a leader. Zoomed out (k < FAR_K): smaller, an
+ * abbreviated form is tried next, and the name never leaves its own bed (it is dropped
+ * instead), so neighbouring names can't stack up outside the lot.
+ */
+export function bedLabelRule(
+  text: string,
+  k: number,
+): Pick<LabelSpec, 'fs' | 'alts' | 'leaderFallback'> {
+  if (k >= FAR_K) return { fs: 11.5, leaderFallback: true };
+  const a = abbreviate(text);
+  return { fs: 10, alts: a ? [a] : [], leaderFallback: false };
+}
+
+/** Site detail marks (doors, windows) read as edit handles when the plan is small. */
+export const showSiteMarks = (k: number, houseSelected: boolean) => houseSelected || k >= FAR_K;
 
 export interface PlacedLabel extends LabelSpec {
   /** Centre of the text box, screen px. */
@@ -86,7 +119,20 @@ export function layoutLabels(
   const taken: Box[] = [...(opts.obstacles ?? [])];
   const nObs = taken.length;
   const sorted = [...specs].sort((a, b) => a.priority - b.priority);
-  for (const s of sorted) {
+  for (const s0 of sorted) {
+    const alts = s0.strict && s0.inside ? (s0.alts ?? []) : [];
+    if (!alts.length) {
+      place(s0, false);
+      continue;
+    }
+    // the full text, then each shorter form, inside the item; only then outside
+    const inside = [s0.text, ...alts].some((text) => place({ ...s0, text }, true));
+    if (!inside && s0.leaderFallback) place(s0, false);
+  }
+  return placed;
+
+  /** Place one label; `insideOnly` skips the outside fallback. True when it was placed. */
+  function place(s: LabelSpec, insideOnly: boolean): boolean {
     const num = s.cls.includes('lbl-num');
     const h = Math.ceil(s.fs * (num ? 1.7 : 1.35));
     const w = num
@@ -146,7 +192,7 @@ export function layoutLabels(
         }
     }
     let fellBack = false;
-    if (!pick && (!s.strict || s.leaderFallback)) {
+    if (!pick && !insideOnly && (!s.strict || s.leaderFallback)) {
       const near = s.leader === false && !s.leaderFallback ? cands.slice(0, 3) : cands;
       pick = near.find(([dx, dy]) => free(boxAt(dx, dy))) ?? null;
       // a fallback may leave the lot (zoomed out, a name can sit just outside it)
@@ -154,7 +200,7 @@ export function layoutLabels(
         pick = near.find(([dx, dy]) => free(boxAt(dx, dy), true)) ?? null;
       fellBack = !!pick && !!s.strict && Math.hypot(pick[0], pick[1]) > 0;
     }
-    if (!pick) continue;
+    if (!pick) return false;
     const b = boxAt(pick[0], pick[1]);
     taken.push(b);
     const moved = Math.hypot(pick[0], pick[1]) > h * 0.9;
@@ -166,6 +212,6 @@ export function layoutLabels(
       h,
       ...((moved && s.leader !== false && !s.strict) || fellBack ? { leaderFrom: s.at } : {}),
     });
+    return true;
   }
-  return placed;
 }

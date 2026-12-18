@@ -78,3 +78,69 @@ export function checkPins(
   }
   return placed;
 }
+
+/** Screen box, px: x0, y0, x1, y1. */
+export type PxBox = [number, number, number, number];
+
+/**
+ * Pins yield to the selection: a pin whose head (it hangs 24 px above its point) would land
+ * on the selected item(s) or their handles is left out. `sel` is the selection's screen
+ * box; `pad` covers the corner/midpoint handles and the rotate knob above the box.
+ */
+export function yieldToSelection(
+  pins: readonly CheckPin[],
+  sel: PxBox | null,
+  toPx: (w: Vec2) => readonly [number, number],
+  pad = { side: 16, top: 40 },
+): CheckPin[] {
+  if (!sel) return [...pins];
+  const [x0, y0, x1, y1] = [
+    sel[0] - pad.side,
+    sel[1] - pad.top,
+    sel[2] + pad.side,
+    sel[3] + pad.side,
+  ];
+  return pins.filter((p) => {
+    const [x, y] = toPx(p.at);
+    // the pin's own box: 22 px wide, from 24 px above its point to the point
+    return x + 11 < x0 || x - 11 > x1 || y < y0 || y - 24 > y1;
+  });
+}
+
+/** Below this zoom (k, px per metre; 20 = 100%) pins closer than CLUSTER_PX merge. */
+export const CLUSTER_K = 20;
+export const CLUSTER_PX = 30;
+
+export interface PinCluster extends CheckPin {
+  /** Every item in the cluster (the first is `itemId`). */
+  itemIds: string[];
+}
+
+/**
+ * Zoomed out, pins that would crowd each other on screen merge into one pin carrying the
+ * count of items and the worst severity; clicking it selects all of them. Close up (k >=
+ * CLUSTER_K) every pin stands alone.
+ */
+export function clusterPins(
+  pins: readonly CheckPin[],
+  k: number,
+  toPx: (w: Vec2) => readonly [number, number],
+  radius = CLUSTER_PX,
+): PinCluster[] {
+  const out: (PinCluster & { px: readonly [number, number] })[] = [];
+  for (const p of pins) {
+    const px = toPx(p.at);
+    const near =
+      k < CLUSTER_K
+        ? out.find((c) => Math.hypot(c.px[0] - px[0], c.px[1] - px[1]) < radius)
+        : undefined;
+    if (!near) {
+      out.push({ ...p, itemIds: [p.itemId], px });
+      continue;
+    }
+    near.itemIds.push(p.itemId);
+    near.messages = [...new Set([...near.messages, ...p.messages])];
+    if (p.severity === 'error') near.severity = 'error';
+  }
+  return out.map(({ px: _px, ...c }) => c);
+}
