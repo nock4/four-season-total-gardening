@@ -1,0 +1,58 @@
+{
+  "schema": "fstg.evidence",
+  "version": 1,
+  "speciesId": "hairy-beardtongue",
+  "scientificName": "Penstemon hirsutus",
+  "conceptId": "wcvp:2550836",
+  "claims": [
+    {
+      "claimId": "069a7a26aa08a2f3",
+      "taxon": "Penstemon hirsutus",
+      "conceptId": "wcvp:2550836",
+      "field": "conservation.miStateRank",
+      "source": "natureserve-explorer",
+      "sourceTitle": "NatureServe Explorer (open CC BY slice)",
+      "release": "Explorer API",
+      "url": "https://explorer.natureserve.org/Taxon/ELEMENT_GLOBAL.2.139592/Penstemon_hirsutus",
+      "recordId": "elementGlobalId=139592;nation=US;subnation=MI",
+      "accessed": "2026-12-18",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://explorer.natureserve.org/AboutTheData/UseGuidelinesCitations",
+      "contentSha256": "46c6a585e2e780cc4b5de9c1d59c62acd41697b94ed8ad3c808c3efee77aff42",
+      "quotedValue": { "miRank": "SNR", "globalRank": "G5" },
+      "normalizedValue": "SNR",
+      "unit": null,
+      "scope": "Michigan subnation rank; check assessment date before use",
+      "method": "deterministic read of the MI subnation rank",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "natureserve-json@1",
+        "extractorB": "natureserve-regex@1",
+        "agree": true,
+        "valueA": "SNR",
+        "valueB": "SNR"
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-18T07:05:20.705Z",
+        "decision": "approved",
+        "note": "applied to species.json conservation.miStateRank",
+        "auto": true
+      }
+    }
+  ],
+  "history": [
+    {
+      "runId": "2026-12-18-us-mi-se",
+      "at": "2026-12-18",
+      "added": ["069a7a26aa08a2f3"],
+      "changed": []
+    }
+  ]
+}
