@@ -540,7 +540,7 @@ export function Totals() {
               <span class="stat-l">plants</span>
             </div>
             <div>
-              <span class="stat">{costRange(t.cost.low, t.cost.high)}</span>
+              <span class="stat stat-cost">{costRange(t.cost.low, t.cost.high)}</span>
               <span class="stat-l">plant cost</span>
             </div>
             <div>
