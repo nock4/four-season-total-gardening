@@ -87,7 +87,7 @@ test('plant card shows a credited photo; tap shows the second', async ({ page })
 test('About lists the photo credits', async ({ page }) => {
   const w = watch(page);
   await page.goto('/');
-  await page.getByRole('button', { name: /About, credits and privacy/ }).click();
+  await page.getByRole('button', { name: /About and credits/ }).click();
   const list = page.getByTestId('photo-credits');
   await expect(list).toBeVisible();
   await list.locator('summary').click();

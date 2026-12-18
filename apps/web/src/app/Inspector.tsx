@@ -120,7 +120,7 @@ function GardenView() {
 }
 
 const LAYER_NAME: Record<PlantLayer, string> = {
-  drift: 'Group of one plant',
+  drift: 'Plant patch',
   matrix: 'Ground cover planting',
   scatter: 'Dotted through',
   plant: 'Single plant',

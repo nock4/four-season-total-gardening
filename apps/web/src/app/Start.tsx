@@ -10,12 +10,13 @@ import { parseLen, toDisplay, type UnitSystem } from '../core/units';
 import { importFile, listProjects, openDemo, openSaved } from './files';
 import { getState, openProject, setState, toast, useStore } from './store';
 import { saveProject } from '../core/storage';
-import { AboutSheet, HelpSheet, REPO_URL } from './Welcome';
+import { AboutSheet, HelpSheet } from './Welcome';
 
 export function Start() {
   const st = useStore();
   const [saved, setSaved] = useState<SavedProjectMeta[] | null>(null);
   const [creating, setCreating] = useState(false);
+  const [more, setMore] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const refresh = () =>
     listProjects()
@@ -69,37 +70,59 @@ export function Start() {
           <>
             <div class="start-actions two">
               <button
-                class="card-btn primary"
+                class="card-btn primary go"
                 data-testid="design-my-yard"
                 onClick={() => setState({ screen: 'firstrun' })}
               >
                 <strong>Design my yard</strong>
                 <span>Find your house on a photo and plant one flower bed.</span>
+                <i class="chev" aria-hidden="true">
+                  ›
+                </i>
               </button>
-              <button class="card-btn" onClick={() => setState({ screen: 'starters' })}>
+              <button class="card-btn go outline" onClick={() => setState({ screen: 'starters' })}>
                 <strong>Pick a ready-made plan</strong>
                 <span>Sunny border, shade garden, rain garden and more.</span>
+                <i class="chev" aria-hidden="true">
+                  ›
+                </i>
               </button>
             </div>
             <nav class="start-links" aria-label="Other ways to start">
-              <button class="link" onClick={() => fileRef.current?.click()}>
-                Open a file
-              </button>
               <button class="link" onClick={() => void openDemo()}>
                 Explore the demo yard
               </button>
+              <span class="dot" aria-hidden="true">
+                ·
+              </span>
               <button class="link" onClick={() => setState({ dialog: 'help' })}>
                 How it works
               </button>
-            </nav>
-            <nav class="start-links more" aria-label="More ways to start">
-              <button class="link" onClick={() => setCreating(true)}>
-                Blank garden
+              <span class="dot" aria-hidden="true">
+                ·
+              </span>
+              <button
+                class="link"
+                aria-expanded={more}
+                aria-controls="start-more"
+                onClick={() => setMore(!more)}
+              >
+                More options {more ? '▴' : '▾'}
               </button>
-              <button class="link" onClick={() => setState({ screen: 'wizard' })}>
-                Advanced setup
-              </button>
             </nav>
+            {more && (
+              <nav id="start-more" class="start-links more" aria-label="More ways to start">
+                <button class="link" onClick={() => fileRef.current?.click()}>
+                  Open a file
+                </button>
+                <button class="link" onClick={() => setCreating(true)}>
+                  Blank garden
+                </button>
+                <button class="link" onClick={() => setState({ screen: 'wizard' })}>
+                  Advanced setup
+                </button>
+              </nav>
+            )}
             <input
               ref={fileRef}
               type="file"
@@ -115,22 +138,11 @@ export function Start() {
           </>
         )}
         <footer class="start-foot small">
-          <p>
-            Free and open source (MIT). No accounts, no ads, no tracking: your gardens stay in this
-            browser unless you save a file. Works offline once loaded.
-          </p>
-          <p>Plant facts marked “estimate” are still being checked.</p>
-          <p>
-            3D plants by TreeGen (SamG-Coder); grass and vine trial by WeedsJS (Max Liebscher); both
-            MIT. Plant data from USDA PLANTS, Kew, NatureServe, herbarium records and more.
-          </p>
+          <p>Free. No account, no ads. Your gardens are saved on this device.</p>
           <nav class="foot-links" aria-label="About this app">
             <button class="link" onClick={() => setState({ dialog: 'about' })}>
-              About, credits and privacy
+              About and credits
             </button>
-            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
-              Source code
-            </a>
           </nav>
         </footer>
       </div>

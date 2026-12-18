@@ -82,7 +82,7 @@ const MENU_ICON: Record<ToolId, string> = { ...TOOL_ICON, wire: '⌁', moisture:
 const DESK_LABEL: Partial<Record<ToolId, string>> = {
   plant: 'Plant',
   object: 'Thing',
-  drift: 'Group',
+  drift: 'Patch',
   matrix: 'Ground cover',
 };
 export const deskLabel = (t: ToolId): string => DESK_LABEL[t] ?? TOOL_INFO[t].label;

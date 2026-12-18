@@ -14,6 +14,41 @@
 .start-actions.two .card-btn strong {
   font-size: 1.35rem;
 }
+/* both cards read as buttons: a chevron, and an outline on the second */
+.card-btn.go {
+  position: relative;
+  padding-right: 52px;
+}
+.card-btn.go .chev {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-style: normal;
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--sage-ink);
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.card-btn.primary.go .chev {
+  color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-btn.go:hover .chev {
+    transform: translate(3px, -50%);
+  }
+}
+.card-btn.outline {
+  border: 2px solid var(--sage-ink);
+  background: var(--paper-2);
+}
+.card-btn.outline strong {
+  color: var(--ink);
+}
+.start-links .dot {
+  align-self: center;
+  color: var(--muted);
+}
 .card-btn,
 .fr-lot,
 .fr-style,
@@ -31,11 +66,28 @@ button.big:active {
 .start-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
+  gap: 2px 10px;
   margin: 4px 0 6px;
 }
 .start-links .link {
   min-height: 44px;
+}
+/* one row on a phone: Explore the demo yard · How it works · More options */
+@media (max-width: 480px) {
+  .start-links:not(.more) {
+    font-size: 0.86rem;
+    gap: 2px 6px;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+  .start-links:not(.more) .link {
+    white-space: nowrap;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+.start-foot .foot-links {
+  align-items: center;
 }
 .start-links.more .link {
   font-size: 0.9em;
@@ -63,13 +115,14 @@ button.big:active {
 }
 .fr-title {
   font-family: var(--serif);
+  font-weight: 400;
   font-size: clamp(1.55rem, 6vw, 2.1rem);
   line-height: 1.15;
   margin: 6px 0 8px;
 }
 .fr-kicker {
   margin: 8px 0 0;
-  color: var(--moss-2);
+  color: var(--sage-ink);
   font-weight: 600;
 }
 .fr-lede {
@@ -111,7 +164,7 @@ button.big {
   width: 32px;
   height: 32px;
   border: 3px solid var(--line);
-  border-top-color: var(--moss);
+  border-top-color: var(--sage-ink);
   border-radius: 50%;
   animation: fr-spin 700ms linear infinite;
 }
@@ -126,7 +179,7 @@ button.big {
   }
 }
 .fr-note {
-  background: #f5ecd9;
+  background: var(--accent-soft);
   border-radius: 8px;
   padding: 8px 10px;
 }
@@ -149,6 +202,7 @@ button.big {
 }
 .fr-lot strong {
   font-family: var(--serif);
+  font-weight: 400;
   font-size: 1.1rem;
 }
 .fr-lot span {
@@ -161,21 +215,21 @@ button.big {
   margin-bottom: 6px;
 }
 .fr-lawn {
-  fill: #c5d1bf;
-  stroke: #809973;
+  fill: var(--lawn);
+  stroke: var(--sage-ink);
   stroke-width: 0.4;
 }
 .fr-house {
-  fill: #9a968c;
-  stroke: #6f6b62;
+  fill: var(--pink);
+  stroke: var(--ink-2);
   stroke-width: 0.3;
 }
 .fr-street {
-  fill: #b9b4a8;
+  fill: var(--blue);
 }
 .fr-label {
   font: 600 1.6px var(--sans);
-  fill: #f8f3e7;
+  fill: var(--ink);
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;
@@ -184,7 +238,7 @@ button.big {
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: var(--shadow);
-  background: #dcd6c6;
+  background: var(--canvas);
   margin: 0 auto;
   max-width: min(100%, 62svh);
 }
@@ -200,19 +254,80 @@ button.big {
   user-select: none;
   -webkit-user-select: none;
 }
+/* the new bed: turned soil inside a bright edge, readable on lawn and on the drawing */
 .fr-bed {
-  fill: rgba(120, 170, 70, 0.55);
-  stroke: #f8f3e7;
+  fill: var(--accent-ink);
+  fill-opacity: 0.6;
+  stroke: var(--accent);
   cursor: move;
+}
+.fr-bed-halo {
+  fill: none;
+  stroke: var(--ink);
+  pointer-events: none;
 }
 .fr-handle .hit {
   fill: transparent;
   cursor: nwse-resize;
 }
 .fr-handle .dot {
-  fill: var(--moss);
-  stroke: #f8f3e7;
+  fill: var(--paper-2);
+  stroke: var(--ink);
   pointer-events: none;
+}
+.fr-map {
+  position: relative;
+}
+.fr-scale {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--panel);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink);
+  pointer-events: none;
+}
+.fr-scale .bar {
+  height: 6px;
+  border: 2px solid var(--ink);
+  border-top: 0;
+}
+.fr-bed-label {
+  font-family: var(--sans);
+  font-weight: 700;
+  fill: var(--paper-2);
+  stroke: var(--ink);
+  paint-order: stroke;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.fr-whole {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+.fr-size {
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+.fr-undo {
+  min-height: 44px;
+  margin-top: 6px;
 }
 .fr-credit {
   margin: 6px 0;
@@ -254,7 +369,7 @@ button.big {
   aspect-ratio: 4 / 3;
   object-fit: cover;
   margin-bottom: 6px;
-  background: #e6e0d0;
+  background: var(--canvas);
 }
 .fr-style strong,
 .fr-style span,
@@ -263,6 +378,7 @@ button.big {
 }
 .fr-style strong {
   font-family: var(--serif);
+  font-weight: 400;
   font-size: 1.08rem;
 }
 .fr-style span {
@@ -274,10 +390,49 @@ button.big {
   color: var(--muted);
   margin-top: 2px;
 }
+.fr-styles .fr-nopref {
+  grid-column: 1 / -1;
+  min-height: 56px;
+}
+/* the tapped answer shows as chosen for a moment before the next question */
+.choice.flash,
+.fr-style.flash {
+  animation: fr-picked 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.choice.flash::after,
+.fr-style.flash::after {
+  content: '✓';
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+}
+.fr-cards .choice,
+.fr-style {
+  position: relative;
+}
+@keyframes fr-picked {
+  40% {
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .choice.flash,
+  .fr-style.flash {
+    animation: none;
+  }
+}
 .fr-style[aria-checked='true'],
 .fr-lot:focus-visible {
-  border-color: var(--moss);
-  box-shadow: 0 0 0 2px var(--moss) inset;
+  border-color: var(--sage-ink);
+  box-shadow: 0 0 0 2px var(--sage-ink) inset;
 }
 
 /* ---------- summary ---------- */
@@ -302,7 +457,7 @@ button.big {
   height: auto;
   object-fit: cover;
   border-radius: 10px;
-  background: #e6e0d0;
+  background: var(--canvas);
   display: block;
 }
 .sum-name {
@@ -313,8 +468,14 @@ button.big {
   color: var(--muted);
 }
 .sum-more {
-  align-self: center;
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+}
+.sum-stats dd.sum-sub {
+  font: 0.72rem/1.25 var(--sans);
+  font-weight: 400;
   color: var(--muted);
+  margin-top: 2px;
 }
 .sum-stats {
   display: grid;
@@ -350,21 +511,54 @@ button.big {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
+.sum-size {
+  margin: 0 0 4px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.sum-costnote {
+  margin: -10px 0 16px;
+}
 .sum-save {
-  margin: 22px 0 10px;
-  padding: 12px 14px;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: var(--sage-soft);
+  margin: 18px 0 10px;
   display: grid;
-  gap: 8px;
+  gap: 6px;
   justify-items: start;
 }
 .sum-save p {
   margin: 0;
 }
-.sum-save button {
+.sum-saveline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  color: var(--ink);
+}
+.sum-saveline .link {
   min-height: 44px;
+}
+.sum-save .info-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  font: italic 400 1rem var(--serif);
+  color: var(--sage-ink);
+  position: relative;
+}
+.sum-save .info-btn::before {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  left: 11px;
+  top: 11px;
 }
 .sum-credit {
   list-style: none;
@@ -375,7 +569,7 @@ button.big {
 /* ---------- calm editor ---------- */
 .checks-badge.tips .count,
 .tabs .count.tips {
-  background: #e9e6dc;
+  background: var(--blue-soft);
   color: var(--ink-2);
 }
 .tour {
@@ -403,7 +597,7 @@ button.big {
   margin: 0;
 }
 .tour .tour-step {
-  color: #c6d2c0;
+  color: var(--sage-soft);
 }
 .tour-title {
   font-family: var(--serif);
@@ -420,6 +614,49 @@ button.big {
 .tour-actions button {
   color: var(--paper-2);
   min-height: 44px;
+}
+/* tour step 1: one plant's number pulses, the rest step back */
+.spot-ring {
+  display: none;
+  fill: none;
+  stroke-width: 3;
+  pointer-events: none;
+}
+body.tour-spot .lblg.lbl-first .spot-ring {
+  display: inline;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spot-pulse 1.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+body.tour-spot .lblg.lbl-num:not(.lbl-first) {
+  opacity: 0.75;
+}
+body.tour-spot svg.plan .matrix-plugs {
+  opacity: 0.35;
+}
+@keyframes spot-pulse {
+  0% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.tour-spot .lblg.lbl-first .spot-ring {
+    animation: none;
+    transform: scale(1.2);
+  }
+}
+/* calm editor: no wobbly lot outline (the photo or drawing already shows the edge) */
+svg.plan.calm .lot {
+  stroke: none;
+}
+.undo-word {
+  margin-left: 2px;
+  font-size: 0.85rem;
 }
 body.tour-undo .topbar button[aria-label='Undo'] {
   box-shadow: 0 0 0 3px var(--focus);
@@ -461,4 +698,11 @@ body.tour-undo .topbar button[aria-label='Undo'] {
 /* desktop: above the bottom toolbar */
 .desk .tour {
   bottom: 88px;
+}
+.fr-map.drawing .fr-scale {
+  top: 8px;
+  bottom: auto;
+}
+body.tour-spot .lblg.lbl-first .num-ring {
+  stroke-width: 3;
 }

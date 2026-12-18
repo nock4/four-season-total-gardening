@@ -68,6 +68,7 @@ const STYLES = [
 async function runWizard(page: Page, yard: keyof typeof YARDS, styleName: string, shots = false) {
   const y = YARDS[yard];
   await page.goto('/');
+  await page.getByRole('button', { name: /More options/ }).click();
   await page.getByRole('button', { name: /Advanced setup/ }).click();
   await page.getByLabel('Name').fill(`Synthetic ${yard}`);
   if (shots) await shot(page, 'wizard-1-yard');
