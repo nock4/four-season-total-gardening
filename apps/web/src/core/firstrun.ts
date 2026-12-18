@@ -16,8 +16,8 @@ import { rectPoly } from './projectFile';
 export const FT = 0.3048;
 export const SQFT_PER_M2 = 10.7639;
 
-/** Ground the aerial photo covers in the first-run flow: 200 ft a side. */
-export const AERIAL_SIDE_M = 200 * FT;
+/** Ground the aerial photo covers in the first-run flow: 140 ft a side (a 15 ft bed is a tenth). */
+export const AERIAL_SIDE_M = 140 * FT;
 
 /** An axis-aligned box on the plan, metres. */
 export interface Box {
@@ -334,7 +334,7 @@ export const BEGINNER_KEY = 'fstg.beginner';
 export const TOUR_KEY = 'fstg.tourDone';
 
 /** Tools hidden while the calmer editor is on (still there behind "Show all tools"). */
-export const ADVANCED_TOOLS = ['matrix', 'scatter'] as const;
+export const ADVANCED_TOOLS = ['matrix', 'scatter', 'object'] as const;
 
 export function visibleTools<T extends { id: string }>(
   tools: readonly T[],

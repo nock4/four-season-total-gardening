@@ -190,8 +190,10 @@ describe('summary', () => {
 
 describe('calm editor', () => {
   it('hides the advanced planting tools only for beginners', () => {
-    const tools = ['select', 'plant', 'drift', 'matrix', 'scatter', 'bed'].map((id) => ({ id }));
+    const tools = ['select', 'plant', 'drift', 'matrix', 'scatter', 'object', 'bed'].map((id) => ({
+      id,
+    }));
     expect(visibleTools(tools, true).map((t) => t.id)).toEqual(['select', 'plant', 'drift', 'bed']);
-    expect(visibleTools(tools, false)).toHaveLength(6);
+    expect(visibleTools(tools, false)).toHaveLength(7);
   });
 });

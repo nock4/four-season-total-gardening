@@ -29,6 +29,7 @@ import type { PlanDiff } from '../core/ai';
 import type { UnitSystem } from '../core/units';
 import { parsePanelPrefs, type PanelPrefs } from '../core/shell';
 import { isDesktop } from './desktop';
+import { isBeginner, setBeginner } from '../core/firstrun';
 
 export const ctx = contextFromPack(species, rules, styles, objects, starters);
 export const allStarters = starters;
@@ -116,7 +117,7 @@ export interface AiPreview {
 }
 
 export interface State {
-  screen: 'start' | 'editor' | 'wizard' | 'starters';
+  screen: 'start' | 'editor' | 'wizard' | 'starters' | 'firstrun' | 'summary';
   session: Session | null;
   units: UnitSystem;
   mode: 'site' | 'plant';
@@ -190,6 +191,8 @@ export interface State {
   dropBed: string | null;
   /** Sun and shade study (view only; never saved): month, time, heat map. Null = off. */
   sunStudy: SunStudyState | null;
+  /** The calmer editor (fewer tools, tips instead of checks); per device. */
+  beginner: boolean;
 }
 
 export type Season3d = 'spring' | 'summer' | 'fall' | 'winter';
@@ -260,6 +263,7 @@ const initial: State = {
   locked: [],
   dropBed: null,
   sunStudy: null,
+  beginner: isBeginner(),
 };
 
 const layersKey = (id: string) => `fstg.layers.${id}`;
@@ -295,6 +299,7 @@ export function setState(patch: Partial<State> | ((s: State) => Partial<State>))
     p.shell = state.shell;
   }
   if (p.units) globalThis.localStorage?.setItem('fstg.units', p.units);
+  if (p.beginner !== undefined) setBeginner(p.beginner);
   if (p.quality) globalThis.localStorage?.setItem('fstg.quality3d', p.quality);
   if (p.shell) globalThis.localStorage?.setItem('fstg.panels', JSON.stringify(p.shell));
   if (p.weeds3d !== undefined)
@@ -400,6 +405,8 @@ export function openProject(p: Project): void {
     ...loadLayers(p.id),
     dropBed: null,
     sunStudy: null,
+    // the calmer editor has no Site/Plant switch: it plants
+    ...(state.beginner ? { mode: 'plant' as const } : {}),
     // desktop: the Inspector opens on the Garden summary
     ...(isDesktop() ? { panel: 'details' as const } : {}),
   });

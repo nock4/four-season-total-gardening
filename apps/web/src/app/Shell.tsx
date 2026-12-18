@@ -27,6 +27,8 @@ import {
   type ToolId,
 } from './store';
 
+import { visibleTools } from '../core/firstrun';
+
 export const DESK_TOOLS: ToolId[] = [
   'select',
   'hand',
@@ -77,7 +79,12 @@ export { ToolIcon } from './icons';
 const MENU_ICON: Record<ToolId, string> = { ...TOOL_ICON, wire: '⌁', moisture: '≋' };
 
 /** Desktop names: one word per tool, as the shortcut table reads. */
-const DESK_LABEL: Partial<Record<ToolId, string>> = { plant: 'Plant', object: 'Thing' };
+const DESK_LABEL: Partial<Record<ToolId, string>> = {
+  plant: 'Plant',
+  object: 'Thing',
+  drift: 'Group',
+  matrix: 'Ground cover',
+};
 export const deskLabel = (t: ToolId): string => DESK_LABEL[t] ?? TOOL_INFO[t].label;
 
 export function setShell(patch: Partial<PanelPrefs>): void {
@@ -147,29 +154,43 @@ export function DeskToolbar() {
       <div class="desk-bar" role="toolbar" aria-label="Tools">
         {DESK_TOOLS.slice(0, 2).map(btn)}
         <span class="tsep" aria-hidden="true" />
-        {DESK_TOOLS.slice(2).map(btn)}
+        {visibleTools(
+          DESK_TOOLS.slice(2).map((id) => ({ id })),
+          st.beginner,
+        ).map((t) => btn(t.id))}
         <span class="tsep" aria-hidden="true" />
-        <button
-          class="tbtn site-btn"
-          aria-haspopup="menu"
-          aria-expanded={siteOpen}
-          aria-pressed={siteActive}
-          aria-label={siteActive ? `Site: ${TOOL_INFO[st.tool].label}` : 'Site tools'}
-          data-tip="Site: lot, house, paving, sun, soil…"
-          onClick={() => setSiteOpen(!siteOpen)}
-        >
-          {siteActive ? (
-            <span class="ti" aria-hidden="true">
-              {MENU_ICON[st.tool]}
+        {st.beginner && (
+          <button
+            class="tbtn more-tools"
+            data-tip="Show all the tools"
+            onClick={() => setState({ beginner: false })}
+          >
+            <span class="tl">More tools</span>
+          </button>
+        )}
+        {!st.beginner && (
+          <button
+            class="tbtn site-btn"
+            aria-haspopup="menu"
+            aria-expanded={siteOpen}
+            aria-pressed={siteActive}
+            aria-label={siteActive ? `Site: ${TOOL_INFO[st.tool].label}` : 'Site tools'}
+            data-tip="Site: lot, house, paving, sun, soil…"
+            onClick={() => setSiteOpen(!siteOpen)}
+          >
+            {siteActive ? (
+              <span class="ti" aria-hidden="true">
+                {MENU_ICON[st.tool]}
+              </span>
+            ) : (
+              <ToolIcon name="site" />
+            )}
+            <span class="tl site-tl">
+              {siteActive ? TOOL_INFO[st.tool].label : 'Site'}
+              <span aria-hidden="true"> ▾</span>
             </span>
-          ) : (
-            <ToolIcon name="site" />
-          )}
-          <span class="tl site-tl">
-            {siteActive ? TOOL_INFO[st.tool].label : 'Site'}
-            <span aria-hidden="true"> ▾</span>
-          </span>
-        </button>
+          </button>
+        )}
         <button
           class="tbtn measure-btn"
           aria-label="Measure"

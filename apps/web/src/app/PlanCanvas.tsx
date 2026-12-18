@@ -1787,7 +1787,7 @@ export function PlanCanvas() {
                   transform={off(s.id)}
                   {...a11y(
                     s.id,
-                    `${keyOf.get(s.speciesId)?.n ?? ''} ${labelFor(s.speciesId)}, ${s.points.length} ${bulb ? 'clusters of 3' : 'dotted through'}`,
+                    `${keyOf.get(s.speciesId)?.n ?? ''} ${labelFor(s.speciesId)}, ${s.points.length} ${bulb ? 'clusters of 3' : 'sprinkled through'}`,
                     plantSel,
                   )}
                 >
@@ -2559,11 +2559,11 @@ function PlanKey({
   const W = 254;
   const note = (e: KeyEntry) =>
     e.layer === 'matrix'
-      ? 'ground'
+      ? 'ground cover'
       : e.layer === 'scatter'
         ? e.bulb
           ? `${e.count} groups of 3`
-          : 'dotted'
+          : 'sprinkled'
         : e.layer === 'single'
           ? 'single'
           : e.layer === 'woody'

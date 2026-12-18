@@ -10,7 +10,7 @@ import { getState, objectTypeById, speciesById } from './store';
 const WHAT: Record<string, string> = {
   'planting.drifts': 'drift',
   'planting.matrix': 'ground layer',
-  'planting.scatter': 'dotted through',
+  'planting.scatter': 'sprinkled through',
   'planting.plants': 'single plant',
   'planting.woody': 'shrub or tree',
 };

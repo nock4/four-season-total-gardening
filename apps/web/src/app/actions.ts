@@ -79,17 +79,20 @@ export const TOOL_INFO: Record<ToolId, { label: string; hint: string }> = {
     hint: 'Tap the corners of a planting bed, then tap the first corner (or Done).',
   },
   drift: {
-    label: 'Drift',
-    hint: 'Outline a drift of the chosen plant. Turn on Freehand to draw it in one stroke.',
+    label: 'Group of one plant',
+    hint: 'Outline a group of the chosen plant. Turn on Freehand to draw it in one stroke.',
   },
-  matrix: { label: 'Matrix', hint: 'Outline an area to fill evenly with the chosen plant.' },
-  scatter: { label: 'Scatter', hint: 'Outline an area to sprinkle the chosen plant through.' },
+  matrix: {
+    label: 'Ground cover planting',
+    hint: 'Outline an area to fill evenly with the chosen plant.',
+  },
+  scatter: { label: 'Sprinkle', hint: 'Outline an area to sprinkle the chosen plant through.' },
   object: {
     label: 'Things',
     hint: 'Pick a thing (bench, path, fence...), then tap the plan to place it.',
   },
   plant: {
-    label: 'Single',
+    label: 'Add a plant',
     hint: 'Tap to place one plant. Shrubs and trees show their mature size.',
   },
 };

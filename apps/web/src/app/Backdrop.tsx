@@ -155,6 +155,35 @@ async function naipInPieces(
   return { blob, img: await decode(blob) };
 }
 
+export interface AerialPicture {
+  blob: Blob;
+  img: HTMLImageElement;
+  credit: string;
+  req: ImageRequest;
+}
+
+/**
+ * The aerial photo of a `sideM` ground square around a point: NAIP whole, then NAIP in four
+ * pieces, then the blurrier backup map. Null when none came.
+ */
+export async function fetchAerial(
+  at: { lat: number; lon: number },
+  sideM: number,
+  progress: (text: string) => void = () => undefined,
+): Promise<AerialPicture | null> {
+  // NAIP is 0.3-0.6 m a pixel: ask for 0.2 m, smoothly resampled, so it scales up cleanly
+  const req = imageRequest(at.lat, at.lon, sideM, 0.2, 1024);
+  progress('Loading the detailed photo… the free imagery service can take up to a minute.');
+  // the whole square first (quick when the service has it ready), then four smaller
+  // pieces, then the blurrier backup map
+  const whole = await getPicture(naipUrl(req), WHOLE_TIMEOUT_MS);
+  const naip = whole ?? (await naipInPieces(req, progress));
+  if (naip) return { ...naip, credit: NAIP_CREDIT, req };
+  progress('The detailed photo didn’t come. Loading the backup map…');
+  const fb = await getPicture(usgsImageryUrl(req), IMAGE_TIMEOUT_MS);
+  return fb ? { ...fb, credit: USGS_IMAGERY_CREDIT, req } : null;
+}
+
 /**
  * Fetch the aerial photo around a point and put it under the plan, centred on the lot, at
  * true scale, north up. Returns an error message, or null when it worked.
@@ -166,20 +195,7 @@ export async function loadAerialAt(
   const s = getState().session;
   if (!s) return 'Open a garden first.';
   const p = s.project;
-  // NAIP is 0.3-0.6 m a pixel: ask for 0.2 m, smoothly resampled, so it scales up cleanly
-  const req = imageRequest(at.lat, at.lon, sideForLot(p.site.lot), 0.2, 1024);
-  let got: { blob: Blob; img: HTMLImageElement; credit: string } | null = null;
-  progress('Loading the detailed photo… the free imagery service can take up to a minute.');
-  // the whole square first (quick when the service has it ready), then four smaller
-  // pieces, then the blurrier backup map
-  const whole = await getPicture(naipUrl(req), WHOLE_TIMEOUT_MS);
-  const naip = whole ?? (await naipInPieces(req, progress));
-  if (naip) got = { ...naip, credit: NAIP_CREDIT };
-  else {
-    progress('The detailed photo didn’t come. Loading the backup map…');
-    const fb = await getPicture(usgsImageryUrl(req), IMAGE_TIMEOUT_MS);
-    if (fb) got = { ...fb, credit: USGS_IMAGERY_CREDIT };
-  }
+  const got = await fetchAerial(at, sideForLot(p.site.lot), progress);
   if (!got)
     return "Couldn't get an aerial photo for that spot. Check your connection, or use your own photo.";
   const key = imageKeyFor(p.id);
@@ -190,7 +206,7 @@ export async function loadAerialAt(
     imageKey: key,
     widthPx: w,
     heightPx: got.img.naturalHeight,
-    mPerPx: req.sideM / w,
+    mPerPx: got.req.sideM / w,
     centre: lotCentre(),
     credit: got.credit,
   });

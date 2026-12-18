@@ -4,6 +4,8 @@ import { Start } from './app/Start';
 import { Editor } from './app/Editor';
 import { StarterScreen } from './app/Starters';
 import { Wizard } from './app/Wizard';
+import { FirstRun } from './app/FirstRun';
+import { Summary } from './app/Summary';
 import { openDemo, openSaved } from './app/files';
 import { flushSave, getState, openProject, run, setState, useStore } from './app/store';
 import './app/app.css';
@@ -21,6 +23,8 @@ function App() {
     };
   }, []);
   if (st.screen === 'editor' && st.session) return <Editor />;
+  if (st.screen === 'summary' && st.session) return <Summary />;
+  if (st.screen === 'firstrun') return <FirstRun />;
   if (st.screen === 'starters') return <StarterScreen />;
   return st.screen === 'wizard' ? <Wizard /> : <Start />;
 }
