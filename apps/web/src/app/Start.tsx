@@ -1,3 +1,4 @@
+import { Label, Meadow, Seal } from './Catalogue';
 /**
  * Start screen: two big ways in ("Design my yard", "Pick a ready-made plan"), small links
  * for a file, the demo yard and how it works, and the gardens on this device (shown first
@@ -54,11 +55,14 @@ export function Start() {
   );
 
   return (
-    <div class={`start${returning ? ' returning' : ''}`}>
-      <div class="start-inner">
+    <div class={`start cover${returning ? ' returning' : ''}`}>
+      <div class="start-inner packet">
         <header class="hero">
-          <Sprig />
+          <div class="imprint">
+            <Label title="Michigan natives" />
+          </div>
           <h1>Four Seasons Total Gardening</h1>
+          <Meadow />
           <p class="lede">
             Plan a native garden for your yard, with Michigan plants that suit each spot.
           </p>
@@ -140,6 +144,7 @@ export function Start() {
         <footer class="start-foot small">
           <p>Free. No account, no ads. Your gardens are saved on this device.</p>
           <nav class="foot-links" aria-label="About this app">
+            <Seal />
             <button class="link" onClick={() => setState({ dialog: 'about' })}>
               About and credits
             </button>
@@ -236,25 +241,6 @@ function NewForm({ units, onCancel }: { units: UnitSystem; onCancel: () => void 
         </button>
       </div>
     </form>
-  );
-}
-
-function Sprig() {
-  return (
-    <svg class="sprig" viewBox="0 0 120 64" aria-hidden="true">
-      <path
-        d="M20 62C22 40 18 24 12 10M30 62C30 44 34 30 40 18M60 62C58 40 62 22 70 8M90 62C92 46 88 32 80 22M104 62c0-14 4-24 10-30"
-        fill="none"
-        stroke="#6e655b"
-        stroke-width="2"
-        stroke-linecap="round"
-      />
-      <circle cx="12" cy="10" r="5" fill="#e3b7ae" />
-      <circle cx="40" cy="18" r="4" fill="#d1a93a" />
-      <circle cx="70" cy="8" r="5.5" fill="#b9c8d3" />
-      <circle cx="80" cy="22" r="4" fill="#8fa285" />
-      <circle cx="114" cy="32" r="3.5" fill="#e3b7ae" />
-    </svg>
   );
 }
 

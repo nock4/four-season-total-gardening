@@ -11,6 +11,7 @@ import { flushSave, getState, openProject, run, setState, useStore } from './app
 import './fonts/fonts.css';
 import './app/app.css';
 import './app/ux4.css';
+import './app/catalogue.css';
 
 function App() {
   const st = useStore();

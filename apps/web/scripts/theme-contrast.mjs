@@ -33,6 +33,9 @@ const ratio = (a, b) => {
 const T = 4.5;
 const UI = 3;
 const PAIRS = [
+  ['seal', 'paper-2', T, 'packet seal'],
+  ['ink', 'accent-soft', T, 'round stamp'],
+  ['ink', 'sage-soft', T, 'plate index'],
   ['ink', 'paper', T, 'body text on the page'],
   ['ink', 'paper-2', T, 'text on panels, cards, bed halos'],
   ['ink', 'field', T, 'text in inputs'],

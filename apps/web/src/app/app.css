@@ -1,4 +1,5 @@
 :root {
+  --seal: #a04432;
   /* Showa pastel (docs/design/THEME.md). Paper, ink, four dusty pastels, one mustard accent. */
   --paper: #efe7d6; /* page */
   --paper-2: #f8f3e7; /* kinari: surfaces */
