@@ -24,6 +24,7 @@ import {
 } from '../src/core/sun';
 import {
   BLOCK_LEAF_OFF,
+  BLOCK_LEAF_ON,
   bedSunHours,
   castersOf,
   DEFAULT_HOUSE_HEIGHT,
@@ -139,12 +140,15 @@ describe('shadow casting', () => {
   it('a deciduous crown is a light shadow in leaf-off months, full in leaf', () => {
     const sun = { azimuth: 180, elevation: 45 };
     const pt: Vec2 = [0, -7]; // under the crown's shadow (4–10 m north)
-    expect(sunShareAt(pt, shadowOf(maple, sun, 6))).toBe(0);
+    expect(sunShareAt(pt, shadowOf(maple, sun, 6))).toBeCloseTo(1 - BLOCK_LEAF_ON, 6);
     for (const m of [11, 12, 1, 2, 3, 4])
       expect(sunShareAt(pt, shadowOf(maple, sun, m))).toBeCloseTo(1 - BLOCK_LEAF_OFF, 6);
-    // the trunk is ignored: right under the crown's centre the sun gets through
-    expect(sunShareAt([0, 0], shadowOf(maple, sun, 6))).toBe(1);
-    expect(sunShareAt(pt, shadowOf({ ...maple, deciduous: false }, sun, 1))).toBe(0);
+    // N6: the ground inside the drip line is shaded too (it was lit under the old disc model)
+    expect(sunShareAt([0, 0], shadowOf(maple, sun, 6))).toBeCloseTo(1 - BLOCK_LEAF_ON, 6);
+    expect(sunShareAt(pt, shadowOf({ ...maple, deciduous: false }, sun, 1))).toBeCloseTo(
+      1 - BLOCK_LEAF_ON,
+      6,
+    );
   });
 });
 
@@ -238,7 +242,7 @@ describe('Use this: one command, only on request', () => {
     const rows = sunStudyRows(p, castersOf(p, byId, objById), REGION_DEFAULT_PLACE);
     expect(rows.length).toBe(p.planting.beds.length);
     for (const r of rows) {
-      expect(r.months.map((m) => m.month)).toEqual([4, 6, 9]);
+      expect(r.months.map((m) => m.month)).toEqual([4, 5, 6, 7, 8, 9]);
       expect(r.june.cls).toMatch(/full|part|shade/);
     }
     expect(JSON.stringify(p.site.sun)).toBe(before);

@@ -157,3 +157,24 @@
     max-height: 46%;
   }
 }
+/* N6: the bed under the pointer in the panel's list, outlined on the plan */
+.sun-hover {
+  fill: rgba(242, 182, 50, 0.18);
+  stroke: #b67d10;
+  stroke-width: 0.18;
+  stroke-dasharray: 0.5 0.3;
+}
+/* folded: just the title bar, so the whole plan shows */
+.sun-panel.folded {
+  width: 240px;
+  padding-bottom: 6px;
+}
+.sun-folded-line {
+  margin: 2px 0 0;
+}
+.sun-beds li {
+  cursor: default;
+}
+.sun-beds li:hover {
+  background: rgba(242, 182, 50, 0.12);
+}

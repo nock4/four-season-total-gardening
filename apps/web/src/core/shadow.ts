@@ -5,9 +5,18 @@
  * panel and the tests all call these.
  *
  * Shadows are projected extrusions: a prism (house, fence) throws its footprint moved by
- * height × shadowVector plus the side walls swept between; a tree crown is a disc held up
- * on its trunk (the trunk is ignored), so it throws the hull of the crown's bottom and top.
- * Deciduous crowns let most sun through when the leaves are off (November to April).
+ * height × shadowVector plus the side walls swept between. A tree or shrub crown is a
+ * volume, a cylinder of the canopy radius from the crown base (about a third of the height
+ * for a tree, the ground for a shrub) to the top: it throws the hull of its projected base
+ * and top discs. The ground inside the drip line also counts as shaded at every sun angle,
+ * because low limbs and the leaves themselves shade it (a cylinder alone would let a low
+ * morning sun in under a tall crown, which is not what anyone sees under a maple).
+ *
+ * How much sun a crown stops: in leaf it blocks 90% (a dense canopy blocks 85–90%; the
+ * 10% that gets through is dappled light, which is why a bed under a big tree still reads
+ * as about 1–2 hours). A bare deciduous crown (November to April) blocks 40%: those hours
+ * count at 0.6 and the plan draws them as light, dashed shade. Evergreens stay in leaf.
+ * Shadows are never clipped to the lot: a long shadow runs on past the lot line.
  */
 import type { ObjectType, Project, Species, Vec2 } from '@fstg/schemas';
 import { objectFootprint } from '@fstg/engine';
@@ -26,8 +35,10 @@ export const DEFAULT_HOUSE_HEIGHT = 7.62;
 /** Months a deciduous tree is bare in SE Michigan (leaf-off). */
 export const LEAF_OFF_MONTHS = [11, 12, 1, 2, 3, 4];
 /** Share of direct sun a crown blocks: in leaf, and a bare deciduous crown. */
-export const BLOCK_LEAF_ON = 1;
-export const BLOCK_LEAF_OFF = 0.35;
+export const BLOCK_LEAF_ON = 0.9;
+export const BLOCK_LEAF_OFF = 0.4;
+/** A tree's crown starts about a third of the way up; a shrub's at the ground. */
+export const CROWN_BASE_SHARE = 1 / 3;
 /** Objects lower than this don't shade a bed in any useful sense. */
 const MIN_OBJECT_HEIGHT = 0.5;
 
@@ -43,13 +54,22 @@ export type Caster =
       base: number;
       top: number;
       deciduous: boolean;
+      /** A tree or shrub in the plan, shown at mature size (not one already in the yard). */
+      planted?: boolean;
     };
+
+export interface CasterOptions {
+  /** Count new trees and shrubs from the plan at their mature size (default on). */
+  planted?: boolean;
+}
 
 export interface ShadowPiece {
   casterId: string;
   poly: Vec2[];
   /** Share of direct sun blocked inside this piece (1 = full shade). */
   block: number;
+  /** A bare deciduous crown: drawn as light, dashed shade. */
+  bare?: boolean;
   box: { x0: number; y0: number; x1: number; y1: number };
 }
 
@@ -58,6 +78,7 @@ export function castersOf(
   p: Project,
   species: ReadonlyMap<string, Species>,
   objectTypes: ReadonlyMap<string, ObjectType>,
+  opts: CasterOptions = {},
 ): Caster[] {
   const out: Caster[] = [];
   const h = p.site.house;
@@ -73,19 +94,20 @@ export function castersOf(
     const s = t.speciesId ? species.get(t.speciesId) : undefined;
     const radius = Math.max(0.3, t.crownDiameter / 2);
     const top = t.height && t.height > 0 ? t.height : (s?.size.height ?? radius * 2.8);
-    // the crown fills roughly the top 60% of a yard tree; never below 1.5 m clearance
-    const base = Math.max(Math.min(1.5, top * 0.5), top - Math.max(radius * 2, top * 0.6));
-    out.push({
-      id: t.id,
-      kind: 'crown',
-      label: s ? s.commonName : 'Tree',
-      at: t.at,
-      radius,
-      base: Math.max(0, base),
-      top,
-      deciduous: !s?.form.evergreen,
-    });
+    out.push(crownOf(t.id, s ? s.commonName : 'Tree', t.at, radius, top, s, true));
   }
+  if (opts.planted !== false)
+    for (const w of p.planting.woody) {
+      const s = species.get(w.speciesId);
+      if (!s) continue;
+      const radius = (w.crownDiameter ?? s.size.spread) / 2;
+      if (s.size.height < MIN_OBJECT_HEIGHT || radius < 0.15) continue;
+      const tree = s.form.kind === 'tree';
+      out.push({
+        ...crownOf(w.id, s.commonName, w.at, radius, s.size.height, s, tree),
+        planted: true,
+      });
+    }
   for (const o of p.objects) {
     const t = objectTypes.get(o.typeId);
     const ph = o.params?.height;
@@ -100,6 +122,27 @@ export function castersOf(
     });
   }
   return out;
+}
+
+function crownOf(
+  id: string,
+  label: string,
+  at: Vec2,
+  radius: number,
+  top: number,
+  s: Species | undefined,
+  tree: boolean,
+): Extract<Caster, { kind: 'crown' }> {
+  return {
+    id,
+    kind: 'crown',
+    label,
+    at,
+    radius,
+    base: tree ? top * CROWN_BASE_SHARE : 0,
+    top,
+    deciduous: !s?.form.evergreen,
+  };
 }
 
 const boxOf = (poly: Vec2[]) => {
@@ -151,14 +194,20 @@ export function shadowOf(c: Caster, sun: SunPos, month: number): ShadowPiece[] {
     return out;
   }
   const ring: Vec2[] = [];
-  const n = 20;
+  const drip: Vec2[] = [];
+  const n = 24;
   for (let i = 0; i < n; i++) {
     const a = (2 * Math.PI * i) / n;
     const q: Vec2 = [c.at[0] + c.radius * Math.cos(a), c.at[1] + c.radius * Math.sin(a)];
+    drip.push(q);
     ring.push(mv(q, c.base), mv(q, c.top));
   }
   const bare = c.deciduous && LEAF_OFF_MONTHS.includes(month);
-  return [piece(hull(ring), bare ? BLOCK_LEAF_OFF : BLOCK_LEAF_ON)];
+  const block = bare ? BLOCK_LEAF_OFF : BLOCK_LEAF_ON;
+  // the swept crown volume, and the ground inside the drip line
+  const out = [piece(hull(ring), block), piece(drip, block)];
+  if (bare) for (const q of out) q.bare = true;
+  return out;
 }
 
 /** All shadow pieces in the yard at one moment. */
