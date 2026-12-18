@@ -2,10 +2,11 @@
 .sun-shadow path {
   fill: #1c2a47;
 }
-.sun-shadow.bare path {
+.sun-shadow-edge path {
+  fill: none;
   stroke: #1c2a47;
-  stroke-width: 0.25;
-  stroke-dasharray: 0.6 0.5;
+  stroke-width: 0.22;
+  stroke-dasharray: 0.7 0.5;
 }
 .sun-less {
   min-height: 32px;
@@ -156,4 +157,34 @@
     width: auto;
     max-height: 46%;
   }
+}
+/* N6: the bed under the pointer in the panel's list, outlined on the plan */
+.sun-hover {
+  fill: rgba(242, 182, 50, 0.18);
+  stroke: #b67d10;
+  stroke-width: 0.18;
+  stroke-dasharray: 0.5 0.3;
+}
+/* folded: just the title bar, so the whole plan shows */
+.sun-panel.folded {
+  padding-bottom: 6px;
+}
+.sun-panel.folded h2 {
+  white-space: nowrap;
+}
+.sun-beds li {
+  cursor: default;
+}
+.sun-beds li:hover {
+  background: rgba(242, 182, 50, 0.12);
+}
+.sun-panel header > span {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.sun-panel.folded h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }

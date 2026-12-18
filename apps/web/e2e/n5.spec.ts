@@ -87,7 +87,10 @@ test.describe('N5 sun and shade study', () => {
     await panel.getByTestId('sun-time').fill('720');
     await expect(panel).toContainText('December 21 · 12:00 pm');
     const decNoon = await shadowBox(page);
-    expect(decNoon.w * decNoon.h).toBeGreaterThan(juneNoon.w * juneNoon.h * 1.5);
+    // N6: crowns now shade their drip line at every angle, so compare how far north the
+    // shadows reach (a 14 m maple at a 24° sun throws ~31 m) rather than the box area
+    expect(decNoon.y).toBeLessThan(juneNoon.y - 10);
+    expect(decNoon.h).toBeGreaterThan(juneNoon.h * 1.3);
     await shot(page, 'n5-1440x900-december-noon.png');
 
     // every bed has its June hours and a light class; computing them is quick
@@ -95,7 +98,7 @@ test.describe('N5 sun and shade study', () => {
     await expect(beds).toHaveCount(before.planting.beds.length);
     for (let i = 0; i < before.planting.beds.length; i++)
       await expect(beds.nth(i)).toContainText(
-        /about \d+½? hours? of direct sun \(June\) · (full sun|part sun|shade)/i,
+        /Growing-season average \(Apr–Sep\): about \d+½? hours? of direct sun a day · (full sun|part sun|shade)/i,
       );
     const ms = Number(await panel.getAttribute('data-ms'));
     expect(ms).toBeGreaterThanOrEqual(0);
@@ -111,7 +114,7 @@ test.describe('N5 sun and shade study', () => {
     const bedId = await row.getAttribute('data-bed');
     const hours = Number(await row.getAttribute('data-hours'));
     await expect(row.getByTestId('sun-bed-current')).toContainText(
-      /; the study (says .* (more|less)|agrees)/,
+      /; the study(’s season average is .* (more|less)| agrees)/,
     );
     await row.scrollIntoViewIfNeeded();
     await shot(page, 'n5-1440x900-bed-sun-panel.png');
@@ -167,7 +170,7 @@ test.describe('N5 sun and shade study', () => {
     expect(pb.y + pb.height).toBeLessThan(844 * 0.5);
     await shot(page, 'n5-phone-390x844-sun-study.png');
     await panel.getByRole('button', { name: 'Show the beds' }).click();
-    await expect(panel.getByTestId('sun-bed').first()).toContainText('hours of direct sun (June)');
+    await expect(panel.getByTestId('sun-bed').first()).toContainText('Growing-season average');
     await shot(page, 'n5-phone-390x844-sun-study-beds.png');
     await panel.getByRole('button', { name: 'Close the sun study' }).click();
     await expect(panel).toBeHidden();

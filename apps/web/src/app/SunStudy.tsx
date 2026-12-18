@@ -8,8 +8,10 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Project } from '@fstg/schemas';
 import { loadBackdropImage } from '../core/storage';
 import {
+  bedSunHours,
   castersOf,
   LEAF_OFF_MONTHS,
+  roundHalf,
   shadowsAt,
   type Caster,
   type ShadowPiece,
@@ -22,7 +24,14 @@ import {
   type GardenPlace,
   type SunPos,
 } from '../core/sun';
-import { bedSunCommand, MONTH_NAMES, sunStudyRows, type SunStudyRow } from '../core/sunstudy';
+import {
+  bedSunCommand,
+  LISTED_MONTHS,
+  MONTH_NAMES,
+  STUDY_MONTHS,
+  sunStudyRows,
+  type SunStudyRow,
+} from '../core/sunstudy';
 import { LIGHT_LABEL } from '../core/plants';
 import { getState, objectTypeById, run, setState, speciesById, toast, useStore } from './store';
 import './sunstudy.css';
@@ -33,6 +42,10 @@ export interface SunStudyState {
   minute: number;
   heat: boolean;
   allMonths: boolean;
+  /** Count the plan's new trees and shrubs at mature size. */
+  planted: boolean;
+  /** The bed whose row the pointer is over: outlined on the plan. */
+  hover: string | null;
 }
 
 export const SUN_STUDY_DEFAULT: SunStudyState = {
@@ -40,6 +53,8 @@ export const SUN_STUDY_DEFAULT: SunStudyState = {
   minute: 9 * 60,
   heat: false,
   allMonths: false,
+  planted: true,
+  hover: null,
 };
 
 /** Turn the study on or off (Site menu, Cmd+K). */
@@ -91,9 +106,14 @@ function useGardenPlace(p: Project): GardenPlace {
   return place;
 }
 
-/** Shared per-project work: casters, and the pieces for the current moment. */
-function useCasters(p: Project): Caster[] {
-  return useMemo(() => castersOf(p, speciesById, objectTypeById), [p]);
+/** Shared per-project work (one array for the plan layer and the panel, so caches hit). */
+let castersCache: { p: Project; planted: boolean; casters: Caster[] } | null = null;
+function useCasters(p: Project, planted = true): Caster[] {
+  if (castersCache && castersCache.p === p && castersCache.planted === planted)
+    return castersCache.casters;
+  const casters = castersOf(p, speciesById, objectTypeById, { planted });
+  castersCache = { p, planted, casters };
+  return casters;
 }
 
 /** The study's sun for the 3D light: null when the study is off. */
@@ -110,7 +130,7 @@ export function SunLayer({ lot }: { lot: Project['site']['lot'] }) {
   const st = useStore();
   const s = st.sunStudy;
   const p = st.session!.project;
-  const casters = useCasters(p);
+  const casters = useCasters(p, s?.planted ?? true);
   const place = useGardenPlace(p);
   const sun = s ? sunAt(place, s.month, s.minute) : null;
   const pieces = useMemo(
@@ -119,8 +139,10 @@ export function SunLayer({ lot }: { lot: Project['site']['lot'] }) {
   );
   const rows = useStudyRows(p, casters, place, !!s?.heat);
   if (!s || !sun) return null;
-  const full = pieces.filter((q) => q.block >= 1);
-  const light = pieces.filter((q) => q.block < 1);
+  // trees in leaf (90%) and buildings draw solid; bare winter crowns light and dashed
+  const full = pieces.filter((q) => !q.bare);
+  const light = pieces.filter((q) => q.bare);
+  const hover = s.hover ? p.planting.beds.find((b) => b.id === s.hover) : undefined;
   // one path per piece: walls of one house wind both ways, and in a single path they
   // would cancel out; the group's opacity keeps overlaps from stacking darker
   const paths = (qs: ShadowPiece[]) =>
@@ -149,7 +171,11 @@ export function SunLayer({ lot }: { lot: Project['site']['lot'] }) {
       ) : (
         <>
           {/* one group with opacity, so overlapping pieces don't stack darker */}
-          <g opacity={0.16} class="sun-shadow bare" data-testid="sun-shadow-light">
+          {/* bare winter crowns: a pale fill, and a dashed edge drawn on top of it */}
+          <g opacity={0.1} class="sun-shadow" data-testid="sun-shadow-light">
+            {paths(light)}
+          </g>
+          <g opacity={0.8} class="sun-shadow-edge" data-testid="sun-shadow-bare-edge">
             {paths(light)}
           </g>
           <g
@@ -162,6 +188,14 @@ export function SunLayer({ lot }: { lot: Project['site']['lot'] }) {
             {paths(full)}
           </g>
         </>
+      )}
+      {hover && (
+        <path
+          class="sun-hover"
+          data-testid="sun-hover"
+          data-bed={hover.id}
+          d={`M${hover.polygon.map((v) => `${v[0]},${v[1]}`).join('L')}Z`}
+        />
       )}
     </g>
   );
@@ -206,7 +240,12 @@ function HeatKey() {
 
 // ---------- per-bed rows (April, June, September) ----------
 
-let rowsCache: { p: Project; place: GardenPlace; rows: SunStudyRow[]; ms: number } | null = null;
+let rowsCache: {
+  casters: Caster[];
+  place: GardenPlace;
+  rows: SunStudyRow[];
+  ms: number;
+} | null = null;
 
 function useStudyRows(
   p: Project,
@@ -216,12 +255,33 @@ function useStudyRows(
 ): SunStudyRow[] | null {
   return useMemo(() => {
     if (!want) return null;
-    if (rowsCache && rowsCache.p === p && rowsCache.place === place) return rowsCache.rows;
+    if (rowsCache && rowsCache.casters === casters && rowsCache.place === place)
+      return rowsCache.rows;
     const t0 = performance.now();
     const rows = sunStudyRows(p, casters, place);
-    rowsCache = { p, place, rows, ms: performance.now() - t0 };
+    rowsCache = { casters, place, rows, ms: performance.now() - t0 };
     return rows;
   }, [p, casters, place, want]);
+}
+
+/** Each bed's hours in the slider's month, when it is outside April–September. */
+function useMonthHours(
+  p: Project,
+  casters: Caster[],
+  place: GardenPlace,
+  month: number,
+  rows: SunStudyRow[] | null,
+): Map<string, number> {
+  return useMemo(() => {
+    const m = new Map<string, number>();
+    if (!rows) return m;
+    if ((STUDY_MONTHS as readonly number[]).includes(month)) {
+      for (const r of rows) m.set(r.bedId, r.months.find((q) => q.month === month)!.hours);
+      return m;
+    }
+    for (const b of bedSunHours(p, casters, place, month)) m.set(b.bedId, b.hours);
+    return m;
+  }, [rows, month, casters, place]);
 }
 
 // ---------- the panel ----------
@@ -270,12 +330,16 @@ export function SunStudyPanel() {
   const st = useStore();
   const s = st.sunStudy;
   const p = st.session!.project;
-  const casters = useCasters(p);
+  const casters = useCasters(p, s?.planted ?? true);
   const place = useGardenPlace(p);
   const rows = useStudyRows(p, casters, place, !!s);
+  const monthHours = useMonthHours(p, casters, place, s?.month ?? 6, rows);
   const [playing, setPlaying] = useState(false);
   // phones start compact (month, time and the sun) so the plan and its shadows stay in view
-  const [small, setSmall] = useState(() => (globalThis.innerWidth ?? 1440) < 700);
+  const phone = (globalThis.innerWidth ?? 1440) < 700;
+  const [small, setSmall] = useState(phone);
+  // folded: just the header, so the whole plan shows
+  const [folded, setFolded] = useState(false);
   const raf = useRef(0);
   const rs = s ? sunriseSunset(place, s.month) : null;
   const lo = rs ? Math.ceil(rs.rise / 15) * 15 : 0;
@@ -317,169 +381,250 @@ export function SunStudyPanel() {
   const months = s.allMonths ? [1, 12] : [3, 10];
   return (
     <section
-      class="sun-panel"
+      class={`sun-panel${folded ? ' folded' : ''}`}
       role="region"
       aria-label="Sun and shade study"
       data-testid="sun-panel"
       data-ms={rowsCache ? Math.round(rowsCache.ms) : ''}
     >
       <header>
-        <h2>Sun and shade study</h2>
+        {folded ? (
+          <h2 data-testid="sun-folded-line">
+            Sun study{' '}
+            <span class="muted small">
+              · {MONTH_NAMES[s.month - 1]!.slice(0, 3)} 21 · {clockText(s.minute)}
+            </span>
+          </h2>
+        ) : (
+          <h2>Sun and shade study</h2>
+        )}
         <span>
-          <button
-            class="ghost small sun-less"
-            aria-expanded={!small}
-            aria-label={small ? 'Show the beds' : 'Hide the beds'}
-            onClick={() => setSmall(!small)}
-          >
-            {small ? 'Beds ▾' : 'Less ▴'}
-          </button>
+          {!folded && (
+            <button
+              class="ghost small sun-less"
+              aria-expanded={!small}
+              aria-label={small ? 'Show the beds' : 'Hide the beds'}
+              onClick={() => setSmall(!small)}
+            >
+              {small ? 'Beds ▾' : 'Less ▴'}
+            </button>
+          )}
+          {/* desktop only: fold to the title bar so the whole plan shows */}
+          {!phone && (
+            <button
+              class="ghost small sun-fold"
+              data-testid="sun-fold"
+              aria-expanded={!folded}
+              aria-label={folded ? 'Open the sun study panel' : 'Fold the sun study panel'}
+              title={folded ? 'Open the panel' : 'Fold the panel to its title'}
+              onClick={() => setFolded(!folded)}
+            >
+              {folded ? 'Open' : 'Fold'}
+            </button>
+          )}
           <button class="ghost close" aria-label="Close the sun study" onClick={close}>
             ✕
           </button>
         </span>
       </header>
-      <div class="sun-now">
-        <SunDial sun={sun} />
-        <p data-testid="sun-now">
-          {sun.elevation > 0 ? (
-            <>
-              Sun <strong>{Math.round(sun.elevation)}°</strong> up, from the{' '}
-              {fromWhere(sun.azimuth)}
-              {LEAF_OFF_MONTHS.includes(s.month) &&
-                casters.some((c) => c.kind === 'crown' && c.deciduous) && (
-                  <>
-                    <br />
-                    <span class="small">Leafless trees: light shade (dashed)</span>
-                  </>
-                )}
-            </>
-          ) : (
-            <>The sun is down</>
-          )}
-          <br />
-          <span class="muted small">
-            {MONTH_NAMES[s.month - 1]} 21 · {clockText(s.minute)}
-          </span>
-        </p>
-      </div>
-      <label class="sun-row">
-        <span>
-          Month <strong>{MONTH_NAMES[s.month - 1]}</strong>
-        </span>
-        <input
-          type="range"
-          data-testid="sun-month"
-          aria-label="Month"
-          min={months[0]}
-          max={months[1]}
-          step={1}
-          value={Math.min(months[1]!, Math.max(months[0]!, s.month))}
-          onInput={(e) => patch({ month: Number((e.target as HTMLInputElement).value) })}
-        />
-      </label>
-      <label class="sun-check small">
-        <input
-          type="checkbox"
-          checked={s.allMonths}
-          onChange={(e) => {
-            const all = (e.target as HTMLInputElement).checked;
-            patch({
-              allMonths: all,
-              ...(all ? {} : { month: Math.min(10, Math.max(3, s.month)) }),
-            });
-          }}
-        />{' '}
-        All months (winter too)
-      </label>
-      <div class="sun-row">
-        <span>
-          Time <strong>{clockText(s.minute)}</strong>
-        </span>
-        <div class="sun-time">
-          <button
-            class="ghost play"
-            data-testid="sun-play"
-            aria-label={playing ? 'Pause' : 'Play the day'}
-            onClick={() => {
-              if (!playing && s.minute >= hi) patch({ minute: lo });
-              setPlaying(!playing);
-            }}
-          >
-            {playing ? '❚❚' : '▶'}
-          </button>
-          <input
-            type="range"
-            data-testid="sun-time"
-            aria-label="Time of day"
-            min={lo}
-            max={hi}
-            step={15}
-            value={Math.round(s.minute / 15) * 15}
-            onInput={(e) => {
-              setPlaying(false);
-              patch({ minute: Number((e.target as HTMLInputElement).value) });
-            }}
-          />
-        </div>
-        {rs && (
-          <span class="muted small">
-            Sunrise {clockText(rs.rise)} · sunset {clockText(rs.set)}
-          </span>
-        )}
-      </div>
-      {!small && (
+      {folded ? null : (
         <>
+          <div class="sun-now">
+            <SunDial sun={sun} />
+            <p data-testid="sun-now">
+              {sun.elevation > 0 ? (
+                <>
+                  Sun <strong>{Math.round(sun.elevation)}°</strong> up, from the{' '}
+                  {fromWhere(sun.azimuth)}
+                  {LEAF_OFF_MONTHS.includes(s.month) &&
+                    casters.some((c) => c.kind === 'crown' && c.deciduous) && (
+                      <>
+                        <br />
+                        <span class="small">Leafless trees: light shade (dashed)</span>
+                      </>
+                    )}
+                </>
+              ) : (
+                <>The sun is down</>
+              )}
+              <br />
+              <span class="muted small">
+                {MONTH_NAMES[s.month - 1]} 21 · {clockText(s.minute)}
+              </span>
+            </p>
+          </div>
+          <label class="sun-row">
+            <span>
+              Month <strong>{MONTH_NAMES[s.month - 1]}</strong>
+            </span>
+            <input
+              type="range"
+              data-testid="sun-month"
+              aria-label="Month"
+              min={months[0]}
+              max={months[1]}
+              step={1}
+              value={Math.min(months[1]!, Math.max(months[0]!, s.month))}
+              onInput={(e) => patch({ month: Number((e.target as HTMLInputElement).value) })}
+            />
+          </label>
           <label class="sun-check small">
             <input
               type="checkbox"
-              data-testid="sun-heat-toggle"
-              checked={s.heat}
-              onChange={(e) => patch({ heat: (e.target as HTMLInputElement).checked })}
+              checked={s.allMonths}
+              onChange={(e) => {
+                const all = (e.target as HTMLInputElement).checked;
+                patch({
+                  allMonths: all,
+                  ...(all ? {} : { month: Math.min(10, Math.max(3, s.month)) }),
+                });
+              }}
             />{' '}
-            Show June sun hours as a colour map on the beds
+            All months (winter too)
           </label>
-          {s.heat && <HeatKey />}
-          <p class="muted small" data-testid="sun-place">
-            {place.from === 'aerial'
-              ? 'Using your aerial photo’s location (kept on this device only).'
-              : 'Using a south-east Michigan location (42.5° N). Add an aerial photo (Site ▾) to use your exact spot.'}
-          </p>
-          <h3>Direct sun per bed</h3>
-          {!p.planting.beds.length && <p class="muted small">Draw a bed to see its sun hours.</p>}
-          <ul class="sun-beds" data-testid="sun-beds">
-            {(rows ?? []).map((r) => (
-              <BedRow key={r.bedId} r={r} p={p} />
-            ))}
-          </ul>
-          <p class="muted small">
-            This is a model of the house, trees and fences you drew. Check it against what you see
-            in the yard. Nothing changes until you press “Use this”.
-          </p>
+          {s.allMonths && (
+            <p class="muted small" data-testid="sun-allmonths-note">
+              The month slider now runs January to December, so you can see long winter shadows and
+              bare trees. Each bed’s average still covers the growing season, April to September.
+            </p>
+          )}
+          <label class="sun-check small">
+            <input
+              type="checkbox"
+              data-testid="sun-planted"
+              checked={s.planted}
+              onChange={(e) => patch({ planted: (e.target as HTMLInputElement).checked })}
+            />{' '}
+            Include new trees and shrubs at mature size
+          </label>
+          <div class="sun-row">
+            <span>
+              Time <strong>{clockText(s.minute)}</strong>
+            </span>
+            <div class="sun-time">
+              <button
+                class="ghost play"
+                data-testid="sun-play"
+                aria-label={playing ? 'Pause' : 'Play the day'}
+                onClick={() => {
+                  if (!playing && s.minute >= hi) patch({ minute: lo });
+                  setPlaying(!playing);
+                }}
+              >
+                {playing ? '❚❚' : '▶'}
+              </button>
+              <input
+                type="range"
+                data-testid="sun-time"
+                aria-label="Time of day"
+                min={lo}
+                max={hi}
+                step={15}
+                value={Math.round(s.minute / 15) * 15}
+                onInput={(e) => {
+                  setPlaying(false);
+                  patch({ minute: Number((e.target as HTMLInputElement).value) });
+                }}
+              />
+            </div>
+            {rs && (
+              <span class="muted small">
+                Sunrise {clockText(rs.rise)} · sunset {clockText(rs.set)}
+              </span>
+            )}
+          </div>
+          {!small && (
+            <>
+              <label class="sun-check small">
+                <input
+                  type="checkbox"
+                  data-testid="sun-heat-toggle"
+                  checked={s.heat}
+                  onChange={(e) => patch({ heat: (e.target as HTMLInputElement).checked })}
+                />{' '}
+                Show June sun hours as a colour map on the beds
+              </label>
+              {s.heat && <HeatKey />}
+              <p class="muted small" data-testid="sun-place">
+                {place.from === 'aerial'
+                  ? 'Using your aerial photo’s location (kept on this device only).'
+                  : 'Using a south-east Michigan location (42.5° N). Add an aerial photo (Site ▾) to use your exact spot.'}
+              </p>
+              <h3>Direct sun per bed</h3>
+              {!p.planting.beds.length && (
+                <p class="muted small">Draw a bed to see its sun hours.</p>
+              )}
+              <ul class="sun-beds" data-testid="sun-beds">
+                {(rows ?? []).map((r) => (
+                  <BedRow
+                    key={r.bedId}
+                    r={r}
+                    p={p}
+                    month={s.month}
+                    monthHours={monthHours.get(r.bedId)}
+                  />
+                ))}
+              </ul>
+              <p class="muted small">
+                This is a model of the house, trees and fences you drew. Trees in leaf let about a
+                tenth of the sun through; bare trees (November to April) let most of it through.
+                Check it against what you see in the yard. Nothing changes until you press “Set this
+                bed”.
+              </p>
+            </>
+          )}
         </>
       )}
     </section>
   );
 }
 
-function BedRow({ r, p }: { r: SunStudyRow; p: Project }) {
+function BedRow({
+  r,
+  p,
+  month,
+  monthHours,
+}: {
+  r: SunStudyRow;
+  p: Project;
+  month: number;
+  monthHours: number | undefined;
+}) {
   const j = r.june;
+  const sea = r.season;
   const cur = r.current;
-  const same = cur && Math.abs(cur.hours - j.rounded) < 0.25;
-  const diff = cur ? j.rounded - cur.hours : 0;
-  const other = r.months.filter((m) => m.month !== 6);
+  const same = cur && Math.abs(cur.hours - sea.rounded) < 0.25;
+  const diff = cur ? sea.rounded - cur.hours : 0;
+  const listed = r.months.filter((m) => (LISTED_MONTHS as readonly number[]).includes(m.month));
+  const hover = (on: boolean) => patch({ hover: on ? r.bedId : null });
   return (
-    <li data-testid="sun-bed" data-bed={r.bedId} data-hours={j.rounded}>
+    <li
+      data-testid="sun-bed"
+      data-bed={r.bedId}
+      data-hours={sea.rounded}
+      data-season={sea.hours.toFixed(2)}
+      data-june={j.rounded}
+      onMouseEnter={() => hover(true)}
+      onMouseLeave={() => hover(false)}
+    >
       <strong>{r.name}</strong>
-      <span>
-        about {hoursText(j.rounded)} of direct sun (June) ·{' '}
-        <span class={`sun-cls cls-${j.cls}`}>{LIGHT_LABEL[j.cls].toLowerCase()}</span>
+      <span data-testid="sun-bed-season">
+        Growing-season average (Apr–Sep): about {hoursText(sea.rounded)} of direct sun a day ·{' '}
+        <span class={`sun-cls cls-${sea.cls}`}>{LIGHT_LABEL[sea.cls].toLowerCase()}</span>
+      </span>
+      <span class="small" data-testid="sun-bed-june">
+        June (longest days): {hoursText(j.rounded)}
       </span>
       <span class="muted small">
-        {other
+        {listed
           .map((m) => `${MONTH_NAMES[m.month - 1]!.slice(0, 3)} ${hoursText(m.rounded)}`)
           .join(' · ')}
       </span>
+      {month !== 6 && monthHours !== undefined && (
+        <span class="small" data-testid="sun-bed-month">
+          {MONTH_NAMES[month - 1]} (on the slider): {hoursText(roundHalf(monthHours))}
+        </span>
+      )}
       {cur && (
         <span class="small" data-testid="sun-bed-current">
           {cur.from === 'default'
@@ -489,7 +634,7 @@ function BedRow({ r, p }: { r: SunStudyRow; p: Project }) {
               : `You marked ${hoursText(cur.hours)}`}
           {same
             ? '; the study agrees.'
-            : `; the study says ${hoursText(j.rounded)} (${hoursText(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'}).`}
+            : `; the study’s season average is ${hoursText(sea.rounded)} (${hoursText(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'}).`}
         </span>
       )}
       {!same && (
@@ -498,13 +643,13 @@ function BedRow({ r, p }: { r: SunStudyRow; p: Project }) {
           data-testid="sun-use"
           onClick={() => {
             const ok = run(
-              [bedSunCommand(p, r.bedId, j.rounded)],
-              `Use the sun study for ${r.name} (${j.rounded} h)`,
+              [bedSunCommand(p, r.bedId, sea.rounded)],
+              `Set ${r.name} to ${sea.rounded} h of sun (sun study, Apr–Sep average)`,
             );
-            if (ok) toast(`${r.name}: ${j.rounded} h of sun. Undo to put it back.`);
+            if (ok) toast(`${r.name}: ${sea.rounded} h of sun. Undo to put it back.`);
           }}
         >
-          Use {hoursText(j.rounded)}
+          Set this bed to {sea.rounded} h of sun
         </button>
       )}
     </li>
