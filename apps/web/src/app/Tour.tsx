@@ -60,8 +60,13 @@ export function Tour() {
   };
   if (step === null || !st.beginner || st.view !== 'plan') return null;
   const t =
-    step === 0 && !isDesktop()
-      ? { ...STEPS[0], text: 'Tap the pulsing number to see what that plant is.' }
+    step === 0
+      ? {
+          ...STEPS[0],
+          ...(isDesktop()
+            ? { title: 'Click a plant', text: 'Click a plant in your bed to see what it is.' }
+            : { text: 'Tap the pulsing number to see what that plant is.' }),
+        }
       : STEPS[step]!;
   return (
     <div class="tour" role="dialog" aria-label="Quick tour" data-testid="tour">

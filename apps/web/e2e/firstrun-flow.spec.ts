@@ -368,7 +368,7 @@ test('Edit the plan: the calmer editor, its 3-step tour, and Show all tools', as
   );
   const tour = page.getByTestId('tour');
   await expect(tour).toContainText('1 of 3');
-  await expect(tour).toContainText('Tap a plant');
+  await expect(tour).toContainText(phone ? 'Tap a plant' : 'Click a plant');
   await settlePlan(page);
   await shot(page, '09-editor-tour');
   if (phone) {

@@ -285,7 +285,7 @@ export const WORK_LABEL: Record<Level, string> = { low: 'Low', medium: 'Medium',
 export const WORK_HINT: Record<Level, string> = {
   low: 'A spring cut-back and some weeding',
   medium: 'An hour or two a month in summer',
-  high: 'Regular tending through the season',
+  high: 'A few hours a month in summer',
 };
 
 /** Site defaults, the bed and the planting: one undoable step. */

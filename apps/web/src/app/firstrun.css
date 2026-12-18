@@ -695,3 +695,7 @@ body.tour-undo .topbar button[aria-label='Undo'] {
 .desk .tour {
   bottom: 88px;
 }
+.fr-map.drawing .fr-scale {
+  top: 8px;
+  bottom: auto;
+}

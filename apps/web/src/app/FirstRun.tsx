@@ -425,7 +425,11 @@ export function FirstRun() {
             choices={[
               { value: 'low', title: 'A little', text: 'A spring cut-back and some weeding' },
               { value: 'medium', title: 'Some', text: 'An hour or two a month in summer' },
-              { value: 'high', title: 'Plenty', text: 'I enjoy tending lots of kinds of plants' },
+              {
+                value: 'high',
+                title: 'Plenty',
+                text: 'A few hours a month, with more kinds of plants',
+              },
             ]}
           />
         )}
