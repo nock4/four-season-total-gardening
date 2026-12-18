@@ -73,3 +73,7 @@
     max-width: calc(100% - 70px);
   }
 }
+/* while measuring, the tool bar stays usable above the measure layer (to switch tools) */
+body:has(.m-svg) .desk-tools {
+  z-index: 17;
+}

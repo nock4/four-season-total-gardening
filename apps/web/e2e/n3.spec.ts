@@ -168,7 +168,7 @@ test.describe('N3 measure tool', () => {
     const bed = (await project(page)).planting.beds[0].id;
     await page.evaluate((id) => (window as Any).__fstgApp.setState({ selected: id }), bed);
     await expect(page.getByTestId('bed-mulch')).toHaveText(
-      /^Mulch at 2 in: [\d.]+ cu yd \(\d+ bags? of 2 cu ft\)$/,
+      /^Mulch at 2 in: [\d.]+ cu yd \(\d+ bags? of 2 cu ft, rounded up\)$/,
     );
   });
 });

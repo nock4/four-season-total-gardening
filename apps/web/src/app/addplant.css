@@ -110,3 +110,17 @@
     flex: 1 0 calc(25% - 6px);
   }
 }
+.addplant textarea {
+  font: inherit;
+}
+.ap-photo input[type='file'] {
+  max-width: 100%;
+  font: inherit;
+  font-size: 0.85rem;
+}
+.ap-chips .chip[aria-pressed='true'],
+.ap-months .chip[aria-pressed='true'] {
+  background: #3f5a2c;
+  border-color: #3f5a2c;
+  color: #fff;
+}

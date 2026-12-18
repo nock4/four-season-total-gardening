@@ -90,7 +90,10 @@ export function AddPlantForm() {
   const [h, setH] = useState(editing ? fmtFtIn(editing.height, u) : '');
   const [w, setW] = useState(editing ? fmtFtIn(editing.spread, u) : '');
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const set = (patch: Partial<UserPlantDraft>) => setD({ ...d, ...patch });
+  const set = (patch: Partial<UserPlantDraft>) => {
+    setD({ ...d, ...patch });
+    setErrors({});
+  };
   const close = () => setState({ plantForm: null });
   const unitHint = u === 'ft' ? 'e.g. 3 ft or 2 ft 6 in' : 'e.g. 0.9 m';
 
@@ -195,7 +198,10 @@ export function AddPlantForm() {
               value={h}
               placeholder={unitHint}
               inputMode="decimal"
-              onInput={(e) => setH((e.target as HTMLInputElement).value)}
+              onInput={(e) => {
+                setH((e.target as HTMLInputElement).value);
+                setErrors({});
+              }}
             />
             {err('height')}
           </label>
@@ -205,7 +211,10 @@ export function AddPlantForm() {
               value={w}
               placeholder={unitHint}
               inputMode="decimal"
-              onInput={(e) => setW((e.target as HTMLInputElement).value)}
+              onInput={(e) => {
+                setW((e.target as HTMLInputElement).value);
+                setErrors({});
+              }}
             />
             {err('spread')}
           </label>

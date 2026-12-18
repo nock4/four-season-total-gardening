@@ -686,9 +686,11 @@ export function InfoCard() {
             </ul>
           </section>
         )}
-        <p class="muted small src-note">
-          Source: our plant list unless a fact is marked otherwise or as an estimate.
-        </p>
+        {!isUserSpecies(s) && (
+          <p class="muted small src-note">
+            Source: our plant list unless a fact is marked otherwise or as an estimate.
+          </p>
+        )}
         <dl class="traits">
           <dt>Form</dt>
           <dd>
