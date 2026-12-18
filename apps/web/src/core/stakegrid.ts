@@ -69,6 +69,58 @@ export interface StakeGrid {
   total: number;
 }
 
+export type LegendSymbol = 'drift' | 'ground' | 'dots' | 'single' | 'woody';
+export interface LegendEntry {
+  sid: string;
+  n: number;
+  name: string;
+  colour: string;
+  edge: string;
+  /** How it is drawn on the grid: filled patch, dashed ground layer, dots, one dot, ring. */
+  symbols: LegendSymbol[];
+  count: number;
+}
+
+/** "a", "b", … "z", "aa": plant keys on the sheet, unlike the column letters and counts. */
+export function plantLetter(i: number): string {
+  return colLabel(i).toLowerCase();
+}
+
+/**
+ * The sheet's plant key: every species counted in any square, with how it is drawn and its
+ * total over the squares (so the key adds up to the header and to the squares).
+ */
+export function stakeLegend(g: StakeGrid, key: KeyEntry[]): LegendEntry[] {
+  const keyOf = new Map(key.map((e) => [e.id, e]));
+  const out = new Map<string, LegendEntry>();
+  for (const c of g.cells)
+    for (const x of c.counts) {
+      const k = keyOf.get(x.sid);
+      const e = out.get(x.sid) ?? {
+        sid: x.sid,
+        n: x.n,
+        name: x.name,
+        colour: k?.colour ?? '#c8c8c8',
+        edge: k?.edge ?? '#333333',
+        symbols: [],
+        count: 0,
+      };
+      e.count += x.count;
+      out.set(x.sid, e);
+    }
+  for (const e of out.values()) {
+    const sy = new Set<LegendSymbol>();
+    for (const s of g.shapes)
+      if (s.sid === e.sid) sy.add(s.layer === 'matrix' ? 'ground' : 'drift');
+    if (g.points.some((q) => q.sid === e.sid)) {
+      const layer = keyOf.get(e.sid)?.layer;
+      sy.add(layer === 'woody' ? 'woody' : layer === 'single' ? 'single' : 'dots');
+    }
+    e.symbols = [...sy];
+  }
+  return [...out.values()].sort((a, b) => a.n - b.n || a.name.localeCompare(b.name));
+}
+
 /** Share `total` over weights, rounding so the parts add up exactly (largest remainder). */
 export function apportion(total: number, weights: number[]): number[] {
   const sum = weights.reduce((a, b) => a + b, 0);

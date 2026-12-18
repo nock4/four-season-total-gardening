@@ -124,13 +124,16 @@ export function DeskToolbar() {
     <button
       key={t}
       class="tbtn"
-      aria-pressed={st.tool === t}
+      aria-pressed={st.tool === t && !st.measure}
       aria-label={deskLabel(t)}
       aria-keyshortcuts={TOOL_KEYS[t]}
       data-tool={t}
       data-tip={deskLabel(t)}
       data-key={TOOL_KEYS[t] ?? ''}
-      onClick={() => selectTool(t)}
+      onClick={() => {
+        if (st.measure) setState({ measure: false });
+        selectTool(t);
+      }}
     >
       <ToolIcon name={t} />
       {labels && <span class="tl">{deskLabel(t)}</span>}
@@ -165,6 +168,25 @@ export function DeskToolbar() {
             {siteActive ? TOOL_INFO[st.tool].label : 'Site'}
             <span aria-hidden="true"> ▾</span>
           </span>
+        </button>
+        <button
+          class="tbtn measure-btn"
+          aria-label="Measure"
+          data-tip="Measure a distance, area or mulch"
+          aria-pressed={st.measure}
+          data-testid="tool-measure"
+          onClick={() =>
+            setState(
+              st.measure
+                ? { measure: false }
+                : { measure: true, view: 'plan', tool: 'select', draft: [], sheetOpen: false },
+            )
+          }
+        >
+          <span class="ti" aria-hidden="true">
+            ⟷
+          </span>
+          {labels && <span class="tl">Measure</span>}
         </button>
         <button
           class="tbtn ask-btn"

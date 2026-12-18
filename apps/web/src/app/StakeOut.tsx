@@ -8,9 +8,68 @@ import { compute } from '@fstg/engine';
 import type { Vec2 } from '@fstg/schemas';
 import { references } from '../core/install';
 import { plantKey } from '../core/key';
-import { colLabel, stakeGrid } from '../core/stakegrid';
+import {
+  colLabel,
+  plantLetter,
+  stakeGrid,
+  stakeLegend,
+  type LegendEntry,
+  type LegendSymbol,
+} from '../core/stakegrid';
 import { ctx, setState, speciesById, useStore } from './store';
 import './stakeout.css';
+
+const SYMBOL_TEXT: Record<LegendSymbol, string> = {
+  drift: 'patch',
+  ground: 'ground layer (dashed)',
+  dots: 'dots',
+  single: 'one dot each',
+  woody: 'shrub or tree (ringed dot)',
+};
+
+/** The plant's key on this sheet: a lower-case letter on its colour (counts are numbers). */
+function Chip({ t }: { t: LegendEntry }) {
+  return (
+    <span class="st-key" style={{ background: t.colour }}>
+      {plantLetter(t.n - 1)}
+    </span>
+  );
+}
+
+function SymbolMark({ s, colour, edge }: { s: LegendSymbol; colour: string; edge: string }) {
+  return (
+    <svg class="st-sym" viewBox="0 0 20 14" width="20" height="14">
+      {s === 'drift' && (
+        <rect x="2" y="2" width="16" height="10" rx="2" fill={colour} stroke={edge} />
+      )}
+      {s === 'ground' && (
+        <rect
+          x="2"
+          y="2"
+          width="16"
+          height="10"
+          fill={colour}
+          stroke={edge}
+          stroke-dasharray="3 2"
+        />
+      )}
+      {s === 'dots' && (
+        <>
+          <circle cx="5" cy="9" r="2" fill={edge} />
+          <circle cx="10" cy="5" r="2" fill={edge} />
+          <circle cx="15" cy="9" r="2" fill={edge} />
+        </>
+      )}
+      {s === 'single' && <circle cx="10" cy="7" r="2.4" fill={edge} />}
+      {s === 'woody' && (
+        <>
+          <circle cx="10" cy="7" r="5" fill="none" stroke={edge} />
+          <circle cx="10" cy="7" r="2.4" fill={edge} />
+        </>
+      )}
+    </svg>
+  );
+}
 
 const pts = (q: readonly Vec2[]) => q.map((v) => `${v[0]},${v[1]}`).join(' ');
 const mid = (q: readonly Vec2[]): Vec2 => [
@@ -44,13 +103,7 @@ export function StakeOutSheet() {
   const scopeName = scope === 'lot' ? 'Whole lot' : bedName(scope);
   const close = () => setState({ dialog: null });
   const stepText = u === 'ft' ? '5 ft' : '1 m';
-  const totals = new Map<string, { name: string; n: number; sid: string; count: number }>();
-  for (const c of g?.cells ?? [])
-    for (const x of c.counts) {
-      const t = totals.get(x.sid) ?? { name: x.name, n: x.n, sid: x.sid, count: 0 };
-      t.count += x.count;
-      totals.set(x.sid, t);
-    }
+  const legend = g ? stakeLegend(g, key) : [];
   const colourOf = new Map(key.map((e) => [e.id, e]));
   const m = g ? g.step * 0.9 : 1;
   const W = g ? g.cols * g.step : 1;
@@ -211,14 +264,24 @@ export function StakeOutSheet() {
                 </text>
               ))}
               {g.points.map((q, i) => (
-                <circle
-                  key={`p${i}`}
-                  class="st-pt"
-                  cx={q.at[0]}
-                  cy={q.at[1]}
-                  r={g.step * 0.08}
-                  fill={colourOf.get(q.sid)?.edge ?? '#333'}
-                />
+                <g key={`p${i}`} class="st-pt">
+                  {colourOf.get(q.sid)?.layer === 'woody' && (
+                    <circle
+                      cx={q.at[0]}
+                      cy={q.at[1]}
+                      r={g.step * 0.17}
+                      fill="none"
+                      stroke={colourOf.get(q.sid)?.edge ?? '#333'}
+                      stroke-width={g.step * 0.025}
+                    />
+                  )}
+                  <circle
+                    cx={q.at[0]}
+                    cy={q.at[1]}
+                    r={g.step * 0.08}
+                    fill={colourOf.get(q.sid)?.edge ?? '#333'}
+                  />
+                </g>
               ))}
               {g.cells.map((c) => (
                 // a white chip in the square's lower right: clear of the dots, and not
@@ -255,21 +318,23 @@ export function StakeOutSheet() {
             <p class="small muted">
               The number in each square is how many plants go in it; the next page says which.
             </p>
-            <ul class="stake-legend" aria-label="Plant key">
-              {[...totals.values()]
-                .sort((a, b) => a.n - b.n)
-                .map((t) => (
-                  <li key={t.sid}>
-                    <span
-                      class="st-swatch"
-                      aria-hidden="true"
-                      style={{ background: colourOf.get(t.sid)?.colour ?? '#ccc' }}
-                    />
-                    <span class="keyno">{t.n}</span> {t.name}
-                    {colourOf.get(t.sid)?.layer === 'matrix' ? ' (ground layer, dashed)' : ''}{' '}
-                    <span class="muted">× {t.count}</span>
-                  </li>
-                ))}
+            <ul class="stake-legend" aria-label="Plant key" data-testid="stake-legend">
+              {legend.map((t) => (
+                <li key={t.sid} data-count={t.count}>
+                  <Chip t={t} /> {t.name}
+                  <span class="st-syms" aria-hidden="true">
+                    {t.symbols.map((s) => (
+                      <SymbolMark key={s} s={s} colour={t.colour} edge={t.edge} />
+                    ))}
+                  </span>
+                  <span class="muted">
+                    {t.symbols.map((s) => SYMBOL_TEXT[s]).join(', ')} × {t.count}
+                  </span>
+                </li>
+              ))}
+              <li class="st-total" data-testid="stake-legend-total">
+                Total: {legend.reduce((s, t) => s + t.count, 0)} plants
+              </li>
             </ul>
           </section>
           <section class="sheet">
@@ -289,7 +354,14 @@ export function StakeOutSheet() {
                       {c.counts.map((x, i) => (
                         <span key={x.sid} class="cell-count">
                           {i > 0 && ', '}
-                          {x.count} <span class="keyno">{x.n}</span> {x.name}
+                          {x.count} ×{' '}
+                          <span
+                            class="st-key"
+                            style={{ background: colourOf.get(x.sid)?.colour ?? '#ccc' }}
+                          >
+                            {plantLetter(x.n - 1)}
+                          </span>{' '}
+                          {x.name}
                         </span>
                       ))}
                     </td>

@@ -37,7 +37,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 10px;
-  max-width: min(1000px, calc(100% - 24px));
+  /* clear of the north arrow and scale at the top right */
+  max-width: min(1000px, calc(100% - 150px));
   padding: 8px 10px 8px 14px;
   border: 1px solid rgba(35, 48, 31, 0.14);
   border-radius: 12px;
@@ -67,6 +68,8 @@
   .m-bar {
     top: 8px;
     font-size: 13px;
-    max-width: calc(100% - 16px);
+    left: 8px;
+    translate: 0 0;
+    max-width: calc(100% - 70px);
   }
 }

@@ -61,7 +61,7 @@ describe('care calendar', () => {
   it('cuts back in April, leaves the leaves in fall, weeds in season', () => {
     const cut = month(4).tasks.find((t) => t.title.startsWith('Cut back'))!;
     expect(cut.detail).toMatch(/50°F/);
-    expect(cut.plants).toEqual(expect.arrayContaining(['Prairie alumroot']));
+    expect(cut.plants).toEqual(expect.arrayContaining(['Virginia mountain mint']));
     expect(cut.plants).not.toContain('Gray dogwood');
     expect(month(4).tasks.some((t) => /fern/i.test(t.title))).toBe(true);
     expect(kinds(10)).toContain('leaves');
@@ -75,7 +75,7 @@ describe('care calendar', () => {
     expect([...thin.plants].sort()).toEqual(['Gray dogwood', 'Virginia mountain mint']);
     const prune = month(3).tasks.find((t) => t.kind === 'prune')!;
     expect(prune.plants).toEqual(['Gray dogwood']);
-    expect(prune.detail).toMatch(/check this plant/i);
+    expect(prune.detail).toMatch(/look this one up/i);
   });
 
   it('lists bloom by month from the pack and says "check" when bloom is missing', () => {
@@ -203,8 +203,8 @@ describe('measure', () => {
     expect(materials(sqft, 2 * M_PER_IN).bags).toBe(9); // 16.7 cu ft
     expect(materials(24 * M_PER_FT * M_PER_FT, 1 * M_PER_IN).bags).toBe(1); // exactly 2 cu ft
     expect(materials(0, 0.05).bags).toBe(0);
-    expect(volumeText(v, 'ft')).toBe('0.9 cu yd (13 bags of 2 cu ft)');
-    expect(volumeText(materials(10, 0.05), 'm')).toBe('0.5 m³ (9 bags of 2 cu ft)');
+    expect(volumeText(v, 'ft')).toBe('0.9 cu yd (13 bags of 2 cu ft, rounded up)');
+    expect(volumeText(materials(10, 0.05), 'm')).toBe('0.5 m³ (9 bags of 2 cu ft, rounded up)');
   });
 
   it('writes copyable text', () => {
@@ -217,7 +217,9 @@ describe('measure', () => {
     expect(measureText(sq.slice(0, 2), false, 'ft')).toBe('Length 10 ft');
     expect(
       measureText(sq, true, 'ft', { what: 'mulch', depthLabel: '3 in', depthM: 3 * M_PER_IN }),
-    ).toBe('Area 100 sq ft · perimeter 40 ft · mulch at 3 in: 0.9 cu yd (13 bags of 2 cu ft)');
+    ).toBe(
+      'Area 100 sq ft · perimeter 40 ft · mulch at 3 in: 0.9 cu yd (13 bags of 2 cu ft, rounded up)',
+    );
   });
 });
 

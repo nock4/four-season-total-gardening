@@ -142,11 +142,11 @@ test.describe('N3 measure tool', () => {
     );
     // mulch at 2 in by default: 400 sq ft is about 2.5 cu yd, 34 bags
     await expect(page.getByTestId('measure-volume')).toHaveText(
-      /^2\.[45] cu yd \((3[2-5]) bags of 2 cu ft\)$/,
+      /^2\.[45] cu yd \((3[2-5]) bags of 2 cu ft, rounded up\)$/,
     );
     await page.getByTestId('measure-depth').selectOption({ label: '3 in' });
     await expect(page.getByTestId('measure-volume')).toHaveText(
-      /^3\.[67] cu yd \((49|50|51) bags of 2 cu ft\)$/,
+      /^3\.[67] cu yd \((49|50|51) bags of 2 cu ft, rounded up\)$/,
     );
     await shot(page, isPhone() ? 'n3-phone-390x844-measure.png' : 'n3-1440x900-measure-mulch.png');
     // not saved unless pinned

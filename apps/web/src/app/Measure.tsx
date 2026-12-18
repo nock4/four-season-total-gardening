@@ -207,6 +207,27 @@ export function MeasureTools(props: {
               testid="measure-pill"
             />
           )}
+          {isArea &&
+            pts.map((q, i) => {
+              const r = pts[(i + 1) % pts.length]!;
+              const d = Math.hypot(r[0] - q[0], r[1] - q[1]);
+              if (d * k < 48) return null; // too short to label without clutter
+              // just outside the edge, away from the area's middle
+              const c = mid(pts);
+              const m: Vec2 = [(q[0] + r[0]) / 2, (q[1] + r[1]) / 2];
+              let nx = -(r[1] - q[1]) / d;
+              let ny = (r[0] - q[0]) / d;
+              if (nx * (m[0] - c[0]) + ny * (m[1] - c[1]) < 0) [nx, ny] = [-nx, -ny];
+              return (
+                <MeasurePill
+                  key={`e${i}`}
+                  at={[m[0] + nx * px(16), m[1] + ny * px(16)]}
+                  k={k}
+                  text={fmtFtIn(d, u)}
+                  testid="measure-edge"
+                />
+              );
+            })}
         </g>
       </svg>
       <div class="m-bar" role="status" data-testid="measure-bar">
