@@ -81,10 +81,19 @@ export interface StarterSize {
 /** Width of a step-out gap across a curb strip (2 ft). */
 export const CAR_GAP = 0.6096;
 
-/** Where the step-out gaps go along a strip w metres long: every 8-10 ft (a car door), evenly. */
+/** Step-out spacing along a curb strip: 9 ft, inside the 8-10 ft a car door needs. */
+export const CAR_GAP_STEP = 2.7432;
+
+/**
+ * Where the step-out gaps go along a strip w metres long: one every 9 ft, centred, with at
+ * least 4 ft of planting at each end (a 30 ft strip gets 3, at 6, 15 and 24 ft).
+ */
 export function carGapCentres(w: number): number[] {
-  const n = Math.max(0, Math.round(w / 2.75) - 1);
-  return Array.from({ length: n }, (_, i) => r3((w * (i + 1)) / (n + 1)));
+  const end = 1.2192;
+  if (w < 2 * end) return [];
+  const n = Math.floor((w - 2 * end) / CAR_GAP_STEP + 1e-9) + 1;
+  const x0 = (w - (n - 1) * CAR_GAP_STEP) / 2;
+  return Array.from({ length: n }, (_, i) => r3(x0 + i * CAR_GAP_STEP));
 }
 
 export interface StarterOpen {

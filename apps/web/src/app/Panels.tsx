@@ -12,7 +12,16 @@ import {
   spotConditions,
   WATER_LABEL,
 } from '../core/plants';
-import { fmtArea, fmtFtIn, fmtLen, localizeMessage, parseLen, toDisplay } from '../core/units';
+import {
+  countList,
+  fmtArea,
+  fmtFtIn,
+  fmtLen,
+  localizeMessage,
+  parseLen,
+  plural,
+  toDisplay,
+} from '../core/units';
 import { matrixSpacingText, plantKey } from '../core/key';
 import { deleteSelected, moveSelected, rotateSelected, updateSelectedSite } from './actions';
 import { allSpecies, objectTypeById, run, setState, speciesById, useStore } from './store';
@@ -552,10 +561,15 @@ export function Totals() {
             </p>
           )}
           <p class="muted small">
-            {t.units.plug} plugs, {t.units.bulb} bulbs, {t.units.shrub} shrubs, {t.units.tree} new
-            trees.
+            {countList([
+              [t.units.plug, 'plug'],
+              [t.units.bulb, 'bulb'],
+              [t.units.shrub, 'shrub'],
+              [t.units.tree, 'new tree'],
+            ]) || 'No plants to buy yet'}
+            .
             {keptTrees > 0 &&
-              ` Plus ${keptTrees} existing tree${keptTrees === 1 ? '' : 's'} you're keeping (not bought, so not counted).`}
+              ` Plus ${plural(keptTrees, 'existing tree')} you're keeping (not bought, so not counted).`}
           </p>
           <h3>Bloom through the year</h3>
           <div

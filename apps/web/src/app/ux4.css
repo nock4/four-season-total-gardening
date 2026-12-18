@@ -41,10 +41,22 @@
 }
 
 /* ---------- Layers ----------
-   Eye, lock and rename float over the row's right end on hover or keyboard focus (and
-   stay when on), so names keep the full width the rest of the time. */
+   Every row ends in one count + mode column (40 px) on the same right edge, Layers tree
+   and plant key alike. Eye, lock (and rename on beds) sit just left of that column: the
+   row keeps their space free, so they never cover the count, and they show only on hover
+   or keyboard focus (or while on). */
 .lrow {
   position: relative;
+  --lmeta-w: 40px;
+  --ltools-w: 48px;
+}
+.lrow.bed {
+  --ltools-w: 70px;
+}
+.lname-btn .lmeta {
+  width: var(--lmeta-w);
+  min-width: var(--lmeta-w);
+  margin-left: var(--ltools-w);
 }
 .ltool {
   display: grid;
@@ -54,17 +66,18 @@
   min-height: 22px;
   margin-top: -11px;
   opacity: 0;
-  background: #f3efe5;
+  background: none;
   transition: opacity 120ms ease-out;
 }
-.ltool:not(.lren):not(:last-child) {
-  right: 24px;
-}
+/* right: the name button's 4 px padding + the count column + 2 px, then 22 px per tool */
 .ltool:last-child {
-  right: 2px;
+  right: calc(var(--lmeta-w) + 6px);
+}
+.ltool:not(.lren):not(:last-child) {
+  right: calc(var(--lmeta-w) + 28px);
 }
 .ltool.lren {
-  right: 46px;
+  right: calc(var(--lmeta-w) + 50px);
 }
 .lrow:hover .ltool,
 .lrow:focus-within .ltool,
@@ -72,14 +85,25 @@
 .ltool.on {
   opacity: 1;
 }
-.lrow:hover .lmeta,
-.lrow:focus-within .lmeta,
-.lrow.is-hidden .lmeta,
-.lrow.is-locked .lmeta {
-  visibility: hidden;
+.ltool:hover {
+  background: #e9e3d4;
 }
-.lrow.sel .ltool {
-  background: #dde7fb;
+/* more of the Layers list below: a soft fade over the bottom edge */
+.layers .lfade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(250, 247, 240, 0), var(--panel) 85%);
+}
+/* the plant key's count lines up with the tree's counts (the mode icon column is 15 px) */
+.layer-plants .layer-row .lcount {
+  width: calc(var(--lmeta-w, 40px) - 15px);
+  margin-right: 13px;
+  text-align: right;
 }
 .desk .layers .lrow .lname {
   white-space: normal;
@@ -144,9 +168,34 @@
   bottom: -24px;
   z-index: 2;
   margin: 0 -2px;
-  padding: 8px 2px 12px;
+  padding: 12px 2px 12px;
   background: var(--panel);
   box-shadow: 0 -8px 12px -8px rgba(35, 48, 31, 0.12);
+}
+/* clear space between the last helper line and the footer */
+.insp .insp-actions {
+  margin-top: 16px;
+}
+/* Inspector selects (Swap plant) in the app's own style: paper field, ink chevron */
+.insp-field select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0 30px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%234a4e45' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 10px center;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 120ms ease-out;
+}
+.insp-field select:hover {
+  border-color: var(--ink-2);
+}
+.insp-field select:focus-visible {
+  outline: 2px solid var(--sel);
+  outline-offset: 1px;
 }
 .insp .insp-actions .insp-del {
   margin-left: auto;
@@ -234,6 +283,11 @@
   font-weight: 600;
   fill: #5c4527;
 }
+/* zoomed out, names sit over busy planting: a wider, solid halo */
+.lbl.halo.lbl-far {
+  stroke: rgba(253, 250, 242, 0.98);
+  stroke-width: 4px;
+}
 .lbl.halo.lbl-tiny {
   fill: #4a4e45;
 }
@@ -296,6 +350,19 @@
 .check-pin.error {
   background: #b8382a;
 }
+/* several nearby items merged (zoomed out): a wider pin with a ring, the item count */
+.check-pin.cluster {
+  width: 24px;
+  height: 24px;
+  box-shadow:
+    0 0 0 2px rgba(209, 143, 18, 0.35),
+    0 1px 4px rgba(35, 48, 31, 0.35);
+}
+.check-pin.cluster.error {
+  box-shadow:
+    0 0 0 2px rgba(184, 56, 42, 0.35),
+    0 1px 4px rgba(35, 48, 31, 0.35);
+}
 .check-pin:hover,
 .check-pin:focus-visible {
   scale: 1.15;
@@ -319,7 +386,7 @@
   justify-content: center;
   align-items: flex-start;
   padding-top: 12vh;
-  background: rgba(35, 40, 30, 0.28);
+  background: rgba(30, 34, 26, 0.42);
   animation: qa-fade 120ms ease-out;
 }
 @keyframes qa-fade {
@@ -403,6 +470,14 @@
   font: 600 0.76rem var(--sans);
   text-align: center;
   color: var(--ink-2);
+}
+.qa-title b {
+  font-weight: 700;
+  color: var(--ink);
+}
+.qa-sub {
+  color: var(--muted);
+  font-size: 0.85em;
 }
 .qa-none {
   color: var(--muted);
@@ -551,4 +626,12 @@
 .stage:has(svg.plan.dragging) .check-pins,
 body.lib-dragging .check-pins {
   display: none;
+}
+
+/* phone plant list: the photo thumbnail sits level with the name */
+.plant-list li > .pl-thumb {
+  margin-top: 3px;
+}
+.desk .plant-list li > .pl-thumb {
+  margin-top: 0;
 }

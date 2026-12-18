@@ -273,7 +273,7 @@ function LayerRowView({
   };
   return (
     <div
-      class={`lrow d${depth}${sel ? ' sel' : ''}${hidden ? ' is-hidden' : ''}${locked ? ' is-locked' : ''}`}
+      class={`lrow d${depth}${row.kind === 'bed' ? ' bed' : ''}${sel ? ' sel' : ''}${hidden ? ' is-hidden' : ''}${locked ? ' is-locked' : ''}`}
       data-lid={row.id}
       onMouseEnter={() => !hidden && planApi.setHover?.(row.id)}
       onMouseLeave={() => planApi.setHover?.(null)}
@@ -321,23 +321,24 @@ function LayerRowView({
             />
           )}
           <span class="lname">{row.name}</span>
-          {(row.count !== undefined || row.mode) && (
-            <span
-              class="lmeta"
-              title={
-                row.mode
-                  ? `${row.count ?? ''} ${row.count === 1 ? 'plant' : 'plants'}, ${MODE_NAME[row.mode]}`
-                  : `${row.count} planted here`
-              }
-            >
-              <span class="lcount">{row.count ?? ''}</span>
-              {row.mode ? (
-                <Icon name={row.mode} size={12} />
-              ) : (
-                <span class="lmode-none" aria-hidden="true" />
-              )}
-            </span>
-          )}
+          {/* every row keeps the count + mode column, so the tools beside it line up */}
+          <span
+            class="lmeta"
+            title={
+              row.mode
+                ? `${row.count ?? ''} ${row.count === 1 ? 'plant' : 'plants'}, ${MODE_NAME[row.mode]}`
+                : row.count !== undefined
+                  ? `${row.count} planted here`
+                  : undefined
+            }
+          >
+            <span class="lcount">{row.count ?? ''}</span>
+            {row.mode ? (
+              <Icon name={row.mode} size={12} />
+            ) : (
+              <span class="lmode-none" aria-hidden="true" />
+            )}
+          </span>
         </button>
       )}
       {row.kind === 'bed' && !editing && (
@@ -473,6 +474,21 @@ export function LayersPanel() {
     );
   }, [st.selected, tree]);
   const beds = project.planting.beds.length;
+  // a fade at the bottom while more of the list sits below (the plant key runs long)
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el) return;
+    const check = () => setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 4);
+    check();
+    el.addEventListener('scroll', check, { passive: true });
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check);
+    ro?.observe(el);
+    return () => {
+      el.removeEventListener('scroll', check);
+      ro?.disconnect();
+    };
+  }, [key, tree, open]);
   return (
     <aside class="layers" aria-label="Layers">
       <div class="pane-head">
@@ -486,6 +502,7 @@ export function LayersPanel() {
           ⟨
         </button>
       </div>
+      {more && <div class="lfade" data-testid="layers-more" aria-hidden="true" />}
       <div class="pane-body" ref={bodyRef}>
         <LayerSection title="Beds" rows={tree.beds} open={open} toggle={toggle} />
         <LayerSection title="Planting outside beds" rows={tree.loose} open={open} toggle={toggle} />

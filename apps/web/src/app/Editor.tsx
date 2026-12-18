@@ -26,6 +26,7 @@ import {
   rotateSelected,
   selectTool,
   TOOL_INFO,
+  toolHint,
 } from './actions';
 import {
   closeProject,
@@ -749,7 +750,7 @@ function ToolBar() {
   const canType = poly && !(st.tool === 'drift' && o.freehand);
   return (
     <div class="toolhint" role="region" aria-label="Tool options">
-      <p>{TOOL_INFO[st.tool].hint}</p>
+      <p>{toolHint(st.tool, st.plantId ? speciesById.get(st.plantId)?.commonName : null)}</p>
       <div class="row">
         {st.tool === 'hardscape' && (
           <select

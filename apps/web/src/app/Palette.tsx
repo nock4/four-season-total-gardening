@@ -3,10 +3,12 @@
  * Every action the palette runs is an existing path (selectTool, usePlant, the selection
  * actions, run() with a typed command), so it undoes like the same action anywhere else.
  */
+import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { locate } from '../core/edit';
 import { idsOfSpecies } from '../core/layers';
-import { matchItems, type PaletteItem } from '../core/palette';
+import { matchItems, matchRanges, swapTitle, type PaletteItem } from '../core/palette';
+import { carriedBy } from '../core/selection';
 import { TOOL_KEYS, togglePanels } from '../core/shell';
 import {
   copySelected,
@@ -50,6 +52,8 @@ const TOOL_TITLE: Partial<Record<ToolId, string>> = {
 };
 
 interface Action extends PaletteItem {
+  /** Small grey text after the title ("in Front meadow"). */
+  sub?: string;
   run: () => void;
 }
 
@@ -252,11 +256,18 @@ export function paletteActions(withLists: boolean): Action[] {
       run: () => addThing(t.id),
     });
   const ids = selectedPlantIds();
-  const cur = ids[0]
-    ? (locate(p, ids[0]) as { item?: { speciesId?: string } }).item?.speciesId
-    : undefined;
+  const spOf = (id: string) => (locate(p, id) as { item?: { speciesId?: string } }).item?.speciesId;
+  const cur = ids[0] ? spOf(ids[0]) : undefined;
   const curS = cur ? speciesById.get(cur) : undefined;
   const woody = curS ? curS.form.unit === 'tree' || curS.form.unit === 'shrub' : false;
+  // the swap rows name what they replace, and the bed it sits in
+  const fromNames = ids.map((id) => speciesById.get(spOf(id) ?? '')?.commonName ?? 'plant');
+  const bedNames = [
+    ...new Set(
+      ids.map((id) => p.planting.beds.find((b) => carriedBy(p, b.id).includes(id))?.label ?? null),
+    ),
+  ];
+  const where = bedNames.length === 1 && bedNames[0] ? `in ${bedNames[0]}` : undefined;
   for (const sp of allSpecies) {
     if (
       ids.length &&
@@ -265,9 +276,10 @@ export function paletteActions(withLists: boolean): Action[] {
     )
       out.push({
         id: `swap-${sp.id}`,
-        title: `Swap to ${sp.commonName}`,
+        title: swapTitle(fromNames, sp.commonName),
+        ...(where ? { sub: where } : {}),
         group: 'Swap',
-        keywords: [sp.scientificName, 'replace', 'change'],
+        keywords: [sp.scientificName, 'to', 'replace', 'change'],
         run: () => {
           if (run([{ type: 'swapSpecies', to: sp.id, ids }], `Swap to ${sp.commonName}`))
             toast(`Swapped to ${sp.commonName}.`);
@@ -287,11 +299,33 @@ export function paletteActions(withLists: boolean): Action[] {
   return out;
 }
 
+/** A row title with the typed words in bold. */
+function Marked({ text, q }: { text: string; q: string }) {
+  const parts: (string | JSX.Element)[] = [];
+  let at = 0;
+  for (const [a, b] of matchRanges(q, text)) {
+    if (a > at) parts.push(text.slice(at, a));
+    parts.push(<b key={a}>{text.slice(a, b)}</b>);
+    at = b;
+  }
+  parts.push(text.slice(at));
+  return <>{parts}</>;
+}
+
+/** Centre the palette on the plan (not the window): side padding that shifts its middle. */
+function canvasShift(): { paddingLeft?: string; paddingRight?: string } {
+  const r = document.querySelector('.stage')?.getBoundingClientRect();
+  if (!r || !r.width) return {};
+  const d = Math.round(r.left + r.width / 2 - window.innerWidth / 2);
+  return d >= 0 ? { paddingLeft: `${2 * d}px` } : { paddingRight: `${-2 * d}px` };
+}
+
 export function QuickActions({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState('');
   const [i, setI] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const shift = useMemo(canvasShift, []);
   // focus on open (autofocus doesn't fire for an element added after page load)
   useLayoutEffect(() => inputRef.current?.focus(), []);
   const items = useMemo(() => matchItems(q, paletteActions(q.trim().length > 0), 40), [q]);
@@ -305,7 +339,11 @@ export function QuickActions({ onClose }: { onClose: () => void }) {
     a.run();
   };
   return (
-    <div class="qa-back" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div
+      class="qa-back"
+      style={shift}
+      onPointerDown={(e) => e.target === e.currentTarget && onClose()}
+    >
       <div class="qa" role="dialog" aria-label="Quick actions" data-testid="quick-actions">
         <div class="qa-search">
           <Icon name="search" />
@@ -348,12 +386,21 @@ export function QuickActions({ onClose }: { onClose: () => void }) {
               onPointerMove={() => n !== i && setI(n)}
               onClick={() => go(a)}
             >
-              <span class="qa-title">{a.title}</span>
+              <span class="qa-title">
+                <Marked text={a.title} q={q} />
+                {a.sub && <span class="qa-sub"> {a.sub}</span>}
+              </span>
               <span class="qa-key">{a.key && <kbd>{a.key}</kbd>}</span>
               <span class="qa-group">{a.group}</span>
             </li>
           ))}
-          {!items.length && <li class="qa-none">Nothing matches “{q}”.</li>}
+          {!items.length && (
+            <li class="qa-none">
+              {/^\s*swap/i.test(q) && !selectedPlantIds().length
+                ? 'Select a plant on the plan first, then swap it here.'
+                : `Nothing matches “${q}”.`}
+            </li>
+          )}
         </ul>
         <p class="qa-foot" aria-hidden="true">
           <span>

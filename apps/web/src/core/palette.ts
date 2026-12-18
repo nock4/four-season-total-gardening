@@ -77,3 +77,37 @@ export function matchItems<T extends PaletteItem>(
     .slice(0, limit)
     .map((x) => x.it);
 }
+
+/**
+ * The parts of `title` the query matched, as [start, end) ranges (merged, in order), so the
+ * row can bold them: each query word at the start of a title word first, else anywhere.
+ */
+export function matchRanges(query: string, title: string): [number, number][] {
+  const lower = title.toLowerCase();
+  const out: [number, number][] = [];
+  for (const w of query.toLowerCase().split(/\s+/).filter(Boolean)) {
+    const re = new RegExp(`(^|[^a-z0-9])(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`);
+    const m = re.exec(lower);
+    let at = m ? m.index + m[1]!.length : -1;
+    if (at < 0) at = lower.indexOf(w);
+    if (at >= 0) out.push([at, at + w.length]);
+  }
+  out.sort((a, b) => a[0] - b[0]);
+  const merged: [number, number][] = [];
+  for (const r of out) {
+    const last = merged.at(-1);
+    if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]);
+    else merged.push([...r]);
+  }
+  return merged;
+}
+
+/**
+ * The title of a "swap" row, naming what it replaces: "Swap Wild bergamot → Butterfly
+ * milkweed". A mixed selection says how many plantings it swaps.
+ */
+export function swapTitle(from: readonly string[], to: string): string {
+  const names = [...new Set(from)];
+  const src = names.length === 1 ? names[0]! : `${from.length} plantings`;
+  return `Swap ${src} → ${to}`;
+}

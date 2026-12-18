@@ -152,6 +152,29 @@ async function dragRow(
   await page.mouse.up();
 }
 
+/** Every bed name on the plan sits inside its own bed's box (no stacking outside the lot). */
+async function expectBedNamesInside(page: Page) {
+  const bad = await page.evaluate(() => {
+    const out: string[] = [];
+    for (const g of document.querySelectorAll('svg.plan .lblg.lbl-bed')) {
+      const key = g.getAttribute('data-key');
+      const bed = key && document.querySelector(`svg.plan .world [data-id="${CSS.escape(key)}"]`);
+      if (!bed) continue;
+      const a = g.querySelector('text')!.getBoundingClientRect();
+      const b = bed.getBoundingClientRect();
+      if (
+        a.left < b.left - 2 ||
+        a.right > b.right + 2 ||
+        a.top < b.top - 2 ||
+        a.bottom > b.bottom + 2
+      )
+        out.push(`${key}: ${g.textContent}`);
+    }
+    return out;
+  });
+  expect(bad).toEqual([]);
+}
+
 /** Wait until an <img> has really decoded (naturalWidth > 0). */
 async function imgLoaded(page: Page, sel: string) {
   const img = page.locator(sel).first();
@@ -333,9 +356,10 @@ for (const vp of [
       expect(await pins.count()).toBeGreaterThan(0);
       if (big) await shot(page, 'ux4-1440x900-check-pins.png');
       const first = pins.first();
-      const id = await first.getAttribute('data-item');
+      // zoomed out a little, nearby pins merge: a pin selects every item it stands for
+      const ids = (await first.getAttribute('data-items'))!.split(' ');
       await first.click();
-      await expect.poll(async () => (await state(page)).multi).toEqual([id]);
+      await expect.poll(async () => (await state(page)).multi).toEqual(ids);
       await page.keyboard.press('Escape');
       // the rail toggles them
       await page.getByTestId('pins-toggle').click();
@@ -364,7 +388,9 @@ for (const vp of [
       await clickItem(page, 'wild-bergamot-ribbon');
       await page.keyboard.press(`${MOD}+k`);
       await page.keyboard.type('swap to butterfly milk');
-      await expect(qa.getByRole('option').first()).toContainText('Swap to Butterfly milkweed');
+      await expect(qa.getByRole('option').first()).toContainText(
+        'Swap Wild bergamot → Butterfly milkweed',
+      );
       if (big) await shot(page, 'ux4-1440x900-cmd-k.png');
       await page.keyboard.press('Enter');
       const sp = async () =>
@@ -412,7 +438,8 @@ for (const vp of [
       expect(k).toBeLessThan(9);
       await expect(page.locator('svg.plan .lblg.lbl-num')).toHaveCount(0);
       await expect(page.locator('svg.plan .lblg.lbl-tiny')).toHaveCount(0);
-      expect(await page.locator('svg.plan .lblg.lbl-bed').count()).toBeGreaterThan(0);
+      // bed names shrink, abbreviate or drop out; never outside their own bed (N1)
+      await expectBedNamesInside(page);
       await page.getByTestId('numbers-toggle').click();
       if (big) await shot(page, 'ux4-1440x900-demo-zoomed-out-decluttered.png');
 

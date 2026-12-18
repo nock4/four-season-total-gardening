@@ -90,9 +90,16 @@ export const TOOL_INFO: Record<ToolId, { label: string; hint: string }> = {
   },
   plant: {
     label: 'Single',
-    hint: 'Tap to place one of the chosen plant. Shrubs and trees show their mature size.',
+    hint: 'Tap to place one plant. Shrubs and trees show their mature size.',
   },
 };
+
+/** A tool's hint naming the chosen plant: "Tap to place one Wild bergamot." */
+export function toolHint(tool: ToolId, plantName?: string | null): string {
+  const h = TOOL_INFO[tool].hint;
+  if (!plantName) return h;
+  return h.replace('one plant', `one ${plantName}`).replace('the chosen plant', plantName);
+}
 
 const PREFIX: Partial<Record<ToolId, string>> = {
   bed: 'bed',
