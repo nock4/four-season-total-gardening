@@ -1,3 +1,4 @@
+import { Label } from './Catalogue';
 /**
  * "Design my yard": find the house on an aerial photo (or pick a lot drawing), tap a spot
  * for one bed and drag its corners, answer 4 questions, then see the plan's summary.
@@ -193,8 +194,9 @@ export function FirstRun() {
   const qi = QUIZ.indexOf(step);
   return (
     <div class="start firstrun" data-testid="firstrun">
-      <div class="start-inner fr-inner">
+      <div class="start-inner fr-inner packet">
         <header class="fr-head">
+          <Label title={qi >= 0 ? 'Planting' : 'Your yard'} />
           <button class="ghost fr-back" onClick={back}>
             ← Back
           </button>

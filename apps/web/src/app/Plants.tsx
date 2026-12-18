@@ -1,3 +1,4 @@
+import { Label } from './Catalogue';
 /** Plant palette (search + filters + fit badge) and the plant info card. */
 import { Fragment } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
@@ -603,13 +604,14 @@ export function InfoCard() {
   return (
     <div class="modal-back" onClick={(e) => e.target === e.currentTarget && close()}>
       <article
-        class="infocard"
+        class="infocard packet"
         role="dialog"
         aria-modal="true"
         aria-labelledby="info-title"
         onKeyDown={(e) => e.key === 'Escape' && close()}
       >
-        <header style={{ borderColor: s.bloom.colour }}>
+        <header>
+          <Label title="Plant library" />
           <div class="title-row">
             <h2 id="info-title">{s.commonName}</h2>
             <button class="ghost close" onClick={close} aria-label="Close plant info" autoFocus>
@@ -671,6 +673,60 @@ export function InfoCard() {
           </p>
         )}
         <BloomStrip s={s} />
+        <dl class="field-guide">
+          <div>
+            <dt>Light</dt>
+            <dd>
+              {s.light.levels.map((l) => LIGHT_LABEL[l]).join(', ')} <Src s={s} group="light" />
+            </dd>
+          </div>
+          <div>
+            <dt>Height</dt>
+            <dd>
+              {fmt(s.size.height)} <Src s={s} group="size" />
+            </dd>
+          </div>
+          <div>
+            <dt>Soil</dt>
+            <dd>
+              {s.soil.textures.map((t) => SOIL_LABEL[t]).join(', ')} <Src s={s} group="soil" />
+            </dd>
+          </div>
+          <div>
+            <dt>Water</dt>
+            <dd>
+              {listJoin(s.water.levels.map((w) => (w === 'medium' ? 'average' : w)))}{' '}
+              <Src s={s} group="water" />
+            </dd>
+          </div>
+          <div class="wide">
+            <dt>Wildlife</dt>
+            <dd>
+              {notGiven(s, 'wildlife') && <NotGiven />}
+              {!notGiven(s, 'wildlife') && (
+                <>
+                  <span class="badges">
+                    {wildlifeBadges(s).map((b) => (
+                      <span key={b.key} class={`badge b-${b.key}`}>
+                        {b.label}
+                      </span>
+                    ))}
+                    {!wildlifeBadges(s).length && 'No wildlife notes yet'}
+                  </span>{' '}
+                  <Src s={s} group="wildlife" />
+                </>
+              )}
+            </dd>
+          </div>
+          <div class={s.toxic.toxic ? 'wide hazard' : 'wide'}>
+            <dt>Toxic</dt>
+            <dd data-testid="toxic-row">
+              {toxicText(s.toxic.toxic)}
+              {safetyNote(s.toxic.note)}{' '}
+              {s.toxic.toxic === null ? <NotChecked /> : <Src s={s} group="toxic" />}
+            </dd>
+          </div>
+        </dl>
         {cautions.length > 0 && (
           <section class="cautions" aria-label="Cautions">
             <ul>
@@ -712,6 +768,7 @@ export function InfoCard() {
             ? 'Source: your entry; traits you didn’t give are shown as not given.'
             : 'Source: our plant list unless a fact is marked otherwise or as an estimate.'}
         </p>
+        <Label title="Growing notes" />
         <dl class="traits">
           <dt>Form</dt>
           <dd>
@@ -829,23 +886,6 @@ export function InfoCard() {
               </>
             )}
           </dd>
-          <dt>Wildlife</dt>
-          <dd>
-            {notGiven(s, 'wildlife') && <NotGiven />}
-            {!notGiven(s, 'wildlife') && (
-              <>
-                <span class="badges">
-                  {wildlifeBadges(s).map((b) => (
-                    <span key={b.key} class={`badge b-${b.key}`}>
-                      {b.label}
-                    </span>
-                  ))}
-                  {!wildlifeBadges(s).length && 'No wildlife notes yet'}
-                </span>{' '}
-                <Src s={s} group="wildlife" />
-              </>
-            )}
-          </dd>
           <dt>Deer</dt>
           <dd>
             {notGiven(s, 'deer') ? (
@@ -871,12 +911,6 @@ export function InfoCard() {
             {edibleText(s.edible.edible)}
             {safetyNote(s.edible.note)}{' '}
             {s.edible.edible === null ? <NotChecked /> : <Src s={s} group="edible" />}
-          </dd>
-          <dt>Toxic</dt>
-          <dd data-testid="toxic-row">
-            {toxicText(s.toxic.toxic)}
-            {safetyNote(s.toxic.note)}{' '}
-            {s.toxic.toxic === null ? <NotChecked /> : <Src s={s} group="toxic" />}
           </dd>
           {dist && (
             <>
