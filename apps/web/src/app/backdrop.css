@@ -158,3 +158,11 @@
 .plan.has-backdrop .lot {
   fill-opacity: 0.08;
 }
+.bd-bar .bd-cal-form input {
+  flex: none;
+  width: 5.5em;
+  min-width: 0;
+}
+.bd-bar .bd-cal-form label {
+  white-space: nowrap;
+}

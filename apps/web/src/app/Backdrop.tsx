@@ -638,7 +638,7 @@ export function AerialDialog() {
         <h2 id="aerial-h">Aerial photo</h2>
         <p class="muted small">
           Find your yard on a free aerial photo and trace your lot, house and paving over it. Your
-          address is only sent to look it up; it isn’t saved.
+          address is sent only to OpenStreetMap’s search, to find it; this app doesn’t save it.
         </p>
         <form
           class="aerial-search"

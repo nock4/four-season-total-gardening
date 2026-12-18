@@ -702,6 +702,7 @@ function EmptyHint() {
   const tracing = fresh && !!p.site.backdrop && !p.site.backdrop.hidden;
   const relevant = fresh || ((desk || st.mode === 'plant') && !pl.drifts.length);
   if (!empty || !relevant || st.tool !== 'select' || st.aiPreview || st.draft.length) return null;
+  if (st.backdropMode) return null; // the photo tools have their own instruction bar
   if (desk && off) return null;
   const dismiss = () => {
     try {

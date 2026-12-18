@@ -57,7 +57,13 @@ try {
   });
   await page.goto(`http://localhost:${PORT}/`);
   await page.getByRole('button', { name: /Start a new garden/ }).click();
-  await page.getByLabel('Name').fill('Capitol grounds (live smoke)');
+  await page
+    .getByLabel('Name')
+    .fill(
+      process.argv[3] === 'turner-dodge'
+        ? 'Turner-Dodge House grounds (public landmark)'
+        : 'Capitol grounds (live smoke)',
+    );
   await page.getByLabel(/Lot width/).fill('150');
   await page.getByLabel(/Lot depth/).fill('150');
   await page.getByRole('button', { name: 'Start from your address' }).click();
