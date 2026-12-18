@@ -12,10 +12,10 @@
   margin-left: 6px;
   padding: 0 6px;
   border-radius: 999px;
-  background: #e9eee7;
-  color: #384930;
-  font-size: 0.75rem;
-  font-weight: 600;
+  background: var(--sage-soft);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 .care-sheet h1 .muted {
@@ -24,18 +24,18 @@
 }
 .care-month {
   padding: 8px 0 10px;
-  border-bottom: 1px solid #ece6d8;
+  border-bottom: 1px solid var(--divider);
   break-inside: avoid;
 }
 .care-month h2 {
-  font-size: 1.1rem;
+  font-size: 1.35rem;
   margin: 0 0 4px;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .care-month.now h2 {
-  color: #384930;
+  color: var(--sage-ink);
 }
 .care-nowtag {
   padding: 1px 8px;
@@ -97,11 +97,16 @@
 .care-task {
   font-size: 0.95rem;
 }
-.care-yr {
-  background: #dce3d8;
-  color: #263121;
-  font-weight: 700;
-  font-size: 0.78rem;
+@media screen {
+  .care-month h2 {
+    border-left: 5px solid var(--blue);
+    padding-left: 8px;
+  }
+  .care-month .care-bloom {
+    color: var(--ink);
+    background: var(--pink-soft);
+    padding: 4px 8px;
+  }
 }
 .care-month:last-of-type {
   border-bottom: 0;

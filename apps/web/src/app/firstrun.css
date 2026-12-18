@@ -13,6 +13,7 @@
 }
 .start-actions.two .card-btn strong {
   font-size: 1.35rem;
+  font-weight: 400;
 }
 /* both cards read as buttons: a chevron, and an outline on the second */
 .card-btn.go {
@@ -39,9 +40,10 @@
   }
 }
 .card-btn.outline {
-  border: 2px solid var(--sage-ink);
-  background: var(--paper-2);
+  border: 1px solid var(--sage-ink);
+  background: var(--blue-soft);
 }
+.card-btn.outline span,
 .card-btn.outline strong {
   color: var(--ink);
 }
@@ -379,14 +381,14 @@ button.big {
 .fr-style strong {
   font-family: var(--serif);
   font-weight: 400;
-  font-size: 1.08rem;
+  font-size: 1.125rem;
 }
 .fr-style span {
   font-size: 0.86rem;
   color: var(--ink-2);
 }
 .fr-style small.fr-cr {
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   color: var(--muted);
   margin-top: 2px;
 }
@@ -472,9 +474,8 @@ button.big {
   color: var(--ink-2);
 }
 .sum-stats dd.sum-sub {
-  font: 0.72rem/1.25 var(--sans);
-  font-weight: 400;
-  color: var(--muted);
+  font: 0.75rem/1.25 var(--sans);
+  color: var(--ink);
   margin-top: 2px;
 }
 .sum-stats {
@@ -489,9 +490,15 @@ button.big {
   border-radius: 10px;
   padding: 8px 10px;
 }
+.sum-stats div:first-child {
+  background: var(--sage-soft);
+}
+.sum-stats div:last-child {
+  background: var(--pink-soft);
+}
 .sum-stats dt {
   font-size: 0.78rem;
-  color: var(--muted);
+  color: var(--ink);
 }
 .sum-stats dd {
   margin: 0;
@@ -582,8 +589,9 @@ button.big {
   width: min(340px, calc(100% - 24px));
   padding: 12px 14px 8px;
   border-radius: var(--radius);
-  background: var(--ink);
-  color: var(--paper-2);
+  background: var(--blue-soft);
+  color: var(--ink);
+  border: 1px solid var(--ink);
   box-shadow: var(--shadow);
   transition:
     opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
@@ -597,7 +605,7 @@ button.big {
   margin: 0;
 }
 .tour .tour-step {
-  color: var(--sage-soft);
+  color: var(--ink-2);
 }
 .tour-title {
   font-family: var(--serif);
@@ -612,7 +620,7 @@ button.big {
   justify-content: space-between;
 }
 .tour-actions button {
-  color: var(--paper-2);
+  color: var(--ink);
   min-height: 44px;
 }
 /* tour step 1: one plant's number pulses, the rest step back */

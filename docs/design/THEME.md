@@ -100,10 +100,13 @@ table.
 | ink #3a3530         | pink-soft #f3ded8   | 9.38  | 4.5 | text on pink tint                    |
 | #7a3e3a             | pink-soft #f3ded8   | 6.30  | 4.5 | host-plant badge                     |
 | ink #3a3530         | blue #b9c8d3        | 7.08  | 4.5 | text on pale blue                    |
+| ink #3a3530         | blue-soft #e1e8ec   | 9.79  | 4.5 | tour and starter card                |
+| ink-2 #4f4841       | blue-soft #e1e8ec   | 7.26  | 4.5 | tour step                            |
+| ink #3a3530         | sage-2 #9aaa90      | 4.92  | 4.5 | primary hover                        |
 | #3a5263             | blue-soft #e1e8ec   | 6.61  | 4.5 | badge / shade chip text              |
 | ink #3a3530         | lawn #e3e6d6        | 9.56  | 4.5 | plan labels on lawn                  |
 | ink #3a3530         | canvas #e9e1cf      | 9.32  | 4.5 | plan labels on the stage             |
-| paper-2 #f8f3e7     | ink #3a3530         | 10.95 | 4.5 | toast, tooltip, tour card            |
+| paper-2 #f8f3e7     | ink #3a3530         | 10.95 | 4.5 | toast, tooltip, bed label            |
 | poor #a23f2e        | paper-2 #f8f3e7     | 5.77  | 4.5 | error text                           |
 | poor #a23f2e        | paper #efe7d6       | 5.19  | 4.5 | error text on the page               |
 | #7e2e22             | poor-soft #f2d9d2   | 6.79  | 4.5 | error / poor-fit chip                |
