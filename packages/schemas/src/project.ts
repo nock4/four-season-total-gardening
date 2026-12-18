@@ -12,6 +12,7 @@ import {
   Vec2,
   schemaHeader,
 } from './common';
+import { UserPlant } from './userPlant';
 
 const Opening = Obj({ id: Id, at: Vec2, width: Type.Optional(NonNegMetres) });
 
@@ -235,6 +236,8 @@ export const Project = Obj(
     planting: Planting,
     objects: Type.Array(PlacedObject, { default: [] }),
     notes: Type.Array(Note, { default: [] }),
+    /** Plants the gardener added for this garden (unreviewed, never native). */
+    userPlants: Type.Optional(Type.Array(UserPlant)),
   },
   { $id: 'https://fstg.dev/schemas/project.v1.json', title: 'FSTG project v1' },
 );

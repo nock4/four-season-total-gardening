@@ -11,8 +11,9 @@ export const Obj = <T extends TProperties>(props: T, opts: ObjectOptions = {}) =
   Type.Object(props, { additionalProperties: false, ...opts });
 
 export const Id = Type.String({
-  pattern: '^[a-z0-9][a-z0-9._-]{0,63}$',
-  description: 'Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.',
+  pattern: '^(user:)?[a-z0-9][a-z0-9._-]{0,63}$',
+  description:
+    'Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.',
 });
 export type Id = Static<typeof Id>;
 

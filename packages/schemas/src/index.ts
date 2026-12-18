@@ -11,6 +11,7 @@ export * from './project';
 export * from './species';
 export * from './pack';
 export * from './photos';
+export * from './userPlant';
 export * from './command';
 export * from './units';
 export { renderSchema } from './emit';

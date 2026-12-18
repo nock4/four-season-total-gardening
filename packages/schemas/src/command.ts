@@ -2,6 +2,7 @@ import { Type, type Static } from '@sinclair/typebox';
 import { Id, NonNegMetres, Obj, Polygon, Vec2 } from './common';
 import { Backdrop, Bed, Lawn, MatrixFill, Note, PlacedObject } from './project';
 import { Polyline } from './common';
+import { UserPlant, UserPlantId } from './userPlant';
 
 const Cmd = <T extends string, P extends Parameters<typeof Obj>[0]>(
   type: T,
@@ -263,6 +264,21 @@ export const ApplyStarter = Cmd(
   'Plant beds from a starter plan (sunny border, hellstrip, rain garden...). Undo removes everything it added.',
 );
 export const AddNote = Cmd('addNote', { note: Note }, 'Add a note.');
+export const AddUserPlant = Cmd(
+  'addUserPlant',
+  { plant: UserPlant, index: Type.Optional(Type.Integer({ minimum: 0 })) },
+  'Add your own plant to this garden (id user:<slug>). It is unreviewed and never counted as native.',
+);
+export const UpdateUserPlant = Cmd(
+  'updateUserPlant',
+  { plant: UserPlant },
+  'Replace the details of one of your own plants (same id).',
+);
+export const RemoveUserPlant = Cmd(
+  'removeUserPlant',
+  { id: UserPlantId },
+  'Delete one of your own plants. Remove its plantings first.',
+);
 export const Query = Cmd(
   'query',
   {
@@ -295,6 +311,9 @@ export const Command = Type.Union(
     ApplyStyle,
     ApplyStarter,
     AddNote,
+    AddUserPlant,
+    UpdateUserPlant,
+    RemoveUserPlant,
     SetBackdrop,
     UpdateBackdrop,
     RemoveBackdrop,

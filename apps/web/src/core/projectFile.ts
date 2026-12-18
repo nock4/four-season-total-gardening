@@ -115,7 +115,10 @@ export function parseProjectText(text: string, knownSpecies: ReadonlySet<string>
     ...pl.woody,
     ...p.site.existingTrees.filter((t) => t.speciesId),
   ].map((x) => x.speciesId as string);
-  const unknown = [...new Set(used.filter((id) => !knownSpecies.has(id)))];
+  const own = new Set((p.userPlants ?? []).map((u) => u.id));
+  if (own.size !== (p.userPlants ?? []).length)
+    return { ok: false, errors: ['Two of your own plants in this file share an id.'] };
+  const unknown = [...new Set(used.filter((id) => !knownSpecies.has(id) && !own.has(id)))];
   if (unknown.length)
     return { ok: false, errors: [`Unknown plants in this file: ${unknown.join(', ')}`] };
   return { ok: true, project: p };

@@ -1,6 +1,15 @@
 /** App state: one small observable store. Project edits only go through `run()` (commands). */
 import { useLayoutEffect, useState } from 'preact/hooks';
-import type { Command, Drainage, LightLevel, Moisture, Project, SoilTexture } from '@fstg/schemas';
+import type {
+  Command,
+  Drainage,
+  LightLevel,
+  Moisture,
+  Project,
+  SoilTexture,
+  Species,
+} from '@fstg/schemas';
+import { userPlantToSpecies } from '../core/userPlants';
 
 type HardscapeKindT = Project['site']['hardscape'][number]['kind'];
 import { contextFromPack } from '@fstg/engine';
@@ -25,8 +34,26 @@ export const allStarters = starters;
 export const objectTypes = objects;
 export const objectTypeById = new Map(objects.map((o) => [o.id, o]));
 export const allStyles = styles;
+/** Pack species plus the open garden's own plants ("user:…"), kept in step by setState. */
 export const speciesById = new Map(species.map((s) => [s.id, s]));
-export const allSpecies = species;
+export const allSpecies: Species[] = [...species];
+export const packSpecies = species;
+/** Bumps whenever the garden's own plants change (for memos over allSpecies). */
+export let userPlantsRev = 0;
+let userPlantsRef: unknown = undefined;
+function syncUserPlants(p: Project | null | undefined): void {
+  const ups = p?.userPlants;
+  if (ups === userPlantsRef) return;
+  userPlantsRef = ups;
+  for (const id of [...speciesById.keys()]) if (id.startsWith('user:')) speciesById.delete(id);
+  allSpecies.length = species.length;
+  for (const u of ups ?? []) {
+    const s = userPlantToSpecies(u);
+    speciesById.set(s.id, s);
+    allSpecies.push(s);
+  }
+  userPlantsRev++;
+}
 
 export type ToolId =
   | 'select'
@@ -114,6 +141,8 @@ export interface State {
   backdropMode: null | 'adjust' | 'calibrate';
   /** The measure tool is on (its readings are never saved unless pinned as a note). */
   measure: boolean;
+  /** The Add a plant form: open with a name to start from, or editing one of your plants. */
+  plantForm: { name: string; editId?: string } | null;
   toast: { text: string; kind: 'info' | 'error' } | null;
   saved: 'saved' | 'saving' | 'error';
   /** Points of the shape being drawn (metres). */
@@ -207,6 +236,7 @@ const initial: State = {
   backdropUrl: null,
   backdropMode: null,
   measure: false,
+  plantForm: null,
   toast: null,
   saved: 'saved',
   draft: [],
@@ -253,6 +283,7 @@ export function setState(patch: Partial<State> | ((s: State) => Partial<State>))
   if ('selected' in p && !('multi' in p)) p.multi = p.selected ? [p.selected] : [];
   else if ('multi' in p && !('selected' in p)) p.selected = p.multi!.at(-1) ?? null;
   state = { ...state, ...p };
+  if ('session' in p) syncUserPlants(state.session?.project);
   // desktop: anything that asks for the panel (a tab, Use, Ask AI, a plant tool with no
   // plant yet) opens the Inspector if it was tucked away
   if (p.sheetOpen === true && !state.shell.rOpen && isDesktop()) {

@@ -128,6 +128,107 @@ export function resolveName(all: readonly Species[], query: string): Resolution 
   return { status: 'missing', options: ranked.slice(0, 3) };
 }
 
+/**
+ * Other common names people use for pack plants (not in the pack's Latin synonyms). Only
+ * names that point at one plant; shared names ("blazing star") are left to the ranking.
+ */
+export const COMMON_ALIASES: Record<string, string[]> = {
+  'butterfly-milkweed': ['butterfly weed'],
+  'spotted-joe-pye': ['joe pye weed', 'spotted joe pye weed'],
+  'red-osier-dogwood': ['red twig dogwood'],
+  'oswego-tea': ['scarlet bee balm', 'bee balm'],
+  'wild-bergamot': ['purple bee balm'],
+  'blackeyed-susan': ['black eyed susan'],
+  'american-witch-hazel': ['witch hazel', 'witchhazel'],
+  'northern-white-cedar': ['arborvitae', 'white cedar'],
+  serviceberry: ['juneberry', 'shadbush', 'saskatoon'],
+  'american-smoketree': ['smoke tree', 'smokebush'],
+  'golden-alexanders': ['golden alexander'],
+  'cardinal-flower': ['cardinal plant'],
+  'pennsylvania-sedge': ['penn sedge', 'oak sedge'],
+};
+
+export interface PlantCandidate {
+  species: Species;
+  /** 0–1: 1 = the exact name; under ~0.8 = a guess. */
+  confidence: number;
+  matched: string;
+  kind: NameMatch['kind'];
+}
+export type PlantResolution =
+  | { status: 'found'; best: PlantCandidate; candidates: PlantCandidate[] }
+  | { status: 'ambiguous'; candidates: PlantCandidate[] }
+  | { status: 'missing'; candidates: PlantCandidate[] };
+
+const toCand = (m: NameMatch): PlantCandidate => ({
+  species: m.species,
+  confidence: Math.max(0, Math.min(1, Math.round(m.score * 100) / 100)),
+  matched: m.matched,
+  kind: m.kind,
+});
+
+/** Short words must be spelt right; long ones may be off by up to 2 letters. */
+function typoOk(q: string, matched: string): boolean {
+  const qt = tokens(normName(q));
+  const nt = tokens(normName(matched));
+  return qt.every((t) =>
+    nt.some((w) => {
+      if (w === t || w.startsWith(t) || t.startsWith(w)) return true;
+      const d = editDistance(t, w);
+      return t.length >= 5 ? d <= 2 : d === 0;
+    }),
+  );
+}
+
+/**
+ * The one plant resolver: any common name, Latin name, synonym, other common name or id,
+ * with accents, apostrophes, plurals and small typos forgiven. Works over the pack plus the
+ * garden's own plants (pass them in `all`). Close calls come back as `ambiguous` with every
+ * plant the name fits ("aster" → the asters), so nobody gets a plant they didn't ask for.
+ */
+export function resolvePlant(text: string, all: readonly Species[]): PlantResolution {
+  const q = text.trim();
+  if (!normName(q)) return { status: 'missing', candidates: [] };
+  const direct = all.find((s) => s.id === q);
+  if (direct) {
+    const best: PlantCandidate = { species: direct, confidence: 1, matched: direct.id, kind: 'id' };
+    return { status: 'found', best, candidates: [best] };
+  }
+  const nq = normName(q);
+  // other common names first: an exact alias is as good as the name itself
+  for (const s of all)
+    for (const a of COMMON_ALIASES[s.id] ?? [])
+      if (normName(a) === nq || tokens(normName(a)).join(' ') === tokens(nq).join(' ')) {
+        const best: PlantCandidate = { species: s, confidence: 0.98, matched: a, kind: 'common' };
+        return { status: 'found', best, candidates: [best] };
+      }
+  // the same name written as one word or two ("switch grass", "nine bark")
+  const squash = (s: string) => tokens(normName(s)).join('');
+  const sq = squash(q);
+  for (const s of all)
+    for (const [n, kind] of [
+      [s.commonName, 'common'],
+      [s.scientificName, 'latin'],
+    ] as const)
+      if (n && squash(n) === sq) {
+        const confidence = normName(n) === nq ? 1 : 0.97;
+        const best: PlantCandidate = { species: s, confidence, matched: n, kind };
+        return { status: 'found', best, candidates: [best] };
+      }
+  const ranked = rankNames(all, q).filter((m) => typoOk(q, m.matched));
+  const cands = ranked.map(toCand);
+  const [a, b] = ranked;
+  if (a && a.score >= 0.97 && (!b || b.score < a.score - 0.01))
+    return { status: 'found', best: cands[0]!, candidates: cands.slice(0, 4) };
+  if (a && a.score >= 0.8 && (!b || a.score - b.score >= 0.06))
+    return { status: 'found', best: cands[0]!, candidates: cands.slice(0, 4) };
+  if (a && a.score >= 0.7) {
+    const tied = cands.filter((c) => c.confidence >= cands[0]!.confidence - 0.06).slice(0, 6);
+    return { status: 'ambiguous', candidates: tied.length > 1 ? tied : cands.slice(0, 4) };
+  }
+  return { status: 'missing', candidates: cands.slice(0, 3) };
+}
+
 // ---------------------------------------------------------------- suggestions (local only)
 
 export interface PlantSuggestion {

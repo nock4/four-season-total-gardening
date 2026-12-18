@@ -26,7 +26,7 @@ import type { TSchema } from '@sinclair/typebox';
 import { area, bbox, contains, isSimple, shapeOf } from './geom';
 import { validate, conditionsAt, fitIssues } from './check';
 import { createRng, hashString, roundHalfEven } from './rng';
-import type { EngineContext } from './traits';
+import { withUserPlants, type EngineContext } from './traits';
 import { planStyle, starterOptions, styleFromStarter } from './style';
 
 export interface CommandResult {
@@ -145,7 +145,8 @@ function fail(p: Project, ctx: EngineContext, error: string): CommandResult {
 }
 
 /** Apply one command. Returns a new project, a validation report and the inverse commands. */
-export function execute(project: Project, cmd: Command, ctx: EngineContext): CommandResult {
+export function execute(project: Project, cmd: Command, packCtx: EngineContext): CommandResult {
+  const ctx = withUserPlants(packCtx, project);
   const errs = check(CommandSchema, cmd);
   if (errs.length)
     return fail(project, ctx, `invalid command: ${errs[0]!.path} ${errs[0]!.message}`);
@@ -231,6 +232,37 @@ export function execute(project: Project, cmd: Command, ctx: EngineContext): Com
       if (exists(cmd.note.id)) return fail(project, ctx, `id "${cmd.note.id}" already used`);
       inverse = push('notes', cmd.note as AnyItem);
       break;
+    case 'addUserPlant': {
+      const list = (p.userPlants ??= []);
+      if (list.some((u) => u.id === cmd.plant.id) || packCtx.species[cmd.plant.id])
+        return fail(project, ctx, `plant id "${cmd.plant.id}" already used`);
+      list.splice(Math.min(cmd.index ?? list.length, list.length), 0, structuredClone(cmd.plant));
+      inverse = [{ type: 'removeUserPlant', id: cmd.plant.id }];
+      break;
+    }
+    case 'updateUserPlant': {
+      const list = p.userPlants ?? [];
+      const i = list.findIndex((u) => u.id === cmd.plant.id);
+      if (i < 0) return fail(project, ctx, `no plant of yours with id "${cmd.plant.id}"`);
+      inverse = [{ type: 'updateUserPlant', plant: list[i]! }];
+      list[i] = structuredClone(cmd.plant);
+      break;
+    }
+    case 'removeUserPlant': {
+      const list = p.userPlants ?? [];
+      const i = list.findIndex((u) => u.id === cmd.id);
+      if (i < 0) return fail(project, ctx, `no plant of yours with id "${cmd.id}"`);
+      const pl = p.planting;
+      const inUse = [...pl.drifts, ...pl.matrix, ...pl.scatter, ...pl.plants, ...pl.woody].some(
+        (x) => x.speciesId === cmd.id,
+      );
+      if (inUse)
+        return fail(project, ctx, `${list[i]!.commonName} is still planted: remove those first`);
+      inverse = [{ type: 'addUserPlant', plant: list[i]!, index: i }];
+      list.splice(i, 1);
+      if (!list.length) delete p.userPlants;
+      break;
+    }
     case 'moveItem': {
       const f = findItem(p, cmd.id);
       if (!f) return fail(project, ctx, `no item with id "${cmd.id}"`);
