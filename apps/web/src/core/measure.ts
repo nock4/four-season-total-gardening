@@ -64,7 +64,7 @@ const round1 = (n: number) =>
 
 /** "1.5 cu yd (21 bags of 2 cu ft)" or "1.2 m³ (21 bags of 2 cu ft)". */
 export function volumeText(v: Materials, u: UnitSystem): string {
-  const bags = `${v.bags} bag${v.bags === 1 ? '' : 's'} of 2 cu ft`;
+  const bags = `${v.bags} bag${v.bags === 1 ? '' : 's'} of 2 cu ft, rounded up`;
   return u === 'ft' ? `${round1(v.cuYd)} cu yd (${bags})` : `${round1(v.m3)} m³ (${bags})`;
 }
 

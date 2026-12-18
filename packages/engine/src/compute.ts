@@ -18,7 +18,7 @@ import {
   type Shape,
 } from './geom';
 import { roundHalfEven } from './rng';
-import type { EngineContext, SpeciesTraits } from './traits';
+import { withUserPlants, type EngineContext, type SpeciesTraits } from './traits';
 import { K } from './constants';
 import { objectFootprint } from './objects';
 
@@ -114,7 +114,8 @@ export function siteRegion(p: Project): Shape {
   return union([shapeOf(p.site.lot), shapeOf(p.site.rightOfWay)]);
 }
 
-export function compute(p: Project, ctx: EngineContext): Computed {
+export function compute(p: Project, packCtx: EngineContext): Computed {
+  const ctx = withUserPlants(packCtx, p);
   const pl = p.planting;
   const house = shapeOf(p.site.house?.footprint);
   const hard = union([house, ...p.site.hardscape.map((h) => shapeOf(h.polygon))]);

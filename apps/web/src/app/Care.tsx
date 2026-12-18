@@ -4,7 +4,14 @@
  * this device from the plan's plants; no server, no reminders sent.
  */
 import { useMemo } from 'preact/hooks';
-import { careFor, SEASONS, yearsLabel, type CarePlan, type CareTask } from '../core/care';
+import {
+  bloomLine,
+  careFor,
+  SEASONS,
+  yearsLabel,
+  type CarePlan,
+  type CareTask,
+} from '../core/care';
 import { careIcs } from '../core/ics';
 import { downloadText } from './download';
 import { setState, speciesById, toast, useStore } from './store';
@@ -69,9 +76,7 @@ export function CareSection() {
           </li>
         ))}
       </ul>
-      <p class="small muted">
-        {m.blooming.length ? `In bloom: ${m.blooming.join(', ')}.` : 'Nothing in bloom this month.'}
-      </p>
+      <p class="small muted">{bloomLine(m) || 'Nothing in bloom this month.'}</p>
       <button data-testid="care-open" onClick={() => setState({ dialog: 'care' })}>
         Care calendar
       </button>
@@ -142,11 +147,7 @@ export function CareSheet() {
                   ) : (
                     <p class="small muted">Nothing to do.</p>
                   )}
-                  {m.blooming.length > 0 && (
-                    <p class="care-bloom small">
-                      <strong>In bloom:</strong> {m.blooming.join(', ')}
-                    </p>
-                  )}
+                  {m.blooming.length > 0 && <p class="care-bloom small">{bloomLine(m)}</p>}
                 </article>
               );
             })}

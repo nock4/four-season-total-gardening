@@ -29,7 +29,7 @@ import {
 import { compute, pathStones, speciesOf, totals, type Computed } from './compute';
 import { K } from './constants';
 import { starterFits } from './style';
-import type { EngineContext, SpeciesTraits } from './traits';
+import { USER_PLANT_LABEL, withUserPlants, type EngineContext, type SpeciesTraits } from './traits';
 
 const f1 = (n: number) => n.toFixed(1);
 const f2 = (n: number) => n.toFixed(2);
@@ -154,7 +154,8 @@ function speciesIdsUsed(p: Project): string[] {
   ];
 }
 
-export function validate(p: Project, ctx: EngineContext): ValidationReport {
+export function validate(p: Project, packCtx: EngineContext): ValidationReport {
+  const ctx = withUserPlants(packCtx, p);
   const issues: Issue[] = [];
   const E = (code: string, message: string, itemId?: string) =>
     issues.push({ code, severity: 'error', message, ...(itemId ? { itemId } : {}) });
@@ -171,6 +172,13 @@ export function validate(p: Project, ctx: EngineContext): ValidationReport {
   for (const id of [...used].sort()) {
     const s = speciesOf(ctx, id);
     if (s.regionNative) continue;
+    if (s.nativityLabel === USER_PLANT_LABEL) {
+      I(
+        'I_USER_PLANT',
+        `${s.commonName} is your own entry: not reviewed and not counted as native.`,
+      );
+      continue;
+    }
     if (s.nativityStatus === 'us-native' || ctx.allowNonNative?.includes(id))
       I(
         'I_NOT_REGION_NATIVE',

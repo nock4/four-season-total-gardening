@@ -261,6 +261,20 @@ export function AskAI() {
               <li key={i}>{e}</li>
             ))}
           </ul>
+          {parsed.unknownPlants.length > 0 && (
+            <p class="ai-row" data-testid="ai-unknown-plants">
+              Not in the plant list: add it?{' '}
+              {parsed.unknownPlants.map((n) => (
+                <button
+                  key={n}
+                  class="ghost small"
+                  onClick={() => setState({ plantForm: { name: n } })}
+                >
+                  Add “{n}”…
+                </button>
+              ))}
+            </p>
+          )}
           <div class="ai-row">
             <button class="ghost" onClick={() => void copyText(fixMessage).then(setFixCopied)}>
               Copy a fix-it message for the AI

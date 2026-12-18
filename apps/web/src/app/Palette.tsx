@@ -9,6 +9,7 @@ import { locate } from '../core/edit';
 import { idsOfSpecies } from '../core/layers';
 import { matchItems, matchRanges, swapTitle, type PaletteItem } from '../core/palette';
 import { carriedBy } from '../core/selection';
+import { parseNatural, planNatural } from '../core/nlcommands';
 import { TOOL_KEYS, togglePanels } from '../core/shell';
 import {
   copySelected,
@@ -321,6 +322,73 @@ export function paletteActions(withLists: boolean): Action[] {
   return out;
 }
 
+/**
+ * Plain-words commands ("add culvers root to front meadow"): one row that says exactly what
+ * Enter does, or choices when a name fits several plants, or "add it as your own plant".
+ */
+function naturalRows(q: string): { rows: Action[]; note: string } {
+  const parsed = parseNatural(q);
+  const s = getState();
+  const p = s.session?.project;
+  // "swap to X" on the selection already has its own rows ("Swap A → X")
+  if (!parsed || !p || (parsed.verb === 'swap' && !parsed.plant)) return { rows: [], note: '' };
+  const pc = {
+    species: allSpecies,
+    selected: s.multi,
+    spacing: (id: string) => speciesById.get(id)?.size.spacing ?? 0.3,
+  };
+  const plan = planNatural(parsed, p, pc);
+  if (plan.ok)
+    return {
+      note: '',
+      rows: [
+        {
+          id: 'nl-run',
+          title: plan.preview,
+          group: plan.select ? 'Select' : 'Do',
+          key: '↵',
+          run: () => {
+            if (plan.select) {
+              setState({ multi: plan.select, tool: 'select', panel: 'details', view: 'plan' });
+              toast(plan.preview.replace(/^Select/, 'Selected'));
+              return;
+            }
+            if (!run(plan.commands, plan.label)) return;
+            const added = plan.commands
+              .filter((c) => c.type === 'placePlant' || c.type === 'drawDrift')
+              .map((c) => (c as { id: string }).id);
+            if (added.length) setState({ multi: added, tool: 'select', view: 'plan' });
+            toast(`Done: ${plan.label}. Undo with ${MOD}Z.`);
+          },
+        },
+      ],
+    };
+  const rows: Action[] = (plan.choices ?? []).map((sp) => ({
+    id: `nl-pick-${sp.id}`,
+    title: `${sp.commonName}`,
+    sub: sp.scientificName ? sp.scientificName : undefined,
+    group: 'Pick',
+    run: () => {
+      const next = { ...parsed, [plan.field ?? 'plant']: sp.id };
+      const again = planNatural(next, getState().session!.project, pc);
+      if (!again.ok) return toast(again.preview, 'error');
+      if (again.select) {
+        setState({ multi: again.select, tool: 'select', panel: 'details', view: 'plan' });
+        return;
+      }
+      if (run(again.commands, again.label)) toast(`Done: ${again.label}.`);
+    },
+  })) as Action[];
+  if (plan.addName)
+    rows.unshift({
+      id: 'nl-add-plant',
+      title: `Add “${plan.addName}” as your own plant…`,
+      group: 'Add',
+      run: () => setState({ plantForm: { name: plan.addName! } }),
+    });
+  return { rows, note: plan.preview };
+}
+
 /** A row title with the typed words in bold. */
 function Marked({ text, q }: { text: string; q: string }) {
   const parts: (string | JSX.Element)[] = [];
@@ -350,7 +418,11 @@ export function QuickActions({ onClose }: { onClose: () => void }) {
   const shift = useMemo(canvasShift, []);
   // focus on open (autofocus doesn't fire for an element added after page load)
   useLayoutEffect(() => inputRef.current?.focus(), []);
-  const items = useMemo(() => matchItems(q, paletteActions(q.trim().length > 0), 40), [q]);
+  const nl = useMemo(() => naturalRows(q), [q]);
+  const items = useMemo(
+    () => [...nl.rows, ...matchItems(q, paletteActions(q.trim().length > 0), 40)],
+    [q, nl],
+  );
   useEffect(() => setI(0), [q]);
   useEffect(() => {
     listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
@@ -399,11 +471,20 @@ export function QuickActions({ onClose }: { onClose: () => void }) {
           />
         </div>
         <ul id="qa-list" class="qa-list" role="listbox" aria-label="Actions" ref={listRef}>
+          {nl.note && (
+            <li class="qa-nl-note" data-testid="nl-note" role="presentation">
+              {nl.note}
+            </li>
+          )}
           {items.map((a, n) => (
             <li
               key={a.id}
               id={`qa-${a.id}`}
               role="option"
+              class={a.id.startsWith('nl-') ? 'qa-nl' : undefined}
+              data-testid={
+                a.id === 'nl-run' ? 'nl-preview' : a.id.startsWith('nl-') ? 'nl-choice' : undefined
+              }
               aria-selected={n === i}
               onPointerMove={() => n !== i && setI(n)}
               onClick={() => go(a)}

@@ -28,8 +28,8 @@
       "type": "number"
     },
     "id": {
-      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-      "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+      "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
       "type": "string"
     },
     "name": {
@@ -49,8 +49,8 @@
       ],
       "properties": {
         "packId": {
-          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
           "type": "string"
         },
         "packVersion": {
@@ -64,8 +64,8 @@
       "type": "integer"
     },
     "styleId": {
-      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-      "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+      "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
       "type": "string"
     },
     "starter": {
@@ -77,15 +77,15 @@
       ],
       "properties": {
         "id": {
-          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+          "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
           "type": "string"
         },
         "beds": {
           "type": "array",
           "items": {
-            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
             "type": "string"
           }
         },
@@ -165,8 +165,8 @@
           ],
           "properties": {
             "id": {
-              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-              "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+              "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+              "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
               "type": "string"
             },
             "kind": {
@@ -355,8 +355,8 @@
                 ],
                 "properties": {
                   "id": {
-                    "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                    "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                    "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                    "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                     "type": "string"
                   },
                   "at": {
@@ -396,8 +396,8 @@
                 ],
                 "properties": {
                   "id": {
-                    "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                    "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                    "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                    "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                     "type": "string"
                   },
                   "at": {
@@ -445,8 +445,8 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "kind": {
@@ -523,13 +523,13 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "speciesId": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "at": {
@@ -578,8 +578,8 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "kind": {
@@ -661,8 +661,8 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "polygon": {
@@ -708,8 +708,8 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "polygon": {
@@ -769,8 +769,8 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "polygon": {
@@ -816,8 +816,8 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "polygon": {
@@ -895,8 +895,8 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "polygon": {
@@ -1032,8 +1032,8 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "polygon": {
@@ -1078,13 +1078,13 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "speciesId": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "polygon": {
@@ -1133,13 +1133,13 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "speciesId": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "polygon": {
@@ -1187,13 +1187,13 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "speciesId": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "points": {
@@ -1232,13 +1232,13 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "speciesId": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "at": {
@@ -1274,13 +1274,13 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "speciesId": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "at": {
@@ -1320,8 +1320,8 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "polygon": {
@@ -1361,8 +1361,8 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "polygon": {
@@ -1407,8 +1407,8 @@
             ],
             "properties": {
               "id": {
-                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+                "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
                 "type": "string"
               },
               "kind": {
@@ -1486,13 +1486,13 @@
         ],
         "properties": {
           "id": {
-            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
             "type": "string"
           },
           "typeId": {
-            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
             "type": "string"
           },
           "at": {
@@ -1549,8 +1549,8 @@
         ],
         "properties": {
           "id": {
-            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
             "type": "string"
           },
           "text": {
@@ -1575,8 +1575,181 @@
             "maxItems": 2
           },
           "targetId": {
-            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+            "pattern": "^(user:)?[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars. Plants a gardener added start with user:.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "userPlants": {
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "commonName",
+          "kind",
+          "height",
+          "spread",
+          "light",
+          "water",
+          "soil",
+          "bloomMonths",
+          "bloomColour"
+        ],
+        "properties": {
+          "id": {
+            "pattern": "^user:[a-z0-9][a-z0-9._-]{0,58}$",
+            "description": "user: plus a lower-case slug",
+            "type": "string"
+          },
+          "commonName": {
+            "minLength": 1,
+            "maxLength": 80,
+            "type": "string"
+          },
+          "scientificName": {
+            "maxLength": 120,
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "const": "grass",
+                "type": "string"
+              },
+              {
+                "const": "sedge",
+                "type": "string"
+              },
+              {
+                "const": "flower",
+                "type": "string"
+              },
+              {
+                "const": "fern",
+                "type": "string"
+              },
+              {
+                "const": "groundcover",
+                "type": "string"
+              },
+              {
+                "const": "bulb",
+                "type": "string"
+              },
+              {
+                "const": "shrub",
+                "type": "string"
+              },
+              {
+                "const": "tree",
+                "type": "string"
+              },
+              {
+                "const": "vine",
+                "type": "string"
+              },
+              {
+                "const": "berry",
+                "type": "string"
+              }
+            ]
+          },
+          "height": {
+            "minimum": 0,
+            "maximum": 60,
+            "type": "number"
+          },
+          "spread": {
+            "minimum": 0,
+            "maximum": 40,
+            "type": "number"
+          },
+          "light": {
+            "minItems": 1,
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "const": "full",
+                  "type": "string"
+                },
+                {
+                  "const": "part",
+                  "type": "string"
+                },
+                {
+                  "const": "shade",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "water": {
+            "minItems": 1,
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "const": "dry",
+                  "type": "string"
+                },
+                {
+                  "const": "medium",
+                  "type": "string"
+                },
+                {
+                  "const": "wet",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "soil": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "const": "sand",
+                  "type": "string"
+                },
+                {
+                  "const": "loam",
+                  "type": "string"
+                },
+                {
+                  "const": "clay",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "bloomMonths": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "minimum": 1,
+              "maximum": 12,
+              "type": "integer"
+            }
+          },
+          "bloomColour": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          "notes": {
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "photo": {
+            "maxLength": 600000,
+            "pattern": "^data:image/",
             "type": "string"
           }
         }

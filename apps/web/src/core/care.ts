@@ -49,8 +49,10 @@ export interface MonthCare {
   month: number;
   name: string;
   tasks: CareTask[];
-  /** Common names in bloom this month. */
+  /** Common names in bloom this month (the pack's bloom months, not shifted). */
   blooming: string[];
+  /** Of those, the ones whose bloom starts this month ("starts blooming", not "in bloom"). */
+  starting: string[];
 }
 
 export interface CarePlan {
@@ -124,6 +126,7 @@ export function carePlan(plants: Species[], opts: { roadSalt?: boolean } = {}): 
     name,
     tasks: [],
     blooming: names(by((s) => s.bloom.months.includes(i + 1))),
+    starting: names(by((s) => firstBloomMonth(s) === i + 1)),
   }));
   const add = (m: number, t: CareTask) => months[m - 1]!.tasks.push(t);
   if (!plants.length) return { months, bloomUnknown, waterEstimate, plantCount: 0 };
@@ -182,20 +185,32 @@ export function carePlan(plants: Species[], opts: { roadSalt?: boolean } = {}): 
     });
 
   // ---- spring cut-back ----
-  if (flowers.length || grasses.length)
+  // Only where cutting means something: tall perennials get stubble, grasses go short.
+  // Anything blooming in April, groundcovers, evergreens and low sedges are only tidied.
+  const cut = cutBackGroups([...flowers, ...grasses]);
+  if (cut.stems.length)
     add(4, {
       kind: 'cutback',
       title: 'Cut back last year’s stems',
       detail:
         'Wait until days stay around 50°F for a week (insects are still sleeping in the stems before that), then cut stems to 8–12 in and leave the stubble: bees nest in it. Drop the cuttings in the bed.',
-      plants: names([...flowers, ...grasses.filter((s) => !s.form.evergreen)]),
+      plants: names(cut.stems),
     });
-  if (grasses.some((s) => s.form.evergreen))
+  if (cut.grasses.length)
     add(4, {
       kind: 'cutback',
-      title: 'Tidy evergreen sedges and grasses',
-      detail: 'Comb out or trim only the brown leaves; don’t cut them to the ground.',
-      plants: names(grasses.filter((s) => s.form.evergreen)),
+      title: 'Cut grasses to 4–6 in',
+      detail:
+        'Early in spring, before new green shows, cut last year’s grass and tall sedge clumps to 4–6 in.',
+      plants: names(cut.grasses),
+    });
+  if (cut.tidy.length)
+    add(4, {
+      kind: 'cutback',
+      title: 'Tidy only: remove dead leaves',
+      detail:
+        'Don’t cut these down: they are low, evergreen or about to bloom. Pull off brown leaves by hand.',
+      plants: names(cut.tidy),
     });
   if (ferns.length)
     add(4, {
@@ -217,8 +232,9 @@ export function carePlan(plants: Species[], opts: { roadSalt?: boolean } = {}): 
     add(3, {
       kind: 'prune',
       title: 'Shrubs and trees: dead or broken wood only',
-      detail:
-        'Cut out dead, broken or rubbing branches. Before any other pruning, check this plant: some bloom on last year’s wood, so the wrong month cuts off the flowers.',
+      detail: `Cut out dead, broken or rubbing branches. Before any other pruning, ${
+        woody.length > 1 ? 'look up each one' : 'look this one up'
+      }: some bloom on last year’s wood, so the wrong month cuts off the flowers.`,
       plants: names(woody),
     });
 
@@ -316,7 +332,60 @@ export function carePlan(plants: Species[], opts: { roadSalt?: boolean } = {}): 
       plants: [...new Set([...bloomUnknown, ...waterEstimate])],
     });
 
+  // weeding repeated word for word from last month only says so
+  for (let i = 1; i < 12; i++)
+    for (const t of months[i]!.tasks)
+      if (
+        t.kind === 'weed' &&
+        months[i - 1]!.tasks.some((x) => x.kind === 'weed' && x.title === t.title)
+      )
+        t.detail = 'Same as last month.';
+
   return { months, bloomUnknown, waterEstimate, plantCount: plants.length };
+}
+
+/** "Starts blooming this month: A. In bloom: B, C." or '' when nothing flowers. */
+export function bloomLine(m: Pick<MonthCare, 'blooming' | 'starting'>): string {
+  const on = m.blooming.filter((n) => !m.starting.includes(n));
+  return [
+    m.starting.length ? `Starts blooming this month: ${list(m.starting)}.` : '',
+    on.length ? `In bloom: ${list(on)}.` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** The first month of a plant's bloom (wrapping over the new year), or 0 if unknown. */
+export function firstBloomMonth(s: Pick<Species, 'bloom'>): number {
+  const m = [...s.bloom.months].sort((a, b) => a - b);
+  if (!m.length) return 0;
+  return m.find((x) => !m.includes(x === 1 ? 12 : x - 1)) ?? m[0]!;
+}
+
+/** About 12 in: perennials this low aren't worth cutting back. */
+const LOW = 0.31;
+
+/**
+ * Who gets what in the April clean-up: `stems` (tall perennials, cut to 8–12 in stubble),
+ * `grasses` (grasses and tall sedges, cut to 4–6 in) and `tidy` (dead leaves only: plants
+ * blooming in April, groundcovers, evergreens and anything about 12 in or lower).
+ */
+export function cutBackGroups(plants: Species[]): {
+  stems: Species[];
+  grasses: Species[];
+  tidy: Species[];
+} {
+  const out = { stems: [] as Species[], grasses: [] as Species[], tidy: [] as Species[] };
+  for (const s of plants) {
+    const k = s.form.kind;
+    if (k !== 'flower' && k !== 'groundcover' && k !== 'grass' && k !== 'sedge') continue;
+    const ground = k === 'groundcover' || /groundcover|carpet/i.test(s.form.role);
+    if (s.bloom.months.includes(4) || s.form.evergreen || s.size.height <= LOW || ground)
+      out.tidy.push(s);
+    else if (k === 'grass' || k === 'sedge') out.grasses.push(s);
+    else out.stems.push(s);
+  }
+  return out;
 }
 
 /** The care plan for a project, with its road-salt setting. */

@@ -1,4 +1,4 @@
-import type { ObjectType, RegionRule, Species, Starter, Style } from '@fstg/schemas';
+import type { ObjectType, RegionRule, Species, Starter, Style, UserPlant } from '@fstg/schemas';
 
 /** The subset of species data the engine needs. All lengths in metres. */
 export interface SpeciesTraits {
@@ -69,6 +69,59 @@ export function traitsFromSpecies(s: Species): SpeciesTraits {
     drought: s.water.drought,
     toxic: s.toxic.toxic,
   };
+}
+
+/** The label every plant a gardener added carries (never "native"). */
+export const USER_PLANT_LABEL = 'Your entry · not reviewed';
+
+/** Engine traits for a plant the gardener added: their numbers, never native, safety unknown. */
+export function traitsFromUserPlant(u: UserPlant): SpeciesTraits {
+  const unit: SpeciesTraits['unit'] =
+    u.kind === 'tree'
+      ? 'tree'
+      : u.kind === 'shrub' || u.kind === 'berry'
+        ? 'shrub'
+        : u.kind === 'bulb'
+          ? 'bulb'
+          : 'plug';
+  const spread = Math.max(0.05, u.spread);
+  // rough nursery prices by size, shown as estimates like any other missing cost
+  const cost = { plug: [4, 9], bulb: [1, 2], shrub: [25, 60], tree: [60, 200] }[unit];
+  return {
+    id: u.id,
+    commonName: u.commonName,
+    unit,
+    spacing: unit === 'plug' || unit === 'bulb' ? Math.max(0.15, spread * 0.9) : spread,
+    spread,
+    height: u.height,
+    maxHeight: u.height,
+    costLow: cost[0]!,
+    costHigh: cost[1]!,
+    wetlandIndicator: null,
+    lightLevels: [...u.light],
+    minSunHours: u.light.includes('shade') ? 0 : u.light.includes('part') ? 3 : 6,
+    waterLevels: [...u.water],
+    textures: u.soil.length ? [...u.soil] : ['sand', 'loam', 'clay'],
+    bloomMonths: [...u.bloomMonths],
+    regionNative: false,
+    nativityStatus: 'uncertain',
+    nativityLabel: USER_PLANT_LABEL,
+    role: 'your plant',
+    salt: null,
+    toxic: null,
+  };
+}
+
+/** The context plus the project's own plants (the same object when it has none). */
+export function withUserPlants(
+  ctx: EngineContext,
+  p: { userPlants?: UserPlant[] | undefined },
+): EngineContext {
+  const up = p.userPlants;
+  if (!up?.length) return ctx;
+  const species = { ...ctx.species };
+  for (const u of up) species[u.id] = traitsFromUserPlant(u);
+  return { ...ctx, species };
 }
 
 export function contextFromPack(

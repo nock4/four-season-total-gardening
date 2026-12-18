@@ -4,6 +4,7 @@ import type { Species } from '@fstg/schemas';
 /** Human-readable names for source slugs. Unknown slugs are de-slugged, never shown raw. */
 export const SRC_NAME: Record<string, string> = {
   'fstg-kit': 'FSTG plant list',
+  user: 'you entered',
   'michigan-flora': 'Michigan Flora',
   powo: 'Plants of the World Online',
   wcvp: 'World Checklist of Vascular Plants',

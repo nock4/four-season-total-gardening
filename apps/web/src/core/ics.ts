@@ -2,7 +2,7 @@
  * The care calendar as an .ics file (RFC 5545): one all-day event on the 1st of each month
  * for two years, listing that month's jobs. Made on this device; no server, no reminders.
  */
-import { yearsLabel, type CarePlan } from './care';
+import { bloomLine, yearsLabel, type CarePlan } from './care';
 
 const pad = (n: number, w = 2) => String(n).padStart(w, '0');
 const dateOnly = (y: number, m: number, d: number) => `${y}${pad(m)}${pad(d)}`;
@@ -94,7 +94,7 @@ export function careIcs(plan: CarePlan, o: IcsOptions): string {
         const yl = yearsLabel(t);
         return `- ${yl ? `${yl}: ` : ''}${t.title}${who}. ${t.detail}`;
       }),
-      ...(mc.blooming.length ? [`In bloom: ${mc.blooming.join(', ')}.`] : []),
+      ...(mc.blooming.length ? [bloomLine(mc)] : []),
     ].join('\n');
     const next = dateOnly(y, m, 2); // all-day: DTEND is the day after, exclusive
     lines.push(

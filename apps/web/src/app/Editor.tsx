@@ -46,6 +46,7 @@ import { importFile } from './files';
 import { RestyleDialog } from './Wizard';
 import { PrintSheet } from './Print';
 import { CareSheet } from './Care';
+import { AddPlantForm } from './AddPlant';
 import { StakeOutSheet } from './StakeOut';
 import { AskAI, PreviewSummary } from './AskAI';
 import { ExportDialog } from './Export';
@@ -688,6 +689,7 @@ export function Editor() {
       </aside>
 
       <InfoCard />
+      {st.plantForm && <AddPlantForm />}
       {st.dialog === 'dims' && <DimsDialog />}
       {st.dialog === 'aerial' && <AerialDialog />}
       {st.dialog === 'restyle' && <RestyleDialog />}

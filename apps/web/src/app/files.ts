@@ -4,9 +4,9 @@ import type { Project } from '@fstg/schemas';
 import { listProjects, loadProject, saveBackdropImage, saveProject } from '../core/storage';
 import { imageKeyFor, projectForDevice } from '../core/aerial';
 import { buildDemo, DEMO_ID } from '../core/demo';
-import { allSpecies, ctx, flushSave, openProject, toast } from './store';
+import { ctx, flushSave, openProject, packSpecies, toast } from './store';
 
-const known = new Set(allSpecies.map((s) => s.id));
+const known = new Set(packSpecies.map((s) => s.id));
 
 export async function importFile(f: File): Promise<boolean> {
   const text = await f.text();
