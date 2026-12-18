@@ -107,7 +107,7 @@ describe('pins and the selection', () => {
 
   it('drops pins that would sit on the selection or its handles, keeps the rest', () => {
     const k = 20;
-    // selection 100..200 x 100..200 px; handles reach 16 px out, the rotate knob 40 px up
+    // selection 100..200 x 100..200 px; pins keep 24 px off its sides, 40 px above (rotate knob)
     const sel: [number, number, number, number] = [100, 100, 200, 200];
     const pins = [
       pin('on-edge', [10.1, 5]), // (202,100): the pin's head lands on the corner handle

@@ -91,7 +91,7 @@ export function yieldToSelection(
   pins: readonly CheckPin[],
   sel: PxBox | null,
   toPx: (w: Vec2) => readonly [number, number],
-  pad = { side: 16, top: 40 },
+  pad = { side: 24, top: 40 },
 ): CheckPin[] {
   if (!sel) return [...pins];
   const [x0, y0, x1, y1] = [

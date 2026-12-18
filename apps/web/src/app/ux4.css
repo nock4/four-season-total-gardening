@@ -80,7 +80,7 @@
   right: calc(var(--lmeta-w) + 50px);
 }
 .lrow:hover .ltool,
-.lrow:focus-within .ltool,
+.lrow:has(:focus-visible) .ltool,
 .ltool:focus-visible,
 .ltool.on {
   opacity: 1;
@@ -94,7 +94,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 36px;
+  height: 48px;
   z-index: 2;
   pointer-events: none;
   background: linear-gradient(to bottom, rgba(250, 247, 240, 0), var(--panel) 85%);
@@ -168,7 +168,7 @@
   bottom: -24px;
   z-index: 2;
   margin: 0 -2px;
-  padding: 8px 2px 12px;
+  padding: 12px 2px 12px;
   background: var(--panel);
   box-shadow: 0 -8px 12px -8px rgba(35, 48, 31, 0.12);
 }
