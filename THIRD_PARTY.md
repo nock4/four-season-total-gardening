@@ -67,6 +67,23 @@
 - Changes: resized and cropped; no other edits. Tool: `pnpm data:photos`
   (`docs/data/RUNBOOK.md`, "Plant photos").
 
+## Aerial photos and address search (fetched only when the user asks)
+
+Nothing below is bundled. The app asks these services only when the user presses Search or
+Load in Site → Aerial photo; the picture and its location are kept on the user's device.
+
+- **USDA NAIP imagery via USGS The National Map** (public domain, US federal work):
+  `https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer`
+  (`exportImage`, EPSG:3857). Credit shown: "USDA NAIP imagery via USGS The National Map".
+- **USGS The National Map: Imagery Only** (public domain), the fallback when NAIP fails:
+  `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer` (`export`).
+- **OpenStreetMap Nominatim** address search
+  (`https://nominatim.openstreetmap.org/search`): data © OpenStreetMap contributors, ODbL
+  1.0 (https://www.openstreetmap.org/copyright). Used per the Nominatim usage policy: one
+  search per button press (no search-as-you-type), at most one request a second, no bulk
+  use, results not stored. The US Census geocoder (public domain) was the first choice, but
+  it sends no CORS headers, so a browser app can't call it.
+
 ## Plant data sources
 
 - USDA PLANTS Database (https://plants.usda.gov): public domain (US government work).

@@ -55,11 +55,20 @@ export async function lookUp(query: string): Promise<Place[]> {
   return parseGeocode(await res.json());
 }
 
-async function fetchImage(url: string): Promise<Blob> {
-  const res = await fetch(url);
-  const type = res.headers.get('content-type') ?? '';
-  if (!res.ok || !type.startsWith('image/')) throw new Error('no picture');
-  return res.blob();
+/** NAIP renders new areas slowly and sometimes times out: give up and fall back after this. */
+const IMAGE_TIMEOUT_MS = 45_000;
+
+async function fetchImage(url: string, ms = IMAGE_TIMEOUT_MS): Promise<Blob> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: ctl.signal });
+    const type = res.headers.get('content-type') ?? '';
+    if (!res.ok || !type.startsWith('image/')) throw new Error('no picture');
+    return await res.blob();
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function decode(blob: Blob): Promise<HTMLImageElement> {
@@ -107,8 +116,8 @@ export async function loadAerialAt(at: { lat: number; lon: number }): Promise<st
   const s = getState().session;
   if (!s) return 'Open a garden first.';
   const p = s.project;
-  // NAIP is about 0.3 m a pixel; ask for twice that so the picture scales smoothly
-  const req = imageRequest(at.lat, at.lon, sideForLot(p.site.lot), 0.15, 1024);
+  // NAIP is 0.3-0.6 m a pixel: ask for 0.2 m, smoothly resampled, so it scales up cleanly
+  const req = imageRequest(at.lat, at.lon, sideForLot(p.site.lot), 0.2, 1024);
   let got: { blob: Blob; img: HTMLImageElement; credit: string } | null = null;
   for (const [url, credit] of [
     [naipUrl(req), NAIP_CREDIT],
@@ -139,6 +148,10 @@ export async function loadAerialAt(at: { lat: number; lon: number }): Promise<st
     centre: lotCentre(),
     credit: got.credit,
   });
+  if (got.credit === USGS_IMAGERY_CREDIT)
+    toast(
+      "The detailed photo service didn't answer, so this photo is less sharp. Try again later for a clearer one.",
+    );
   return run([{ type: 'setBackdrop', backdrop: b }], 'Add the aerial photo')
     ? null
     : "Couldn't add the photo.";
@@ -573,7 +586,10 @@ export function AerialDialog() {
         // keep the address only as long as the dialog is open
         setQ('');
         setResults(null);
-        toast('Photo added under your plan. Trace your lot and house over it.');
+        // a fresh lot's hint already says to trace; otherwise say where the photo went
+        const p = getState().session?.project;
+        if (p && (p.site.house || p.site.hardscape.length || p.planting.beds.length))
+          toast('Photo added under your plan.');
       }
     } catch {
       setErr("That didn't work. Check your connection and try again.");
@@ -600,7 +616,7 @@ export function AerialDialog() {
     setBusy('Finding you…');
     navigator.geolocation.getCurrentPosition(
       (pos) =>
-        void work('Loading the photo…', () =>
+        void work('Loading the photo… the free imagery service can take up to a minute.', () =>
           loadAerialAt({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
         ),
       () => {
@@ -653,7 +669,12 @@ export function AerialDialog() {
                 <button
                   disabled={!!busy}
                   data-testid="aerial-use"
-                  onClick={() => void work('Loading the photo…', () => loadAerialAt(r))}
+                  onClick={() =>
+                    void work(
+                      'Loading the photo… the free imagery service can take up to a minute.',
+                      () => loadAerialAt(r),
+                    )
+                  }
                 >
                   Use this
                 </button>
@@ -669,7 +690,10 @@ export function AerialDialog() {
               e.preventDefault();
               const c = parseCoords(coords);
               if (!c) return setErr('Type coordinates like 42.7336, -84.5555.');
-              void work('Loading the photo…', () => loadAerialAt(c));
+              void work(
+                'Loading the photo… the free imagery service can take up to a minute.',
+                () => loadAerialAt(c),
+              );
             }}
           >
             <label class="field">

@@ -23,6 +23,11 @@ co-editing come in phase 2.
    shows an invented example.
 2. **Draw your site** (Site mode): the lot, house, doors and windows, paving, existing
    trees, overhead wires, and where it's sunny, wet or clay. Tap corners, or type sizes.
+   To trace instead, _Start from your address_ (or Site → _Aerial photo_) puts a free USDA
+   NAIP aerial photo under the plan at true scale; you can fade, lock, move, turn and
+   calibrate it, or use your own photo or survey. Your address is only sent to look it up
+   (OpenStreetMap Nominatim) and isn't saved; the photo and its location stay on your
+   device and out of exports unless you tick _include aerial photo and location_.
 3. **Plant** (Plant mode): draw beds, then pick a plant from the _Plants_ tab and draw a
    drift, a matrix (an even fill), a scatter or single plants. The list puts the plants
    that suit the selected bed first. Type any name, even misspelt, to find a plant; if it
@@ -89,3 +94,7 @@ Plant photos on the info cards are by iNaturalist and Wikimedia Commons contribu
 only under CC0, CC BY or public-domain terms (never NC, ND or SA). Each card credits its
 photographer, licence and source page; the full list is in the app's About sheet and in
 `regions/us-mi-se/photos/credits.json`.
+
+Aerial photos: USDA NAIP imagery via USGS The National Map, with USGS The National Map
+Imagery Only as a fallback (both public domain). Address search: OpenStreetMap Nominatim,
+data © OpenStreetMap contributors, ODbL. See `THIRD_PARTY.md`.

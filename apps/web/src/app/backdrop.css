@@ -153,3 +153,8 @@
     flex-wrap: wrap;
   }
 }
+
+/* with a photo under the plan, the lot is a see-through outline so the photo shows */
+.plan.has-backdrop .lot {
+  fill-opacity: 0.08;
+}

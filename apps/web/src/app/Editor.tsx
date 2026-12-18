@@ -698,6 +698,8 @@ function EmptyHint() {
   const beds = pl.beds.length > 0;
   // only on a fresh lot, or in Plant mode before the first bed: not while drawing the site
   const fresh = !p.site.house && !p.site.hardscape.length && !beds;
+  // a photo under a fresh lot: the next step is tracing over it
+  const tracing = fresh && !!p.site.backdrop && !p.site.backdrop.hidden;
   const relevant = fresh || ((desk || st.mode === 'plant') && !pl.drifts.length);
   if (!empty || !relevant || st.tool !== 'select' || st.aiPreview || st.draft.length) return null;
   if (desk && off) return null;
@@ -716,18 +718,22 @@ function EmptyHint() {
           ✕
         </button>
       )}
-      <strong>Nothing planted yet.</strong>{' '}
-      {beds
+      <strong>{tracing ? 'Trace your yard.' : 'Nothing planted yet.'}</strong>{' '}
+      {tracing
         ? desk
-          ? 'Drag a plant from the library onto a bed, or press D to draw a drift. Or '
-          : 'Next: pick a plant in the Plants tab and tap or draw in a bed, or '
-        : desk
-          ? p.site.house
-            ? 'Press B to draw a bed, then drag a plant from the library onto it. Or '
-            : 'Press B to draw a bed (Site ▾ → House adds your house first). Or '
-          : p.site.house
-            ? 'Next: Plant → Bed to draw a bed. Or '
-            : 'Next: Site → House to draw your house, then Plant → Bed. Or '}
+          ? 'Site ▾ → Lot to redraw your lot line over the photo, then House and Paving. Or '
+          : 'Site → Lot to redraw your lot line over the photo, then House. Or '
+        : beds
+          ? desk
+            ? 'Drag a plant from the library onto a bed, or press D to draw a drift. Or '
+            : 'Next: pick a plant in the Plants tab and tap or draw in a bed, or '
+          : desk
+            ? p.site.house
+              ? 'Press B to draw a bed, then drag a plant from the library onto it. Or '
+              : 'Press B to draw a bed (Site ▾ → House adds your house first). Or '
+            : p.site.house
+              ? 'Next: Plant → Bed to draw a bed. Or '
+              : 'Next: Site → House to draw your house, then Plant → Bed. Or '}
       {beds && (
         <>
           <button class="link" onClick={() => setState({ dialog: 'restyle', mode: 'plant' })}>

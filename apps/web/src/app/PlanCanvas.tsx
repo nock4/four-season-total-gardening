@@ -1260,9 +1260,12 @@ export function PlanCanvas() {
       const gravel = project.objects
         .filter((o) => /path|gravel|stone/.test(o.typeId))
         .map((o) => objectFootprint(o, objectTypeById.get(o.typeId)))
-        .filter((g) =>
-          g.some(([x, y]) => x >= bb.x && x <= bb.x + bb.w && y >= bb.y && y <= bb.y + bb.h),
-        )
+        .filter((g) => {
+          // overlaps the bed's box (a step-out runs right across the strip, so its
+          // corners sit outside it)
+          const o = bounds(g);
+          return o.x < bb.x + bb.w && o.x + o.w > bb.x && o.y < bb.y + bb.h && o.y + o.h > bb.y;
+        })
         .map((g) => shapeOf(g));
       if (!gravel.length) return k < FAR_K && !drag ? inBed : undefined;
       return (x, y) =>
@@ -1483,7 +1486,7 @@ export function PlanCanvas() {
     <>
       <svg
         ref={svgRef}
-        class={`plan tool-${st.tool}${panTool ? ' pan-mode' : ''}${deskSelect ? ' desk-select' : ''}`}
+        class={`plan tool-${st.tool}${panTool ? ' pan-mode' : ''}${deskSelect ? ' desk-select' : ''}${site.backdrop && !site.backdrop.hidden ? ' has-backdrop' : ''}`}
         role="application"
         aria-label="Garden plan. Use the tools to draw; arrow keys move the selected item."
         onPointerDown={onPointerDown}

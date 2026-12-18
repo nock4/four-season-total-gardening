@@ -94,6 +94,8 @@ export function naipUrl(r: ImageRequest): string {
     imageSR: '3857',
     size: `${r.px},${r.px}`,
     format: 'jpg',
+    // smooth resampling on the server (the default is nearest neighbour: blocky)
+    interpolation: 'RSP_BilinearInterpolation',
     f: 'image',
   });
   return `${NAIP_URL}?${q}`;
