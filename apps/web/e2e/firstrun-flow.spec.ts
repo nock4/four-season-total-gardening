@@ -161,9 +161,12 @@ test('Design my yard: address -> photo -> one bed -> 4 questions -> summary in <
   await expect(page.getByRole('heading', { name: 'Four Seasons Total Gardening' })).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Pick a ready-made plan/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open a file' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Explore the demo yard' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'How it works' })).toBeVisible();
+  // one row of small links; the rarer ways in sit behind "More options"
+  const links = page.getByRole('navigation', { name: 'Other ways to start' });
+  await expect(links).toHaveText(/Explore the demo yard.*How it works.*More options/);
+  await expect(page.getByRole('button', { name: 'Open a file' })).toHaveCount(0);
+  await expect(page.getByText('Free. No account, no ads.')).toBeVisible();
+  await expect(page.getByText(/TreeGen/)).toHaveCount(0); // credits live on the About page
   await expect(page.getByRole('heading', { name: 'Gardens on this device' })).toHaveCount(0);
   await shot(page, '01-start');
   await tap(page.getByRole('button', { name: /Design my yard/ }), 'design my yard');
@@ -175,7 +178,7 @@ test('Design my yard: address -> photo -> one bed -> 4 questions -> summary in <
   await expect(page.locator('[data-testid="fr-map"] image')).toHaveCount(1);
   await shot(page, '03-photo');
   await placeOnMap(tap, page);
-  await expect(page.getByText(/About 150 sq ft/)).toBeVisible();
+  await expect(page.getByTestId('fr-size')).toHaveText('10 × 15 ft · 150 sq ft');
   await shot(page, '04-photo-bed');
   await tap(page.getByTestId('fr-next'), 'next');
   await quiz(tap, page, true);
@@ -254,13 +257,20 @@ test('bed corners drag to resize; Back returns through the steps', async ({ page
   const cb = (await corner.boundingBox())!;
   expect(cb.width).toBeGreaterThanOrEqual(44); // phone-sized touch target
   const area = async () =>
-    Number((await page.getByText(/About \d+ sq ft/).innerText()).match(/\d+/)![0]);
+    Number((await page.getByTestId('fr-size').innerText()).match(/(\d+) sq ft/)![1]);
   expect(await area()).toBe(150);
   await page.mouse.move(cb.x + cb.width / 2, cb.y + cb.height / 2);
   await page.mouse.down();
   await page.mouse.move(cb.x + cb.width / 2 + 25, cb.y + cb.height / 2 + 6, { steps: 4 });
   await page.mouse.up();
   expect(await area()).toBeGreaterThan(150);
+  // a tap elsewhere re-places the bed; Undo move puts it back
+  const before = await page.getByTestId('fr-bed').boundingBox();
+  await map.click({ position: { x: box.width * 0.75, y: box.height * 0.1 } });
+  expect((await page.getByTestId('fr-bed').boundingBox())!.y).toBeLessThan(before!.y);
+  await page.getByTestId('fr-undo').click();
+  await expect(page.getByTestId('fr-undo')).toHaveCount(0);
+  expect((await page.getByTestId('fr-bed').boundingBox())!.y).toBeCloseTo(before!.y, 0);
   await page.getByTestId('fr-next').click();
   await page.getByRole('radio', { name: /Part sun/ }).click();
   await page.getByRole('button', { name: '← Back' }).click();

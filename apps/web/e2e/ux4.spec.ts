@@ -445,6 +445,7 @@ for (const vp of [
 
       // a new, empty garden: a dismissible hint that says what to press
       await page.goto('/');
+      await page.getByRole('button', { name: /More options/ }).click();
       await page.getByRole('button', { name: /Blank garden/ }).click();
       await page.getByRole('button', { name: 'Create garden' }).click();
       const hint = page.getByTestId('plan-empty');

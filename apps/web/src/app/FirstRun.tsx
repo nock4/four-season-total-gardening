@@ -10,14 +10,16 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Command, Vec2 } from '@fstg/schemas';
 import type { Level } from '@fstg/engine';
 import { photoCredits } from '@fstg/region-us-mi-se';
-import { imageKeyFor, makeBackdrop, type Place } from '../core/aerial';
+import { USGS_IMAGERY_CREDIT, imageKeyFor, makeBackdrop, type Place } from '../core/aerial';
 import { photoCreditText, photoUrl } from '../core/card';
 import {
   AERIAL_SIDE_M,
+  FT,
   LOT_DRAWINGS,
   STYLE_CHOICES,
   bedPolygon,
-  boxAreaSqFt,
+  bedDims,
+  bedSizeText,
   dragCorner,
   drawingHouseCommand,
   drawingSite,
@@ -57,6 +59,8 @@ export function FirstRun() {
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [drawing, setDrawing] = useState<LotSize | null>(null);
   const [bed, setBed] = useState<Box | null>(null);
+  /** The bed before a tap moved it elsewhere (for "Undo move"). */
+  const [prevBed, setPrevBed] = useState<Box | null>(null);
   const [ans, setAns] = useState<Partial<QuizAnswers>>({});
   const loadRun = useRef(0);
   useEffect(() => () => void (photo && URL.revokeObjectURL(photo.url)), [photo]);
@@ -85,6 +89,7 @@ export function FirstRun() {
     setPhoto({ ...got, url: URL.createObjectURL(got.blob), geo: at });
     setDrawing(null);
     setBed(null);
+    setPrevBed(null);
     setStep('place');
   };
 
@@ -286,6 +291,7 @@ export function FirstRun() {
                     setDrawing(k);
                     setPhoto(null);
                     setBed(null);
+                    setPrevBed(null);
                     setErr('');
                     setStep('place');
                   }}
@@ -306,14 +312,52 @@ export function FirstRun() {
             <h1 class="fr-title">
               {bed ? 'Here’s your new bed' : 'Tap where you’d like a flower bed'}
             </h1>
-            <p class="fr-lede small">
-              {bed
-                ? `About ${Math.round(boxAreaSqFt(bed) / 10) * 10} sq ft. Drag a corner to change its size, or tap somewhere else to move it.`
-                : photo
+            {bed ? (
+              <p class="fr-lede small">
+                <strong class="fr-size" data-testid="fr-size">
+                  {bedSizeText(bed)}
+                </strong>
+                <br />
+                Drag the bed to move it, or a corner dot to resize it.
+              </p>
+            ) : (
+              <p class="fr-lede small">
+                {photo
                   ? 'Pick a sunny or open spot you can see from the house or the street.'
                   : 'Your house is the grey box; the street is at the bottom.'}
-            </p>
-            <PlaceMap lot={lot} photo={photo} drawing={drawing} bed={bed} onBed={setBed} />
+              </p>
+            )}
+            <PlaceMap
+              lot={lot}
+              photo={photo}
+              drawing={drawing}
+              bed={bed}
+              onBed={(b) => {
+                setPrevBed(null);
+                setBed(b);
+              }}
+              onReplace={(b) => {
+                setPrevBed(bed);
+                setBed(b);
+              }}
+            />
+            {prevBed && (
+              <button
+                class="ghost fr-undo"
+                data-testid="fr-undo"
+                onClick={() => {
+                  setBed(prevBed);
+                  setPrevBed(null);
+                }}
+              >
+                ↶ Undo move
+              </button>
+            )}
+            {photo?.credit === USGS_IMAGERY_CREDIT && (
+              <p class="small fr-note" data-testid="fr-lowres">
+                The detailed photo didn’t load, so this is a blurrier backup photo.
+              </p>
+            )}
             {photo && (
               <p class="muted small fr-credit">
                 {photo.credit}. Address search © OpenStreetMap contributors.
@@ -502,7 +546,19 @@ function LotSketch({ size }: { size: LotSize }) {
   );
 }
 
-const HANDLE_PX = 24; // radius of the touch target: 48 px across
+const HANDLE_PX = 23; // radius of the touch target: 46 px across
+const DOT_PX = 8; // radius of the visible dot: 16 px across
+
+/** A 20 ft bar so the photo has a sense of size. */
+function ScaleBar({ pxPerM }: { pxPerM: number }) {
+  const ft = 20;
+  return (
+    <div class="fr-scale" aria-hidden="true">
+      <span class="bar" style={{ width: `${Math.round(ft * FT * pxPerM)}px` }} />
+      <span>{ft} ft</span>
+    </div>
+  );
+}
 
 function PlaceMap(props: {
   lot: { w: number; d: number; house: Box | null };
@@ -510,33 +566,55 @@ function PlaceMap(props: {
   drawing: LotSize | null;
   bed: Box | null;
   onBed: (b: Box) => void;
+  /** A tap away from the bed placed it somewhere else. */
+  onReplace: (b: Box) => void;
 }) {
   const { lot, photo, bed } = props;
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<null | { kind: 'move' | Corner; from: Vec2; start: Box; id: number }>(null);
-  const [scale, setScale] = useState(10); // px per metre
+  const [pxW, setPxW] = useState(0); // the map's width on screen
   useEffect(() => {
     const el = svg.current;
     if (!el) return;
-    const measure = () => setScale(el.getBoundingClientRect().width / lot.w || 10);
+    const measure = () => setPxW(el.getBoundingClientRect().width);
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [lot.w]);
+  }, []);
   // drawings show the street below the lot
   const street = photo ? 0 : 3;
   const vbH = lot.d + street;
+  // on the photo, once a bed is down, look closer: half the photo around where it went
+  const [focus, setFocus] = useState<Vec2 | null>(null);
+  const zoomed = !!(photo && bed && focus);
+  const vw = zoomed ? lot.w / 2 : lot.w;
+  const vh = zoomed ? vbH / 2 : vbH;
+  const vx = zoomed ? Math.max(0, Math.min(lot.w - vw, focus![0] - vw / 2)) : 0;
+  const vy = zoomed ? Math.max(0, Math.min(vbH - vh, focus![1] - vh / 2)) : 0;
+  const view = { x: vx, y: vy, w: vw, h: vh };
+  const scale = pxW / view.w || 10; // px per metre
+  const viewRef = useRef(view);
+  viewRef.current = view;
   const toPlan = (e: PointerEvent): Vec2 => {
     const r = svg.current!.getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * lot.w, ((e.clientY - r.top) / r.height) * vbH];
+    const v = viewRef.current;
+    return [
+      v.x + ((e.clientX - r.left) / r.width) * v.w,
+      v.y + ((e.clientY - r.top) / r.height) * v.h,
+    ];
   };
+  const inView = (b: Box) =>
+    b.x0 >= view.x && b.x1 <= view.x + view.w && b.y0 >= view.y && b.y1 <= view.y + view.h;
   const down = (e: PointerEvent, kind: 'move' | Corner | 'tap') => {
     e.stopPropagation();
     e.preventDefault();
     const at = toPlan(e);
     if (kind === 'tap' || !bed) {
-      props.onBed(placeBed(at, lot, lot.house));
+      const b = placeBed(at, lot, lot.house);
+      if (!zoomed || !inView(b)) setFocus([(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2]);
+      if (bed) props.onReplace(b);
+      else props.onBed(b);
       return;
     }
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
@@ -552,7 +630,15 @@ function PlaceMap(props: {
         : dragCorner(d.start, d.kind, at, lot),
     );
   };
-  const up = () => (drag.current = null);
+  // keep the bed on screen (after Undo move, or a drag past the edge)
+  useEffect(() => {
+    if (zoomed && bed && !drag.current && !inView(bed))
+      setFocus([(bed.x0 + bed.x1) / 2, (bed.y0 + bed.y1) / 2]);
+  });
+  const up = () => {
+    drag.current = null;
+    if (zoomed && bed && !inView(bed)) setFocus([(bed.x0 + bed.x1) / 2, (bed.y0 + bed.y1) / 2]);
+  };
   const r = HANDLE_PX / scale;
   const corners: [Corner, number, number][] = bed
     ? [
@@ -563,11 +649,16 @@ function PlaceMap(props: {
       ]
     : [];
   const h = lot.house;
+  const bedPath = bed
+    ? `M${bedPolygon(bed)
+        .map((p) => p.join(' '))
+        .join('L')}Z`
+    : '';
   return (
     <div class={`fr-map${photo ? ' photo' : ' drawing'}`}>
       <svg
         ref={svg}
-        viewBox={`0 0 ${lot.w} ${vbH}`}
+        viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
         class="fr-svg"
         data-testid="fr-map"
         role="img"
@@ -605,14 +696,23 @@ function PlaceMap(props: {
         )}
         {bed && (
           <g data-testid="fr-bed">
+            <path d={bedPath} class="fr-bed-halo" style={{ strokeWidth: 6 / scale }} />
             <path
-              d={`M${bedPolygon(bed)
-                .map((p) => p.join(' '))
-                .join('L')}Z`}
+              d={bedPath}
               class="fr-bed"
-              style={{ strokeWidth: 2.5 / scale }}
+              style={{ strokeWidth: 3 / scale }}
               onPointerDown={(e) => down(e, 'move')}
             />
+            {(bed.x1 - bed.x0) * scale > 96 && (bed.y1 - bed.y0) * scale > 40 && (
+              <text
+                x={(bed.x0 + bed.x1) / 2}
+                y={(bed.y0 + bed.y1) / 2}
+                class="fr-bed-label"
+                style={{ fontSize: `${13 / scale}px`, strokeWidth: 3 / scale }}
+              >
+                {bedDims(bed)}
+              </text>
+            )}
             {corners.map(([c, x, y]) => (
               <g
                 key={c}
@@ -621,12 +721,24 @@ function PlaceMap(props: {
                 onPointerDown={(e) => down(e, c)}
               >
                 <circle cx={x} cy={y} r={r} class="hit" />
-                <circle cx={x} cy={y} r={r * 0.4} class="dot" style={{ strokeWidth: 2 / scale }} />
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={DOT_PX / scale}
+                  class="dot"
+                  style={{ strokeWidth: 2 / scale }}
+                />
               </g>
             ))}
           </g>
         )}
       </svg>
+      <ScaleBar pxPerM={scale} />
+      {zoomed && (
+        <button type="button" class="fr-whole" onClick={() => setFocus(null)}>
+          Show whole photo
+        </button>
+      )}
     </div>
   );
 }

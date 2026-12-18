@@ -153,6 +153,16 @@ const roundBox = (b: Box): Box => ({ x0: r2(b.x0), y0: r2(b.y0), x1: r2(b.x1), y
 
 export const boxAreaSqFt = (b: Box) => (b.x1 - b.x0) * (b.y1 - b.y0) * SQFT_PER_M2;
 
+/** "10 × 15 ft" (short side first), whole feet. */
+export function bedDims(b: Box): string {
+  const [a, c] = [b.x1 - b.x0, b.y1 - b.y0].map((m) => Math.round(m / FT)).sort((x, y) => x - y);
+  return `${a} × ${c} ft`;
+}
+
+/** "10 × 15 ft · 150 sq ft" (area to the nearest 10 sq ft). */
+export const bedSizeText = (b: Box) =>
+  `${bedDims(b)} · ${Math.round(boxAreaSqFt(b) / 10) * 10} sq ft`;
+
 /** A rounded rectangle for the bed outline (corner radius up to 2 ft). */
 export function bedPolygon(b: Box): Vec2[] {
   const w = b.x1 - b.x0;

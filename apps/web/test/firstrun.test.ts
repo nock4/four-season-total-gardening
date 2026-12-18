@@ -8,6 +8,7 @@ import {
   BED_MIN,
   STYLE_CHOICES,
   bedPolygon,
+  bedSizeText,
   bloomSpan,
   boxAreaSqFt,
   copyFileName,
@@ -30,6 +31,11 @@ const inside = (b: Box, w: number, d: number) =>
   b.x0 >= 0.29 && b.y0 >= 0.29 && b.x1 <= w - 0.29 && b.y1 <= d - 0.29;
 
 describe('bed placement', () => {
+  it('says the size in feet, short side first', () => {
+    const b = placeBed([20, 20], lot);
+    expect(bedSizeText(b)).toBe('10 × 15 ft · 150 sq ft');
+    expect(bedSizeText({ x0: 0, y0: 0, x1: 6.1, y1: 3.05 })).toBe('10 × 20 ft · 200 sq ft');
+  });
   it('puts a 10 x 15 ft bed centred on the tap', () => {
     const b = placeBed([30, 30], lot);
     expect(boxAreaSqFt(b)).toBeGreaterThan(145);
