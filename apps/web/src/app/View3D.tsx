@@ -1,4 +1,5 @@
 /** 3D view of the current project: orbit / walk, pick -> plant card + nudge, season/age. */
+import { useStudySun } from './SunStudy';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Vec2 } from '@fstg/schemas';
 import type { PickInfo } from '@fstg/render3d';
@@ -99,6 +100,11 @@ export function View3D() {
     viewer.current?.setProject(project);
     setBusy(true);
   }, [project]);
+  // the sun study's date and time drive the 3D light (when the study is on)
+  const studySun = useStudySun();
+  useEffect(() => {
+    viewer.current?.setSun(studySun);
+  }, [studySun?.azimuth, studySun?.elevation, viewer.current]);
   useEffect(() => {
     viewer.current?.setLook(look);
     setBusy(true);

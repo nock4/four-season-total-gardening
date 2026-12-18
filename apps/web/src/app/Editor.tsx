@@ -1,4 +1,5 @@
 /** Editor screen: top bar, tools, plan, side panel / bottom sheet, dialogs. */
+import { toggleSunStudy } from './SunStudy';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Vec2 } from '@fstg/schemas';
 import { canRedo, canUndo } from '../core/session';
@@ -407,6 +408,16 @@ export function Editor() {
                   }}
                 >
                   Stake-out grid for planting day…
+                </button>
+                <button
+                  role="menuitem"
+                  data-testid="menu-sunstudy"
+                  onClick={() => {
+                    setMenu(false);
+                    toggleSunStudy(true);
+                  }}
+                >
+                  Sun and shade study
                 </button>
                 <button
                   role="menuitem"

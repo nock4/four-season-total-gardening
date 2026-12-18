@@ -1,0 +1,144 @@
+/* ---------- sun and shade study: plan layer and the floating panel ---------- */
+.sun-shadow path {
+  fill: #1c2a47;
+}
+.sun-shadow.bare path {
+  stroke: #1c2a47;
+  stroke-width: 0.25;
+  stroke-dasharray: 0.6 0.5;
+}
+.sun-less {
+  min-height: 32px;
+  padding: 2px 8px;
+}
+.sun-night {
+  fill: #1c2a47;
+  opacity: 0.32;
+}
+.sun-panel {
+  position: absolute;
+  /* top right, under the north arrow and clear of the zoom rail */
+  top: 64px;
+  right: 60px;
+  z-index: 17;
+  width: 300px;
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 10px 12px 12px;
+  background: var(--paper, #fffdf7);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(20, 30, 20, 0.18);
+  font-size: 0.9rem;
+  color: #1d2219;
+}
+.sun-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sun-panel h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.sun-panel h3 {
+  font-size: 0.9rem;
+  margin: 10px 0 4px;
+}
+.sun-panel p {
+  margin: 6px 0;
+}
+.sun-now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sun-now p {
+  margin: 0;
+}
+.sun-dial .dial {
+  fill: #f4f1e6;
+  stroke: #8b8f80;
+}
+.sun-dial .dial-n {
+  font-size: 7px;
+  text-anchor: middle;
+  fill: #5a5f52;
+  font-weight: 700;
+}
+.sun-dial .dial-sun {
+  fill: #f2b632;
+  stroke: #b67d10;
+}
+.sun-dial .dial-ray {
+  stroke: #b67d10;
+  stroke-width: 1.6;
+}
+.sun-dial .dial-ray-end {
+  fill: #b67d10;
+}
+.sun-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+}
+.sun-row input[type='range'] {
+  width: 100%;
+  accent-color: #c98a12;
+}
+.sun-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sun-time .play {
+  min-width: 32px;
+  min-height: 32px;
+  font-size: 0.85rem;
+}
+.sun-check {
+  display: block;
+  margin-top: 4px;
+}
+.sun-beds {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.sun-beds li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.035);
+}
+.sun-beds li button {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+.sun-cls {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sun-cls.cls-full {
+  color: #8a5a00;
+}
+.sun-cls.cls-part {
+  color: #6a5d1c;
+}
+.sun-cls.cls-shade {
+  color: #2f4a6b;
+}
+@media (max-width: 700px) {
+  .sun-panel {
+    left: 8px;
+    right: 8px;
+    top: 52px;
+    width: auto;
+    max-height: 46%;
+  }
+}

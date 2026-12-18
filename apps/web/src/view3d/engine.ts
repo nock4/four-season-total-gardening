@@ -167,6 +167,38 @@ export class Viewer {
     this.project = p;
     void this.rebuild();
   }
+  private sunFrame = { cx: 0, cz: 0, r: 20 };
+  private sunDir: { azimuth: number; elevation: number } | null = null;
+
+  /**
+   * Drive the light from the sun study (azimuth clockwise from north, elevation in degrees;
+   * plan y = south = +z here). Null, or a sun below the horizon, keeps the default
+   * afternoon light.
+   */
+  setSun(dir: { azimuth: number; elevation: number } | null): void {
+    this.sunDir = dir;
+    this.placeSun();
+  }
+
+  private placeSun(): void {
+    const { cx, cz, r } = this.sunFrame;
+    const d = this.sunDir;
+    if (d && d.elevation > 1) {
+      const az = (d.azimuth * Math.PI) / 180;
+      const el = (d.elevation * Math.PI) / 180;
+      const dist = r * 1.6;
+      this.sun.position.set(
+        cx + Math.sin(az) * Math.cos(el) * dist,
+        Math.sin(el) * dist,
+        cz - Math.cos(az) * Math.cos(el) * dist,
+      );
+    } else {
+      // afternoon sun from the south-west, so shadows fall across the view
+      this.sun.position.set(cx - r * 1.0, r * 0.95, cz + r * 0.35);
+    }
+    this.sun.target.position.set(cx, 0, cz);
+  }
+
   setLook(look: Look): void {
     const prev = this.look;
     this.look = look;
@@ -348,9 +380,8 @@ export class Viewer {
       far: 200,
     });
     this.sun.shadow.camera.updateProjectionMatrix();
-    // afternoon sun from the south-west, so shadows fall across the view
-    this.sun.position.set(b.cx - r * 1.0, r * 0.95, b.cz + r * 0.35);
-    this.sun.target.position.set(b.cx, 0, b.cz);
+    this.sunFrame = { cx: b.cx, cz: b.cz, r };
+    this.placeSun();
     this.ground.position.x = b.cx;
     this.ground.position.z = b.cz;
     this.orbit.update();

@@ -4,6 +4,7 @@
  * panel resizers. Every tool still goes through selectTool / usePlant and the same
  * commands as on phones; this file only arranges them.
  */
+import { toggleSunStudy } from './SunStudy';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { plantKey } from '../core/key';
 import { clampPanel, TOOL_KEYS, isSiteTool, type PanelPrefs } from '../core/shell';
@@ -205,6 +206,20 @@ export function DeskToolbar() {
           {SITE_MENU.slice(0, 7).map((t) => siteItem(t))}
           <p class="site-head">Mark conditions</p>
           {SITE_MENU.slice(7).map((t) => siteItem(t))}
+          <button
+            role="menuitemcheckbox"
+            aria-checked={!!st.sunStudy}
+            data-testid="site-sunstudy"
+            onClick={() => {
+              setSiteOpen(false);
+              toggleSunStudy();
+            }}
+          >
+            <span class="ti" aria-hidden="true">
+              ☀
+            </span>
+            Sun and shade study
+          </button>
           <p class="site-head">Trace over</p>
           <button
             role="menuitem"

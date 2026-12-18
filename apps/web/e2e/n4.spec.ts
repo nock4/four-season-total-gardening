@@ -240,6 +240,13 @@ test.describe('N4 your own plants', () => {
     await expect(card.getByTestId('edible-row')).toContainText(/not checked/i);
     await expect(card.getByTestId('light-row')).toContainText('you entered');
     await expect(card).not.toContainText('Michigan native');
+    // N5 M0: your entry, not our plant list; traits you didn't give are "not given"
+    await expect(card.getByTestId('src-note')).toHaveText(
+      'Source: your entry; traits you didn’t give are shown as not given.',
+    );
+    await expect(card.getByTestId('user-native')).toContainText('Not checked — your entry');
+    await expect(card.getByTestId('spread-row')).toContainText('not given');
+    await expect(card.locator('dl.traits')).not.toContainText('estimate');
     await shot(page, 'n4-1440x900-user-plant-card.png');
     await card.getByRole('button', { name: 'Close plant info' }).click();
     // Checks call it your own, not native

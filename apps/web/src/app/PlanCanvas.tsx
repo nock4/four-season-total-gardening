@@ -67,6 +67,7 @@ import { PlanTip } from './PlanTip';
 import { ActionBar } from './ActionBar';
 import { BackdropLayer, BackdropTools } from './Backdrop';
 import { MeasureTools } from './Measure';
+import { SunLayer, SunStudyPanel } from './SunStudy';
 import {
   BASE_K,
   classifyWheel,
@@ -1953,6 +1954,7 @@ export function PlanCanvas() {
           {hover && drawing && !st.draft.length && (
             <circle cx={hover[0]} cy={hover[1]} r={px(4)} class="hover-pt" pointer-events="none" />
           )}
+          {st.sunStudy && <SunLayer lot={site.lot} />}
         </g>
         <g class="labels" pointer-events="none" aria-hidden="true">
           {/* a drift with no room for a full-size number still gets its number, in a small
@@ -2043,6 +2045,7 @@ export function PlanCanvas() {
       {st.measure && st.view === 'plan' && !st.backdropMode && (
         <MeasureTools view={view} size={size} />
       )}
+      {st.sunStudy && st.view === 'plan' && !st.measure && <SunStudyPanel />}
       {desk && st.multi.length > 1 && (
         <div class="sel-count" data-testid="sel-count" role="status">
           {st.multi.length} selected

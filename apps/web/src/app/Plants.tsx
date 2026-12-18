@@ -505,7 +505,8 @@ function Src({ s, group, field }: { s: Species; group: keyof Species; field?: st
   const est = isEstimate(s, group, field);
   const g = s[group] as { src?: string };
   // Your own plant: a trait you didn't give is "not given", never our estimate.
-  if (isUserSpecies(s)) return est ? <NotGiven /> : null;
+  if (isUserSpecies(s))
+    return est ? <NotGiven /> : g.src ? <span class="src">{sourceName(g.src)}</span> : null;
   if (est)
     return (
       <span class="src est" title="Our best estimate; not yet checked against a published source">
