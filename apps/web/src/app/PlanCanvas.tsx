@@ -1249,9 +1249,24 @@ export function PlanCanvas() {
           // close up a name that doesn't fit may sit beside with a leader; zoomed out it
           // shrinks, abbreviates ("Front m.") and stays inside its own bed or is dropped
           ...bedLabelRule(b.label, k),
-          test: k < FAR_K && !drag ? inShape(shapeOf(b.polygon)) : undefined,
+          test: bedTest(b.polygon),
         });
       }
+    // a bed's name never sits on step-out gravel or stones placed in it
+    function bedTest(poly: Vec2[]): ((x: number, y: number) => boolean) | undefined {
+      const inBed = inShape(shapeOf(poly));
+      const bb = bounds(poly);
+      const gravel = project.objects
+        .filter((o) => /path|gravel|stone/.test(o.typeId))
+        .map((o) => objectFootprint(o, objectTypeById.get(o.typeId)))
+        .filter((g) =>
+          g.some(([x, y]) => x >= bb.x && x <= bb.x + bb.w && y >= bb.y && y <= bb.y + bb.h),
+        )
+        .map((g) => shapeOf(g));
+      if (!gravel.length) return k < FAR_K && !drag ? inBed : undefined;
+      return (x, y) =>
+        (!(k < FAR_K && !drag) || inBed(x, y)) && !gravel.some((g) => contains(g, W(x, y)));
+    }
     for (const w of pl.woody)
       L.push({
         key: w.id,
@@ -1411,6 +1426,17 @@ export function PlanCanvas() {
     for (const pn of pins) {
       const q = S(pn.at);
       obstacles.push([q[0] - 12, q[1] - 26, q[0] + 12, q[1] + 2]);
+    }
+    // while something is selected, labels yield to the band between the action bar and
+    // the selection (the bar sits ~20 px above the box and is up to ~320 px wide)
+    if (desk && st.multi.length) {
+      const sb = unionBox(st.multi.map((id) => itemBox(project, id, LOOKUPS)));
+      if (sb) {
+        const [x0, y0] = S([sb.x, sb.y]);
+        const [x1] = S([sb.x + sb.w, sb.y]);
+        const cx = (x0 + x1) / 2;
+        obstacles.push([Math.min(x0, cx - 160) - 6, y0 - 72, Math.max(x1, cx + 160) + 6, y0 - 2]);
+      }
     }
     const lot = sbox(site.lot);
     return layoutLabels(declutterLabels(L, k), {

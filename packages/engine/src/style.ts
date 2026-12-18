@@ -74,7 +74,15 @@ export interface StyleOptions {
    * of the 12 in plug-meadow density. Starter plans use 18 in.
    */
   matrixSpacingCap?: number | undefined;
+  /**
+   * Keep drifts this far (metres) back from gravel and stone things placed in the bed
+   * (curb-strip step-outs), so the gravel edge reads clean. Starter plans use 8 in.
+   */
+  pathClear?: number | undefined;
 }
+
+/** How far starter drifts stay back from step-out gravel in a bed (8 in). */
+export const STARTER_PATH_CLEAR = 0.2032;
 
 /** Widest matrix spacing a starter plan uses (18 in); closer when the species says so. */
 export const STARTER_MATRIX_SPACING = 0.4572;
@@ -151,6 +159,7 @@ export function starterOptions(
     matchMoisture: true,
     layered: true,
     matrixSpacingCap: STARTER_MATRIX_SPACING,
+    pathClear: STARTER_PATH_CLEAR,
   };
 }
 
@@ -1184,6 +1193,29 @@ export function planStyle(
         planCount,
         !!o.compact,
       );
+    // starters: drifts are trimmed back from step-out gravel and stones in the bed (a
+    // trim that leaves too thin or too small a drift drops it; the matrix fills in)
+    if (o.pathClear) {
+      const clear = o.pathClear;
+      const gravel = p.objects
+        .filter((ob) => /path|gravel|stone/.test(ob.typeId))
+        .map((ob) => buffer(shapeOf(objectFootprint(ob, ctx.objects?.[ob.typeId])), clear));
+      if (gravel.length) {
+        const zone = union(gravel);
+        drifts = drifts.flatMap((d) => {
+          const before = shapeOf(d.ring);
+          if (!area(intersection(before, zone))) return [d];
+          const ring = outerRings(difference(before, zone)).sort(
+            (a, b) => area(shapeOf(b)) - area(shapeOf(a)),
+          )[0];
+          if (!ring) return [];
+          const g = shapeOf(ring.map(pt3));
+          return area(g) >= area(before) * 0.5 && wideEnough(g) && isSimple(ring.map(pt3))
+            ? [{ ...d, ring: ring.map(pt3) }]
+            : [];
+        });
+      }
+    }
     for (const d of drifts) {
       used.add(d.speciesId);
       cmds.push({
