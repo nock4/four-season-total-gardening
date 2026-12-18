@@ -10,6 +10,7 @@ import {
   bedPolygon,
   bedSizeText,
   bloomSpan,
+  styleChoicesFor,
   boxAreaSqFt,
   copyFileName,
   costRange,
@@ -18,6 +19,8 @@ import {
   drawingSite,
   firstRunCommands,
   mainPlants,
+  showcasePlants,
+  bedsLine,
   moveBed,
   placeBed,
   summaryLine,
@@ -165,6 +168,15 @@ describe('quiz -> plan', () => {
   });
 });
 
+describe('style choices', () => {
+  it('puts woodland first in shade and offers a rain garden only on clay', () => {
+    expect(styleChoicesFor('full', 'loam').map((s) => s.id)[0]).toBe('oudolf-meadow');
+    expect(styleChoicesFor('shade', 'loam')[0]!.id).toBe('woodland-edge');
+    expect(styleChoicesFor('full', 'loam').some((s) => s.id === 'rain-wet-prairie')).toBe(false);
+    expect(styleChoicesFor('part', 'clay').some((s) => s.id === 'rain-wet-prairie')).toBe(true);
+  });
+});
+
 describe('summary', () => {
   it('writes one plain line', () => {
     const bloom = [0, 0, 0, 1, 2, 3, 3, 2, 1, 1, 0, 0];
@@ -184,6 +196,21 @@ describe('summary', () => {
     expect(top).toHaveLength(4);
     expect(top[0]!.species.id).toBe(ids[3]);
     expect(top[0]!.count).toBe(50);
+  });
+  it('shows flowers first (longest bloom leading) and grasses and sedges last', () => {
+    const byId = new Map(species.map((s) => [s.id, s]));
+    const q = { 'prairie-dropseed': 60, 'pennsylvania-sedge': 40, 'wild-bergamot': 5 };
+    const ids = showcasePlants(q, byId, 5).map((p) => p.species.id);
+    expect(ids[0]).toBe('wild-bergamot');
+    expect(ids.slice(1)).toEqual(['prairie-dropseed', 'pennsylvania-sedge']);
+  });
+  it('says the bed size for one bed and the total for several', () => {
+    const b = placeBed([20, 20], lot);
+    expect(bedsLine([{ polygon: bedPolygon(b) }])).toBe('10 × 15 ft bed · 150 sq ft');
+    expect(bedsLine([{ polygon: bedPolygon(b) }, { polygon: bedPolygon(b) }])).toBe(
+      '2 beds · 290 sq ft',
+    );
+    expect(bedsLine([])).toBeNull();
   });
   it('formats cost and the copy file name', () => {
     expect(costRange(263.4, 655)).toBe('$260–$660');

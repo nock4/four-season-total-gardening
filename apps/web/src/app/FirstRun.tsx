@@ -16,7 +16,7 @@ import {
   AERIAL_SIDE_M,
   FT,
   LOT_DRAWINGS,
-  STYLE_CHOICES,
+  styleChoicesFor,
   bedPolygon,
   bedDims,
   bedSizeText,
@@ -462,6 +462,8 @@ function Quiz<T extends string>(props: {
   choices: { value: T; title: string; text: string }[];
   onPick: (v: T) => void;
 }) {
+  const [flash, choose] = useFlash(props.onPick);
+  const on = flash ?? props.value;
   return (
     <section class="fr-quiz">
       <h1 class="fr-title">{props.title}</h1>
@@ -471,9 +473,9 @@ function Quiz<T extends string>(props: {
             key={c.value}
             type="button"
             role="radio"
-            aria-checked={props.value === c.value}
-            class="choice"
-            onClick={() => props.onPick(c.value)}
+            aria-checked={on === c.value}
+            class={`choice${flash === c.value ? ' flash' : ''}`}
+            onClick={() => choose(c.value)}
           >
             <strong>{c.title}</strong>
             <span>{c.text}</span>
@@ -491,11 +493,11 @@ function StyleQuiz(props: {
   value: StylePick | undefined;
   onPick: (v: StylePick) => void;
 }) {
-  const shady = props.sun === 'shade';
-  const list = STYLE_CHOICES.filter((s) => s.id !== 'rain-wet-prairie' || props.soil === 'clay');
-  const order = shady
-    ? [...list].sort((a, b) => Number(b.id === 'woodland-edge') - Number(a.id === 'woodland-edge'))
-    : list;
+  const order = styleChoicesFor(props.sun, props.soil);
+  const [flash, choose] = useFlash<StylePick | 'none'>((v) =>
+    props.onPick(v === 'none' ? order[0]!.id : v),
+  );
+  const on = flash ?? props.value;
   return (
     <section class="fr-quiz">
       <h1 class="fr-title">Which look do you like?</h1>
@@ -508,9 +510,9 @@ function StyleQuiz(props: {
               key={s.id}
               type="button"
               role="radio"
-              aria-checked={props.value === s.id}
-              class="fr-style"
-              onClick={() => props.onPick(s.id)}
+              aria-checked={on === s.id}
+              class={`fr-style${flash === s.id ? ' flash' : ''}`}
+              onClick={() => choose(s.id)}
             >
               {ph && (
                 <img
@@ -528,9 +530,35 @@ function StyleQuiz(props: {
             </button>
           );
         })}
+        <button
+          type="button"
+          role="radio"
+          aria-checked={on === 'none'}
+          class={`choice fr-nopref${flash === 'none' ? ' flash' : ''}`}
+          onClick={() => choose('none')}
+        >
+          <strong>No preference</strong>
+          <span>We’ll pick the best fit for your spot</span>
+        </button>
       </div>
     </section>
   );
+}
+
+/** How long a picked answer shows as chosen before the next question. */
+const FLASH_MS = 260;
+
+/** Show the tapped answer as chosen for a moment, then move on (one pick only). */
+function useFlash<T>(onPick: (v: T) => void): [T | null, (v: T) => void] {
+  const [flash, setFlash] = useState<T | null>(null);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const choose = (v: T) => {
+    if (flash !== null) return;
+    setFlash(v);
+    timer.current = window.setTimeout(() => onPick(v), FLASH_MS);
+  };
+  return [flash, choose];
 }
 
 /** A simple lot drawing: lawn, house, street along the bottom. */

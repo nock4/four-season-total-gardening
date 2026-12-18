@@ -273,6 +273,7 @@ test('bed corners drag to resize; Back returns through the steps', async ({ page
   expect((await page.getByTestId('fr-bed').boundingBox())!.y).toBeCloseTo(before!.y, 0);
   await page.getByTestId('fr-next').click();
   await page.getByRole('radio', { name: /Part sun/ }).click();
+  await expect(page.getByRole('heading', { name: 'What’s the soil like?' })).toBeVisible();
   await page.getByRole('button', { name: '← Back' }).click();
   await expect(page.getByRole('radio', { name: /Part sun/ })).toHaveAttribute(
     'aria-checked',
@@ -285,6 +286,8 @@ test('bed corners drag to resize; Back returns through the steps', async ({ page
 test('summary buttons, Save a copy, and a returning visitor sees their gardens first', async ({
   page,
 }) => {
+  // FR_METRICS runs also time 3D on a phone with a slowed CPU
+  const phone3d = !!process.env.FR_METRICS && test.info().project.name === 'phone';
   await mockNet(page, 'ok');
   await page.goto('/');
   await page.getByRole('button', { name: /Design my yard/ }).click();
@@ -322,8 +325,17 @@ test('summary buttons, Save a copy, and a returning visitor sees their gardens f
   // See it in 3D, via the menu's Plan summary
   await page.getByRole('button', { name: 'Project menu' }).click();
   await page.getByRole('menuitem', { name: 'Plan summary' }).click();
+  // how long 3D takes to be ready (phone: with the CPU slowed 4x, like a mid-range phone)
+  const cdp = phone3d ? await page.context().newCDPSession(page) : null;
+  await cdp?.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const t3 = Date.now();
   await page.getByRole('button', { name: 'See it in 3D' }).click();
   expect((await state(page)).view).toBe('3d');
+  await page.waitForFunction(() => (window as Any).__fstg3d?.ready?.(), null, {
+    timeout: 120_000,
+  });
+  metric(`3d-ready secs=${((Date.now() - t3) / 1000).toFixed(1)}${cdp ? ' cpu=4x' : ''}`);
+  await cdp?.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   // a returning visitor sees the list first, then the two ways in
   await page.goto('/');
   await page.reload();
@@ -346,8 +358,10 @@ test('Edit the plan: the calmer editor, its 3-step tour, and Show all tools', as
   const box = (await map.boundingBox())!;
   await map.click({ position: { x: box.width * 0.5, y: box.height * 0.15 } });
   await page.getByTestId('fr-next').click();
-  for (const n of [/Full sun/, /Ordinary/, /Neat and tidy/, /Some/])
+  for (const n of [/Full sun/, /Ordinary/, /No preference/, /Some/])
     await page.getByRole('radio', { name: n }).click();
+  // no preference: the best fit for a sunny spot (the meadow)
+  await expect(page.getByTestId('summary-line')).toContainText('pollinator meadow');
   await page.getByRole('button', { name: 'Edit the plan' }).click();
   await expect(page.getByTestId('save-status')).toHaveText(
     phone ? 'Saved on this phone' : 'Saved on this computer',

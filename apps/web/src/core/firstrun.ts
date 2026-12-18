@@ -227,7 +227,8 @@ export const STYLE_CHOICES: {
     id: 'oudolf-meadow',
     label: 'Meadow',
     blurb: 'Tall flowers and grasses, a little wild',
-    photo: 'wild-bergamot',
+    photo: 'new-england-aster',
+    photoIndex: 1,
     noun: 'pollinator meadow bed',
   },
   {
@@ -242,7 +243,8 @@ export const STYLE_CHOICES: {
     id: 'woodland-edge',
     label: 'Woodland',
     blurb: 'Ferns and flowers for shade',
-    photo: 'christmas-fern',
+    photo: 'cinnamon-fern',
+    photoIndex: 1,
     noun: 'woodland bed',
   },
   {
@@ -258,11 +260,33 @@ export const STYLE_CHOICES: {
     label: 'Rain garden',
     blurb: 'Soaks up rain from a downspout',
     photo: 'blue-flag-iris',
+    photoIndex: 1,
     noun: 'rain garden',
   },
 ];
 
+/**
+ * The styles offered for a spot, best fit first: rain garden only on clay, woodland first in
+ * shade. "No preference" takes the first one.
+ */
+export function styleChoicesFor(
+  sun: 'full' | 'part' | 'shade',
+  soil: SoilPick,
+): (typeof STYLE_CHOICES)[number][] {
+  const list = STYLE_CHOICES.filter((s) => s.id !== 'rain-wet-prairie' || soil === 'clay');
+  return sun === 'shade'
+    ? [...list].sort((a, b) => Number(b.id === 'woodland-edge') - Number(a.id === 'woodland-edge'))
+    : list;
+}
+
 export const WORK_LABEL: Record<Level, string> = { low: 'Low', medium: 'Medium', high: 'High' };
+
+/** What each upkeep level means, in a few words. */
+export const WORK_HINT: Record<Level, string> = {
+  low: 'A spring cut-back and some weeding',
+  medium: 'An hour or two a month in summer',
+  high: 'Regular tending through the season',
+};
 
 /** Site defaults, the bed and the planting: one undoable step. */
 export function firstRunCommands(bed: Box, a: QuizAnswers, bedId = 'bed-1'): Command[] {
@@ -334,6 +358,60 @@ export function mainPlants(
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, n)
     .map(([id, count]) => ({ species: byId.get(id)!, count }));
+}
+
+/**
+ * The most numerous plants, shown flowers first (longest bloom first, so the most
+ * colourful leads), then shrubs, ferns and the rest, with grasses and sedges last. Within a
+ * group, the most numerous first.
+ */
+export function showcasePlants(
+  quantities: Record<string, number>,
+  byId: ReadonlyMap<string, Species>,
+  n = 5,
+): { species: Species; count: number }[] {
+  const rank = (sp: Species) =>
+    sp.form.kind === 'flower' || sp.form.kind === 'bulb'
+      ? 0
+      : sp.form.kind === 'grass' || sp.form.kind === 'sedge'
+        ? 2
+        : 1;
+  const months = (sp: Species) => sp.bloom?.months?.length ?? 0;
+  return mainPlants(quantities, byId, n).sort(
+    (a, b) =>
+      rank(a.species) - rank(b.species) ||
+      (rank(a.species) === 0 ? months(b.species) - months(a.species) : 0) ||
+      b.count - a.count ||
+      a.species.id.localeCompare(b.species.id),
+  );
+}
+
+/** Area of a polygon, square metres. */
+function polyArea(poly: readonly Vec2[]): number {
+  let s = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const [x0, y0] = poly[i]!;
+    const [x1, y1] = poly[(i + 1) % poly.length]!;
+    s += x0 * y1 - x1 * y0;
+  }
+  return Math.abs(s) / 2;
+}
+
+/** "10 × 15 ft bed · 150 sq ft" for one bed; "3 beds · 420 sq ft" for more. */
+export function bedsLine(beds: readonly { polygon: readonly Vec2[] }[]): string | null {
+  if (!beds.length) return null;
+  const sq =
+    Math.round((beds.reduce((a, b) => a + polyArea(b.polygon), 0) * SQFT_PER_M2) / 10) * 10;
+  if (beds.length > 1) return `${beds.length} beds · ${sq} sq ft`;
+  const xs = beds[0]!.polygon.map((p) => p[0]);
+  const ys = beds[0]!.polygon.map((p) => p[1]);
+  const box = {
+    x0: Math.min(...xs),
+    y0: Math.min(...ys),
+    x1: Math.max(...xs),
+    y1: Math.max(...ys),
+  };
+  return `${bedDims(box)} bed · ${sq} sq ft`;
 }
 
 /** "$300–$600" style, to the nearest $10. */
