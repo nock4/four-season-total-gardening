@@ -354,7 +354,8 @@ button.big {
   margin: 22px 0 10px;
   padding: 12px 14px;
   border-radius: var(--radius);
-  background: #eaeee8;
+  border: 1px solid var(--line);
+  background: var(--sage-soft);
   display: grid;
   gap: 8px;
   justify-items: start;

@@ -1533,8 +1533,8 @@ export function PlanCanvas() {
             />
           </pattern>
           <pattern id="stipple" width={px(6)} height={px(6)} patternUnits="userSpaceOnUse">
-            <circle cx={px(1.5)} cy={px(1.5)} r={px(0.7)} fill="#b8ad99" />
-            <circle cx={px(4.5)} cy={px(4)} r={px(0.5)} fill="#c7bda9" />
+            <circle cx={px(1.5)} cy={px(1.5)} r={px(0.7)} fill="#cbbfa8" />
+            <circle cx={px(4.5)} cy={px(4)} r={px(0.5)} fill="#d6cbb6" />
           </pattern>
           <pattern id="lawnp" width={px(9)} height={px(9)} patternUnits="userSpaceOnUse">
             <path

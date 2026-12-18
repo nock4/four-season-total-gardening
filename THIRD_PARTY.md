@@ -50,6 +50,17 @@
 - Source: https://github.com/sinclairzx81/typebox
 - License: MIT
 
+## Fonts (self-hosted, `apps/web/src/fonts/`)
+
+- **Xanh Mono** (Regular, Italic), Copyright 2020 The XanhMono Project Authors
+  (https://github.com/yellow-type-foundry/xanhmono). SIL Open Font License 1.1; licence text in
+  `apps/web/src/fonts/OFL-XanhMono.txt`.
+- **Hanken Grotesk** (variable, 400 to 700), Copyright 2021 The Hanken Grotesk Project Authors
+  (https://github.com/marcologous/hanken-grotesk). SIL Open Font License 1.1; licence text in
+  `apps/web/src/fonts/OFL-HankenGrotesk.txt`.
+- Latin and Latin Extended subsets as served by Google Fonts, bundled into the app (no font CDN
+  requests at runtime). Used unmodified.
+
 ## Plant photos
 
 - Files: `regions/us-mi-se/photos/<species-id>/{1,2}.webp` (+ `-thumb.webp`), resized and

@@ -162,6 +162,11 @@ select {
 input[type='number'] {
   width: auto;
 }
+input[type='range'],
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--sage-ink);
+}
 .row {
   display: flex;
   gap: 8px;
@@ -296,6 +301,9 @@ input[type='number'] {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   background: var(--paper-2);
+}
+.card-btn:not(.primary) {
+  border-color: var(--ink);
 }
 .card-btn strong {
   font-family: var(--serif);
@@ -603,8 +611,8 @@ input[type='number'] {
   stroke: #5e7787;
 }
 .bed {
-  fill: #f4ecdb;
-  stroke: #7d6b57;
+  fill: #f6f0e2;
+  stroke: #6e5f50;
 }
 .drift {
   fill-opacity: 0.8;
@@ -624,7 +632,7 @@ input[type='number'] {
 }
 .crown {
   fill-opacity: 0.32;
-  stroke: #3e5035;
+  stroke: #5b6b52;
 }
 .crown.existing {
   fill: #7b966e;
@@ -1364,11 +1372,11 @@ button.outline {
 .info-btn {
   text-decoration: underline;
   text-underline-offset: 2px;
-  color: var(--moss-2);
+  color: var(--ink);
 }
 .why-link {
   text-decoration: underline;
-  color: var(--moss-2);
+  color: var(--ink);
 }
 .editor > * {
   min-width: 0;
@@ -2744,7 +2752,7 @@ a.btn:hover {
 }
 .foot-links a,
 .foot-links button.link {
-  color: var(--moss-2);
+  color: var(--ink);
   min-height: 32px;
 }
 .plan-empty button {
