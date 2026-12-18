@@ -195,6 +195,28 @@ export function paletteActions(withLists: boolean): Action[] {
     );
   out.push(
     {
+      id: 'care',
+      title: 'Care calendar',
+      group: 'Help',
+      keywords: ['care', 'water', 'watering', 'cut back', 'weeding', 'bloom', 'ics', 'calendar'],
+      run: () => setState({ dialog: 'care' }),
+    },
+    {
+      id: 'measure',
+      title: 'Measure distance, area or mulch',
+      group: 'Tool',
+      keywords: ['measure', 'ruler', 'distance', 'length', 'area', 'mulch', 'gravel', 'volume'],
+      run: () =>
+        setState({ measure: true, view: 'plan', tool: 'select', draft: [], sheetOpen: false }),
+    },
+    {
+      id: 'stakeout',
+      title: 'Stake-out grid for planting day',
+      group: 'Help',
+      keywords: ['stake', 'install', 'grid', 'print', 'layout', 'planting day'],
+      run: () => setState({ dialog: 'stakeout' }),
+    },
+    {
       id: 'ask',
       title: 'Ask an AI',
       group: 'Help',

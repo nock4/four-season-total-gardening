@@ -65,7 +65,11 @@ interface Net {
 }
 
 /** Mock every outside request; anything else off 127.0.0.1 is recorded as a leak. */
-async function mockNet(page: Page, png: Buffer, naipFails = false): Promise<Net> {
+async function mockNet(
+  page: Page,
+  png: Buffer,
+  naipFails: boolean | 'whole' = false,
+): Promise<Net> {
   const net: Net = { lookups: [], naip: 0, fallback: 0, outside: [] };
   await page.route(
     (u) => u.hostname !== '127.0.0.1',
@@ -83,7 +87,10 @@ async function mockNet(page: Page, png: Buffer, naipFails = false): Promise<Net>
       }
       if (u.hostname === 'imagery.nationalmap.gov') {
         net.naip++;
-        if (naipFails) return route.fulfill({ status: 500, body: 'down' });
+        // 'whole': only the full square fails (the default lot asks for 256 px; pieces 128)
+        const whole = u.searchParams.get('size') === '256,256';
+        if (naipFails === true || (naipFails === 'whole' && whole))
+          return route.fulfill({ status: 500, body: 'down' });
         return route.fulfill({
           contentType: 'image/png',
           headers: { 'access-control-allow-origin': '*' },
@@ -202,7 +209,7 @@ test.describe('aerial photo', () => {
     await page.getByTestId('backdrop-opacity').fill('0.5');
     expect((await backdrop(page)).opacity).toBe(0.5);
     await expect(page.locator('[data-testid="backdrop"] image')).toHaveAttribute('opacity', '0.5');
-    await page.getByRole('button', { name: 'Done' }).click();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await settlePlan(page);
     await shot(page, 'n2-1440x900-opacity-half.png');
 
@@ -221,7 +228,7 @@ test.describe('aerial photo', () => {
     // calibrate: a line 10 m long on the plan said to be 50 ft really rescales by 1.524,
     // as one undoable step
     const before = await backdrop(page);
-    await page.getByRole('button', { name: 'Done' }).click();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await settlePlan(page);
     // plan points first: in calibrate mode its own layer covers the plan
     const a = await planToPage(page, [2, 10]);
@@ -229,13 +236,13 @@ test.describe('aerial photo', () => {
     await page.getByRole('button', { name: 'Project menu' }).click();
     await page.getByRole('menuitem', { name: /Aerial photo/ }).click();
     await page.getByTestId('backdrop-calibrate').click();
-    await expect(page.getByTestId('backdrop-bar')).toContainText('Calibrate');
+    await expect(page.getByTestId('backdrop-bar')).toContainText('Draw along something');
     await page.mouse.click(a[0], a[1]);
     await page.mouse.move(c[0], c[1]);
     await page.mouse.click(c[0], c[1]);
     await expect(page.getByTestId('calibrate-line')).toHaveCount(1);
     await page.getByTestId('calibrate-length').fill('50');
-    await shot(page, 'n2-1440x900-calibrate.png');
+    await shot(page, 'n3-1440x900-calibrate.png');
     await page.getByRole('button', { name: 'Rescale photo' }).click();
     const after = await backdrop(page);
     expect(after.mPerPx / before.mPerPx).toBeCloseTo(15.24 / 10, 2);
@@ -295,9 +302,10 @@ test.describe('aerial photo', () => {
     await page.getByTestId('aerial-coords').fill('42.7336, -84.5555');
     await page.getByRole('button', { name: 'Load', exact: true }).click();
     await expect(page.locator('[data-testid="backdrop"] image')).toHaveCount(1);
-    expect(net.naip).toBe(1);
+    expect(net.naip).toBe(9); // the whole square, then 4 pieces tried twice each
     expect(net.fallback).toBe(1);
     expect(net.lookups).toEqual([]); // coordinates need no lookup
+    await expect(page.getByTestId('backdrop-backup')).toContainText('blurrier backup map');
     expect((await backdrop(page)).credit).toMatch(/Imagery Only/);
 
     // own photo: replaces the aerial and goes straight to calibrate
@@ -306,7 +314,7 @@ test.describe('aerial photo', () => {
       mimeType: 'image/png',
       buffer: await mockPicture(page, '#d9d4c4'),
     });
-    await expect(page.getByTestId('backdrop-bar')).toContainText('Calibrate');
+    await expect(page.getByTestId('backdrop-bar')).toContainText('Draw along something');
     const b = await backdrop(page);
     expect(b.kind).toBe('photo');
     expect(b.mPerPx * b.widthPx).toBeCloseTo(15.24 * 1.2, 3);
@@ -322,11 +330,84 @@ test.describe('aerial photo', () => {
     const net = await mockNet(page, await mockPicture(page));
     await newFromAddress(page);
     await searchAndLoad(page);
-    await shot(page, 'n2-phone-390x844-aerial-step.png');
+    await shot(page, 'n3-phone-390x844-aerial-step.png');
     const box = await page.getByTestId('aerial-dialog').boundingBox();
     expect(box!.width).toBeLessThanOrEqual(390);
-    await page.getByRole('button', { name: 'Done' }).click();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(page.getByTestId('backdrop')).toHaveCount(1);
     expect(net.outside).toEqual([]);
+  });
+});
+
+test.describe('aerial photo registration (N3)', () => {
+  test('a marker at a known pixel lands at its plan point on screen; NAIP in 4 pieces', async ({
+    page,
+  }) => {
+    test.skip(isPhone(), 'desktop maths check');
+    await page.goto('/');
+    // a 400 px picture with a red 8 px marker centred on pixel (300, 100)
+    const url = await page.evaluate(() => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 400;
+      const g = c.getContext('2d')!;
+      g.fillStyle = '#6d8f4e';
+      g.fillRect(0, 0, 400, 400);
+      // a drive and a roof, so it isn't a flat colour (flat pictures count as "no imagery")
+      g.fillStyle = '#a7a39a';
+      g.fillRect(250, 60, 60, 320);
+      g.fillStyle = '#8a5a44';
+      g.fillRect(40, 220, 110, 90);
+      g.fillRect(60, 20, 90, 60);
+      g.fillRect(200, 300, 30, 80);
+      g.fillStyle = '#ff0000';
+      g.fillRect(296, 96, 8, 8);
+      return c.toDataURL('image/png');
+    });
+    const png = Buffer.from(url.split(',')[1]!, 'base64');
+    const net = await mockNet(page, png, 'whole');
+    await newFromAddress(page);
+    await searchAndLoad(page);
+    // the whole square failed, so it came in 4 pieces (stitched: 2 x 128 px)
+    expect(net.naip).toBe(5);
+    expect(net.fallback).toBe(0);
+    const b = await backdrop(page);
+    expect(b.credit).toMatch(/NAIP/);
+    expect(b.widthPx).toBe(256);
+    const side = 36.576 * 1.4; // 168 ft for the default 50 x 120 ft lot
+    expect(b.mPerPx * b.widthPx).toBeCloseTo(side, 3);
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    await settlePlan(page);
+
+    // now a single picture with the marker (whole square answers), on a fresh garden
+    const net2 = await mockNet(page, png);
+    await newFromAddress(page);
+    await searchAndLoad(page);
+    expect(net2.naip).toBe(1);
+    const b2 = await backdrop(page);
+    expect(b2.widthPx).toBe(400);
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    await settlePlan(page);
+    // pixel (300, 100) -> plan metres: centre + (px - 200) * mPerPx, north up
+    const want: [number, number] = [
+      b2.offset[0] + (300 - 200) * b2.mPerPx,
+      b2.offset[1] + (100 - 200) * b2.mPerPx,
+    ];
+    expect(want[0] - b2.offset[0]).toBeCloseTo((side * 100) / 400, 3); // 42 ft east of centre
+    // where the picture is drawn on screen, and where the marker pixel falls in it
+    const r = await page
+      .locator('[data-testid="backdrop"] image')
+      .evaluate((el) => el.getBoundingClientRect().toJSON());
+    const marker = [r.left + (300 / 400) * r.width, r.top + (100 / 400) * r.height];
+    await shot(page, 'n3-1440x900-aerial-marker.png');
+    const at = await page.evaluate(([x, y]) => {
+      const v = (window as Any).__fstgPlan.view();
+      const s = document.querySelector('svg.plan')!.getBoundingClientRect();
+      return [s.left + v.tx + x! * v.k, s.top + v.ty + y! * v.k];
+    }, want);
+    expect(Math.abs(at[0]! - marker[0]!)).toBeLessThan(1);
+    expect(Math.abs(at[1]! - marker[1]!)).toBeLessThan(1);
+    // and the picture spans exactly side metres at the plan's zoom
+    const k = await page.evaluate(() => (window as Any).__fstgPlan.view().k);
+    expect(r.width / k).toBeCloseTo(side, 1);
   });
 });

@@ -21,6 +21,7 @@ import {
   parseLen,
   plural,
   toDisplay,
+  costRange,
 } from '../core/units';
 import { matrixSpacingText, plantKey } from '../core/key';
 import { deleteSelected, moveSelected, rotateSelected, updateSelectedSite } from './actions';
@@ -539,10 +540,7 @@ export function Totals() {
               <span class="stat-l">plants</span>
             </div>
             <div>
-              <span class="stat">
-                ${Math.round(t.cost.low).toLocaleString('en-US')}–
-                {Math.round(t.cost.high).toLocaleString('en-US')}
-              </span>
+              <span class="stat">{costRange(t.cost.low, t.cost.high)}</span>
               <span class="stat-l">plant cost</span>
             </div>
             <div>

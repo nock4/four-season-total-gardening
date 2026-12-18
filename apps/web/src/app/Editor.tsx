@@ -45,6 +45,8 @@ import {
 import { importFile } from './files';
 import { RestyleDialog } from './Wizard';
 import { PrintSheet } from './Print';
+import { CareSheet } from './Care';
+import { StakeOutSheet } from './StakeOut';
 import { AskAI, PreviewSummary } from './AskAI';
 import { ExportDialog } from './Export';
 import { View3D } from './View3D';
@@ -230,6 +232,8 @@ export function Editor() {
 
   const tools = st.mode === 'site' ? SITE_TOOLS : PLANT_TOOLS_UI;
   if (st.dialog === 'print') return <PrintSheet />;
+  if (st.dialog === 'care') return <CareSheet />;
+  if (st.dialog === 'stakeout') return <StakeOutSheet />;
   const plant = st.plantId ? speciesById.get(st.plantId) : null;
 
   return (
@@ -393,6 +397,39 @@ export function Editor() {
                   }}
                 >
                   Plan sheet, plant list and install sheet (print / PDF)
+                </button>
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setMenu(false);
+                    setState({ dialog: 'stakeout' });
+                  }}
+                >
+                  Stake-out grid for planting day…
+                </button>
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setMenu(false);
+                    setState({ dialog: 'care' });
+                  }}
+                >
+                  Care calendar…
+                </button>
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setMenu(false);
+                    setState({
+                      measure: true,
+                      view: 'plan',
+                      tool: 'select',
+                      draft: [],
+                      sheetOpen: false,
+                    });
+                  }}
+                >
+                  Measure distance, area or mulch
                 </button>
                 <button
                   role="menuitem"
@@ -703,6 +740,7 @@ function EmptyHint() {
   const relevant = fresh || ((desk || st.mode === 'plant') && !pl.drifts.length);
   if (!empty || !relevant || st.tool !== 'select' || st.aiPreview || st.draft.length) return null;
   if (st.backdropMode) return null; // the photo tools have their own instruction bar
+  if (st.measure) return null;
   if (desk && off) return null;
   const dismiss = () => {
     try {

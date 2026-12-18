@@ -41,13 +41,35 @@
   fill: #fff;
   stroke: #e0662b;
 }
-.bd-cal-len {
-  fill: #7a2f0c;
-  stroke: #fff;
-  paint-order: stroke;
+.m-pill rect {
+  fill: #fff;
+  stroke: rgba(0, 0, 0, 0.18);
+}
+.m-pill text {
+  fill: #2b2a26;
   font-family: var(--sans);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.unit-input {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.unit-input input {
+  padding-right: 2.2em;
+}
+.unit-sfx {
+  position: absolute;
+  right: 0.6em;
+  color: var(--muted, #6b675e);
   pointer-events: none;
+}
+.bd-backup {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #fff6e0;
 }
 .bd-bar {
   position: absolute;
@@ -60,7 +82,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: min(720px, calc(100% - 24px));
+  max-width: min(940px, calc(100% - 24px));
   padding: 8px 10px 8px 14px;
   border: 1px solid rgba(35, 48, 31, 0.14);
   border-radius: 12px;

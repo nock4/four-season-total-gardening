@@ -13,7 +13,6 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Backdrop, Command, Vec2 } from '@fstg/schemas';
 import {
   NAIP_CREDIT,
-  OSM_CREDIT,
   USGS_IMAGERY_CREDIT,
   backdropSize,
   calibrate,
@@ -24,9 +23,11 @@ import {
   naipUrl,
   parseCoords,
   parseGeocode,
+  quadrants,
   sideForLot,
   throttleWait,
   usgsImageryUrl,
+  type ImageRequest,
   type Place,
 } from '../core/aerial';
 import { bounds } from '../core/geo';
@@ -36,7 +37,7 @@ import {
   loadUnderlay,
   saveBackdropImage,
 } from '../core/storage';
-import { fmtFtIn, parseLen } from '../core/units';
+import { fmtFtIn, fmtPrime, parseLen } from '../core/units';
 import { getState, run, setState, toast, useStore } from './store';
 import './backdrop.css';
 
@@ -57,6 +58,9 @@ export async function lookUp(query: string): Promise<Place[]> {
 
 /** NAIP renders new areas slowly and sometimes times out: give up and fall back after this. */
 const IMAGE_TIMEOUT_MS = 45_000;
+/** The whole square gets a shorter wait: if it's slow, smaller pieces usually come faster. */
+const WHOLE_TIMEOUT_MS = 30_000;
+const PIECE_TIMEOUT_MS = 40_000;
 
 async function fetchImage(url: string, ms = IMAGE_TIMEOUT_MS): Promise<Blob> {
   const ctl = new AbortController();
@@ -108,31 +112,73 @@ const lotCentre = (): Vec2 => {
   return [b.x + b.w / 2, b.y + b.h / 2];
 };
 
+/** One picture from a URL, decoded; null when it failed, timed out or came back blank. */
+async function getPicture(
+  url: string,
+  ms: number,
+): Promise<{ blob: Blob; img: HTMLImageElement } | null> {
+  try {
+    const blob = await fetchImage(url, ms);
+    const img = await decode(blob);
+    return blank(img) ? null : { blob, img };
+  } catch {
+    return null;
+  }
+}
+
+/** NAIP in four smaller pieces (each tried twice), stitched into one picture. */
+async function naipInPieces(
+  req: ImageRequest,
+  progress: (text: string) => void,
+): Promise<{ blob: Blob; img: HTMLImageElement } | null> {
+  const parts = quadrants(req);
+  let done = 0;
+  progress('Loading the detailed photo in 4 smaller pieces… 0 of 4');
+  const got = await Promise.all(
+    parts.map(async (q) => {
+      const r =
+        (await getPicture(naipUrl(q), PIECE_TIMEOUT_MS)) ??
+        (await getPicture(naipUrl(q), PIECE_TIMEOUT_MS));
+      if (r) progress(`Loading the detailed photo in 4 smaller pieces… ${++done} of 4`);
+      return r;
+    }),
+  );
+  if (got.some((g) => !g)) return null;
+  const n = parts[0]!.px;
+  const c = document.createElement('canvas');
+  c.width = c.height = n * 2;
+  const g = c.getContext('2d');
+  if (!g) return null;
+  got.forEach((r, i) => g.drawImage(r!.img, (i % 2) * n, Math.floor(i / 2) * n, n, n));
+  const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/jpeg', 0.9));
+  if (!blob) return null;
+  return { blob, img: await decode(blob) };
+}
+
 /**
  * Fetch the aerial photo around a point and put it under the plan, centred on the lot, at
  * true scale, north up. Returns an error message, or null when it worked.
  */
-export async function loadAerialAt(at: { lat: number; lon: number }): Promise<string | null> {
+export async function loadAerialAt(
+  at: { lat: number; lon: number },
+  progress: (text: string) => void = () => undefined,
+): Promise<string | null> {
   const s = getState().session;
   if (!s) return 'Open a garden first.';
   const p = s.project;
   // NAIP is 0.3-0.6 m a pixel: ask for 0.2 m, smoothly resampled, so it scales up cleanly
   const req = imageRequest(at.lat, at.lon, sideForLot(p.site.lot), 0.2, 1024);
   let got: { blob: Blob; img: HTMLImageElement; credit: string } | null = null;
-  for (const [url, credit] of [
-    [naipUrl(req), NAIP_CREDIT],
-    [usgsImageryUrl(req), USGS_IMAGERY_CREDIT],
-  ] as const) {
-    try {
-      const blob = await fetchImage(url);
-      const img = await decode(blob);
-      if (!blank(img)) {
-        got = { blob, img, credit };
-        break;
-      }
-    } catch {
-      /* try the next service */
-    }
+  progress('Loading the detailed photo… the free imagery service can take up to a minute.');
+  // the whole square first (quick when the service has it ready), then four smaller
+  // pieces, then the blurrier backup map
+  const whole = await getPicture(naipUrl(req), WHOLE_TIMEOUT_MS);
+  const naip = whole ?? (await naipInPieces(req, progress));
+  if (naip) got = { ...naip, credit: NAIP_CREDIT };
+  else {
+    progress('The detailed photo didn’t come. Loading the backup map…');
+    const fb = await getPicture(usgsImageryUrl(req), IMAGE_TIMEOUT_MS);
+    if (fb) got = { ...fb, credit: USGS_IMAGERY_CREDIT };
   }
   if (!got)
     return "Couldn't get an aerial photo for that spot. Check your connection, or use your own photo.";
@@ -499,16 +545,12 @@ export function BackdropTools(props: {
                   stroke-width={px(2)}
                 />
               ))}
-              <text
-                class="bd-cal-len"
-                x={(line[0]![0] + line[1]![0]) / 2}
-                y={(line[0]![1] + line[1]![1]) / 2 - px(10)}
-                font-size={px(13)}
-                stroke-width={px(4)}
-                text-anchor="middle"
-              >
-                {fmtFtIn(drawn, st.units)} on the photo
-              </text>
+              <MeasurePill
+                at={[(line[0]![0] + line[1]![0]) / 2, (line[0]![1] + line[1]![1]) / 2 - px(18)]}
+                k={k}
+                text={`measures ${fmtPrime(drawn, st.units)} now`}
+                testid="calibrate-measured"
+              />
             </>
           )}
         </g>
@@ -517,10 +559,7 @@ export function BackdropTools(props: {
         {mode === 'adjust' ? (
           <span>Drag the photo to move it, a corner to resize it, the round knob to turn it.</span>
         ) : pts.length < 2 ? (
-          <span>
-            Calibrate: click both ends of something you know the length of, like the driveway’s
-            width.
-          </span>
+          <span>Draw along something you know the length of, like a driveway or fence.</span>
         ) : (
           <form
             class="bd-cal-form"
@@ -530,21 +569,24 @@ export function BackdropTools(props: {
             }}
           >
             <label>
-              That line is really
-              <input
-                autoFocus
-                inputMode="decimal"
-                aria-label={`Real length (${st.units})`}
-                data-testid="calibrate-length"
-                value={len}
-                placeholder={st.units === 'ft' ? '12' : '3.6'}
-                onInput={(e) => setLen((e.target as HTMLInputElement).value)}
-              />
-              {st.units}
+              It’s really
+              <span class="unit-input" data-unit={st.units}>
+                <input
+                  autoFocus
+                  inputMode="decimal"
+                  aria-label={`Real length (${st.units})`}
+                  data-testid="calibrate-length"
+                  value={len}
+                  placeholder={st.units === 'ft' ? '12' : '3.6'}
+                  onInput={(e) => setLen((e.target as HTMLInputElement).value)}
+                />
+                {!/[a-z'"′″]/i.test(len) && <span class="unit-sfx">{st.units}</span>}
+              </span>
             </label>
-            <button class="primary" type="submit">
+            <button class="primary" type="submit" title="Rescales the photo only">
               Rescale photo
             </button>
+            <span class="muted small">Rescales the photo only.</span>
             <button type="button" class="ghost" onClick={() => setPts([])}>
               Draw again
             </button>
@@ -561,6 +603,28 @@ export function BackdropTools(props: {
         </button>
       </div>
     </>
+  );
+}
+
+/** A white length pill on the plan (sized in screen pixels at zoom `k`). */
+export function MeasurePill(props: { at: Vec2; k: number; text: string; testid?: string }) {
+  const px = (n: number) => n / props.k;
+  const w = px(props.text.length * 7.6 + 24);
+  const h = px(22);
+  return (
+    <g class="m-pill" data-testid={props.testid} pointer-events="none">
+      <rect
+        x={props.at[0] - w / 2}
+        y={props.at[1] - h / 2}
+        width={w}
+        height={h}
+        rx={h / 2}
+        stroke-width={px(1)}
+      />
+      <text x={props.at[0]} y={props.at[1] + px(4.5)} font-size={px(13)} text-anchor="middle">
+        {props.text}
+      </text>
+    </g>
   );
 }
 
@@ -617,7 +681,7 @@ export function AerialDialog() {
     navigator.geolocation.getCurrentPosition(
       (pos) =>
         void work('Loading the photo… the free imagery service can take up to a minute.', () =>
-          loadAerialAt({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+          loadAerialAt({ lat: pos.coords.latitude, lon: pos.coords.longitude }, setBusy),
         ),
       () => {
         setBusy(null);
@@ -637,8 +701,9 @@ export function AerialDialog() {
       >
         <h2 id="aerial-h">Aerial photo</h2>
         <p class="muted small">
-          Find your yard on a free aerial photo and trace your lot, house and paving over it. Your
-          address is sent only to OpenStreetMap’s search, to find it; this app doesn’t save it.
+          Find your yard on a free aerial photo (US only) and trace your lot, house and paving over
+          it. Your address goes only to OpenStreetMap’s search, and your location only to the photo
+          service as a map square. This app saves neither.
         </p>
         <form
           class="aerial-search"
@@ -672,7 +737,7 @@ export function AerialDialog() {
                   onClick={() =>
                     void work(
                       'Loading the photo… the free imagery service can take up to a minute.',
-                      () => loadAerialAt(r),
+                      () => loadAerialAt(r, setBusy),
                     )
                   }
                 >
@@ -692,7 +757,7 @@ export function AerialDialog() {
               if (!c) return setErr('Type coordinates like 42.7336, -84.5555.');
               void work(
                 'Loading the photo… the free imagery service can take up to a minute.',
-                () => loadAerialAt(c),
+                () => loadAerialAt(c, setBusy),
               );
             }}
           >
@@ -811,6 +876,25 @@ export function AerialDialog() {
                 Remove photo
               </button>
             </div>
+            {b.credit === USGS_IMAGERY_CREDIT && (
+              <p class="small bd-backup" data-testid="backdrop-backup">
+                This is the blurrier backup map: the detailed photo didn’t load.{' '}
+                <button
+                  class="link"
+                  disabled={!!busy}
+                  data-testid="backdrop-retry"
+                  onClick={() =>
+                    void work('Loading the detailed photo…', async () => {
+                      const rec = await loadBackdropImage(b.imageKey).catch(() => null);
+                      if (!rec?.geo) return 'The spot for this photo wasn’t kept. Search again.';
+                      return loadAerialAt(rec.geo, setBusy);
+                    })
+                  }
+                >
+                  Try the detailed photo again
+                </button>
+              </p>
+            )}
             <p class="muted small">
               {b.kind === 'aerial'
                 ? 'Calibrate if your lot looks a little off: aerial photos can be a few feet out.'
@@ -820,13 +904,15 @@ export function AerialDialog() {
           </section>
         )}
         <p class="muted small aerial-credit">
-          {b?.credit ?? 'Imagery: USDA NAIP via USGS The National Map (public domain)'}.{' '}
-          {OSM_CREDIT}.
+          {b?.credit ?? 'Imagery: USDA NAIP via USGS The National Map (public domain)'}. Address
+          search: data ©{' '}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">
+            OpenStreetMap contributors
+          </a>
+          , ODbL.
         </p>
         <div class="dialog-actions">
-          <button class="primary" onClick={close}>
-            Done
-          </button>
+          <button onClick={close}>Close</button>
         </div>
       </div>
     </div>

@@ -635,3 +635,16 @@ body.lib-dragging .check-pins {
 .desk .plant-list li > .pl-thumb {
   margin-top: 0;
 }
+
+/* the desktop hint card sits clear above the bottom tool bar (it was clipped at 900 px tall) */
+.editor.desk .plan-empty {
+  bottom: 84px;
+}
+.editor.desk:has(.desk-tools.with-labels) .plan-empty {
+  bottom: 104px;
+}
+/* while the empty-garden hint is up, a passing notice goes to the top so they don't overlap */
+.desk .stage:has(.plan-empty) .toast {
+  bottom: auto;
+  top: 60px;
+}

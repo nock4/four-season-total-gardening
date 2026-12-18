@@ -66,6 +66,7 @@ import { planApi, publishPlanHover } from './planBus';
 import { PlanTip } from './PlanTip';
 import { ActionBar } from './ActionBar';
 import { BackdropLayer, BackdropTools } from './Backdrop';
+import { MeasureTools } from './Measure';
 import {
   BASE_K,
   classifyWheel,
@@ -2039,6 +2040,9 @@ export function PlanCanvas() {
         </svg>
       )}
       {st.backdropMode && st.view === 'plan' && <BackdropTools view={view} size={size} />}
+      {st.measure && st.view === 'plan' && !st.backdropMode && (
+        <MeasureTools view={view} size={size} />
+      )}
       {desk && st.multi.length > 1 && (
         <div class="sel-count" data-testid="sel-count" role="status">
           {st.multi.length} selected

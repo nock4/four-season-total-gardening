@@ -72,10 +72,14 @@ describe('Web Mercator at Michigan latitudes', () => {
     expect(usgsImageryUrl(r)).toContain('USGSImageryOnly/MapServer/export');
   });
 
-  it('covers the lot with a margin, 100 to 200 ft a side', () => {
+  it('covers the lot with a margin, 100 to 500 ft a side', () => {
     expect(sideForLot(newProject().site.lot) / M_PER_FT).toBeCloseTo(168, 0);
     expect(sideForLot(newProject({ width: 10, depth: 10 }).site.lot) / M_PER_FT).toBe(100);
-    expect(sideForLot(newProject({ width: 80, depth: 90 }).site.lot) / M_PER_FT).toBe(200);
+    expect(sideForLot(newProject({ width: 80, depth: 90 }).site.lot) / M_PER_FT).toBeCloseTo(
+      413.4,
+      1,
+    );
+    expect(sideForLot(newProject({ width: 200, depth: 200 }).site.lot) / M_PER_FT).toBe(500);
   });
 });
 

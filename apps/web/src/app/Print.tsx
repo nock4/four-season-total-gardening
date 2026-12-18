@@ -107,6 +107,7 @@ export function PrintSheet() {
         <button class="primary" onClick={() => window.print()}>
           Print or save as PDF
         </button>
+        <button onClick={() => setState({ dialog: 'stakeout' })}>Stake-out grid…</button>
         <p class="muted small">
           In the print window, choose “Save as PDF” as the printer to keep a copy.
         </p>

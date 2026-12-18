@@ -112,6 +112,8 @@ export interface State {
   backdropUrl: { key: string; url: string } | null;
   /** Changing the picture under the plan: move, turn or resize it, or calibrate its scale. */
   backdropMode: null | 'adjust' | 'calibrate';
+  /** The measure tool is on (its readings are never saved unless pinned as a note). */
+  measure: boolean;
   toast: { text: string; kind: 'info' | 'error' } | null;
   saved: 'saved' | 'saving' | 'error';
   /** Points of the shape being drawn (metres). */
@@ -127,7 +129,9 @@ export interface State {
     | 'export'
     | 'help'
     | 'about'
-    | 'shortcuts';
+    | 'shortcuts'
+    | 'care'
+    | 'stakeout';
   /** Bumps to ask the canvas to fit the lot in view. */
   fitRev: number;
   /**
@@ -202,6 +206,7 @@ const initial: State = {
   underlay: null,
   backdropUrl: null,
   backdropMode: null,
+  measure: false,
   toast: null,
   saved: 'saved',
   draft: [],
@@ -351,6 +356,7 @@ export function openProject(p: Project): void {
     infoId: null,
     underlay: null,
     backdropMode: null,
+    measure: false,
     saved: 'saved',
     draft: [],
     dialog: null,

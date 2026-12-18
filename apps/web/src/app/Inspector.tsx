@@ -29,6 +29,8 @@ import {
   selectSameSpecies,
 } from './actions';
 import { CardPhoto } from './CardPhoto';
+import { CareSection } from './Care';
+import { DEFAULT_DEPTH, materials, volumeText } from '../core/measure';
 import './ux3.css';
 import { Details, Totals } from './Panels';
 import { BloomStrip, FitBadge } from './Plants';
@@ -112,6 +114,7 @@ function GardenView() {
         <span aria-hidden="true"> ›</span>
       </button>
       <Totals />
+      <CareSection />
     </section>
   );
 }
@@ -379,6 +382,10 @@ function BedInspector({ id }: { id: string }) {
   return (
     <section class="insp insp-bed" aria-label="Selected bed" data-testid="insp-bed">
       <p class="insp-kind">Planting bed · {fmtArea(area(shapeOf(poly)), u)}</p>
+      <p class="muted small" data-testid="bed-mulch">
+        Mulch at {u === 'ft' ? '2 in' : '5 cm'}:{' '}
+        {volumeText(materials(area(shapeOf(poly)), DEFAULT_DEPTH[u]), u)}
+      </p>
       {bed && (
         <label class="field insp-field insp-name">
           Bed name
