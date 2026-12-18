@@ -11,7 +11,7 @@
   cursor: crosshair;
 }
 .bd-body {
-  fill: rgba(37, 99, 235, 0.04);
+  fill: rgba(209, 169, 58, 0.06);
   stroke: var(--sel);
   stroke-dasharray: 6 4;
   vector-effect: non-scaling-stroke;
@@ -24,7 +24,7 @@
 }
 .bd-knob,
 .bd-corner {
-  fill: #fff;
+  fill: #f8f3e7;
   stroke: var(--sel);
 }
 .bd-knob {
@@ -34,15 +34,15 @@
   cursor: nwse-resize;
 }
 .bd-cal {
-  stroke: #e0662b;
+  stroke: #b86a4a;
   stroke-linecap: round;
 }
 .bd-cal-end {
-  fill: #fff;
-  stroke: #e0662b;
+  fill: #f8f3e7;
+  stroke: #b86a4a;
 }
 .m-pill rect {
-  fill: #fff;
+  fill: #f8f3e7;
   stroke: rgba(0, 0, 0, 0.18);
 }
 .m-pill text {
@@ -69,7 +69,7 @@
   margin: 8px 0 0;
   padding: 6px 10px;
   border-radius: 8px;
-  background: #fff6e0;
+  background: #f6edd0;
 }
 .bd-bar {
   position: absolute;
@@ -84,10 +84,10 @@
   gap: 10px;
   max-width: min(940px, calc(100% - 24px));
   padding: 8px 10px 8px 14px;
-  border: 1px solid rgba(35, 48, 31, 0.14);
+  border: 1px solid rgba(58, 53, 48, 0.14);
   border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 6px 24px rgba(35, 48, 31, 0.16);
+  background: var(--panel);
+  box-shadow: 0 6px 24px rgba(58, 53, 48, 0.16);
   font-size: 14px;
   line-height: 1.35;
 }
@@ -131,7 +131,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border: 1px solid rgba(35, 48, 31, 0.12);
+  border: 1px solid rgba(58, 53, 48, 0.12);
   border-radius: 10px;
   font-size: 13px;
 }
@@ -151,7 +151,7 @@
 .aerial-controls {
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid rgba(35, 48, 31, 0.12);
+  border-top: 1px solid rgba(58, 53, 48, 0.12);
 }
 .aerial-controls h3 {
   margin: 0 0 6px;

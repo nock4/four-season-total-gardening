@@ -31,7 +31,7 @@
   border-radius: 10px;
   box-shadow: 0 6px 24px rgba(20, 30, 20, 0.18);
   font-size: 0.9rem;
-  color: #1d2219;
+  color: #1c2219;
 }
 .sun-panel header {
   display: flex;
@@ -68,15 +68,15 @@
   font-weight: 700;
 }
 .sun-dial .dial-sun {
-  fill: #f2b632;
-  stroke: #b67d10;
+  fill: var(--accent);
+  stroke: #a87d14;
 }
 .sun-dial .dial-ray {
-  stroke: #b67d10;
+  stroke: #a87d14;
   stroke-width: 1.6;
 }
 .sun-dial .dial-ray-end {
-  fill: #b67d10;
+  fill: #a87d14;
 }
 .sun-row {
   display: flex;
@@ -86,7 +86,7 @@
 }
 .sun-row input[type='range'] {
   width: 100%;
-  accent-color: #c98a12;
+  accent-color: #a87d14;
 }
 .sun-time {
   display: flex;
@@ -141,13 +141,13 @@
   white-space: nowrap;
 }
 .sun-cls.cls-full {
-  color: #8a5a00;
+  color: #7a520c;
 }
 .sun-cls.cls-part {
   color: #6a5d1c;
 }
 .sun-cls.cls-shade {
-  color: #2f4a6b;
+  color: #3a5263;
 }
 @media (max-width: 700px) {
   .sun-panel {
@@ -160,8 +160,8 @@
 }
 /* N6: the bed under the pointer in the panel's list, outlined on the plan */
 .sun-hover {
-  fill: rgba(242, 182, 50, 0.18);
-  stroke: #b67d10;
+  fill: rgba(209, 169, 58, 0.2);
+  stroke: #a87d14;
   stroke-width: 0.18;
   stroke-dasharray: 0.5 0.3;
 }
@@ -176,7 +176,7 @@
   cursor: default;
 }
 .sun-beds li:hover {
-  background: rgba(242, 182, 50, 0.12);
+  background: rgba(209, 169, 58, 0.14);
 }
 .sun-panel header > span {
   display: flex;

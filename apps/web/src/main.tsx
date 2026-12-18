@@ -8,6 +8,7 @@ import { FirstRun } from './app/FirstRun';
 import { Summary } from './app/Summary';
 import { openDemo, openSaved } from './app/files';
 import { flushSave, getState, openProject, run, setState, useStore } from './app/store';
+import './fonts/fonts.css';
 import './app/app.css';
 import './app/ux4.css';
 

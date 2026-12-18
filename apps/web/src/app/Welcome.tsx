@@ -227,6 +227,26 @@ export function AboutSheet() {
         </a>{' '}
         (MIT).
       </p>
+      <h3>Type</h3>
+      <p class="small" data-testid="font-credits">
+        Headings in{' '}
+        <a
+          href="https://github.com/yellow-type-foundry/xanhmono"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Xanh Mono
+        </a>{' '}
+        by Yellow Type Foundry; text in{' '}
+        <a
+          href="https://github.com/marcologous/hanken-grotesk"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Hanken Grotesk
+        </a>{' '}
+        by Alfredo Marco Pradil. Both SIL Open Font License 1.1, served from this app.
+      </p>
       <h3>Plant data sources</h3>
       <ul class="small about-sources">
         {DATA_SOURCES.map(([name, url, lic]) => (

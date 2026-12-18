@@ -62,11 +62,11 @@ export function Summary() {
   const p = s.project;
   const t = s.report.totals;
   const count = t ? Object.values(t.quantities).reduce((a, b) => a + b, 0) : 0;
-  const top = t ? showcasePlants(t.quantities, speciesById, 5) : [];
   const size = bedsLine(p.planting.beds);
   const sun = lightLevelOf(p.site.defaults.sunHours ?? 6);
   const line = summaryLine({ sun, styleId: p.styleId ?? '', bloom: t?.bloomMonths ?? [] });
   const kinds = t ? Object.values(t.quantities).filter((n) => n > 0).length : 0;
+  const top = t ? showcasePlants(t.quantities, speciesById, kinds === 6 ? 6 : 5) : [];
   // the kinds not pictured, by name with their counts
   const shown = new Set(top.map((x) => x.species.id));
   const rest = t
@@ -113,7 +113,7 @@ export function Summary() {
               </li>
             );
           })}
-          {kinds > top.length && (
+          {rest.length > 1 && (
             <li class="sum-more">
               + {rest.slice(0, 3).join(', ')}
               {rest.length > 3 ? ` and ${rest.length - 3} more` : ''}

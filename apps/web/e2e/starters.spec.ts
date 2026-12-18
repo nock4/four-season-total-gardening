@@ -33,7 +33,7 @@ function watch(page: Page) {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('request', (r) => {
     const u = r.url();
-    if (!/^(http:\/\/127\.0\.0\.1:4318\/|data:|blob:)/.test(u)) outside.push(u);
+    if (!/^(http:\/\/127\.0\.0\.1:\d+\/|data:|blob:)/.test(u)) outside.push(u);
   });
   return { errors, outside };
 }

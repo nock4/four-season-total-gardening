@@ -245,15 +245,15 @@ function Sprig() {
       <path
         d="M20 62C22 40 18 24 12 10M30 62C30 44 34 30 40 18M60 62C58 40 62 22 70 8M90 62C92 46 88 32 80 22M104 62c0-14 4-24 10-30"
         fill="none"
-        stroke="#5c7444"
+        stroke="#6e655b"
         stroke-width="2"
         stroke-linecap="round"
       />
-      <circle cx="12" cy="10" r="5" fill="#c27ba0" />
-      <circle cx="40" cy="18" r="4" fill="#e6a23c" />
-      <circle cx="70" cy="8" r="5.5" fill="#7d6bb0" />
-      <circle cx="80" cy="22" r="4" fill="#d96b3a" />
-      <circle cx="114" cy="32" r="3.5" fill="#c27ba0" />
+      <circle cx="12" cy="10" r="5" fill="#e3b7ae" />
+      <circle cx="40" cy="18" r="4" fill="#d1a93a" />
+      <circle cx="70" cy="8" r="5.5" fill="#b9c8d3" />
+      <circle cx="80" cy="22" r="4" fill="#8fa285" />
+      <circle cx="114" cy="32" r="3.5" fill="#e3b7ae" />
     </svg>
   );
 }

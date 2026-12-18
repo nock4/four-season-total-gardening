@@ -39,7 +39,7 @@ export async function planPng(scale = 2, backdrop: string | null = null): Promis
   const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
   bg.setAttribute('width', '100%');
   bg.setAttribute('height', '100%');
-  bg.setAttribute('fill', '#f7f3ea');
+  bg.setAttribute('fill', '#f8f3e7');
   clone.insertBefore(bg, style.nextSibling);
   const url = URL.createObjectURL(
     new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }),

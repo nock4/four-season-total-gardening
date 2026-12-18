@@ -134,10 +134,10 @@ export function countList(parts: readonly [number, string, string?][]): string {
   return `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
 }
 
-/** A plant-cost range in dollars: "$0", "$40", or "$120–180". */
+/** A plant-cost range in dollars: "$0", "$40", or "$120–$180". */
 export function costRange(low: number, high: number): string {
   const a = Math.round(low);
   const b = Math.round(high);
   const f = (n: number) => n.toLocaleString('en-US');
-  return a === b ? `$${f(a)}` : `$${f(a)}–${f(b)}`;
+  return a === b ? `$${f(a)}` : `$${f(a)}–$${f(b)}`;
 }

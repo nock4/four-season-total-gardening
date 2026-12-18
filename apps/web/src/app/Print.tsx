@@ -270,7 +270,7 @@ export function PrintSheet() {
 
 function KeyChip({ e }: { e: Pick<KeyEntry, 'n' | 'colour' | 'edge'> }) {
   return (
-    <span class="keyno" style={{ background: e.colour, borderColor: e.edge, color: '#1f2a1a' }}>
+    <span class="keyno" style={{ background: e.colour, borderColor: e.edge, color: '#3a3530' }}>
       {e.n}
     </span>
   );
@@ -625,7 +625,7 @@ function PlanDrawing({ entries }: { entries: KeyEntry[] }) {
         </g>
         <path
           d={sketchPath(p.site.lot, 'lot', 0.03)}
-          stroke="#3a4234"
+          stroke="#3a3530"
           stroke-width={px(1.6)}
           fill="none"
         />
@@ -692,7 +692,10 @@ function PlanDrawing({ entries }: { entries: KeyEntry[] }) {
         })}
         {/* north arrow and scale bar */}
         <g transform={`translate(${lot.x + lot.w + pad * 0.5} ${lot.y - pad * 0.45})`}>
-          <path d={`M0 ${px(-9)}L${px(4)} ${px(5)}L0 ${px(2)}L${px(-4)} ${px(5)}Z`} fill="#333" />
+          <path
+            d={`M0 ${px(-9)}L${px(4)} ${px(5)}L0 ${px(2)}L${px(-4)} ${px(5)}Z`}
+            fill="#3a3530"
+          />
           <text y={px(-11)} font-size={px(8)} class="plbl">
             N
           </text>
@@ -705,8 +708,8 @@ function PlanDrawing({ entries }: { entries: KeyEntry[] }) {
               y={0}
               width={barLen / 4}
               height={px(5)}
-              fill={i % 2 ? '#fff' : '#333'}
-              stroke="#333"
+              fill={i % 2 ? '#fff' : '#3a3530'}
+              stroke="#3a3530"
               stroke-width={px(0.6)}
             />
           ))}

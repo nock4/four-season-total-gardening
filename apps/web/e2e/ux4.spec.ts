@@ -211,10 +211,10 @@ for (const vp of [
       await clickItem(page, 'wild-bergamot-ribbon');
       // A2: the Inspector photo has really loaded
       await imgLoaded(page, '[data-testid="insp-plant"] [data-testid="card-photo"] img');
-      // A1: an opaque white pill, centred on the selection, nothing truncated
+      // A1: an opaque kinari pill (docs/design/THEME.md), centred on the selection, nothing truncated
       const bar = page.getByTestId('action-bar');
       await expect(bar).toBeVisible();
-      await expect(bar).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+      await expect(bar).toHaveCSS('background-color', 'rgb(248, 243, 231)');
       await expect(bar).toHaveCSS('opacity', '1');
       const b = await rect(page, '[data-testid="action-bar"]');
       const sel = await page.evaluate(() => {

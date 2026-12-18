@@ -1511,7 +1511,7 @@ export function PlanCanvas() {
       >
         <defs>
           <pattern id="grid" width={grid} height={grid} patternUnits="userSpaceOnUse">
-            <path d={`M${grid} 0H0V${grid}`} fill="none" stroke="#d9d2c0" stroke-width={px(0.6)} />
+            <path d={`M${grid} 0H0V${grid}`} fill="none" stroke="#cdd1be" stroke-width={px(0.6)} />
           </pattern>
           <pattern
             id="hatch"
@@ -1520,7 +1520,7 @@ export function PlanCanvas() {
             patternUnits="userSpaceOnUse"
             patternTransform="rotate(45)"
           >
-            <line x1="0" y1="0" x2="0" y2={px(7)} stroke="#a39a88" stroke-width={px(0.8)} />
+            <line x1="0" y1="0" x2="0" y2={px(7)} stroke="#a89c88" stroke-width={px(0.8)} />
           </pattern>
           <pattern
             id="shade"
@@ -1534,19 +1534,19 @@ export function PlanCanvas() {
               y1="0"
               x2="0"
               y2={px(9)}
-              stroke="#6f86a3"
+              stroke="#7f95a5"
               stroke-width={px(0.8)}
               opacity="0.5"
             />
           </pattern>
           <pattern id="stipple" width={px(6)} height={px(6)} patternUnits="userSpaceOnUse">
-            <circle cx={px(1.5)} cy={px(1.5)} r={px(0.7)} fill="#b8ad99" />
-            <circle cx={px(4.5)} cy={px(4)} r={px(0.5)} fill="#c7bda9" />
+            <circle cx={px(1.5)} cy={px(1.5)} r={px(0.7)} fill="#cbbfa8" />
+            <circle cx={px(4.5)} cy={px(4)} r={px(0.5)} fill="#d6cbb6" />
           </pattern>
           <pattern id="lawnp" width={px(9)} height={px(9)} patternUnits="userSpaceOnUse">
             <path
               d={`M${px(2)} ${px(3)}h${px(2)}M${px(6)} ${px(7.5)}h${px(2)}`}
-              stroke="#8fae6e"
+              stroke="#95a68a"
               stroke-width={px(0.8)}
             />
           </pattern>
@@ -1557,19 +1557,19 @@ export function PlanCanvas() {
             patternUnits="userSpaceOnUse"
             patternTransform="rotate(45)"
           >
-            <line x1="0" y1="0" x2="0" y2={px(6)} stroke="#2a2a2a" stroke-width={px(0.7)} />
+            <line x1="0" y1="0" x2="0" y2={px(6)} stroke="#3a3530" stroke-width={px(0.7)} />
           </pattern>
           <pattern id="tufts" width={px(10)} height={px(10)} patternUnits="userSpaceOnUse">
             <path
               d={`M${px(2)} ${px(8)}l${px(1)} ${-px(4)}M${px(3)} ${px(8)}l${px(0.2)} ${-px(5)}M${px(4)} ${px(8)}l${-px(0.6)} ${-px(4)}`}
-              stroke="#4f6b3a"
+              stroke="#5b6e50"
               stroke-width={px(0.7)}
               fill="none"
               stroke-linecap="round"
             />
             <path
               d={`M${px(7)} ${px(4)}l${px(0.8)} ${-px(3)}M${px(8)} ${px(4)}l${-px(0.5)} ${-px(3.4)}`}
-              stroke="#4f6b3a"
+              stroke="#5b6e50"
               stroke-width={px(0.7)}
               fill="none"
               stroke-linecap="round"
@@ -1775,7 +1775,7 @@ export function PlanCanvas() {
                   d={polyPath(d.polygon)}
                   fill={kc(d.speciesId)}
                   stroke={ke(d.speciesId)}
-                  stroke-width={px(1.2)}
+                  stroke-width={px(1.5)}
                 />
                 <path
                   d={polyPath(d.polygon)}
@@ -2293,7 +2293,7 @@ export function ObjectShape({ o, k }: { o: PlacedObject; k: number }) {
         d={circle && cat === 'boulder' ? blobPath(poly, 0.35) : polyPath(poly)}
         fill={colour}
         fill-opacity={cat === 'path' || cat === 'patio' ? 0.55 : 0.85}
-        stroke="#4b463d"
+        stroke="#3a3530"
         stroke-width={px(1.1)}
       />
       {(cat === 'path' || cat === 'patio') && (
@@ -2304,8 +2304,8 @@ export function ObjectShape({ o, k }: { o: PlacedObject; k: number }) {
           cx={o.at[0]}
           cy={o.at[1]}
           r={0.16}
-          fill="#bcd3df"
-          stroke="#4b463d"
+          fill="#b9c8d3"
+          stroke="#3a3530"
           stroke-width={px(0.8)}
         />
       )}

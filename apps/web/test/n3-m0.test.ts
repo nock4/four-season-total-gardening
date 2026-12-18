@@ -40,7 +40,7 @@ describe('copy', () => {
   it('shows one price when the range is a single number', () => {
     expect(costRange(0, 0)).toBe('$0');
     expect(costRange(40.2, 39.8)).toBe('$40');
-    expect(costRange(120, 1180)).toBe('$120–1,180');
+    expect(costRange(120, 1180)).toBe('$120–$1,180');
   });
 
   it('reads lengths typed with or without a unit', () => {
