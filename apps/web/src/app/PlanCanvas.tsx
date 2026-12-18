@@ -2536,9 +2536,12 @@ function ScreenLabel({ l }: { l: PlacedLabel }) {
         </text>
       </g>
     );
-  // halo text (a soft outline in the paper colour), not a white box over the plan
+  // Bed keys use paper tags so they stand apart from the round plant pins.
   return (
     <g class={`lblg ${l.cls}`} data-key={l.key}>
+      {l.cls.includes('lbl-bed') && (
+        <rect class="plate-tag" x={l.x - l.w / 2} y={l.y - l.h / 2} width={l.w} height={l.h} />
+      )}
       <text x={l.x} y={l.y + l.fs * 0.36} font-size={l.fs} class={`lbl halo ${l.cls}`}>
         {l.text}
       </text>

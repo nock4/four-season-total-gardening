@@ -390,7 +390,7 @@ button.big {
   color: var(--ink-2);
 }
 .fr-style small.fr-cr {
-  font-size: 0.75rem;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 2px;
 }
@@ -476,7 +476,7 @@ button.big {
   color: var(--ink-2);
 }
 .sum-stats dd.sum-sub {
-  font: 0.75rem/1.25 var(--sans);
+  font: 12px/1.25 var(--sans);
   color: var(--ink);
   margin-top: 2px;
 }
@@ -499,7 +499,7 @@ button.big {
   background: var(--pink-soft);
 }
 .sum-stats dt {
-  font-size: 0.78rem;
+  font-size: 12px;
   color: var(--ink);
 }
 .sum-stats dd {

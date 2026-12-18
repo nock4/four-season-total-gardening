@@ -205,14 +205,15 @@
 .summary .sum-plants {
   display: block;
   margin: 0 0 12px;
-  max-height: 308px;
+  max-height: none;
   overflow: auto;
   scrollbar-color: var(--sage-ink) var(--paper);
 }
 .sum-plants .ledger-row {
+  display: grid;
   padding: 5px 4px;
 }
-.ledger-row :is(img, .sum-nophoto) {
+.summary .ledger-row :is(img, .sum-nophoto) {
   height: 38px;
   width: 38px;
   border-radius: 50%;
@@ -519,5 +520,57 @@
   }
   .print-sheet .care-task {
     break-inside: avoid;
+  }
+}
+
+.summary .sum-plants:has(li:nth-child(7)) {
+  max-height: 310px;
+}
+.summary .ledger-row .sum-name {
+  overflow-wrap: anywhere;
+}
+.insp .stat-grid {
+  grid-template-columns: 2fr 3fr;
+}
+.insp .stat-cost {
+  font-size: 16px;
+}
+.insp .checks-line {
+  background: var(--pink-soft);
+  color: var(--ink);
+  width: 100%;
+  padding: 8px;
+}
+.infocard.packet {
+  scroll-padding-bottom: 76px;
+}
+.plate-tag {
+  fill: var(--paper-2);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.lblg.lbl-bed .lbl {
+  stroke: none;
+  fill: var(--ink);
+}
+.tools,
+.qa-list,
+.panel-body {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sage-ink) var(--paper);
+}
+@media screen {
+  .print-sheet .sheet {
+    padding: 14px;
+  }
+  .print-sheet .sheet-head {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+  .print-sheet .sheet-head p {
+    text-align: left;
+  }
+  .print-sheet .print-bar {
+    position: static;
   }
 }
