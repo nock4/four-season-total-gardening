@@ -580,10 +580,13 @@
   position: static;
   margin: 0;
 }
+.desk .layers .lrow {
+  padding-right: 44px;
+}
 .desk .layers .lname-btn .lmeta {
+  position: absolute;
+  right: 4px;
   margin-left: 0;
-  min-width: 26px;
-  width: 26px;
 }
 .desk .layers .lname-btn {
   gap: 3px;
