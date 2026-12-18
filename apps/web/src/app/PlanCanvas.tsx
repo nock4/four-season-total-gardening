@@ -1,3 +1,4 @@
+import { folio } from './Catalogue';
 /** The 2D plan: SVG drawing of the site and planting, with pan/zoom and the drawing tools. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Project, Vec2 } from '@fstg/schemas';
@@ -1243,24 +1244,28 @@ export function PlanCanvas() {
         leader: false,
         onWalls: true,
       });
-    for (const b of pl.beds)
-      if (b.label) {
-        const bb = sbox(b.polygon);
-        L.push({
-          key: b.id,
-          text: b.label,
-          cls: k < FAR_K ? 'lbl-bed lbl-far' : 'lbl-bed',
-          at: shift(b.id, [(bb[0] + bb[2]) / 2, bb[1] + 11]),
-          priority: 1,
-          inside: bb,
-          leader: false,
-          strict: true,
-          // close up a name that doesn't fit may sit beside with a leader; zoomed out it
-          // shrinks, abbreviates ("Front m.") and stays inside its own bed or is dropped
-          ...bedLabelRule(b.label, k),
-          test: bedTest(b.polygon),
-        });
-      }
+    for (const b of pl.beds) {
+      const number = folio(1 + fullProject.planting.beds.findIndex((x) => x.id === b.id));
+      const name = b.label ? `${number} · ${b.label}` : number;
+      const rule = bedLabelRule(name, k);
+      const bb = sbox(b.polygon);
+      L.push({
+        key: b.id,
+        text: name,
+        cls: k < FAR_K ? 'lbl-bed lbl-far' : 'lbl-bed',
+        at: shift(b.id, [(bb[0] + bb[2]) / 2, bb[1] + 11]),
+        priority: 1,
+        inside: bb,
+        leader: false,
+        strict: true,
+        // close up a name that doesn't fit may sit beside with a leader; zoomed out it
+        // shrinks, abbreviates ("Front m.") and stays inside its own bed or is dropped
+        ...rule,
+        fs: 12,
+        alts: b.label ? [number] : [],
+        test: bedTest(b.polygon),
+      });
+    }
     // a bed's name never sits on step-out gravel or stones placed in it
     function bedTest(poly: Vec2[]): ((x: number, y: number) => boolean) | undefined {
       const inBed = inShape(shapeOf(poly));
@@ -1284,7 +1289,7 @@ export function PlanCanvas() {
         key: w.id,
         text: labelFor(w.speciesId),
         cls: 'lbl-woody',
-        fs: 11,
+        fs: 12,
         at: shift(w.id, S([w.at[0], w.at[1]])),
         priority: 2,
         leader: true,
@@ -1294,7 +1299,7 @@ export function PlanCanvas() {
         key: t.id,
         text: `existing ${t.speciesId ? labelFor(t.speciesId).toLowerCase() : 'tree'}${t.remove ? ' (remove)' : ''}`,
         cls: 'lbl-woody',
-        fs: 11,
+        fs: 12,
         at: shift(t.id, S(t.at)),
         priority: 2,
         leader: true,
@@ -1311,7 +1316,7 @@ export function PlanCanvas() {
           key: d.id,
           text: `${e?.n ?? '?'}`,
           cls: i === 0 ? 'lbl-num lbl-first' : 'lbl-num',
-          fs: i === 0 ? (st.beginner ? 16 : 10.5) : st.beginner ? 15 : 10.5,
+          fs: i === 0 ? (st.beginner ? 16 : 12) : st.beginner ? 15 : 12,
           at: shift(d.id, S(pointOnSurface(shapeOf(it.polygon)))),
           priority: 3 + i / 1000,
           inside: sbox(it.polygon),
@@ -1329,7 +1334,7 @@ export function PlanCanvas() {
         key: m.id,
         text: `${e?.n ?? '?'}`,
         cls: 'lbl-num lbl-num-ground',
-        fs: 10.5,
+        fs: 12,
         at: shift(m.id, S(pointOnSurface(m.shape))),
         priority: 4,
         inside: sbox(it.polygon),
@@ -1348,7 +1353,7 @@ export function PlanCanvas() {
           key: sc.id,
           text: `${e?.n ?? '?'}`,
           cls: 'lbl-num lbl-num-dot',
-          fs: 10,
+          fs: 12,
           at: shift(sc.id, S([q[0], q[1]])),
           priority: 5,
           inside: bed ? sbox(bed.polygon) : sbox(sc.points),
@@ -1367,7 +1372,7 @@ export function PlanCanvas() {
         key: o.id,
         text: t.name.toLowerCase(),
         cls: 'lbl-tiny',
-        fs: 10,
+        fs: 12,
         at: shift(o.id, S(o.at)),
         priority: 5.5,
         leader: true,
@@ -1379,7 +1384,7 @@ export function PlanCanvas() {
           key: u.id,
           text: `overhead wire${u.height ? ' · ' + fmtFtIn(u.height, st.units) : ''}`,
           cls: 'lbl-tiny',
-          fs: 10,
+          fs: 12,
           at: (() => {
             const a = S(u.line[0]!);
             const b = S(u.line[u.line.length - 1]!);
@@ -1395,7 +1400,7 @@ export function PlanCanvas() {
           key: `tag-${id}`,
           text,
           cls: 'lbl-zone',
-          fs: 10,
+          fs: 12,
           at: shift(id, [bb[0] + 6, bb[1] + 10 + row * 15]),
           priority: 7,
           inside: bb,
@@ -2000,7 +2005,7 @@ export function PlanCanvas() {
               return (
                 <g key={`dm-${d.id}`} class="drift-mini">
                   <circle cx={x} cy={y} r={6.5} class="drift-dot" stroke={e?.edge ?? '#555'} />
-                  <text x={x} y={y + 2.9} font-size={8} class="lbl lbl-num" fill={e?.edge}>
+                  <text x={x} y={y + 2.9} font-size={12} class="lbl lbl-num" fill={e?.edge}>
                     {e?.n ?? ''}
                   </text>
                 </g>

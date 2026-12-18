@@ -327,3 +327,101 @@
   font-size: 15px;
   overflow-wrap: anywhere;
 }
+
+.desk .layers.packet,
+.desk .side {
+  border: 4px double var(--ink);
+  background: var(--paper-2);
+}
+.plate-title {
+  font: 19px var(--display);
+  text-align: center;
+  padding: 6px 0;
+  border-block: 1px solid var(--ink);
+}
+.layers .pane-sub .packet-label {
+  flex: 1;
+  letter-spacing: 0.04em;
+  padding: 5px;
+  color: var(--ink);
+}
+.plate-key {
+  font: 16px var(--display);
+  padding: 0 3px;
+  border: 1px solid var(--sage-ink);
+  background: var(--sage-soft);
+  color: var(--ink);
+}
+.desk .layers :is(.lrow, .layer-row) .lname {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  font-size: 13px;
+}
+.desk .layers :is(.lrow, .lname-btn, .layer-row) {
+  height: auto;
+  min-height: 30px;
+}
+.desk .layers .lcount {
+  font: 600 12px var(--sans);
+}
+.desk .layers .lfade {
+  height: auto;
+  text-align: center;
+  padding: 4px;
+  color: var(--ink);
+  background: var(--sage-soft);
+  font: 600 12px var(--sans);
+  border-top: 1px solid var(--sage-ink);
+}
+.desk .desk-bar {
+  border: 4px double var(--ink);
+  background: var(--paper-2);
+  border-radius: 3px;
+  gap: 0;
+  padding: 2px;
+  box-shadow: none;
+}
+.desk-bar button {
+  border-radius: 2px;
+}
+.desk-bar > button + button {
+  border-left: 1px solid var(--line-strong);
+}
+.desk .insp {
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+}
+.insp .insp-title {
+  border-bottom: 3px double var(--ink);
+  padding-bottom: 6px;
+}
+.insp .stat-grid {
+  gap: 0;
+  border-block: 1px solid var(--ink);
+}
+.insp .stat-grid > div {
+  border-radius: 0;
+  border: 1px solid var(--line);
+  background: transparent;
+}
+.insp .checks-line {
+  border-radius: 2px;
+}
+.totals .qty {
+  max-height: 300px;
+  overflow: auto;
+  scrollbar-color: var(--sage-ink) var(--paper);
+}
+.totals .qty li {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.totals .qty .link {
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.totals .qty .n {
+  font-variant-numeric: tabular-nums;
+}

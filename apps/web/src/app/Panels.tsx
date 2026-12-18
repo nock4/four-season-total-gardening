@@ -1,3 +1,4 @@
+import { Label } from './Catalogue';
 /** Details (selected item) and Totals & checks panels. */
 import type { LightLevel, PlacedObject, Vec2 } from '@fstg/schemas';
 import { area, objectSize, shapeOf } from '@fstg/engine';
@@ -569,7 +570,9 @@ export function Totals() {
             {keptTrees > 0 &&
               ` Plus ${plural(keptTrees, 'existing tree')} you're keeping (not bought, so not counted).`}
           </p>
-          <h3>Bloom through the year</h3>
+          <h3>
+            <Label title="Bloom through the year" />
+          </h3>
           <div
             class="bloom-bars"
             role="img"
@@ -584,8 +587,13 @@ export function Totals() {
           </div>
           {key.length > 0 && (
             <>
-              <h3>Plant list</h3>
-              <ul class="qty">
+              <h3>
+                <Label title="Plant list" count={key.length} />
+              </h3>
+              {key.length > 6 && (
+                <div class="scroll-note">Scroll for all {key.length} plants ↕</div>
+              )}
+              <ul class="qty" tabIndex={key.length > 6 ? 0 : undefined}>
                 {key.map((e) => (
                   <li key={e.id}>
                     <span
