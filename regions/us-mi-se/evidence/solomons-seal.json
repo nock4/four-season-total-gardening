@@ -1,0 +1,93 @@
+{
+  "schema": "fstg.evidence",
+  "version": 1,
+  "speciesId": "solomons-seal",
+  "scientificName": "Polygonatum pubescens",
+  "conceptId": "wcvp:284002",
+  "claims": [
+    {
+      "claimId": "3063d957f5e3b3ba",
+      "taxon": "Polygonatum pubescens",
+      "conceptId": "wcvp:284002",
+      "field": "conservation.miStateRank",
+      "source": "natureserve-explorer",
+      "sourceTitle": "NatureServe Explorer (open CC BY slice)",
+      "release": "Explorer API",
+      "url": "https://explorer.natureserve.org/Taxon/ELEMENT_GLOBAL.2.136074/Polygonatum_pubescens",
+      "recordId": "elementGlobalId=136074;nation=US;subnation=MI",
+      "accessed": "2026-12-18",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://explorer.natureserve.org/AboutTheData/UseGuidelinesCitations",
+      "contentSha256": "f645a330fe09b00120fe59832cdaaff4fc12929247877c666e8984efad29ef97",
+      "quotedValue": { "miRank": "SNR", "globalRank": "G5" },
+      "normalizedValue": "SNR",
+      "unit": null,
+      "scope": "Michigan subnation rank; check assessment date before use",
+      "method": "deterministic read of the MI subnation rank",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "natureserve-json@1",
+        "extractorB": "natureserve-regex@1",
+        "agree": true,
+        "valueA": "SNR",
+        "valueB": "SNR"
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-18T07:05:20.705Z",
+        "decision": "approved",
+        "note": "applied to species.json conservation.miStateRank",
+        "auto": true
+      }
+    },
+    {
+      "claimId": "f5de03b70676921d",
+      "taxon": "Polygonatum pubescens",
+      "conceptId": "wcvp:284002",
+      "field": "water.wetlandIndicator",
+      "source": "usace-nwpl-2022",
+      "sourceTitle": "National Wetland Plant List 2022 (national workbook)",
+      "release": "2022 (v3.6 national workbook)",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "recordId": "sheet1:row=5737;Scientific Name=Polygonatum pubescens;columns=MW,NCNE",
+      "accessed": "2026-12-18",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.law.cornell.edu/uscode/text/17/105",
+      "contentSha256": "8f68fc088889d4742b99d613fdd2b27e5e951fd6cc5b7dc593de53fd88e05ecf",
+      "quotedValue": { "MW": "FACU", "NCNE": "FACU" },
+      "normalizedValue": "FACU",
+      "unit": null,
+      "scope": "MW and NCNE national ratings before Great Lakes subregion check",
+      "method": "exact name and column; no conversion",
+      "packValue": "UPL",
+      "packProvenance": "fstg-kit",
+      "related": null,
+      "verifier": {
+        "extractorA": "nwpl-header@1",
+        "extractorB": "nwpl-scan@1",
+        "agree": true,
+        "valueA": { "MW": "FACU", "NCNE": "FACU" },
+        "valueB": { "MW": "FACU", "NCNE": "FACU" }
+      },
+      "conflicts": [{ "kind": "different-category", "detail": "wetland indicator UPL vs FACU" }],
+      "holdReasons": ["different-category: wetland indicator UPL vs FACU"],
+      "state": "held",
+      "confidence": null,
+      "review": null
+    }
+  ],
+  "history": [
+    {
+      "runId": "2026-12-18-us-mi-se",
+      "at": "2026-12-18",
+      "added": ["f5de03b70676921d", "3063d957f5e3b3ba"],
+      "changed": []
+    }
+  ]
+}

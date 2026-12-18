@@ -1,0 +1,156 @@
+{
+  "runId": "2026-12-18-us-mi-se",
+  "date": "2026-12-18",
+  "taxa": [
+    "hairy-beardtongue",
+    "june-grass",
+    "creeping-juniper",
+    "orange-coneflower",
+    "nodding-onion",
+    "woodland-phlox",
+    "solomons-seal",
+    "wild-strawberry",
+    "trout-lily",
+    "common-blue-violet"
+  ],
+  "picks": [
+    {
+      "id": "hairy-beardtongue",
+      "tier": "low-salt-unknown",
+      "reason": "soil.salt unknown; 0 earlier run(s)"
+    },
+    {
+      "id": "june-grass",
+      "tier": "low-salt-unknown",
+      "reason": "soil.salt unknown; 0 earlier run(s)"
+    },
+    {
+      "id": "creeping-juniper",
+      "tier": "low-salt-unknown",
+      "reason": "soil.salt unknown; 0 earlier run(s)"
+    },
+    {
+      "id": "orange-coneflower",
+      "tier": "low-salt-unknown",
+      "reason": "soil.salt unknown; 0 earlier run(s)"
+    },
+    {
+      "id": "nodding-onion",
+      "tier": "low-salt-unknown",
+      "reason": "soil.salt unknown; 0 earlier run(s)"
+    },
+    {
+      "id": "woodland-phlox",
+      "tier": "low-salt-unknown",
+      "reason": "soil.salt unknown; 0 earlier run(s)"
+    },
+    {
+      "id": "solomons-seal",
+      "tier": "low-salt-unknown",
+      "reason": "soil.salt unknown; 0 earlier run(s)"
+    },
+    {
+      "id": "wild-strawberry",
+      "tier": "low-salt-unknown",
+      "reason": "soil.salt unknown; 0 earlier run(s)"
+    },
+    {
+      "id": "trout-lily",
+      "tier": "low-salt-unknown",
+      "reason": "soil.salt unknown; 0 earlier run(s)"
+    },
+    {
+      "id": "common-blue-violet",
+      "tier": "low-salt-unknown",
+      "reason": "soil.salt unknown; 0 earlier run(s)"
+    }
+  ],
+  "joinCounts": { "exact": 10, "synonym": 0, "ambiguous": 0, "missing": 0 },
+  "joins": {
+    "hairy-beardtongue": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Penstemon hirsutus",
+      "usdaSymbol": "PEHI"
+    },
+    "june-grass": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Koeleria macrantha",
+      "usdaSymbol": "KOMA"
+    },
+    "creeping-juniper": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Juniperus horizontalis",
+      "usdaSymbol": "JUHO2"
+    },
+    "orange-coneflower": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Rudbeckia fulgida",
+      "usdaSymbol": "RUFU2"
+    },
+    "nodding-onion": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Allium cernuum",
+      "usdaSymbol": "ALCE2"
+    },
+    "woodland-phlox": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Phlox divaricata",
+      "usdaSymbol": "PHDI5"
+    },
+    "solomons-seal": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Polygonatum pubescens",
+      "usdaSymbol": "POPU4"
+    },
+    "wild-strawberry": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Fragaria virginiana",
+      "usdaSymbol": "FRVI"
+    },
+    "trout-lily": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Erythronium americanum",
+      "usdaSymbol": "ERAM5"
+    },
+    "common-blue-violet": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Viola sororia",
+      "usdaSymbol": "VISO"
+    }
+  },
+  "claimsAdded": 30,
+  "claimsChanged": 0,
+  "sourceFailures": [],
+  "requests": { "plantsservices.sc.egov.usda.gov": 14, "explorer.natureserve.org": 10 },
+  "note": "Counts only. No locations are logged."
+}

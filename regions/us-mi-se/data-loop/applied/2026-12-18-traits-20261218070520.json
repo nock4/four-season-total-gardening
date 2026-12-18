@@ -1,0 +1,286 @@
+{
+  "schema": "fstg.data-loop.apply-log",
+  "version": 1,
+  "file": "regions/us-mi-se/data-loop/proposals/2026-12-18.json",
+  "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+  "auto": true,
+  "at": "2026-12-18T07:05:20.705Z",
+  "counts": { "applied": 22, "alreadyApplied": 0, "skipped": 8 },
+  "outcomes": [
+    {
+      "kind": "trait",
+      "speciesId": "hairy-beardtongue",
+      "field": "conservation.miStateRank",
+      "claimId": "069a7a26aa08a2f3",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "june-grass",
+      "field": "soil.ph",
+      "claimId": "f76a554affde45aa",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [6, 8]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "june-grass",
+      "field": "water.drought",
+      "claimId": "83f3430154f07bd6",
+      "result": "applied",
+      "reason": "water.drought",
+      "before": "high",
+      "after": "high"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "june-grass",
+      "field": "soil.salt",
+      "claimId": "b697f6664f6f9ace",
+      "result": "skipped",
+      "reason": "held: vivi-auto 2026-12-18: USDA salinity 'None' conflicts with June grass's use as a tough roadside/hellstrip prairie grass and would drop it from the salt starter; needs a second source (recheck.json)"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "june-grass",
+      "field": "soil.textureClasses",
+      "claimId": "79c42435b42029d2",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["coarse", "medium"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "june-grass",
+      "field": "light.shadeTolerance",
+      "claimId": "623b17e1afd04099",
+      "result": "skipped",
+      "reason": "held: USDA shade \"Low\" (Low/High wording) disagrees with Silvics shade classes for checked trees; needs a second source"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "creeping-juniper",
+      "field": "soil.ph",
+      "claimId": "f4a49938f1d0263b",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [5.5, 7.8]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "creeping-juniper",
+      "field": "water.drought",
+      "claimId": "20fbdfe3e037e688",
+      "result": "skipped",
+      "reason": "held: opposing-category: drought tolerance high vs Low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "creeping-juniper",
+      "field": "soil.salt",
+      "claimId": "2be12f56a0f0d290",
+      "result": "skipped",
+      "reason": "held: vivi-auto 2026-12-18: USDA salinity 'None' contradicts creeping juniper's Great Lakes shoreline-dune habitat and salt-tolerant landscape use; needs a second source (recheck.json)"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "creeping-juniper",
+      "field": "soil.textureClasses",
+      "claimId": "119039d63c5777a8",
+      "result": "skipped",
+      "reason": "held: opposing-category: pack estimate lists sand (coarse class) but USDA says not adapted to coarse-textured soils"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "creeping-juniper",
+      "field": "water.wetlandIndicator",
+      "claimId": "8fcd7fd665f5887a",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACU",
+      "after": "FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "orange-coneflower",
+      "field": "water.wetlandIndicator",
+      "claimId": "fa220fc7d12eb52d",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "OBL",
+      "after": "OBL"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "orange-coneflower",
+      "field": "conservation.miStateRank",
+      "claimId": "d936f61e38200156",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "nodding-onion",
+      "field": "water.wetlandIndicator",
+      "claimId": "30df696d9730b2d3",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACU",
+      "after": "FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "nodding-onion",
+      "field": "conservation.miStateRank",
+      "claimId": "cb9016d3bfc4c5bd",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "woodland-phlox",
+      "field": "soil.ph",
+      "claimId": "5a8e587b1fc37c4c",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [5.5, 7.2]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "woodland-phlox",
+      "field": "water.drought",
+      "claimId": "67351981c5fb5f7b",
+      "result": "skipped",
+      "reason": "held: different-category: drought tolerance medium vs Low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "woodland-phlox",
+      "field": "soil.salt",
+      "claimId": "f31bd59e7a4fb2e0",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "woodland-phlox",
+      "field": "soil.textureClasses",
+      "claimId": "5f745a2ec0e1dba9",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["coarse", "medium", "fine"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "woodland-phlox",
+      "field": "water.wetlandIndicator",
+      "claimId": "0d95e0ab085347f5",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACU",
+      "after": "FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "solomons-seal",
+      "field": "water.wetlandIndicator",
+      "claimId": "f5de03b70676921d",
+      "result": "skipped",
+      "reason": "held: different-category: wetland indicator UPL vs FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "solomons-seal",
+      "field": "conservation.miStateRank",
+      "claimId": "3063d957f5e3b3ba",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "wild-strawberry",
+      "field": "water.wetlandIndicator",
+      "claimId": "d4635d57872e4c75",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACU",
+      "after": "FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "wild-strawberry",
+      "field": "conservation.miStateRank",
+      "claimId": "d46ab7f806a6b8ee",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "trout-lily",
+      "field": "conservation.miStateRank",
+      "claimId": "79e62703f4d69d8d",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "common-blue-violet",
+      "field": "soil.ph",
+      "claimId": "32bea97393ee7e13",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [6, 7.8]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "common-blue-violet",
+      "field": "water.drought",
+      "claimId": "4ddefd6e42025a7c",
+      "result": "skipped",
+      "reason": "held: different-category: drought tolerance medium vs Low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "common-blue-violet",
+      "field": "soil.salt",
+      "claimId": "88c068e20b921972",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "common-blue-violet",
+      "field": "soil.textureClasses",
+      "claimId": "3c8b5ad612d068a5",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["medium", "fine"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "common-blue-violet",
+      "field": "water.wetlandIndicator",
+      "claimId": "3d35d6fb31d0d35b",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FAC",
+      "after": "FAC"
+    }
+  ]
+}

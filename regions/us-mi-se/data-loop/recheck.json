@@ -162,6 +162,22 @@
       "why": "USDA record keyed on Cornus foemina, which USDA treats as stiff dogwood (SE wetland species); gray dogwood is C. racemosa. All USDA values for this plant held until the taxon join is verified.",
       "flaggedBy": "vivi-auto visual review 2026-12-17",
       "status": "open"
+    },
+    {
+      "speciesId": "creeping-juniper",
+      "field": "soil.salt",
+      "value": "low",
+      "why": "HELD, not applied: USDA salinity 'None' (low), but creeping juniper grows on Great Lakes shoreline dunes and is widely planted as salt tolerant; needs a second source.",
+      "flaggedBy": "vivi-auto visual review 2026-12-18",
+      "status": "open"
+    },
+    {
+      "speciesId": "june-grass",
+      "field": "soil.salt",
+      "value": "low",
+      "why": "HELD, not applied: USDA salinity 'None' (low) would drop June grass from the salt-tolerant hellstrip starter (starters test fell to 2 plants); roadside prairie references treat it as tough. Second source wanted before applying.",
+      "flaggedBy": "vivi-auto visual review 2026-12-18",
+      "status": "open"
     }
   ]
 }

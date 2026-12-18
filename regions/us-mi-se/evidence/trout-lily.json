@@ -1,0 +1,58 @@
+{
+  "schema": "fstg.evidence",
+  "version": 1,
+  "speciesId": "trout-lily",
+  "scientificName": "Erythronium americanum",
+  "conceptId": "wcvp:305739",
+  "claims": [
+    {
+      "claimId": "79e62703f4d69d8d",
+      "taxon": "Erythronium americanum",
+      "conceptId": "wcvp:305739",
+      "field": "conservation.miStateRank",
+      "source": "natureserve-explorer",
+      "sourceTitle": "NatureServe Explorer (open CC BY slice)",
+      "release": "Explorer API",
+      "url": "https://explorer.natureserve.org/Taxon/ELEMENT_GLOBAL.2.128434/Erythronium_americanum",
+      "recordId": "elementGlobalId=128434;nation=US;subnation=MI",
+      "accessed": "2026-12-18",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://explorer.natureserve.org/AboutTheData/UseGuidelinesCitations",
+      "contentSha256": "680047aad1836996531c9feaef5268337bfced72ce0213cef644cd2a3b4d18a7",
+      "quotedValue": { "miRank": "SNR", "globalRank": "G5" },
+      "normalizedValue": "SNR",
+      "unit": null,
+      "scope": "Michigan subnation rank; check assessment date before use",
+      "method": "deterministic read of the MI subnation rank",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "natureserve-json@1",
+        "extractorB": "natureserve-regex@1",
+        "agree": true,
+        "valueA": "SNR",
+        "valueB": "SNR"
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-18T07:05:20.705Z",
+        "decision": "approved",
+        "note": "applied to species.json conservation.miStateRank",
+        "auto": true
+      }
+    }
+  ],
+  "history": [
+    {
+      "runId": "2026-12-18-us-mi-se",
+      "at": "2026-12-18",
+      "added": ["79e62703f4d69d8d"],
+      "changed": []
+    }
+  ]
+}

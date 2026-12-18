@@ -59,8 +59,8 @@
       "licenseUrl": "https://explorer.natureserve.org/AboutTheData/UseGuidelinesCitations",
       "url": "https://explorer.natureserve.org/api/data/speciesSearch",
       "releases": ["Explorer API"],
-      "accessed": ["2026-12-16", "2026-12-17"],
-      "claims": 22,
+      "accessed": ["2026-12-16", "2026-12-17", "2026-12-18"],
+      "claims": 28,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     },
     {
@@ -71,8 +71,8 @@
       "licenseUrl": "https://www.law.cornell.edu/uscode/text/17/105",
       "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
       "releases": ["2022 (v3.6 national workbook)"],
-      "accessed": ["2026-12-16", "2026-12-17"],
-      "claims": 35,
+      "accessed": ["2026-12-16", "2026-12-17", "2026-12-18"],
+      "claims": 42,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     },
     {
@@ -82,9 +82,9 @@
       "license": "US-PD-federal",
       "licenseUrl": "https://www.usda.gov/policies-and-links",
       "url": "https://plantsservices.sc.egov.usda.gov/api/PlantCharacteristics",
-      "releases": ["PLANTS API 2026-12-16", "PLANTS API 2026-12-17"],
-      "accessed": ["2026-12-16", "2026-12-17"],
-      "claims": 146,
+      "releases": ["PLANTS API 2026-12-16", "PLANTS API 2026-12-17", "PLANTS API 2026-12-18"],
+      "accessed": ["2026-12-16", "2026-12-17", "2026-12-18"],
+      "claims": 163,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     },
     {
