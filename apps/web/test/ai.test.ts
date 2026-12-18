@@ -134,7 +134,7 @@ describe('parse an AI reply', () => {
         project,
         data,
       ).errors[0],
-    ).toMatch(/isn't in the Michigan plant list/);
+    ).toMatch(/isn't in the plant list/);
     expect(
       parseReply(body([{ type: 'setSiteFact', fact: 'lot', value: [] }]), project, data).errors[0],
     ).toMatch(/isn't something/);

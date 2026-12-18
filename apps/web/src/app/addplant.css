@@ -1,0 +1,112 @@
+/* ---------- Add a plant (your own plants) ---------- */
+.addplant {
+  width: min(520px, 100%);
+  display: grid;
+  gap: 10px;
+}
+.addplant h2 {
+  margin: 0;
+}
+.addplant p {
+  margin: 0;
+}
+.addplant fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.addplant legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+.addplant .field input:not([type='color']):not([type='file']),
+.addplant textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+.ap-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ap-chips,
+.ap-months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ap-chips .chip,
+.ap-months .chip {
+  min-height: 36px;
+  padding: 0 12px;
+}
+.ap-months .chip {
+  min-width: 52px;
+}
+.ap-chips .chip[aria-pressed='true'],
+.ap-months .chip[aria-pressed='true'] {
+  background: #e6eddc;
+  border-color: #4d6b35;
+  font-weight: 600;
+}
+.ap-colour {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.ap-photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ap-photo span {
+  flex-basis: 100%;
+}
+.ap-photo img {
+  object-fit: cover;
+  border-radius: 8px;
+}
+.ap-err {
+  display: block;
+  color: #a3341b;
+  font-size: 0.85rem;
+  margin-top: 2px;
+}
+.ap-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  position: sticky;
+  bottom: -20px;
+  background: var(--paper-2);
+  padding: 10px 0;
+}
+.ap-gap {
+  flex: 1;
+}
+.tag.user {
+  background: #efe6f7;
+  color: #4b2a66;
+  border-color: #cdb6e0;
+}
+.your-plants-head {
+  list-style: none;
+  padding: 10px 4px 4px;
+  font-weight: 700;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+.add-own {
+  margin: 4px 0 8px;
+}
+@media (max-width: 700px) {
+  .addplant {
+    max-height: 90vh;
+    padding: 16px;
+  }
+  .ap-months .chip {
+    min-width: 0;
+    flex: 1 0 calc(25% - 6px);
+  }
+}

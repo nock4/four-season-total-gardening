@@ -18,7 +18,7 @@ import {
 } from '@fstg/schemas';
 import { area, bbox, executeAll, hashString, shapeOf, type EngineContext } from '@fstg/engine';
 import { allIds, nextId } from './edit';
-import { normName, rankNames, resolveName, similarity } from './names';
+import { normName, rankNames, resolvePlant, similarity } from './names';
 import { lightLevelOf, spotConditions, WATER_LABEL } from './plants';
 
 export interface AiData {
@@ -309,6 +309,8 @@ export interface ParsedReply {
   /** Plain notes about fixes we made (resolved names, new ids). */
   fixes: string[];
   errors: string[];
+  /** Plant names the reply used that are in no list: offered as drafts for "Add a plant". */
+  unknownPlants: string[];
 }
 
 const SPECIES_FIELDS = ['speciesId', 'to', 'from'] as const;
@@ -326,6 +328,7 @@ export function parseReply(text: string, p: Project, data: AiData): ParsedReply 
     stale: false,
     fixes: [],
     errors: [],
+    unknownPlants: [],
   };
   if (!text.trim()) {
     out.errors.push('The reply box is empty. Paste the whole answer from your AI.');
@@ -365,16 +368,17 @@ export function parseReply(text: string, p: Project, data: AiData): ParsedReply 
   const fixSpecies = (v: unknown, where: string): string | null => {
     if (typeof v !== 'string') return null;
     if (speciesIds.has(v)) return v;
-    const r = resolveName(data.species, v);
+    const r = resolvePlant(v, data.species);
     if (r.status === 'found') {
-      out.fixes.push(`Read “${v}” as ${r.match.species.commonName} (${r.match.species.id}).`);
-      return r.match.species.id;
+      out.fixes.push(`Read “${v}” as ${r.best.species.commonName} (${r.best.species.id}).`);
+      return r.best.species.id;
     }
-    const opts = (r.status === 'missing' ? r.options : r.options).map((m) => m.species.commonName);
+    const opts = r.candidates.map((m) => m.species.commonName);
+    if (r.status === 'missing' && !out.unknownPlants.includes(v)) out.unknownPlants.push(v);
     out.errors.push(
       r.status === 'ambiguous'
         ? `${where}: “${v}” could be ${opts.join(' or ')}. Ask your AI to use the exact species id.`
-        : `${where}: “${v}” isn't in the Michigan plant list yet${opts.length ? ` (closest: ${opts.join(', ')})` : ''}.`,
+        : `${where}: “${v}” isn't in the plant list (add it as your own plant, or ask your AI for a listed one)${opts.length ? `; closest: ${opts.join(', ')}` : ''}.`,
     );
     return null;
   };

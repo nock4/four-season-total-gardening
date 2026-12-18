@@ -307,7 +307,7 @@ test('(b) prompt only: new garden -> copy question -> paste reply -> preview -> 
     .fill('{"commands":[{"type":"placePlant","speciesId":"Japanese barberry","at":[3,3]}]}');
   await page.getByRole('button', { name: 'Check the changes' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'can’t be used yet' })).toContainText(
-    "isn't in the Michigan plant list",
+    "isn't in the plant list",
   );
 
   // 4. walk it in 3D
@@ -325,7 +325,7 @@ test('name a plant: not in the list -> suggest it -> export dialog files', async
   await setMode(page, 'Plant', isPhone());
   await openTab(page, /Plants/);
   await page.getByLabel('Search plants').fill('Japanese barberry');
-  await expect(page.getByTestId('name-help')).toContainText('isn’t in the Michigan list yet');
+  await expect(page.getByTestId('name-help')).toContainText('isn’t in the plant list');
   await page.getByTestId('name-help').getByRole('textbox').fill('a synthetic test request');
   await page.getByRole('button', { name: 'Suggest it' }).click();
   await expect(page.getByTestId('name-help')).toContainText('Saved on this device');

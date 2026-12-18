@@ -1,4 +1,5 @@
 /** Plant palette (search + filters + fit badge) and the plant info card. */
+import { Fragment } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Project, Species, Vec2 } from '@fstg/schemas';
 import { useDesktop } from './desktop';
@@ -7,7 +8,8 @@ import { startLibDrag } from './libDrag';
 import { Thumb } from './Inspector';
 import { pointOnSurface, shapeOf } from '@fstg/engine';
 import { locate, itemPoints } from '../core/edit';
-import { addSuggestion, resolveName, type Resolution } from '../core/names';
+import { addSuggestion, resolvePlant, type PlantResolution } from '../core/names';
+import { isUserSpecies } from '../core/userPlants';
 import {
   EMPTY_FILTERS,
   HEIGHT_BANDS,
@@ -48,7 +50,7 @@ import {
 import { usePlant } from './actions';
 import { CardPhoto } from './CardPhoto';
 import { GoesWellWith } from './Starters';
-import { allSpecies, getState, setState, speciesById, useStore } from './store';
+import { allSpecies, getState, setState, speciesById, userPlantsRev, useStore } from './store';
 
 /** Spot used for fit badges: the selected bed / drift / plant, if any. */
 /** The first look-alike caution (e.g. "often confused with poison ivy"), shown in the list. */
@@ -93,12 +95,12 @@ export function FitBadge({ fit, short = false }: { fit: Fit; short?: boolean }) 
   );
 }
 
-function NameHelp(props: { query: string; res: Resolution; onPick: (name: string) => void }) {
+function NameHelp(props: { query: string; res: PlantResolution; onPick: (name: string) => void }) {
   const [note, setNote] = useState('');
   const [sent, setSent] = useState(false);
   const { res } = props;
   if (res.status === 'found' || res.status === 'ambiguous') {
-    const opts = res.status === 'found' ? [res.match] : res.options;
+    const opts = res.status === 'found' ? [res.best] : res.candidates;
     return (
       <div class="name-help" role="status" data-testid="name-help">
         <p>
@@ -120,14 +122,19 @@ function NameHelp(props: { query: string; res: Resolution; onPick: (name: string
   return (
     <div class="name-help" role="status" data-testid="name-help">
       <p>
-        <strong>“{props.query.trim()}” isn’t in the Michigan list yet.</strong> The list is Michigan
-        natives (plus a few labelled exceptions); suggestions are checked for nativity and
-        invasiveness before anything is added.
-        {res.options.length > 0 && (
+        <strong>“{props.query.trim()}” isn’t in the plant list.</strong>{' '}
+        <button
+          class="primary small"
+          data-testid="name-help-add"
+          onClick={() => setState({ plantForm: { name: props.query.trim() } })}
+        >
+          Add it as your own plant
+        </button>
+        {res.candidates.length > 0 && (
           <>
             {' '}
             Close names:{' '}
-            {res.options.map((m, i) => (
+            {res.candidates.map((m, i) => (
               <span key={m.species.id}>
                 {i > 0 && ', '}
                 <button class="link" onClick={() => props.onPick(m.species.commonName)}>
@@ -147,7 +154,7 @@ function NameHelp(props: { query: string; res: Resolution; onPick: (name: string
       ) : (
         <>
           <label class="small">
-            Why should we add it? (optional)
+            Or suggest it for the Michigan list. Why? (optional)
             <input
               value={note}
               maxLength={500}
@@ -205,22 +212,27 @@ export function Palette() {
   // order by the selected spot; badges follow a bed being dropped on or hovered
   const live = desk ? bedSpot(st.session?.project, st.dropBed ?? hoverBed) : null;
   const spot = live ?? selSpot;
-  const list = useMemo(() => searchPlants(allSpecies, f), [f]);
+  const list = useMemo(() => searchPlants(allSpecies, f), [f, userPlantsRev]);
   // "Name a plant": typos, plurals and other names when the plain search finds nothing
   const named = useMemo(
     () =>
-      f.query.trim().length >= 3 && list.length === 0 ? resolveName(allSpecies, f.query) : null,
-    [f.query, list.length],
+      f.query.trim().length >= 3 && list.length === 0 ? resolvePlant(f.query, allSpecies) : null,
+    [f.query, list.length, userPlantsRev],
   );
   const fits = useMemo(
     () => (spot ? new Map(list.map((s) => [s.id, plantFit(s, spot.cond)])) : null),
     [list, spot?.cond.sunHours, spot?.cond.moisture, spot?.cond.texture, spot?.cond.drainage, spot],
   );
   const ordered = useMemo(() => {
-    if (!selSpot) return list;
+    // your own plants come after the list's, under their own heading
+    const own = (xs: Species[]) => [
+      ...xs.filter((s) => !isUserSpecies(s)),
+      ...xs.filter(isUserSpecies),
+    ];
+    if (!selSpot) return own(list);
     const rank = { good: 0, ok: 1, poor: 2 };
     const lv = new Map(list.map((s) => [s.id, rank[plantFit(s, selSpot.cond).level]]));
-    return [...list].sort((a, b) => lv.get(a.id)! - lv.get(b.id)!);
+    return own([...list].sort((a, b) => lv.get(a.id)! - lv.get(b.id)!));
   }, [list, selSpot?.cond.sunHours, selSpot?.cond.moisture, selSpot?.cond.texture, selSpot]);
   const active =
     (f.light !== 'any' ? 1 : 0) +
@@ -366,80 +378,99 @@ export function Palette() {
         {!spot && ' Select a bed to see how well each plant fits it.'}
       </p>
       {named && <NameHelp query={f.query} res={named} onPick={(name) => set({ query: name })} />}
+      {!named && (
+        <button
+          class="link add-own small"
+          data-testid="add-own-plant"
+          onClick={() => setState({ plantForm: { name: f.query.trim() } })}
+        >
+          + Add your own plant
+        </button>
+      )}
       <ul class="plant-list">
-        {ordered.map((s) => {
+        {ordered.map((s, idx) => {
           const fit = fits?.get(s.id);
+          const head = isUserSpecies(s) && !isUserSpecies(ordered[idx - 1] ?? { id: '' });
           return (
-            <li
-              key={s.id}
-              class={`${st.plantId === s.id ? 'active' : ''}${desk ? ' draggable' : ''}`}
-              data-sid={s.id}
-              onPointerDown={desk ? (e) => startLibDrag(e, s.id) : undefined}
-              title={desk ? `Drag ${s.commonName} onto a bed or drift` : undefined}
-            >
-              {/* phones show the photo thumbnail too (bloom colour when there is none) */}
-              <Thumb s={s} size={desk ? 40 : 48} />
-              <div class="pl-names">
-                <strong>{s.commonName}</strong>
-                <em>{s.scientificName}</em>
-                {desk ? (
-                  <span class="pl-chips">
-                    {s.light.levels.map((l) => (
-                      <span key={l} class={`chip-s sun-${l}`}>
-                        {LIGHT_LABEL[l]}
-                      </span>
-                    ))}
-                    <span class="chip-s">{fmtFtIn(s.size.height, st.units)}</span>
-                    {!s.nativity.regionNative && <span class="tag warn">{s.nativity.label}</span>}
-                  </span>
-                ) : (
-                  <span class="pl-meta">
-                    {s.light.levels.map((l) => LIGHT_LABEL[l]).join(' / ')} ·{' '}
-                    {fmtFtIn(s.size.height, st.units)} tall
-                    {!s.nativity.regionNative && <span class="tag warn"> {s.nativity.label}</span>}
-                  </span>
-                )}
-                {lookAlike(s) && (
-                  <span class="pl-lookalike small" data-testid="lookalike">
-                    <span aria-hidden="true">⚠</span> {lookAlike(s)}
-                  </span>
-                )}
-                {fit && (
-                  <span class="fit-row">
-                    <button
-                      class="fit-btn"
-                      aria-expanded={openWhy === s.id}
-                      onClick={() => setOpenWhy(openWhy === s.id ? null : s.id)}
-                    >
-                      <FitBadge fit={fit} /> <span class="small why-link">why?</span>
-                    </button>
-                  </span>
-                )}
-                {fit && openWhy === s.id && (
-                  <ul class="why small">
-                    {fit.reasons.map((r) => (
-                      <li key={r}>{r}</li>
-                    ))}
-                    {fit.unknown.length > 0 && (
-                      <li>Not marked yet: {fit.unknown.join(', ')}. Mark zones in Site mode.</li>
-                    )}
-                  </ul>
-                )}
-              </div>
-              <div class="pl-actions">
-                <button class="ghost" onClick={() => setState({ infoId: s.id })}>
-                  Info<span class="sr-only"> about {s.commonName}</span>
-                </button>
-                <button
-                  class={desk ? 'ghost use-quiet' : 'primary'}
-                  onClick={() => usePlant(s.id)}
-                  aria-label={`Use ${s.commonName}`}
-                  aria-pressed={st.plantId === s.id}
-                >
-                  {st.plantId === s.id ? 'In use' : 'Use'}
-                </button>
-              </div>
-            </li>
+            <Fragment key={s.id}>
+              {head && (
+                <li class="your-plants-head" data-testid="your-plants-head">
+                  Your plants
+                </li>
+              )}
+              <li
+                data-user={isUserSpecies(s) ? '1' : undefined}
+                class={`${st.plantId === s.id ? 'active' : ''}${desk ? ' draggable' : ''}`}
+                data-sid={s.id}
+                onPointerDown={desk ? (e) => startLibDrag(e, s.id) : undefined}
+                title={desk ? `Drag ${s.commonName} onto a bed or drift` : undefined}
+              >
+                {/* phones show the photo thumbnail too (bloom colour when there is none) */}
+                <Thumb s={s} size={desk ? 40 : 48} />
+                <div class="pl-names">
+                  <strong>{s.commonName}</strong>
+                  <em>{s.scientificName}</em>
+                  {desk ? (
+                    <span class="pl-chips">
+                      {s.light.levels.map((l) => (
+                        <span key={l} class={`chip-s sun-${l}`}>
+                          {LIGHT_LABEL[l]}
+                        </span>
+                      ))}
+                      <span class="chip-s">{fmtFtIn(s.size.height, st.units)}</span>
+                      {!s.nativity.regionNative && <span class="tag warn">{s.nativity.label}</span>}
+                    </span>
+                  ) : (
+                    <span class="pl-meta">
+                      {s.light.levels.map((l) => LIGHT_LABEL[l]).join(' / ')} ·{' '}
+                      {fmtFtIn(s.size.height, st.units)} tall
+                      {!s.nativity.regionNative && (
+                        <span class="tag warn"> {s.nativity.label}</span>
+                      )}
+                    </span>
+                  )}
+                  {lookAlike(s) && (
+                    <span class="pl-lookalike small" data-testid="lookalike">
+                      <span aria-hidden="true">⚠</span> {lookAlike(s)}
+                    </span>
+                  )}
+                  {fit && (
+                    <span class="fit-row">
+                      <button
+                        class="fit-btn"
+                        aria-expanded={openWhy === s.id}
+                        onClick={() => setOpenWhy(openWhy === s.id ? null : s.id)}
+                      >
+                        <FitBadge fit={fit} /> <span class="small why-link">why?</span>
+                      </button>
+                    </span>
+                  )}
+                  {fit && openWhy === s.id && (
+                    <ul class="why small">
+                      {fit.reasons.map((r) => (
+                        <li key={r}>{r}</li>
+                      ))}
+                      {fit.unknown.length > 0 && (
+                        <li>Not marked yet: {fit.unknown.join(', ')}. Mark zones in Site mode.</li>
+                      )}
+                    </ul>
+                  )}
+                </div>
+                <div class="pl-actions">
+                  <button class="ghost" onClick={() => setState({ infoId: s.id })}>
+                    Info<span class="sr-only"> about {s.commonName}</span>
+                  </button>
+                  <button
+                    class={desk ? 'ghost use-quiet' : 'primary'}
+                    onClick={() => usePlant(s.id)}
+                    aria-label={`Use ${s.commonName}`}
+                    aria-pressed={st.plantId === s.id}
+                  >
+                    {st.plantId === s.id ? 'In use' : 'Use'}
+                  </button>
+                </div>
+              </li>
+            </Fragment>
           );
         })}
       </ul>
@@ -516,6 +547,21 @@ const listJoin = (xs: string[]) =>
 const reliesOnEstimates = (s: Species) =>
   ['light', 'water', 'soil'].some((g) => isEstimate(s, g as keyof Species));
 
+const userPlant = (id: string) => getState().session?.project.userPlants?.find((u) => u.id === id);
+const userNotes = (id: string) => userPlant(id)?.notes ?? '';
+
+/** The gardener's own photo for their plant (kept in the garden file on this device). */
+function UserPhoto({ id }: { id: string }) {
+  const src = userPlant(id)?.photo;
+  if (!src) return null;
+  return (
+    <figure class="cardphoto">
+      <img src={src} alt="" data-testid="user-photo" />
+      <figcaption class="small muted">Your photo</figcaption>
+    </figure>
+  );
+}
+
 export function InfoCard() {
   const st = useStore();
   const s = st.infoId ? speciesById.get(st.infoId) : null;
@@ -575,14 +621,35 @@ export function InfoCard() {
               </span>
             )}
           </p>
-          <p>
-            <span class={`tag ${s.nativity.regionNative ? 'native' : 'warn'}`}>
-              {s.nativity.label}
-            </span>{' '}
-            {s.review === 'unreviewed' && <span class="tag">Facts not yet reviewed</span>}
-          </p>
+          {isUserSpecies(s) ? (
+            <p>
+              <span class="tag user" data-testid="user-badge">
+                {s.nativity.label}
+              </span>{' '}
+              <button
+                class="link small"
+                data-testid="edit-user-plant"
+                onClick={() => setState({ infoId: null, plantForm: { name: '', editId: s.id } })}
+              >
+                Edit or delete
+              </button>
+            </p>
+          ) : (
+            <p>
+              <span class={`tag ${s.nativity.regionNative ? 'native' : 'warn'}`}>
+                {s.nativity.label}
+              </span>{' '}
+              {s.review === 'unreviewed' && <span class="tag">Facts not yet reviewed</span>}
+            </p>
+          )}
         </header>
-        <CardPhoto key={s.id} s={s} />
+        {isUserSpecies(s) ? <UserPhoto id={s.id} /> : <CardPhoto key={s.id} s={s} />}
+        {isUserSpecies(s) && (
+          <p class="small muted user-note" data-testid="user-note">
+            You entered these details; nobody has reviewed them.
+            {userNotes(s.id) && <> Your notes: {userNotes(s.id)}</>}
+          </p>
+        )}
         <BloomStrip s={s} />
         {cautions.length > 0 && (
           <section class="cautions" aria-label="Cautions">
