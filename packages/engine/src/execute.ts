@@ -3,6 +3,7 @@
  * The input project is never mutated.
  */
 import {
+  Backdrop,
   Bed,
   COLLECTIONS,
   Command as CommandSchema,
@@ -434,6 +435,35 @@ export function execute(project: Project, cmd: Command, ctx: EngineContext): Com
         (p.site as Record<string, unknown>)[cmd.fact] = structuredClone(cmd.value);
       }
       inverse = [{ type: 'setSiteFact', fact: cmd.fact, value: old === undefined ? null : old }];
+      break;
+    }
+    case 'setBackdrop': {
+      const e = check(Backdrop, cmd.backdrop);
+      if (e.length) return fail(project, ctx, `invalid backdrop: ${e[0]!.path} ${e[0]!.message}`);
+      const old = p.site.backdrop;
+      p.site.backdrop = structuredClone(cmd.backdrop);
+      inverse = [old ? { type: 'setBackdrop', backdrop: old } : { type: 'removeBackdrop' }];
+      break;
+    }
+    case 'updateBackdrop': {
+      const b = p.site.backdrop;
+      if (!b) return fail(project, ctx, 'there is no picture under the plan');
+      const keys = Object.keys(cmd.set) as (keyof typeof cmd.set)[];
+      if (!keys.length) return fail(project, ctx, 'nothing to change');
+      const next = { ...b, ...structuredClone(cmd.set) };
+      const e = check(Backdrop, next);
+      if (e.length) return fail(project, ctx, `invalid backdrop: ${e[0]!.path} ${e[0]!.message}`);
+      const back: Record<string, unknown> = {};
+      for (const k of keys) back[k] = structuredClone(b[k]);
+      p.site.backdrop = next;
+      inverse = [{ type: 'updateBackdrop', set: back as typeof cmd.set }];
+      break;
+    }
+    case 'removeBackdrop': {
+      const old = p.site.backdrop;
+      if (!old) return fail(project, ctx, 'there is no picture under the plan');
+      delete p.site.backdrop;
+      inverse = [{ type: 'setBackdrop', backdrop: old }];
       break;
     }
     case 'applyStyle': {

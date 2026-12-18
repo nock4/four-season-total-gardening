@@ -80,8 +80,47 @@ export const SoilZone = Obj({
 });
 export const MoistureZone = Obj({ id: Id, polygon: Polygon, moisture: Moisture });
 
+/**
+ * A picture under the plan to trace over: an aerial photo or the owner's own photo or
+ * survey. The picture itself, and where on Earth it is, stay on the device (IndexedDB,
+ * under `imageKey`); `geo` and `image` only appear in a file the owner exported with
+ * "include aerial photo and location" ticked.
+ */
+export const Backdrop = Obj({
+  id: Id,
+  kind: Type.Union([Type.Literal('aerial'), Type.Literal('photo')]),
+  /** Key of the picture in this device's storage. */
+  imageKey: Type.String({ maxLength: 120 }),
+  /** Picture size in pixels. */
+  widthPx: Type.Integer({ minimum: 1, maximum: 20000 }),
+  heightPx: Type.Integer({ minimum: 1, maximum: 20000 }),
+  /** Ground size of one picture pixel, metres (project units are metres). */
+  mPerPx: Type.Number({ exclusiveMinimum: 0, maximum: 100 }),
+  /** Radians, counter-clockwise on the plan; 0 = north up for an aerial. */
+  rotation: Type.Number({ minimum: -7, maximum: 7 }),
+  /** Where the picture's centre sits on the plan, metres. */
+  offset: Vec2,
+  opacity: Type.Number({ minimum: 0, maximum: 1 }),
+  locked: Type.Boolean(),
+  hidden: Type.Boolean(),
+  /** Only in exports the owner opted into: the picture's centre on Earth. */
+  geo: Type.Optional(
+    Obj({
+      lat: Type.Number({ minimum: -90, maximum: 90 }),
+      lon: Type.Number({ minimum: -180, maximum: 180 }),
+    }),
+  ),
+  /** Only in exports the owner opted into: the picture as a data: URL. */
+  image: Type.Optional(Type.String({ maxLength: 30_000_000 })),
+  /** Credit line for the picture (e.g. the imagery source). */
+  credit: Type.Optional(Type.String({ maxLength: 200 })),
+});
+export type Backdrop = Static<typeof Backdrop>;
+
 export const Site = Obj({
   lot: Polygon,
+  /** A picture under the plan to trace over (see Backdrop). */
+  backdrop: Type.Optional(Backdrop),
   /** Optional strip between the lot line and the road that the owner may plant. */
   rightOfWay: Type.Optional(Polygon),
   roadEdge: Type.Optional(Polyline),

@@ -65,6 +65,7 @@ import { expandLayerIds, pickable, withoutIds } from '../core/layers';
 import { planApi, publishPlanHover } from './planBus';
 import { PlanTip } from './PlanTip';
 import { ActionBar } from './ActionBar';
+import { BackdropLayer, BackdropTools } from './Backdrop';
 import {
   BASE_K,
   classifyWheel,
@@ -1573,17 +1574,7 @@ export function PlanCanvas() {
             fill="url(#grid)"
             pointer-events="none"
           />
-          {st.underlay?.visible && (
-            <image
-              href={st.underlay.url}
-              x={st.underlay.x}
-              y={st.underlay.y}
-              width={st.underlay.width}
-              opacity={st.underlay.opacity}
-              preserveAspectRatio="xMinYMin meet"
-              pointer-events="none"
-            />
-          )}
+          <BackdropLayer />
           {/* lot */}
           <path
             class="lot"
@@ -2044,6 +2035,7 @@ export function PlanCanvas() {
           </g>
         </svg>
       )}
+      {st.backdropMode && st.view === 'plan' && <BackdropTools view={view} size={size} />}
       {desk && st.multi.length > 1 && (
         <div class="sel-count" data-testid="sel-count" role="status">
           {st.multi.length} selected

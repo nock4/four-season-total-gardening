@@ -2,7 +2,7 @@
 import type { Project } from '@fstg/schemas';
 
 const DB_NAME = 'fstg';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 export interface SavedProjectMeta {
   id: string;
@@ -42,6 +42,8 @@ function open(): Promise<IDBDatabase> {
         db.createObjectStore('projects', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('underlays'))
         db.createObjectStore('underlays', { keyPath: 'projectId' });
+      if (!db.objectStoreNames.contains('backdrops'))
+        db.createObjectStore('backdrops', { keyPath: 'key' });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -55,7 +57,7 @@ export function resetStorageForTests(): void {
 }
 
 function run<T>(
-  store: 'projects' | 'underlays',
+  store: 'projects' | 'underlays' | 'backdrops',
   mode: IDBTransactionMode,
   f: (s: IDBObjectStore) => IDBRequest<T>,
 ): Promise<T> {
@@ -91,6 +93,7 @@ export async function listProjects(): Promise<SavedProjectMeta[]> {
 export async function deleteProject(id: string): Promise<void> {
   await run('projects', 'readwrite', (s) => s.delete(id));
   await run('underlays', 'readwrite', (s) => s.delete(id));
+  await pruneBackdropImages(id, []);
 }
 
 export async function saveUnderlay(u: Underlay): Promise<void> {
@@ -105,4 +108,32 @@ export async function loadUnderlay(projectId: string): Promise<Underlay | null> 
 
 export async function deleteUnderlay(projectId: string): Promise<void> {
   await run('underlays', 'readwrite', (s) => s.delete(projectId));
+}
+
+/**
+ * The picture under a garden's plan (an aerial or the owner's own photo), kept only on
+ * this device. `geo` is where an aerial was taken from; it never goes into the project.
+ */
+export interface BackdropImage {
+  key: string;
+  projectId: string;
+  blob: Blob;
+  geo?: { lat: number; lon: number } | undefined;
+  credit?: string | undefined;
+}
+
+export async function saveBackdropImage(rec: BackdropImage): Promise<void> {
+  await run('backdrops', 'readwrite', (s) => s.put(rec));
+}
+
+export async function loadBackdropImage(key: string): Promise<BackdropImage | null> {
+  return (await run<BackdropImage | undefined>('backdrops', 'readonly', (s) => s.get(key))) ?? null;
+}
+
+/** Forget every picture of a garden except `keep` (undo may still need the current one). */
+export async function pruneBackdropImages(projectId: string, keep: string[]): Promise<void> {
+  const all = await run<BackdropImage[]>('backdrops', 'readonly', (s) => s.getAll());
+  for (const r of all)
+    if (r.projectId === projectId && !keep.includes(r.key))
+      await run('backdrops', 'readwrite', (s) => s.delete(r.key));
 }

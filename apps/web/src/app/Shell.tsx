@@ -183,6 +183,20 @@ export function DeskToolbar() {
           {SITE_MENU.slice(0, 7).map((t) => siteItem(t))}
           <p class="site-head">Mark conditions</p>
           {SITE_MENU.slice(7).map((t) => siteItem(t))}
+          <p class="site-head">Trace over</p>
+          <button
+            role="menuitem"
+            data-testid="site-aerial"
+            onClick={() => {
+              setSiteOpen(false);
+              setState({ dialog: 'aerial', mode: 'site' });
+            }}
+          >
+            <span class="ti" aria-hidden="true">
+              ◫
+            </span>
+            Aerial photo…
+          </button>
         </div>
       )}
     </div>

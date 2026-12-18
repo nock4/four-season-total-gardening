@@ -1,0 +1,155 @@
+/* ---------- the picture under the plan: move/turn/resize and calibrate layer ---------- */
+.bd-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 14;
+  touch-action: none;
+  overflow: visible;
+}
+.bd-calibrate {
+  cursor: crosshair;
+}
+.bd-body {
+  fill: rgba(37, 99, 235, 0.04);
+  stroke: var(--sel);
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+  cursor: move;
+}
+.bd-stem {
+  stroke: var(--sel);
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.bd-knob,
+.bd-corner {
+  fill: #fff;
+  stroke: var(--sel);
+}
+.bd-knob {
+  cursor: grab;
+}
+.bd-corner {
+  cursor: nwse-resize;
+}
+.bd-cal {
+  stroke: #e0662b;
+  stroke-linecap: round;
+}
+.bd-cal-end {
+  fill: #fff;
+  stroke: #e0662b;
+}
+.bd-cal-len {
+  fill: #7a2f0c;
+  stroke: #fff;
+  paint-order: stroke;
+  font-family: var(--sans);
+  font-weight: 600;
+  pointer-events: none;
+}
+.bd-bar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(720px, calc(100% - 24px));
+  padding: 8px 10px 8px 14px;
+  border: 1px solid rgba(35, 48, 31, 0.14);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 6px 24px rgba(35, 48, 31, 0.16);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.bd-cal-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.bd-cal-form label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bd-cal-form input {
+  width: 5.5em;
+}
+
+/* ---------- the Aerial photo dialog ---------- */
+.aerial-dialog {
+  max-width: 560px;
+}
+.aerial-search {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.aerial-search .field {
+  flex: 1;
+  margin: 0;
+}
+.aerial-results {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.aerial-results li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid rgba(35, 48, 31, 0.12);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.aerial-results li span {
+  flex: 1;
+}
+.aerial-more {
+  margin-top: 12px;
+}
+.aerial-more summary {
+  cursor: pointer;
+  font-size: 14px;
+}
+.aerial-more > * + * {
+  margin-top: 10px;
+}
+.aerial-controls {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(35, 48, 31, 0.12);
+}
+.aerial-controls h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.aerial-controls .row.wrap {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.aerial-credit {
+  margin-top: 12px;
+}
+.export-aerial {
+  margin: 4px 0 10px;
+}
+@media (max-width: 700px) {
+  .bd-bar {
+    top: 8px;
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .aerial-search {
+    flex-wrap: wrap;
+  }
+}
