@@ -84,14 +84,24 @@ test.describe('N6 sun study shade model', () => {
     // nothing applied by opening, sliding or hovering
     expect((await project(page)).site.sun).toEqual(before.site.sun);
 
-    // Set this bed: the season average to the nearest hour, one command, one undo
-    const hours = Number(await shade.getAttribute('data-hours'));
+    // the shade garden's season average (to the hour, kept in its class) matches the 2 h the
+    // yard marks, so there is nothing to set
+    expect(Number(await shade.getAttribute('data-hours'))).toBe(2);
+    await expect(shade.getByTestId('sun-bed-current')).toContainText('the study agrees');
+    await expect(shade.getByTestId('sun-use')).toHaveCount(0);
+
+    // Set this bed: the season average to the nearest hour (not June), one command, one undo
+    const front = panel.locator('[data-bed="front-bed"]');
+    const hours = Number(await front.getAttribute('data-hours'));
     expect(Number.isInteger(hours)).toBe(true);
-    const use = shade.getByTestId('sun-use');
+    expect(Math.abs(hours - Number(await front.getAttribute('data-season')))).toBeLessThanOrEqual(
+      0.5,
+    );
+    const use = front.getByTestId('sun-use');
     await expect(use).toHaveText(`Set this bed to ${hours} h of sun`);
     await use.click();
     const after = await project(page);
-    expect(after.site.sun[0]).toMatchObject({ id: 'sunstudy-shade-bed', sunHours: hours });
+    expect(after.site.sun[0]).toMatchObject({ id: 'sunstudy-front-bed', sunHours: hours });
     expect(after.site.sun.length).toBe(before.site.sun.length + 1);
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await page.keyboard.press(`${MOD}+z`);
@@ -115,13 +125,20 @@ test.describe('N6 sun study shade model', () => {
     await expect(panel).toContainText('December 21 · 12:00 pm');
     await expect(panel.getByTestId('sun-now')).toContainText('Leafless trees');
     expect(
-      await page.getByTestId('sun-shadow-light').locator('path').count(),
+      await page.getByTestId('sun-shadow-bare-edge').locator('path').count(),
     ).toBeGreaterThanOrEqual(2);
+    // the maple's bare shadow runs about 2.25 × its 14 m height north of the trunk (y = 4)
+    const tipY = await page.getByTestId('sun-shadow-bare-edge').evaluate((el) => {
+      return (el as SVGGElement).getBBox().y;
+    });
+    expect(tipY).toBeLessThan(4 - 14 * 2);
     await expect(shade.getByTestId('sun-bed-month')).toContainText('December (on the slider)');
     // fold the panel to its title so the plan shows, for the December capture
     await panel.getByTestId('sun-fold').click();
-    await expect(panel.getByTestId('sun-folded-line')).toContainText('December 21');
+    await expect(panel.getByTestId('sun-folded-line')).toContainText('Dec 21');
     await expect(panel.getByTestId('sun-month')).toHaveCount(0);
+    // zoom out so the long winter shadows past the lot line are in the picture
+    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Zoom out' }).click();
     await shot(page, 'n6-1440x900-december-noon.png');
     await panel.getByTestId('sun-fold').click();
     await expect(panel.getByTestId('sun-month')).toBeVisible();
@@ -145,6 +162,7 @@ test.describe('N6 sun study shade model', () => {
     expect(Number(await shade.getAttribute('data-season'))).toBeLessThan(3);
     const box = (await panel.boundingBox())!;
     expect(box.x + box.width).toBeLessThanOrEqual(390);
+    await shade.scrollIntoViewIfNeeded();
     await shot(page, 'n6-phone-390x844-sun-study-beds.png');
     await panel.getByRole('button', { name: 'Close the sun study' }).click();
     await expect(panel).toBeHidden();

@@ -14,9 +14,18 @@ export const STUDY_MONTHS = [4, 5, 6, 7, 8, 9] as const;
 /** Months listed on each bed's line besides June: spring and early autumn. */
 export const LISTED_MONTHS = [4, 9] as const;
 
-/** The hours "Use this" sets: the growing-season average, to the nearest hour. */
-export const seasonHours = (months: readonly { hours: number }[]) =>
-  Math.round(months.reduce((s, m) => s + m.hours, 0) / Math.max(1, months.length));
+/**
+ * The hours "Set this bed" applies: the growing-season average to the nearest hour, kept
+ * inside the average's own light class (2.9 h is shade, so it sets 2 h, not 3 h, which
+ * the plan would read as part sun; 5.6 h sets 5 h, not 6 h).
+ */
+export function seasonHours(months: readonly { hours: number }[]): number {
+  const avg = months.reduce((s, m) => s + m.hours, 0) / Math.max(1, months.length);
+  const r = Math.round(avg);
+  if (avg < 3) return Math.min(r, 2);
+  if (avg < 6) return Math.min(r, 5);
+  return r;
+}
 export const MONTH_NAMES = [
   'January',
   'February',
@@ -93,7 +102,6 @@ export function sunStudyRows(
       name: bedName(p, b.id),
       months,
       june: months[juneAt]!,
-      // the class reads the exact average, so 2.9 h stays shade even though it rounds to 3
       season: { hours: avg, rounded, cls: lightClassOf(avg) },
       ...(cur ? { current: cur } : {}),
       grid: per[juneAt]![i]!,

@@ -171,7 +171,11 @@ export function SunLayer({ lot }: { lot: Project['site']['lot'] }) {
       ) : (
         <>
           {/* one group with opacity, so overlapping pieces don't stack darker */}
-          <g opacity={0.16} class="sun-shadow bare" data-testid="sun-shadow-light">
+          {/* bare winter crowns: a pale fill, and a dashed edge drawn on top of it */}
+          <g opacity={0.1} class="sun-shadow" data-testid="sun-shadow-light">
+            {paths(light)}
+          </g>
+          <g opacity={0.8} class="sun-shadow-edge" data-testid="sun-shadow-bare-edge">
             {paths(light)}
           </g>
           <g
@@ -332,7 +336,8 @@ export function SunStudyPanel() {
   const monthHours = useMonthHours(p, casters, place, s?.month ?? 6, rows);
   const [playing, setPlaying] = useState(false);
   // phones start compact (month, time and the sun) so the plan and its shadows stay in view
-  const [small, setSmall] = useState(() => (globalThis.innerWidth ?? 1440) < 700);
+  const phone = (globalThis.innerWidth ?? 1440) < 700;
+  const [small, setSmall] = useState(phone);
   // folded: just the header, so the whole plan shows
   const [folded, setFolded] = useState(false);
   const raf = useRef(0);
@@ -383,7 +388,16 @@ export function SunStudyPanel() {
       data-ms={rowsCache ? Math.round(rowsCache.ms) : ''}
     >
       <header>
-        <h2>Sun and shade study</h2>
+        {folded ? (
+          <h2 data-testid="sun-folded-line">
+            Sun study{' '}
+            <span class="muted small">
+              · {MONTH_NAMES[s.month - 1]!.slice(0, 3)} 21 · {clockText(s.minute)}
+            </span>
+          </h2>
+        ) : (
+          <h2>Sun and shade study</h2>
+        )}
         <span>
           {!folded && (
             <button
@@ -395,26 +409,25 @@ export function SunStudyPanel() {
               {small ? 'Beds ▾' : 'Less ▴'}
             </button>
           )}
-          <button
-            class="ghost small sun-fold"
-            data-testid="sun-fold"
-            aria-expanded={!folded}
-            aria-label={folded ? 'Open the sun study panel' : 'Fold the sun study panel'}
-            title={folded ? 'Open the panel' : 'Fold the panel to its title'}
-            onClick={() => setFolded(!folded)}
-          >
-            {folded ? '▾' : '▴'}
-          </button>
+          {/* desktop only: fold to the title bar so the whole plan shows */}
+          {!phone && (
+            <button
+              class="ghost small sun-fold"
+              data-testid="sun-fold"
+              aria-expanded={!folded}
+              aria-label={folded ? 'Open the sun study panel' : 'Fold the sun study panel'}
+              title={folded ? 'Open the panel' : 'Fold the panel to its title'}
+              onClick={() => setFolded(!folded)}
+            >
+              {folded ? 'Open' : 'Fold'}
+            </button>
+          )}
           <button class="ghost close" aria-label="Close the sun study" onClick={close}>
             ✕
           </button>
         </span>
       </header>
-      {folded ? (
-        <p class="muted small sun-folded-line" data-testid="sun-folded-line">
-          {MONTH_NAMES[s.month - 1]} 21 · {clockText(s.minute)}
-        </p>
-      ) : (
+      {folded ? null : (
         <>
           <div class="sun-now">
             <SunDial sun={sun} />
@@ -596,8 +609,8 @@ function BedRow({
     >
       <strong>{r.name}</strong>
       <span data-testid="sun-bed-season">
-        Growing-season average (Apr–Sep): about {hoursText(roundHalf(sea.hours))} of direct sun a
-        day · <span class={`sun-cls cls-${sea.cls}`}>{LIGHT_LABEL[sea.cls].toLowerCase()}</span>
+        Growing-season average (Apr–Sep): about {hoursText(sea.rounded)} of direct sun a day ·{' '}
+        <span class={`sun-cls cls-${sea.cls}`}>{LIGHT_LABEL[sea.cls].toLowerCase()}</span>
       </span>
       <span class="small" data-testid="sun-bed-june">
         June (longest days): {hoursText(j.rounded)}

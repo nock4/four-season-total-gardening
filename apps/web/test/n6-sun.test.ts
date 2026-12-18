@@ -170,15 +170,23 @@ describe('the demo yard', () => {
     expect(front.season.hours).toBeGreaterThan(6);
   });
 
-  it('the season average is April–September, rounded to the nearest hour', () => {
-    expect(seasonHours([{ hours: 2.4 }, { hours: 2.6 }])).toBe(3);
+  it('the season average is April–September, rounded to the nearest hour within its class', () => {
+    expect(seasonHours([{ hours: 3.4 }, { hours: 3.6 }])).toBe(4);
     expect(seasonHours([{ hours: 1.2 }, { hours: 1.4 }])).toBe(1);
+    expect(seasonHours([{ hours: 7.4 }, { hours: 7.7 }])).toBe(8);
     expect(seasonHours([4, 5, 6, 7, 8, 9].map((h) => ({ hours: h + 0.1 })))).toBe(7);
+    // never across a light-class line: 2.9 h is shade (2 h), 5.6 h is part sun (5 h)
+    expect(seasonHours([{ hours: 2.8 }, { hours: 3.0 }])).toBe(2);
+    expect(seasonHours([{ hours: 5.6 }])).toBe(5);
+    expect(seasonHours([{ hours: 6.0 }])).toBe(6);
     const p = buildDemo(ctx);
     const rows = sunStudyRows(p, castersOf(p, byId, objById), place);
     for (const r of rows) {
       expect(r.months.map((m) => m.month)).toEqual([4, 5, 6, 7, 8, 9]);
-      expect(r.season.rounded).toBe(Math.round(r.season.hours));
+      expect(Math.abs(r.season.rounded - r.season.hours)).toBeLessThan(1);
+      expect(r.season.cls).toBe(
+        r.season.rounded >= 6 ? 'full' : r.season.rounded >= 3 ? 'part' : 'shade',
+      );
       const cmd = bedSunCommand(p, r.bedId, r.season.rounded);
       const z = (cmd as { value: { sunHours: number }[] }).value[0]!;
       expect(Number.isInteger(z.sunHours)).toBe(true);
