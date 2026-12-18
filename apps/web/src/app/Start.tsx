@@ -245,7 +245,7 @@ function Sprig() {
       <path
         d="M20 62C22 40 18 24 12 10M30 62C30 44 34 30 40 18M60 62C58 40 62 22 70 8M90 62C92 46 88 32 80 22M104 62c0-14 4-24 10-30"
         fill="none"
-        stroke="#3a3530"
+        stroke="#6e655b"
         stroke-width="2"
         stroke-linecap="round"
       />

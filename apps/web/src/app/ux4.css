@@ -279,10 +279,6 @@
   font-weight: 600;
   fill: #5d5132;
 }
-.lbl.halo.lbl-bed {
-  font-weight: 600;
-  fill: #5c4527;
-}
 /* zoomed out, names sit over busy planting: a wider, solid halo */
 .lbl.halo.lbl-far {
   stroke: rgba(248, 243, 231, 0.98);
@@ -290,6 +286,13 @@
 }
 .lbl.halo.lbl-tiny {
   fill: #4a4e45;
+}
+.lbl.halo.lbl-bed {
+  font-family: var(--sans);
+  font-weight: 600;
+  fill: var(--ink);
+  stroke: var(--paper-2);
+  stroke-width: 4px;
 }
 /* a ground-layer number reads like the others (it was a dashed empty ring) */
 .lbl-num-ground .num-ring {

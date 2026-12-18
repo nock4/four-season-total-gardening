@@ -120,7 +120,7 @@
 }
 .ap-chips .chip[aria-pressed='true'],
 .ap-months .chip[aria-pressed='true'] {
-  background: var(--sage);
-  border-color: var(--sage-ink);
-  color: var(--ink);
+  background: var(--sage-active);
+  border-color: var(--sage-active);
+  color: var(--paper-2);
 }

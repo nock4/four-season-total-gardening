@@ -82,7 +82,7 @@ export function bloomSpan(months: readonly number[]): string | null {
   if (!months.length) return null;
   const a = Math.min(...months);
   const b = Math.max(...months);
-  return a === b ? SHORT_MONTH[a - 1]! : `${SHORT_MONTH[a - 1]}-${SHORT_MONTH[b - 1]}`;
+  return a === b ? SHORT_MONTH[a - 1]! : `${SHORT_MONTH[a - 1]}–${SHORT_MONTH[b - 1]}`;
 }
 
 /** A plain colour word for a flower colour (hex), for "blue next to its yellow". */

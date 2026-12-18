@@ -535,7 +535,7 @@ describe('goes well with: reasons, layers and light', () => {
     const full = companionsFor(s, species, styles, starters, 5, { light: 'full', sunHours: 8 });
     for (const c of shade) expect(byId.get(c.id)!.light.levels).toContain('shade');
     for (const c of full) expect(byId.get(c.id)!.light.levels).toContain('full');
-    expect(bloomSpan(byId.get('wild-bergamot')!.bloom.months)).toBe('Jul-Sep');
+    expect(bloomSpan(byId.get('wild-bergamot')!.bloom.months)).toBe('Jul–Sep');
     expect(bloomSpan([])).toBeNull();
     expect(colourWord('#f2f2ee')).toBe('white');
     expect(colourWord('#e0b02a')).toBe('yellow');

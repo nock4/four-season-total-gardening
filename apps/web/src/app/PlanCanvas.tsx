@@ -1775,7 +1775,7 @@ export function PlanCanvas() {
                   d={polyPath(d.polygon)}
                   fill={kc(d.speciesId)}
                   stroke={ke(d.speciesId)}
-                  stroke-width={px(1.2)}
+                  stroke-width={px(1.5)}
                 />
                 <path
                   d={polyPath(d.polygon)}
