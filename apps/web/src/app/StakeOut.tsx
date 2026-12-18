@@ -43,8 +43,8 @@ function Texture({ kind, size, colour }: { kind: string; size: number; colour: s
   if (kind === 'stipple')
     return (
       <>
-        <circle cx={size * 0.25} cy={size * 0.25} r={size * 0.1} fill={colour} />
-        <circle cx={size * 0.75} cy={size * 0.75} r={size * 0.1} fill={colour} />
+        <circle cx={size * 0.25} cy={size * 0.25} r={size * 0.15} fill={colour} />
+        <circle cx={size * 0.75} cy={size * 0.75} r={size * 0.15} fill={colour} />
       </>
     );
   if (kind === 'hatch')
@@ -70,12 +70,12 @@ function SymbolMark({
   const gs = groundStyle(ground);
   const pid = `stg-leg-${ground}-${edge.replace(/[^a-z0-9]/gi, '')}`;
   return (
-    <svg class="st-sym" viewBox="0 0 20 14" width="20" height="14">
+    <svg class="st-sym" viewBox="0 0 20 14" width="26" height="18">
       {s === 'drift' && (
         <rect x="2" y="2" width="16" height="10" rx="2" fill={colour} stroke={edge} />
       )}
       {s === 'ground' && (
-        <>
+        <g transform="translate(-3 -2) scale(1.3)">
           <defs>
             <pattern id={pid} width="5" height="5" patternUnits="userSpaceOnUse">
               <rect width="5" height="5" fill={colour} />
@@ -93,7 +93,7 @@ function SymbolMark({
             stroke-dasharray={gs.dash.join(' ')}
             data-ground={gs.fill}
           />
-        </>
+        </g>
       )}
       {s === 'dots' && (
         <>

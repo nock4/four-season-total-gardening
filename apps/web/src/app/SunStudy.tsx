@@ -144,7 +144,7 @@ export function SunLayer({ lot }: { lot: Project['site']['lot'] }) {
           )}
         </g>
       )}
-      {sun.elevation <= 0 ? (
+      {s.heat ? null : sun.elevation <= 0 ? (
         <path class="sun-night" d={`M${lot.map((v) => `${v[0]},${v[1]}`).join('L')}Z`} />
       ) : (
         <>
@@ -167,13 +167,41 @@ export function SunLayer({ lot }: { lot: Project['site']['lot'] }) {
   );
 }
 
-/** 0 h → deep blue-grey, 6+ h → warm yellow. */
-function heatColour(h: number): string {
-  const t = Math.max(0, Math.min(1, h / 10));
-  const a = [52, 73, 112];
-  const b = [246, 196, 66];
-  const c = a.map((x, i) => Math.round(x + (b[i]! - x) * t));
-  return `rgba(${c[0]},${c[1]},${c[2]},0.7)`;
+/** Sun hours as a colour: navy (shade, 0 h) → teal (part, 3–6 h) → yellow (12+ h). */
+const HEAT_STOPS: [number, [number, number, number]][] = [
+  [0, [32, 44, 96]],
+  [3, [40, 120, 150]],
+  [6, [120, 190, 120]],
+  [12, [250, 214, 60]],
+];
+export function heatColour(h: number, alpha = 0.88): string {
+  let c = HEAT_STOPS[HEAT_STOPS.length - 1]![1];
+  for (let i = 1; i < HEAT_STOPS.length; i++) {
+    const [h1, c1] = HEAT_STOPS[i]!;
+    const [h0, c0] = HEAT_STOPS[i - 1]!;
+    if (h <= h1) {
+      const t = Math.max(0, (h - h0) / (h1 - h0));
+      c = c0.map((x, k) => Math.round(x + (c1[k]! - x) * t)) as [number, number, number];
+      break;
+    }
+  }
+  return `rgba(${c[0]},${c[1]},${c[2]},${alpha})`;
+}
+
+function HeatKey() {
+  return (
+    <div class="sun-heatkey small" data-testid="sun-heat-key">
+      <span>0 h</span>
+      <span
+        class="bar"
+        style={{
+          background: `linear-gradient(90deg, ${[0, 3, 6, 9, 12].map((h) => heatColour(h, 1)).join(', ')})`,
+        }}
+      />
+      <span>12+ h</span>
+      <span class="muted">shade · part · full (June)</span>
+    </div>
+  );
 }
 
 // ---------- per-bed rows (April, June, September) ----------
@@ -410,6 +438,7 @@ export function SunStudyPanel() {
             />{' '}
             Show June sun hours as a colour map on the beds
           </label>
+          {s.heat && <HeatKey />}
           <p class="muted small" data-testid="sun-place">
             {place.from === 'aerial'
               ? 'Using your aerial photo’s location (kept on this device only).'
@@ -453,13 +482,13 @@ function BedRow({ r, p }: { r: SunStudyRow; p: Project }) {
       {cur && (
         <span class="small" data-testid="sun-bed-current">
           {cur.from === 'default'
-            ? `Plan now: yard default ${cur.hours} h`
+            ? `Plan now: yard default ${hoursText(cur.hours)}`
             : cur.from === 'study'
-              ? `Plan now: ${cur.hours} h (from this study)`
-              : `You marked ${cur.hours} h`}
+              ? `Plan now: ${hoursText(cur.hours)} (from this study)`
+              : `You marked ${hoursText(cur.hours)}`}
           {same
             ? '; the study agrees.'
-            : `; the study says about ${j.rounded} h (${Math.abs(diff)} h ${diff > 0 ? 'more' : 'less'}).`}
+            : `; the study says ${hoursText(j.rounded)} (${hoursText(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'}).`}
         </span>
       )}
       {!same && (
@@ -474,7 +503,7 @@ function BedRow({ r, p }: { r: SunStudyRow; p: Project }) {
             if (ok) toast(`${r.name}: ${j.rounded} h of sun. Undo to put it back.`);
           }}
         >
-          Use this
+          Use {hoursText(j.rounded)}
         </button>
       )}
     </li>

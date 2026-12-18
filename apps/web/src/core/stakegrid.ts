@@ -85,13 +85,13 @@ export interface LegendEntry {
 
 /**
  * Ground-layer (matrix) plants share pale colours, so each gets its own outline dash and
- * fill texture: plain, stipple, hatch, cross-hatch, then the dashes repeat with new fills.
+ * fill texture: hatch, stipple, cross-hatch, plain, then the dashes repeat with new fills.
  */
 export const GROUND_STYLES: { dash: number[]; fill: 'plain' | 'stipple' | 'hatch' | 'cross' }[] = [
-  { dash: [3, 2], fill: 'plain' },
+  { dash: [3, 2], fill: 'hatch' },
   { dash: [1, 1.5], fill: 'stipple' },
-  { dash: [6, 2, 1, 2], fill: 'hatch' },
-  { dash: [4, 1], fill: 'cross' },
+  { dash: [6, 2, 1, 2], fill: 'cross' },
+  { dash: [4, 1], fill: 'plain' },
 ];
 export const groundStyle = (i: number) => GROUND_STYLES[i % GROUND_STYLES.length]!;
 

@@ -110,7 +110,9 @@ test.describe('N5 sun and shade study', () => {
     const row = beds.filter({ has: page.getByTestId('sun-use') }).first();
     const bedId = await row.getAttribute('data-bed');
     const hours = Number(await row.getAttribute('data-hours'));
-    await expect(row.getByTestId('sun-bed-current')).toContainText(/\d h; the study/);
+    await expect(row.getByTestId('sun-bed-current')).toContainText(
+      /; the study (says .* (more|less)|agrees)/,
+    );
     await row.scrollIntoViewIfNeeded();
     await shot(page, 'n5-1440x900-bed-sun-panel.png');
     await row.getByTestId('sun-use').click();
@@ -127,6 +129,7 @@ test.describe('N5 sun and shade study', () => {
     // the heat map
     await panel.getByTestId('sun-heat-toggle').check();
     await expect(page.getByTestId('sun-heat')).toBeAttached();
+    await expect(panel.getByTestId('sun-heat-key')).toBeVisible();
     expect(await page.getByTestId('sun-heat').locator('rect').count()).toBeGreaterThan(20);
     await shot(page, 'n5-1440x900-heatmap.png');
 

@@ -728,7 +728,7 @@ export function InfoCard() {
             )}
           </dd>
           <dt>Lives</dt>
-          <dd data-testid="lifespan">{lifespanText(s)}</dd>
+          <dd data-testid="lifespan">{isUserSpecies(s) ? <NotGiven /> : lifespanText(s)}</dd>
           <dt>Size</dt>
           <dd data-testid="size-row">
             {fmt(s.size.height)} tall{tallerText(s, fmt)}, {fmt(s.size.spread)} wide; plant about{' '}
@@ -793,11 +793,19 @@ export function InfoCard() {
             {s.soil.textures.map((t) => SOIL_LABEL[t].toLowerCase()).join(', ')};{' '}
             {listJoin(s.soil.drainage.map((d) => DRAIN[d] ?? d))} drained <Src s={s} group="soil" />
             <br />
-            pH {s.soil.ph ? `${s.soil.ph[0]} to ${s.soil.ph[1]}` : 'not checked yet'}{' '}
-            {s.soil.ph && <Est s={s} path="soil.ph" />}
-            {s.soil.affinity && ` (${AFFINITY[s.soil.affinity] ?? s.soil.affinity})`}; salt
-            tolerance {s.soil.salt === null ? 'not checked yet' : s.soil.salt}{' '}
-            {s.soil.salt !== null && <Est s={s} path="soil.salt" />}
+            {isUserSpecies(s) ? (
+              <>
+                pH and salt tolerance <NotGiven />
+              </>
+            ) : (
+              <>
+                pH {s.soil.ph ? `${s.soil.ph[0]} to ${s.soil.ph[1]}` : 'not checked yet'}{' '}
+                {s.soil.ph && <Est s={s} path="soil.ph" />}
+                {s.soil.affinity && ` (${AFFINITY[s.soil.affinity] ?? s.soil.affinity})`}; salt
+                tolerance {s.soil.salt === null ? 'not checked yet' : s.soil.salt}{' '}
+                {s.soil.salt !== null && <Est s={s} path="soil.salt" />}
+              </>
+            )}
           </dd>
           <dt>Bloom</dt>
           <dd>

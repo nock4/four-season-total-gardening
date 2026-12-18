@@ -101,6 +101,21 @@
   display: block;
   margin-top: 4px;
 }
+.sun-heatkey {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 4px 0 2px 22px;
+}
+.sun-heatkey .bar {
+  width: 110px;
+  height: 10px;
+  border-radius: 3px;
+}
+.sun-heatkey .muted {
+  flex-basis: 100%;
+}
 .sun-beds {
   list-style: none;
   padding: 0;
