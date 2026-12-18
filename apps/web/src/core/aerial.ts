@@ -76,12 +76,31 @@ export function imageRequest(
   };
 }
 
-/** How much ground the aerial covers: the lot with a margin, 100-200 ft a side. */
+/**
+ * How much ground the aerial covers: the lot with a margin, 100-500 ft a side (500 ft at
+ * 0.2 m a pixel is 762 px, inside the 1024 px cap, so big lots stay sharp).
+ */
 export function sideForLot(lot: readonly Vec2[]): number {
   const xs = lot.map((q) => q[0]);
   const ys = lot.map((q) => q[1]);
   const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
-  return Math.max(100 * M_PER_FT, Math.min(200 * M_PER_FT, span * 1.4));
+  return Math.max(100 * M_PER_FT, Math.min(500 * M_PER_FT, span * 1.4));
+}
+
+/**
+ * The same square as four smaller requests (top left, top right, bottom left, bottom
+ * right), each half the side and half the pixels. Smaller pictures come back from the
+ * imagery service faster and fail less often; they are stitched back into one.
+ */
+export function quadrants(r: ImageRequest): ImageRequest[] {
+  const [x0, y0, x1, y1] = r.bbox;
+  const xm = (x0 + x1) / 2;
+  const ym = (y0 + y1) / 2;
+  const px = Math.ceil(r.px / 2);
+  const sideM = r.sideM / 2;
+  const q = (bbox: ImageRequest['bbox']): ImageRequest => ({ bbox, px, mPerPx: sideM / px, sideM });
+  // mercator y grows northward: the top of the picture is the larger y
+  return [q([x0, ym, xm, y1]), q([xm, ym, x1, y1]), q([x0, y0, xm, ym]), q([xm, y0, x1, ym])];
 }
 
 const bboxParam = (b: readonly number[]) => b.map((n) => n.toFixed(2)).join(',');
@@ -103,11 +122,14 @@ export function naipUrl(r: ImageRequest): string {
 
 /** The fallback map service's export URL for the same square. */
 export function usgsImageryUrl(r: ImageRequest): string {
+  // its cache stops near 1:9,000 (about 2.4 m a pixel): asking for more pixels than about
+  // 0.6 m each only gets the same blur, bigger
+  const px = Math.min(r.px, Math.max(64, Math.round(r.sideM / 0.6)));
   const q = new URLSearchParams({
     bbox: bboxParam(r.bbox),
     bboxSR: '3857',
     imageSR: '3857',
-    size: `${r.px},${r.px}`,
+    size: `${px},${px}`,
     format: 'jpg',
     f: 'image',
   });

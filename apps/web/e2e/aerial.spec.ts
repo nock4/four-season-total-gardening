@@ -202,7 +202,7 @@ test.describe('aerial photo', () => {
     await page.getByTestId('backdrop-opacity').fill('0.5');
     expect((await backdrop(page)).opacity).toBe(0.5);
     await expect(page.locator('[data-testid="backdrop"] image')).toHaveAttribute('opacity', '0.5');
-    await page.getByRole('button', { name: 'Done' }).click();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await settlePlan(page);
     await shot(page, 'n2-1440x900-opacity-half.png');
 
@@ -221,7 +221,7 @@ test.describe('aerial photo', () => {
     // calibrate: a line 10 m long on the plan said to be 50 ft really rescales by 1.524,
     // as one undoable step
     const before = await backdrop(page);
-    await page.getByRole('button', { name: 'Done' }).click();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await settlePlan(page);
     // plan points first: in calibrate mode its own layer covers the plan
     const a = await planToPage(page, [2, 10]);
@@ -295,7 +295,7 @@ test.describe('aerial photo', () => {
     await page.getByTestId('aerial-coords').fill('42.7336, -84.5555');
     await page.getByRole('button', { name: 'Load', exact: true }).click();
     await expect(page.locator('[data-testid="backdrop"] image')).toHaveCount(1);
-    expect(net.naip).toBe(1);
+    expect(net.naip).toBe(9); // the whole square, then 4 pieces tried twice each
     expect(net.fallback).toBe(1);
     expect(net.lookups).toEqual([]); // coordinates need no lookup
     expect((await backdrop(page)).credit).toMatch(/Imagery Only/);
@@ -325,7 +325,7 @@ test.describe('aerial photo', () => {
     await shot(page, 'n2-phone-390x844-aerial-step.png');
     const box = await page.getByTestId('aerial-dialog').boundingBox();
     expect(box!.width).toBeLessThanOrEqual(390);
-    await page.getByRole('button', { name: 'Done' }).click();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(page.getByTestId('backdrop')).toHaveCount(1);
     expect(net.outside).toEqual([]);
   });

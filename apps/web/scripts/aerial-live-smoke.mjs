@@ -73,7 +73,7 @@ try {
   await page.getByTestId('aerial-use').first().click({ timeout: 30_000 });
   await page.locator('[data-testid="backdrop"] image').waitFor({ timeout: 60_000 });
   const b = await page.evaluate(() => window.__fstgApp.getState().session.project.site.backdrop);
-  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
   if (TRACE) {
     const cmds = JSON.parse((await import('node:fs')).readFileSync(TRACE, 'utf8'));
     await page.evaluate((c) => window.__fstgApp.run(c, 'Trace the yard'), cmds);
