@@ -357,7 +357,7 @@ for (const vp of [
     test('a starter plan opens framed between the panels', async ({ page }) => {
       const errors = watch(page);
       await page.goto('/');
-      await page.getByRole('button', { name: /Start from a plan/ }).click();
+      await page.getByRole('button', { name: /Pick a ready-made plan/ }).click();
       await page.locator('[data-starter="sunny-front-border"]').click();
       await page.getByRole('button', { name: 'Open this plan' }).click();
       await expect(page.locator('svg.plan')).toBeVisible();

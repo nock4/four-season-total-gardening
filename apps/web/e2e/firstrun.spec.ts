@@ -32,18 +32,14 @@ test.describe('first visit', () => {
   // a brand-new visitor: nothing in localStorage
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test('welcome -> try the demo yard; not shown again', async ({ page }) => {
+  test('no welcome pop-up: the start screen -> explore the demo yard', async ({ page }) => {
     const w = watch(page);
     await page.goto('/');
-    const welcome = page.getByRole('dialog', { name: 'Welcome' });
-    await expect(welcome).toBeVisible();
-    await expect(welcome).toContainText('native to Michigan');
-    await expect(welcome).toContainText('without signal');
-    await expect(welcome).toContainText('stay on this device');
-    await expect(welcome).toContainText('AI is optional');
-    await expect(welcome.getByRole('button', { name: 'Start my yard' })).toBeVisible();
-    await shot(page, 'welcome');
-    await welcome.getByRole('button', { name: 'Try the demo yard' }).click();
+    await expect(page.getByRole('heading', { name: 'Four Seasons Total Gardening' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Design my yard/ })).toBeVisible();
+    await shot(page, 'start');
+    await page.getByRole('button', { name: 'Explore the demo yard' }).click();
     await expect(page.getByRole('heading', { name: 'Demo yard' })).toBeVisible();
     await expect(page.locator('body')).not.toContainText(/synthetic|\btest\b/i);
     // look-alike cautions show in the plant list, not only on the card
@@ -56,14 +52,14 @@ test.describe('first visit', () => {
     await page.getByRole('button', { name: 'Back to start' }).click();
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Four Seasons Total Gardening' })).toBeVisible();
-    await expect(page.getByRole('dialog', { name: 'Welcome' })).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(w.errors).toEqual([]);
     expect(w.outside).toEqual([]);
   });
 
-  test('welcome -> start my yard opens the 6 questions', async ({ page }) => {
+  test('Advanced setup still opens the measured questions', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Start my yard' }).click();
+    await page.getByRole('button', { name: 'Advanced setup' }).click();
     await expect(page.getByLabel('Name')).toBeVisible();
   });
 });
@@ -96,7 +92,7 @@ test('How to, About and credits, empty states', async ({ page }) => {
   await page.getByRole('button', { name: 'Got it' }).click();
 
   // a new, unnamed garden: title falls back to "My garden"; the plan and Totals say what next
-  await page.getByRole('button', { name: /Start a new garden/ }).click();
+  await page.getByRole('button', { name: /Blank garden/ }).click();
   await page.getByRole('button', { name: 'Create garden' }).click();
   await expect(page.getByRole('heading', { name: 'My garden' })).toBeVisible();
   await expect(page.getByTestId('plan-empty')).toContainText('Nothing planted yet');

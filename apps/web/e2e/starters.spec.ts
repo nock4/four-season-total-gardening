@@ -89,7 +89,7 @@ async function hideSheet(page: Page) {
 
 async function openStarter(page: Page, id: string, shotDetail?: string) {
   await page.goto('/');
-  await page.getByRole('button', { name: /Start from a plan/ }).click();
+  await page.getByRole('button', { name: /Pick a ready-made plan/ }).click();
   await page.locator(`[data-starter="${id}"]`).click();
   await expect(page.getByTestId('starter-summary')).toBeVisible();
   await expect(page.getByTestId('starter-summary')).toContainText('Through the seasons');
@@ -103,8 +103,8 @@ test('starter picker: each of the six plans opens in plan view', async ({ page }
   test.setTimeout(240_000);
   const w = watch(page);
   await page.goto('/');
-  await page.getByRole('button', { name: /Start from a plan/ }).click();
-  await expect(page.getByRole('heading', { name: 'Start from a plan' })).toBeVisible();
+  await page.getByRole('button', { name: /Pick a ready-made plan/ }).click();
+  await expect(page.getByRole('heading', { name: /Pick a ready-made plan/ })).toBeVisible();
   expect(await page.locator('.starter-card').count()).toBe(6);
   await shot(page, 'starter-picker');
   for (const id of STARTERS) {

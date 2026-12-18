@@ -115,7 +115,7 @@ async function mockNet(
 /** Start a new blank garden from the address step. */
 async function newFromAddress(page: Page) {
   await page.goto('/');
-  await page.getByRole('button', { name: /Start a new garden/ }).click();
+  await page.getByRole('button', { name: /Blank garden/ }).click();
   await page.getByLabel('Name').fill('Capitol lawn test');
   await page.getByRole('button', { name: 'Start from your address' }).click();
   await expect(page.getByTestId('aerial-dialog')).toBeVisible();

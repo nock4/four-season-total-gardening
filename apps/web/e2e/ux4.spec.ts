@@ -445,7 +445,7 @@ for (const vp of [
 
       // a new, empty garden: a dismissible hint that says what to press
       await page.goto('/');
-      await page.getByRole('button', { name: /Start a new garden/ }).click();
+      await page.getByRole('button', { name: /Blank garden/ }).click();
       await page.getByRole('button', { name: 'Create garden' }).click();
       const hint = page.getByTestId('plan-empty');
       await expect(hint).toContainText('Press B to draw a bed');
@@ -473,7 +473,7 @@ for (const vp of [
 test('curb strip starter: step-outs every 8-10 ft', async ({ page }) => {
   test.skip(isPhone(), 'desktop only');
   await page.goto('/');
-  await page.getByRole('button', { name: /Start from a plan/ }).click();
+  await page.getByRole('button', { name: /Pick a ready-made plan/ }).click();
   await page.locator('[data-starter="salt-tolerant-hellstrip"]').click();
   await page.getByRole('button', { name: 'Open this plan' }).click();
   await expect(page.locator('svg.plan')).toBeVisible();

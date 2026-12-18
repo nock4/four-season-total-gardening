@@ -116,7 +116,7 @@ test('(a) no AI: wizard -> plan -> touch edit -> 3D walk -> print; touch and pas
   test.setTimeout(240_000);
   const w = watch(page);
   await page.goto('/');
-  await page.getByRole('button', { name: /Plan my garden with 6 questions/ }).click();
+  await page.getByRole('button', { name: /Advanced setup/ }).click();
   await page.getByLabel('Name').fill('Front yard meadow');
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('radio', { name: /^Full sun/ }).click();
@@ -194,7 +194,7 @@ test('(b) prompt only: new garden -> copy question -> paste reply -> preview -> 
   test.setTimeout(240_000);
   const w = watch(page);
   await page.goto('/');
-  await page.getByRole('button', { name: /Start a new garden/ }).click();
+  await page.getByRole('button', { name: /Blank garden/ }).click();
   await page.getByLabel('Name').fill('Back garden');
   await page.getByRole('button', { name: 'Create garden' }).click();
   await expect(page.getByRole('heading', { name: 'Back garden' })).toBeVisible();

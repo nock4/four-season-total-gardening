@@ -47,7 +47,7 @@ test('site layer and planting tools all write through commands', async ({ page }
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await page.getByRole('button', { name: /Start a new garden/ }).click();
+  await page.getByRole('button', { name: /Blank garden/ }).click();
   await page.getByRole('radio', { name: 'Metres' }).click();
   await page.getByLabel('Lot width (m)').fill('20');
   await page.getByLabel('Lot depth (m)').fill('30');

@@ -153,7 +153,14 @@ export function FirstRun() {
     openProject(base);
     if (!run(cmds, 'Plant your first bed')) return;
     rememberWork(id, a.work);
-    setState({ screen: 'summary', mode: 'plant', beginner: true });
+    // frame the new bed (the open fit ran before it existed)
+    setState((st) => ({
+      screen: 'summary',
+      mode: 'plant',
+      beginner: true,
+      fitRev: st.fitRev + 1,
+      fitTo: 'auto',
+    }));
     void flushSave();
   };
 

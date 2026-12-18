@@ -73,7 +73,7 @@ test('create, draw, plant, undo/redo, reload, export/import', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Four Seasons Total Gardening' })).toBeVisible();
 
   // new project
-  await page.getByRole('button', { name: /Start a new garden/ }).click();
+  await page.getByRole('button', { name: /Blank garden/ }).click();
   await page.getByLabel('Name').fill('Test garden');
   await page.getByRole('button', { name: 'Create garden' }).click();
   await expect(page.getByRole('heading', { name: 'Test garden' })).toBeVisible();
@@ -145,9 +145,9 @@ test('create, draw, plant, undo/redo, reload, export/import', async ({ page }) =
   await page.getByRole('button', { name: 'Project menu' }).click();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('menuitem', { name: 'Save a copy to a file' }).click(),
+    page.getByRole('menuitem', { name: 'Save a copy', exact: true }).click(),
   ]);
-  expect(download.suggestedFilename()).toBe('test-garden.fstg.json');
+  expect(download.suggestedFilename()).toMatch(/^test-garden-\d{4}-\d\d-\d\d\.fstg\.json$/);
   const file = await download.path();
   const exported = JSON.parse(readFileSync(file, 'utf8')) as unknown;
   expect(exported).toEqual(before);

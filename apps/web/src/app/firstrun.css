@@ -372,7 +372,8 @@ button.big {
 }
 .tour {
   position: absolute;
-  top: 10px;
+  /* low on the plan, clear of the plant key and compass at the top */
+  bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 8;
@@ -387,7 +388,7 @@ button.big {
     transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
   @starting-style {
     opacity: 0;
-    transform: translateX(-50%) translateY(-6px);
+    transform: translateX(-50%) translateY(6px);
   }
 }
 .tour p {
@@ -435,4 +436,8 @@ body.tour-undo .topbar button[aria-label='Undo'] {
     font-size: 0.7rem;
     line-height: 1.2;
   }
+}
+/* desktop: above the bottom toolbar */
+.desk .tour {
+  bottom: 88px;
 }
