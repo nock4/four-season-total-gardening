@@ -259,7 +259,7 @@ describe('selection size readout', () => {
     );
     expect(dimsText({ w: 3, d: 2, area: null }, 'ft')).toBe('9 ft 10 in × 6 ft 7 in');
     // an outline keeps its true area; one that doesn't fill its box says the sizes are the box
-    expect(dimsText({ w: 2, d: 2, area: 2 }, 'm')).toBe('about 2 m × 2 m (box) · 2 m²');
+    expect(dimsText({ w: 2, d: 2, area: 2 }, 'm')).toBe('about 2 m × 2 m · 2 m²');
     expect(dimsText({ w: 2, d: 2, area: 3.95 }, 'm')).toBe('2 m × 2 m · 4 m²');
   });
 });

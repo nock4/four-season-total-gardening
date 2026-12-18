@@ -65,6 +65,7 @@ import { expandLayerIds, pickable, withoutIds } from '../core/layers';
 import { planApi, publishPlanHover } from './planBus';
 import { PlanTip } from './PlanTip';
 import { ActionBar } from './ActionBar';
+import { BackdropLayer, BackdropTools } from './Backdrop';
 import {
   BASE_K,
   classifyWheel,
@@ -1249,9 +1250,27 @@ export function PlanCanvas() {
           // close up a name that doesn't fit may sit beside with a leader; zoomed out it
           // shrinks, abbreviates ("Front m.") and stays inside its own bed or is dropped
           ...bedLabelRule(b.label, k),
-          test: k < FAR_K && !drag ? inShape(shapeOf(b.polygon)) : undefined,
+          test: bedTest(b.polygon),
         });
       }
+    // a bed's name never sits on step-out gravel or stones placed in it
+    function bedTest(poly: Vec2[]): ((x: number, y: number) => boolean) | undefined {
+      const inBed = inShape(shapeOf(poly));
+      const bb = bounds(poly);
+      const gravel = project.objects
+        .filter((o) => /path|gravel|stone/.test(o.typeId))
+        .map((o) => objectFootprint(o, objectTypeById.get(o.typeId)))
+        .filter((g) => {
+          // overlaps the bed's box (a step-out runs right across the strip, so its
+          // corners sit outside it)
+          const o = bounds(g);
+          return o.x < bb.x + bb.w && o.x + o.w > bb.x && o.y < bb.y + bb.h && o.y + o.h > bb.y;
+        })
+        .map((g) => shapeOf(g));
+      if (!gravel.length) return k < FAR_K && !drag ? inBed : undefined;
+      return (x, y) =>
+        (!(k < FAR_K && !drag) || inBed(x, y)) && !gravel.some((g) => contains(g, W(x, y)));
+    }
     for (const w of pl.woody)
       L.push({
         key: w.id,
@@ -1412,6 +1431,17 @@ export function PlanCanvas() {
       const q = S(pn.at);
       obstacles.push([q[0] - 12, q[1] - 26, q[0] + 12, q[1] + 2]);
     }
+    // while something is selected, labels yield to the band between the action bar and
+    // the selection (the bar sits ~20 px above the box and is up to ~320 px wide)
+    if (desk && st.multi.length) {
+      const sb = unionBox(st.multi.map((id) => itemBox(project, id, LOOKUPS)));
+      if (sb) {
+        const [x0, y0] = S([sb.x, sb.y]);
+        const [x1] = S([sb.x + sb.w, sb.y]);
+        const cx = (x0 + x1) / 2;
+        obstacles.push([Math.min(x0, cx - 160) - 6, y0 - 72, Math.max(x1, cx + 160) + 6, y0 - 2]);
+      }
+    }
     const lot = sbox(site.lot);
     return layoutLabels(declutterLabels(L, k), {
       viewport: [4, 4, size.w - 4, size.h - 4],
@@ -1456,7 +1486,7 @@ export function PlanCanvas() {
     <>
       <svg
         ref={svgRef}
-        class={`plan tool-${st.tool}${panTool ? ' pan-mode' : ''}${deskSelect ? ' desk-select' : ''}`}
+        class={`plan tool-${st.tool}${panTool ? ' pan-mode' : ''}${deskSelect ? ' desk-select' : ''}${site.backdrop && !site.backdrop.hidden ? ' has-backdrop' : ''}`}
         role="application"
         aria-label="Garden plan. Use the tools to draw; arrow keys move the selected item."
         onPointerDown={onPointerDown}
@@ -1547,17 +1577,7 @@ export function PlanCanvas() {
             fill="url(#grid)"
             pointer-events="none"
           />
-          {st.underlay?.visible && (
-            <image
-              href={st.underlay.url}
-              x={st.underlay.x}
-              y={st.underlay.y}
-              width={st.underlay.width}
-              opacity={st.underlay.opacity}
-              preserveAspectRatio="xMinYMin meet"
-              pointer-events="none"
-            />
-          )}
+          <BackdropLayer />
           {/* lot */}
           <path
             class="lot"
@@ -2018,6 +2038,7 @@ export function PlanCanvas() {
           </g>
         </svg>
       )}
+      {st.backdropMode && st.view === 'plan' && <BackdropTools view={view} size={size} />}
       {desk && st.multi.length > 1 && (
         <div class="sel-count" data-testid="sel-count" role="status">
           {st.multi.length} selected

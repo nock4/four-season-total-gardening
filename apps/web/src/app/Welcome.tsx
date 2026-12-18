@@ -258,8 +258,27 @@ export function AboutSheet() {
       <p class="small">
         No accounts, no ads, no analytics, no tracking. Your gardens are kept in this browser and
         only leave it when you save a file or copy text yourself. The app makes no network requests
-        of its own; the only exception is the expert “use my own API key” option, and only when you
-        press its button.
+        of its own, with two exceptions, each only when you press its button: the expert “use my own
+        API key” option, and the aerial photo (Site → Aerial photo).
+      </p>
+      <p class="small" data-testid="aerial-privacy">
+        Your address never leaves your device except to look it up. It isn't saved anywhere. The
+        aerial photo and where it was taken are kept only in this browser, and they stay out of
+        project files, pictures and Ask AI unless you tick “include aerial photo and location” when
+        you export.
+      </p>
+      <h3>Aerial photos and address search</h3>
+      <p class="small">
+        Imagery: USDA NAIP imagery via USGS The National Map (public domain), with USGS The National
+        Map Imagery Only as a fallback (public domain). Address search:{' '}
+        <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener noreferrer">
+          OpenStreetMap Nominatim
+        </a>
+        ; data ©{' '}
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+          OpenStreetMap contributors
+        </a>
+        , ODbL.
       </p>
       <h3>Plant facts</h3>
       <p class="small">

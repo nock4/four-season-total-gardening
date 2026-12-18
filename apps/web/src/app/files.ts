@@ -1,6 +1,8 @@
 /** Opening project files and the demo. */
 import { makeProjectId, parseProjectText } from '../core/projectFile';
-import { listProjects, loadProject, saveProject } from '../core/storage';
+import type { Project } from '@fstg/schemas';
+import { listProjects, loadProject, saveBackdropImage, saveProject } from '../core/storage';
+import { imageKeyFor, projectForDevice } from '../core/aerial';
 import { buildDemo, DEMO_ID } from '../core/demo';
 import { allSpecies, ctx, flushSave, openProject, toast } from './store';
 
@@ -15,15 +17,36 @@ export async function importFile(f: File): Promise<boolean> {
   }
   let p = r.project;
   const existing = await loadProject(p.id).catch(() => null);
-  if (existing && JSON.stringify(existing) !== JSON.stringify(p)) {
+  if (existing && JSON.stringify(existing) !== JSON.stringify(projectForDevice(p))) {
     // don't overwrite a different local copy: open the file as a new project
     p = { ...p, id: makeProjectId(), name: `${p.name} (from file)`.slice(0, 200) };
   }
+  p = await keepBackdropOnDevice(p);
   await flushSave();
   await saveProject(p);
   openProject(p);
   toast(`Opened “${p.name}”.`);
   return true;
+}
+
+/**
+ * A file exported with its aerial photo carries the picture and its location: move them
+ * into this device's storage, so the saved project holds neither. A picture layer that
+ * arrived without its picture is dropped.
+ */
+async function keepBackdropOnDevice(p: Project): Promise<Project> {
+  const b = p.site.backdrop;
+  if (!b) return p;
+  const { backdrop: _b, ...site } = p.site;
+  if (!b.image?.startsWith('data:image/')) return { ...p, site };
+  try {
+    const blob = await (await fetch(b.image)).blob();
+    const key = imageKeyFor(p.id);
+    await saveBackdropImage({ key, projectId: p.id, blob, geo: b.geo, credit: b.credit });
+    return projectForDevice({ ...p, site: { ...p.site, backdrop: { ...b, imageKey: key } } });
+  } catch {
+    return { ...p, site };
+  }
 }
 
 export async function openDemo(): Promise<void> {

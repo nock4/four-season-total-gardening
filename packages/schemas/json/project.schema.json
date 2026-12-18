@@ -147,6 +147,122 @@
             "maxItems": 2
           }
         },
+        "backdrop": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id",
+            "kind",
+            "imageKey",
+            "widthPx",
+            "heightPx",
+            "mPerPx",
+            "rotation",
+            "offset",
+            "opacity",
+            "locked",
+            "hidden"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "description": "Lower-case id: letters, digits, dot, dash, underscore; max 64 chars.",
+              "type": "string"
+            },
+            "kind": {
+              "anyOf": [
+                {
+                  "const": "aerial",
+                  "type": "string"
+                },
+                {
+                  "const": "photo",
+                  "type": "string"
+                }
+              ]
+            },
+            "imageKey": {
+              "maxLength": 120,
+              "type": "string"
+            },
+            "widthPx": {
+              "minimum": 1,
+              "maximum": 20000,
+              "type": "integer"
+            },
+            "heightPx": {
+              "minimum": 1,
+              "maximum": 20000,
+              "type": "integer"
+            },
+            "mPerPx": {
+              "exclusiveMinimum": 0,
+              "maximum": 100,
+              "type": "number"
+            },
+            "rotation": {
+              "minimum": -7,
+              "maximum": 7,
+              "type": "number"
+            },
+            "offset": {
+              "description": "[x, y] in metres; x east, y south",
+              "type": "array",
+              "items": [
+                {
+                  "description": "Length in metres",
+                  "type": "number"
+                },
+                {
+                  "description": "Length in metres",
+                  "type": "number"
+                }
+              ],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "opacity": {
+              "minimum": 0,
+              "maximum": 1,
+              "type": "number"
+            },
+            "locked": {
+              "type": "boolean"
+            },
+            "hidden": {
+              "type": "boolean"
+            },
+            "geo": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "lat",
+                "lon"
+              ],
+              "properties": {
+                "lat": {
+                  "minimum": -90,
+                  "maximum": 90,
+                  "type": "number"
+                },
+                "lon": {
+                  "minimum": -180,
+                  "maximum": 180,
+                  "type": "number"
+                }
+              }
+            },
+            "image": {
+              "maxLength": 30000000,
+              "type": "string"
+            },
+            "credit": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        },
         "rightOfWay": {
           "minItems": 3,
           "description": "Closed ring (first point not repeated), metres",

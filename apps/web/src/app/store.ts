@@ -108,6 +108,10 @@ export interface State {
   snap: boolean;
   showZones: boolean;
   underlay: UnderlayView | null;
+  /** Object URL of the picture under the plan (loaded from this device's storage). */
+  backdropUrl: { key: string; url: string } | null;
+  /** Changing the picture under the plan: move, turn or resize it, or calibrate its scale. */
+  backdropMode: null | 'adjust' | 'calibrate';
   toast: { text: string; kind: 'info' | 'error' } | null;
   saved: 'saved' | 'saving' | 'error';
   /** Points of the shape being drawn (metres). */
@@ -116,6 +120,7 @@ export interface State {
     | null
     | 'dims'
     | 'underlay'
+    | 'aerial'
     | 'newProject'
     | 'restyle'
     | 'print'
@@ -195,6 +200,8 @@ const initial: State = {
   snap: true,
   showZones: true,
   underlay: null,
+  backdropUrl: null,
+  backdropMode: null,
   toast: null,
   saved: 'saved',
   draft: [],
@@ -343,6 +350,7 @@ export function openProject(p: Project): void {
     tool: 'select',
     infoId: null,
     underlay: null,
+    backdropMode: null,
     saved: 'saved',
     draft: [],
     dialog: null,

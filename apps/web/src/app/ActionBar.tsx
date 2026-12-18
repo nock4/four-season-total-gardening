@@ -165,7 +165,7 @@ function Menu({ items, onDone }: { items: Item[]; onDone: () => void }) {
   );
 }
 
-const GAP = 14;
+const GAP = 20;
 /** Room the dims readout takes under the selection box. */
 const DIMS = 30;
 

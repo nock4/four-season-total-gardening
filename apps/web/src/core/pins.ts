@@ -91,14 +91,14 @@ export function yieldToSelection(
   pins: readonly CheckPin[],
   sel: PxBox | null,
   toPx: (w: Vec2) => readonly [number, number],
-  pad = { side: 24, top: 40 },
+  pad = { side: 28, top: 44 },
 ): CheckPin[] {
   if (!sel) return [...pins];
   const [x0, y0, x1, y1] = [
     sel[0] - pad.side,
     sel[1] - pad.top,
     sel[2] + pad.side,
-    sel[3] + pad.side,
+    sel[3] + 24, // below: the handles reach ~10 px out, so 14 px stay clear
   ];
   return pins.filter((p) => {
     const [x, y] = toPx(p.at);

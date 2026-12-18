@@ -135,7 +135,7 @@ function NewForm({ units, onCancel }: { units: UnitSystem; onCancel: () => void 
   const [w, setW] = useState(String(toDisplay(15.24, units)));
   const [d, setD] = useState(String(toDisplay(36.576, units)));
   const [err, setErr] = useState('');
-  const submit = async (e: Event) => {
+  const submit = async (e: Event, fromAddress = false) => {
     e.preventDefault();
     const wm = parseLen(w, units);
     const dm = parseLen(d, units);
@@ -144,6 +144,11 @@ function NewForm({ units, onCancel }: { units: UnitSystem; onCancel: () => void 
     const p = newProject({ name, width: wm, depth: dm });
     await saveProject(p);
     openProject(p);
+    if (fromAddress) {
+      // find the yard on an aerial photo first, then trace the lot and house over it
+      setState({ mode: 'site', dialog: 'aerial' });
+      return;
+    }
     setState({ mode: 'site' });
     toast('Lot added. Next: draw your house, then mark sun and soil.');
   };
@@ -200,6 +205,9 @@ function NewForm({ units, onCancel }: { units: UnitSystem; onCancel: () => void 
       <div class="row end">
         <button type="button" class="ghost" onClick={onCancel}>
           Cancel
+        </button>
+        <button type="button" onClick={(e) => void submit(e, true)}>
+          Start from your address
         </button>
         <button type="submit" class="primary">
           Create garden

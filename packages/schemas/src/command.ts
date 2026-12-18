@@ -1,6 +1,6 @@
 import { Type, type Static } from '@sinclair/typebox';
 import { Id, NonNegMetres, Obj, Polygon, Vec2 } from './common';
-import { Bed, Lawn, MatrixFill, Note, PlacedObject } from './project';
+import { Backdrop, Bed, Lawn, MatrixFill, Note, PlacedObject } from './project';
 import { Polyline } from './common';
 
 const Cmd = <T extends string, P extends Parameters<typeof Obj>[0]>(
@@ -193,6 +193,33 @@ export const SetSiteFact = Cmd(
   { fact: Type.Union(SITE_FACTS.map((f) => Type.Literal(f))), value: Type.Unknown() },
   'Replace one site fact (lot, house, utilities, sun zones, ...).',
 );
+export const SetBackdrop = Cmd(
+  'setBackdrop',
+  { backdrop: Backdrop },
+  'Put a picture under the plan to trace over (replaces any picture already there).',
+);
+export const UpdateBackdrop = Cmd(
+  'updateBackdrop',
+  {
+    set: Type.Object(
+      {
+        mPerPx: Type.Optional(Type.Number({ exclusiveMinimum: 0, maximum: 100 })),
+        rotation: Type.Optional(Type.Number({ minimum: -7, maximum: 7 })),
+        offset: Type.Optional(Vec2),
+        opacity: Type.Optional(Type.Number({ minimum: 0, maximum: 1 })),
+        locked: Type.Optional(Type.Boolean()),
+        hidden: Type.Optional(Type.Boolean()),
+      },
+      { additionalProperties: false },
+    ),
+  },
+  'Change the picture under the plan: its scale, turn, position, fade, lock or visibility.',
+);
+export const RemoveBackdrop = Cmd(
+  'removeBackdrop',
+  {},
+  'Take the picture away from under the plan.',
+);
 const Level = Type.Union([Type.Literal('low'), Type.Literal('medium'), Type.Literal('high')]);
 export const ApplyStyle = Cmd(
   'applyStyle',
@@ -268,6 +295,9 @@ export const Command = Type.Union(
     ApplyStyle,
     ApplyStarter,
     AddNote,
+    SetBackdrop,
+    UpdateBackdrop,
+    RemoveBackdrop,
     Query,
   ],
   { $id: 'https://fstg.dev/schemas/command.v1.json', title: 'FSTG command v1' },

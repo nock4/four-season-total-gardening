@@ -11,7 +11,7 @@ import { locate } from '../core/edit';
 import { bounds, polyArea } from '../core/geo';
 import { midpoints, itemBox, outlineOf, unionBox, type SnapLine } from '../core/selection';
 import type { Box } from '../core/shell';
-import { dimsText, type UnitSystem } from '../core/units';
+import { dimsText, fmtArea, type UnitSystem } from '../core/units';
 import { polyPath } from '../core/sketch';
 import { LOOKUPS } from './actions';
 import { objectTypeById } from './store';
@@ -131,6 +131,29 @@ export function dimsSpot(
   if (left < 8) cx += px(8 - left);
   else if (right > view.w - 66) cx -= px(right - (view.w - 66));
   return { cx, cy };
+}
+
+/**
+ * Would the readout plate (centre cx/cy, width tw, plan metres) run over a bed that the
+ * selection itself isn't in? `px` turns screen px into metres.
+ */
+export function spillsOnBeds(
+  p: Project,
+  sel: { x: number; y: number; w: number; h: number },
+  r: { cx: number; cy: number; tw: number },
+  px: (n: number) => number,
+): boolean {
+  const scx = sel.x + sel.w / 2;
+  const scy = sel.y + sel.h / 2;
+  const x0 = r.cx - r.tw / 2;
+  const x1 = r.cx + r.tw / 2;
+  const y0 = r.cy - px(13);
+  const y1 = r.cy + px(5);
+  return p.planting.beds.some((bed) => {
+    const b = bounds(bed.polygon);
+    const own = scx >= b.x && scx <= b.x + b.w && scy >= b.y && scy <= b.y + b.h;
+    return !own && x1 > b.x && x0 < b.x + b.w && y1 > b.y && y0 < b.y + b.h;
+  });
 }
 
 export function PlanOverlay(props: {
@@ -305,17 +328,20 @@ export function PlanOverlay(props: {
           const pb = live.preview ? bounds(live.preview) : null;
           const b = pb ? { x: pb.x, y: pb.y, w: pb.w, h: pb.h } : group;
           const off = by && !pb ? by : [0, 0];
-          const text = dimsText(dims, props.units);
+          const sb = { x: b.x + off[0]!, y: b.y + off[1]!, w: b.w, h: b.h };
           // a white plate behind the readout, so it reads over any planting
-          const tw = px(text.length * 11.5 * 0.56 + 14);
-          // below the selection, clear of its handles (they reach ~6 px out); beside it
-          // near the bottom edge, and kept inside the plan
-          const { cx, cy } = dimsSpot(
-            { x: b.x + off[0]!, y: b.y + off[1]!, w: b.w, h: b.h },
-            tw,
-            k,
-            props.view,
-          );
+          const plate = (text: string) => {
+            const tw = px(text.length * 11.5 * 0.56 + 14);
+            // below the selection, clear of its handles (they reach ~6 px out); beside it
+            // near the bottom edge, and kept inside the plan
+            return { text, tw, ...dimsSpot(sb, tw, k, props.view) };
+          };
+          let r = plate(dimsText(dims, props.units));
+          // a plate much wider than the selection that would spill over a neighbouring
+          // bed shows the area only
+          if (dims.area !== null && r.tw > sb.w + px(24) && spillsOnBeds(p, sb, r, px))
+            r = plate(fmtArea(dims.area, props.units));
+          const { text, tw, cx, cy } = r;
           return (
             <g>
               <rect

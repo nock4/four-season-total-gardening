@@ -4,7 +4,9 @@ import type { Vec2 } from '@fstg/schemas';
 import { canRedo, canUndo } from '../core/session';
 import { exportProjectText, fileNameFor } from '../core/projectFile';
 import { bounds } from '../core/geo';
-import { deleteUnderlay, loadUnderlay, saveUnderlay } from '../core/storage';
+import { loadBackdropImage, pruneBackdropImages } from '../core/storage';
+import { projectForExport } from '../core/aerial';
+import { AerialDialog, migrateUnderlay } from './Backdrop';
 import { parseLen, toDisplay } from '../core/units';
 import { LIGHT_DEFAULT_HOURS, LIGHT_LABEL } from '../core/plants';
 import { PlanCanvas } from './PlanCanvas';
@@ -183,33 +185,39 @@ export function Editor() {
 
   const desk = useDesktop();
 
-  // load the underlay picture for this project, if any
+  // on opening: forget pictures this garden no longer uses, and move an older "trace over a
+  // picture" image (kept outside the project) onto the picture-under-the-plan layer
+  useEffect(() => {
+    const p = s.project;
+    const key = p.site.backdrop?.imageKey;
+    void pruneBackdropImages(p.id, key ? [key] : []).catch(() => undefined);
+    if (!key) void migrateUnderlay(p.id).catch(() => undefined);
+  }, [s.project.id]);
+
+  // load the picture under the plan from this device
+  const bdKey = s.project.site.backdrop?.imageKey ?? null;
   useEffect(() => {
     let url: string | null = null;
-    loadUnderlay(s.project.id)
-      .then((u) => {
-        if (u) {
-          url = URL.createObjectURL(u.blob);
-          setState({
-            underlay: {
-              url,
-              width: u.width,
-              x: u.x,
-              y: u.y,
-              opacity: u.opacity,
-              visible: u.visible,
-            },
-          });
-        }
+    if (!bdKey) {
+      setState({ backdropUrl: null });
+      return;
+    }
+    loadBackdropImage(bdKey)
+      .then((rec) => {
+        if (!rec || getState().session?.project.site.backdrop?.imageKey !== bdKey) return;
+        url = URL.createObjectURL(rec.blob);
+        setState({ backdropUrl: { key: bdKey, url } });
       })
       .catch(() => undefined);
     return () => {
       if (url) URL.revokeObjectURL(url);
     };
-  }, [s.project.id]);
+  }, [bdKey]);
 
   const exportFile = () => {
-    const blob = new Blob([exportProjectText(s.project)], { type: 'application/json' });
+    const blob = new Blob([exportProjectText(projectForExport(s.project))], {
+      type: 'application/json',
+    });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = fileNameFor(s.project);
@@ -461,10 +469,10 @@ export function Editor() {
                   role="menuitem"
                   onClick={() => {
                     setMenu(false);
-                    setState({ dialog: 'underlay', mode: 'site' });
+                    setState({ dialog: 'aerial', mode: 'site' });
                   }}
                 >
-                  Trace over a picture…
+                  Aerial photo or your own picture…
                 </button>
               </div>
             )}
@@ -644,7 +652,7 @@ export function Editor() {
 
       <InfoCard />
       {st.dialog === 'dims' && <DimsDialog />}
-      {st.dialog === 'underlay' && <UnderlayDialog />}
+      {st.dialog === 'aerial' && <AerialDialog />}
       {st.dialog === 'restyle' && <RestyleDialog />}
       {st.dialog === 'export' && <ExportDialog />}
       {st.dialog === 'help' && <HelpSheet />}
@@ -690,8 +698,11 @@ function EmptyHint() {
   const beds = pl.beds.length > 0;
   // only on a fresh lot, or in Plant mode before the first bed: not while drawing the site
   const fresh = !p.site.house && !p.site.hardscape.length && !beds;
+  // a photo under a fresh lot: the next step is tracing over it
+  const tracing = fresh && !!p.site.backdrop && !p.site.backdrop.hidden;
   const relevant = fresh || ((desk || st.mode === 'plant') && !pl.drifts.length);
   if (!empty || !relevant || st.tool !== 'select' || st.aiPreview || st.draft.length) return null;
+  if (st.backdropMode) return null; // the photo tools have their own instruction bar
   if (desk && off) return null;
   const dismiss = () => {
     try {
@@ -708,18 +719,22 @@ function EmptyHint() {
           ✕
         </button>
       )}
-      <strong>Nothing planted yet.</strong>{' '}
-      {beds
+      <strong>{tracing ? 'Trace your yard.' : 'Nothing planted yet.'}</strong>{' '}
+      {tracing
         ? desk
-          ? 'Drag a plant from the library onto a bed, or press D to draw a drift. Or '
-          : 'Next: pick a plant in the Plants tab and tap or draw in a bed, or '
-        : desk
-          ? p.site.house
-            ? 'Press B to draw a bed, then drag a plant from the library onto it. Or '
-            : 'Press B to draw a bed (Site ▾ → House adds your house first). Or '
-          : p.site.house
-            ? 'Next: Plant → Bed to draw a bed. Or '
-            : 'Next: Site → House to draw your house, then Plant → Bed. Or '}
+          ? 'Site ▾ → Lot to redraw your lot line over the photo, then House and Paving. Or '
+          : 'Site → Lot to redraw your lot line over the photo, then House. Or '
+        : beds
+          ? desk
+            ? 'Drag a plant from the library onto a bed, or press D to draw a drift. Or '
+            : 'Next: pick a plant in the Plants tab and tap or draw in a bed, or '
+          : desk
+            ? p.site.house
+              ? 'Press B to draw a bed, then drag a plant from the library onto it. Or '
+              : 'Press B to draw a bed (Site ▾ → House adds your house first). Or '
+            : p.site.house
+              ? 'Next: Plant → Bed to draw a bed. Or '
+              : 'Next: Site → House to draw your house, then Plant → Bed. Or '}
       {beds && (
         <>
           <button class="link" onClick={() => setState({ dialog: 'restyle', mode: 'plant' })}>
@@ -941,122 +956,6 @@ function DimsDialog() {
           </button>
         </div>
       </form>
-    </div>
-  );
-}
-
-function UnderlayDialog() {
-  const st = useStore();
-  const p = st.session!.project;
-  const u = st.underlay;
-  const lot = bounds(p.site.lot);
-  const persist = async (next: {
-    blob?: Blob;
-    width?: number;
-    opacity?: number;
-    visible?: boolean;
-  }) => {
-    const cur = await loadUnderlay(p.id);
-    const blob = next.blob ?? cur?.blob;
-    if (!blob) return;
-    const rec = {
-      projectId: p.id,
-      blob,
-      width: next.width ?? cur?.width ?? lot.w,
-      x: cur?.x ?? lot.x,
-      y: cur?.y ?? lot.y,
-      opacity: next.opacity ?? cur?.opacity ?? 0.6,
-      visible: next.visible ?? cur?.visible ?? true,
-    };
-    await saveUnderlay(rec);
-    if (next.blob && u) URL.revokeObjectURL(u.url);
-    const url = next.blob || !u ? URL.createObjectURL(blob) : u.url;
-    setState({
-      underlay: {
-        url,
-        width: rec.width,
-        x: rec.x,
-        y: rec.y,
-        opacity: rec.opacity,
-        visible: rec.visible,
-      },
-    });
-  };
-  return (
-    <div
-      class="modal-back"
-      onClick={(e) => e.target === e.currentTarget && setState({ dialog: null })}
-    >
-      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="ul-title">
-        <h2 id="ul-title">Trace over a picture</h2>
-        <p class="muted small">
-          Add a sketch, survey or screenshot of your yard and draw over it. The picture stays on
-          this device; it isn't saved in project files.
-        </p>
-        <label class="field">
-          Picture
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => {
-              const f = (e.target as HTMLInputElement).files?.[0];
-              if (f) void persist({ blob: f });
-            }}
-          />
-        </label>
-        {u && (
-          <>
-            <label class="field">
-              Picture width on the plan ({st.units})
-              <input
-                inputMode="decimal"
-                defaultValue={String(toDisplay(u.width, st.units))}
-                onChange={(e) => {
-                  const m = parseLen((e.target as HTMLInputElement).value, st.units);
-                  if (m && m > 0) void persist({ width: m });
-                }}
-              />
-            </label>
-            <label class="field">
-              Fade
-              <input
-                type="range"
-                min={0.1}
-                max={1}
-                step={0.05}
-                value={u.opacity}
-                onInput={(e) =>
-                  void persist({ opacity: Number((e.target as HTMLInputElement).value) })
-                }
-              />
-            </label>
-            <label class="check">
-              <input
-                type="checkbox"
-                checked={u.visible}
-                onChange={(e) => void persist({ visible: (e.target as HTMLInputElement).checked })}
-              />{' '}
-              Show picture
-            </label>
-            <button
-              class="danger"
-              onClick={() => {
-                void deleteUnderlay(p.id).then(() => {
-                  URL.revokeObjectURL(u.url);
-                  setState({ underlay: null });
-                });
-              }}
-            >
-              Remove picture
-            </button>
-          </>
-        )}
-        <div class="row end">
-          <button class="primary" onClick={() => setState({ dialog: null })}>
-            Done
-          </button>
-        </div>
-      </div>
     </div>
   );
 }

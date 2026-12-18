@@ -4,12 +4,14 @@ import { exportProjectText, fileNameFor } from '../core/projectFile';
 import { loadSuggestions, suggestionsFile } from '../core/names';
 import { SCENE_DESIGNER_URL, SCENE_LIMITS, sceneFromProject } from '../core/sceneExport';
 import { allSpecies, setState, toast, useStore } from './store';
+import { projectForExport } from '../core/aerial';
+import { backdropDataUrl } from './Backdrop';
 import { downloadBlob, downloadText } from './download';
 
 const base = (name: string) => fileNameFor({ name } as never).replace(/\.json$/i, '');
 
 /** Draw the on-screen plan (an SVG styled by the app's CSS) into a PNG. */
-export async function planPng(scale = 2): Promise<Blob | null> {
+export async function planPng(scale = 2, backdrop: string | null = null): Promise<Blob | null> {
   const svg = document.querySelector<SVGSVGElement>('svg.plan');
   if (!svg) return null;
   const r = svg.getBoundingClientRect();
@@ -17,6 +19,12 @@ export async function planPng(scale = 2): Promise<Blob | null> {
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   clone.setAttribute('width', String(r.width));
   clone.setAttribute('height', String(r.height));
+  // the picture under the plan stays out unless the owner opted in (then it travels inline)
+  for (const g of [...clone.querySelectorAll('.backdrop')]) {
+    const img = g.querySelector('image');
+    if (backdrop && img) img.setAttribute('href', backdrop);
+    else g.remove();
+  }
   // carry the app's styles into the standalone SVG
   let css = '';
   for (const sheet of [...document.styleSheets])
@@ -69,15 +77,38 @@ export function ExportDialog() {
   const [scene] = useState(() => sceneFromProject(p, allSpecies));
   const suggestions = loadSuggestions();
   const close = () => setState({ dialog: null });
+  const bd = p.site.backdrop;
+  // off by default: the aerial photo shows where you live
+  const [withAerial, setWithAerial] = useState(false);
+  const aerial = async () => (withAerial && bd ? await backdropDataUrl(bd.imageKey) : null);
   return (
     <div class="modal-back" onClick={(e) => e.target === e.currentTarget && close()}>
       <div class="dialog export-dialog" role="dialog" aria-modal="true" aria-label="Export">
         <h2>Export</h2>
         <p class="muted small">Everything is made on this device and saved to your downloads.</p>
+        {bd && (
+          <div class="export-aerial">
+            <label class="check">
+              <input
+                type="checkbox"
+                checked={withAerial}
+                data-testid="export-aerial"
+                onChange={(e) => setWithAerial((e.target as HTMLInputElement).checked)}
+              />{' '}
+              Include aerial photo and location in this export
+            </label>
+            {withAerial && (
+              <p class="warn small" role="note">
+                Anyone you share the file with can see where this garden is
+                {bd.kind === 'aerial' ? ' (the photo and its map position)' : ' (your photo)'}.
+              </p>
+            )}
+          </div>
+        )}
         <div class="export-list">
           <button
-            onClick={() => {
-              downloadText(fileNameFor(p), exportProjectText(p));
+            onClick={async () => {
+              downloadText(fileNameFor(p), exportProjectText(projectForExport(p, await aerial())));
               toast('Saved the project file.');
             }}
           >
@@ -87,7 +118,7 @@ export function ExportDialog() {
           <button
             disabled={st.view !== 'plan'}
             onClick={async () => {
-              const b = await planPng();
+              const b = await planPng(2, (await aerial())?.image ?? null);
               if (b) downloadBlob(`${base(p.name)}-plan.png`, b);
               toast(
                 b ? 'Saved the plan picture.' : "Couldn't draw the plan.",

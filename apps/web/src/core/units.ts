@@ -84,6 +84,16 @@ export function fmtFtIn(m: number, u: UnitSystem): string {
   return inch ? `${sign}${ft} ft ${inch} in` : `${sign}${ft} ft`;
 }
 
+/** Compact lengths for tight readouts: 18′7″, 4′, 8″ (or "3.7 m"). */
+export function fmtPrime(m: number, u: UnitSystem): string {
+  if (u === 'm') return fmtFtIn(m, u);
+  const total = Math.round(Math.abs(mToFt(m)) * 12);
+  const ft = Math.floor(total / 12);
+  const inch = total % 12;
+  if (!ft) return `${inch}″`;
+  return inch ? `${ft}′${inch}″` : `${ft}′`;
+}
+
 /**
  * The selection size readout: "4 ft 11 in × 1 ft 8 in · 8.2 sq ft" (never decimal feet
  * next to inches) or "1.5 m × 0.5 m · 0.8 m²". A rectangle's area is worked out from the
@@ -96,8 +106,9 @@ export function dimsText(
 ): string {
   const len = `${fmtFtIn(d.w, u)} × ${fmtFtIn(d.d, u)}`;
   if (d.area === null) return len;
-  // a skewed or curved outline: its width and depth are only its box, so say so
-  if (!d.rect && d.area < 0.97 * d.w * d.d) return `about ${len} (box) · ${fmtArea(d.area, u)}`;
+  // a skewed or curved outline: its width and depth are only roughly its size
+  if (!d.rect && d.area < 0.97 * d.w * d.d)
+    return `about ${fmtPrime(d.w, u)} × ${fmtPrime(d.d, u)} · ${fmtArea(d.area, u)}`;
   let a = d.area;
   if (d.rect) {
     if (u === 'ft') {
