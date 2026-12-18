@@ -12,8 +12,8 @@
   margin-left: 6px;
   padding: 0 6px;
   border-radius: 999px;
-  background: #eaf2e3;
-  color: #2f5a1f;
+  background: #e9eee7;
+  color: #384930;
   font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
@@ -35,13 +35,13 @@
   gap: 8px;
 }
 .care-month.now h2 {
-  color: #2f5a1f;
+  color: #384930;
 }
 .care-nowtag {
   padding: 1px 8px;
   border-radius: 999px;
-  background: #2f5a1f;
-  color: #fff;
+  background: var(--accent);
+  color: var(--ink);
   font-size: 0.72rem;
   font-weight: 600;
 }
@@ -98,8 +98,8 @@
   font-size: 0.95rem;
 }
 .care-yr {
-  background: #dcebd0;
-  color: #1f3f13;
+  background: #dce3d8;
+  color: #263121;
   font-weight: 700;
   font-size: 0.78rem;
 }

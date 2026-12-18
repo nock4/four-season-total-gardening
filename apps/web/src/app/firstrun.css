@@ -161,8 +161,8 @@ button.big {
   margin-bottom: 6px;
 }
 .fr-lawn {
-  fill: #cfdcb4;
-  stroke: #8da06c;
+  fill: #c5d1bf;
+  stroke: #809973;
   stroke-width: 0.4;
 }
 .fr-house {
@@ -175,7 +175,7 @@ button.big {
 }
 .fr-label {
   font: 600 1.6px var(--sans);
-  fill: #fff;
+  fill: #f8f3e7;
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;
@@ -202,7 +202,7 @@ button.big {
 }
 .fr-bed {
   fill: rgba(120, 170, 70, 0.55);
-  stroke: #fff;
+  stroke: #f8f3e7;
   cursor: move;
 }
 .fr-handle .hit {
@@ -211,7 +211,7 @@ button.big {
 }
 .fr-handle .dot {
   fill: var(--moss);
-  stroke: #fff;
+  stroke: #f8f3e7;
   pointer-events: none;
 }
 .fr-credit {
@@ -336,7 +336,7 @@ button.big {
   margin: 0;
   font-family: var(--serif);
   font-size: 1.15rem;
-  font-weight: 600;
+  font-weight: 400;
 }
 .sum-actions {
   display: grid;
@@ -354,7 +354,7 @@ button.big {
   margin: 22px 0 10px;
   padding: 12px 14px;
   border-radius: var(--radius);
-  background: #eef2e4;
+  background: #eaeee8;
   display: grid;
   gap: 8px;
   justify-items: start;
@@ -388,7 +388,7 @@ button.big {
   padding: 12px 14px 8px;
   border-radius: var(--radius);
   background: var(--ink);
-  color: #fff;
+  color: var(--paper-2);
   box-shadow: var(--shadow);
   transition:
     opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
@@ -402,12 +402,12 @@ button.big {
   margin: 0;
 }
 .tour .tour-step {
-  color: #c9d2c0;
+  color: #c6d2c0;
 }
 .tour-title {
   font-family: var(--serif);
   font-size: 1.15rem;
-  font-weight: 600;
+  font-weight: 400;
 }
 .tour-text {
   margin: 2px 0 6px !important;
@@ -417,11 +417,11 @@ button.big {
   justify-content: space-between;
 }
 .tour-actions button {
-  color: #fff;
+  color: var(--paper-2);
   min-height: 44px;
 }
 body.tour-undo .topbar button[aria-label='Undo'] {
-  box-shadow: 0 0 0 3px #e6a23c;
+  box-shadow: 0 0 0 3px var(--focus);
 }
 .more-tools .tl {
   display: inline !important;

@@ -10,21 +10,21 @@
 }
 .m-line {
   fill: none;
-  stroke: #1f6f8b;
+  stroke: #3f6a80;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .m-area {
-  fill: rgba(31, 111, 139, 0.14);
-  stroke: #1f6f8b;
+  fill: rgba(63, 106, 128, 0.14);
+  stroke: #3f6a80;
   stroke-linejoin: round;
 }
 .m-end {
-  fill: #fff;
-  stroke: #1f6f8b;
+  fill: #f8f3e7;
+  stroke: #3f6a80;
 }
 .m-first {
-  fill: #dff1f7;
+  fill: #e1e8ec;
 }
 .m-bar {
   position: absolute;
@@ -40,10 +40,10 @@
   /* clear of the north arrow and scale at the top right */
   max-width: min(1000px, calc(100% - 150px));
   padding: 8px 10px 8px 14px;
-  border: 1px solid rgba(35, 48, 31, 0.14);
+  border: 1px solid rgba(58, 53, 48, 0.14);
   border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 6px 24px rgba(35, 48, 31, 0.16);
+  background: var(--panel);
+  box-shadow: 0 6px 24px rgba(58, 53, 48, 0.16);
   font-size: 14px;
   line-height: 1.35;
 }
