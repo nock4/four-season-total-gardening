@@ -87,7 +87,8 @@ export function fmtFtIn(m: number, u: UnitSystem): string {
 /**
  * The selection size readout: "4 ft 11 in × 1 ft 8 in · 8.2 sq ft" (never decimal feet
  * next to inches) or "1.5 m × 0.5 m · 0.8 m²". A rectangle's area is worked out from the
- * rounded sizes it shows, so the numbers agree; an outline shows its true area.
+ * rounded sizes it shows, so the numbers agree; an outline shows its true area, and one
+ * that doesn't fill its box reads "about W × D (box)".
  */
 export function dimsText(
   d: { w: number; d: number; area: number | null; rect?: boolean },
@@ -95,6 +96,8 @@ export function dimsText(
 ): string {
   const len = `${fmtFtIn(d.w, u)} × ${fmtFtIn(d.d, u)}`;
   if (d.area === null) return len;
+  // a skewed or curved outline: its width and depth are only its box, so say so
+  if (!d.rect && d.area < 0.97 * d.w * d.d) return `about ${len} (box) · ${fmtArea(d.area, u)}`;
   let a = d.area;
   if (d.rect) {
     if (u === 'ft') {

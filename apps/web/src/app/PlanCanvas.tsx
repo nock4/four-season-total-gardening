@@ -2012,6 +2012,7 @@ export function PlanCanvas() {
               units={st.units}
               apiRef={ovl}
               handles={deskSelect}
+              view={{ tx: view.tx, ty: view.ty, w: size.w, h: size.h }}
             />
           </g>
         </svg>

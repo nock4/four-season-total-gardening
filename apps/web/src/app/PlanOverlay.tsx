@@ -101,6 +101,38 @@ export function dimsOf(
   return box ? { w: box.w, d: box.h, area: null } : null;
 }
 
+/**
+ * Where the size readout goes (its text baseline centre, plan metres): 14 px below the
+ * selection's box, so the plate clears the handles; beside it when
+ * that would run off the bottom of the plan; and slid sideways to stay inside the plan.
+ * `w` is the plate width in metres.
+ */
+export function dimsSpot(
+  b: { x: number; y: number; w: number; h: number },
+  w: number,
+  k: number,
+  view?: { tx: number; ty: number; w: number; h: number },
+): { cx: number; cy: number } {
+  const px = (n: number) => n / k;
+  let cx = b.x + b.w / 2;
+  let cy = b.y + b.h + px(27); // plate top 14 px below the box
+  if (!view) return { cx, cy };
+  const toY = (y: number) => view.ty + y * k;
+  const toX = (x: number) => view.tx + x * k;
+  const half = (w * k) / 2;
+  // off the bottom of the plan: beside the box instead (the action bar has the space above)
+  if (toY(cy) + 6 > view.h - 8) {
+    cy = b.y + b.h / 2 + px(4);
+    const rightX = toX(b.x + b.w) + 20 + half;
+    cx = rightX + half <= view.w - 66 ? b.x + b.w + px(20) + w / 2 : b.x - px(20) - w / 2;
+  }
+  const left = toX(cx) - half;
+  const right = toX(cx) + half;
+  if (left < 8) cx += px(8 - left);
+  else if (right > view.w - 66) cx -= px(right - (view.w - 66));
+  return { cx, cy };
+}
+
 export function PlanOverlay(props: {
   project: Project;
   ids: readonly string[];
@@ -109,6 +141,8 @@ export function PlanOverlay(props: {
   apiRef: { current: OverlayApi | null };
   /** Shaping handles only with the Select tool (other tools tap through to the plan). */
   handles: boolean;
+  /** Where the plan sits and how big it is (the size readout stays inside it). */
+  view?: { tx: number; ty: number; w: number; h: number };
 }) {
   const [live, setLive] = useState<OverlayLive>(LIVE_NONE);
   let cur = live;
@@ -272,10 +306,16 @@ export function PlanOverlay(props: {
           const b = pb ? { x: pb.x, y: pb.y, w: pb.w, h: pb.h } : group;
           const off = by && !pb ? by : [0, 0];
           const text = dimsText(dims, props.units);
-          const cx = b.x + b.w / 2 + off[0]!;
-          const cy = b.y + b.h + off[1]! + pad + px(14);
           // a white plate behind the readout, so it reads over any planting
           const tw = px(text.length * 11.5 * 0.56 + 14);
+          // below the selection, clear of its handles (they reach ~6 px out); beside it
+          // near the bottom edge, and kept inside the plan
+          const { cx, cy } = dimsSpot(
+            { x: b.x + off[0]!, y: b.y + off[1]!, w: b.w, h: b.h },
+            tw,
+            k,
+            props.view,
+          );
           return (
             <g>
               <rect

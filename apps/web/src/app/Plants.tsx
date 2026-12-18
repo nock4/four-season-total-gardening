@@ -377,11 +377,8 @@ export function Palette() {
               onPointerDown={desk ? (e) => startLibDrag(e, s.id) : undefined}
               title={desk ? `Drag ${s.commonName} onto a bed or drift` : undefined}
             >
-              {desk ? (
-                <Thumb s={s} />
-              ) : (
-                <span class="swatch" style={{ background: s.bloom.colour }} aria-hidden="true" />
-              )}
+              {/* phones show the photo thumbnail too (bloom colour when there is none) */}
+              <Thumb s={s} size={desk ? 40 : 48} />
               <div class="pl-names">
                 <strong>{s.commonName}</strong>
                 <em>{s.scientificName}</em>

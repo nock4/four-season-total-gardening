@@ -14,6 +14,10 @@ import {
 import { type CheckPin, CLUSTER_K, clusterPins, yieldToSelection } from '../src/core/pins';
 import { countList, plural } from '../src/core/units';
 import { toolHint } from '../src/app/actions';
+import { matchRanges, swapTitle } from '../src/core/palette';
+import { carGapCentres, plantedStarter } from '../src/core/starters';
+import { contextFromPack, validate } from '@fstg/engine';
+import { objects, rules, species, starters, styles } from '@fstg/region-us-mi-se';
 import type { Vec2 } from '@fstg/schemas';
 
 const bed = (key: string, text: string, inside: [number, number, number, number], k: number) =>
@@ -155,5 +159,61 @@ describe('plural copy', () => {
     );
     expect(toolHint('drift', 'Fox sedge')).toMatch(/^Outline a drift of Fox sedge\./);
     expect(toolHint('plant', null)).toMatch(/^Tap to place one plant\./);
+  });
+});
+
+describe('curb strip step-outs', () => {
+  it('a 30 ft strip gets 3 gravel step-outs, 9 ft apart, centred', () => {
+    const xs = carGapCentres(9.144);
+    expect(xs).toHaveLength(3);
+    expect(xs.map((x) => Math.round(x / 0.3048))).toEqual([6, 15, 24]);
+  });
+  it('every gap 8-10 ft from the next; short strips get fewer', () => {
+    for (const ft of [12, 20, 30, 45, 60]) {
+      const xs = carGapCentres(ft * 0.3048);
+      for (let i = 1; i < xs.length; i++) expect((xs[i]! - xs[i - 1]!) / 0.3048).toBeCloseTo(9, 1);
+      expect(xs[0]! / 0.3048).toBeGreaterThanOrEqual(4 - 1e-6);
+    }
+    expect(carGapCentres(1.5)).toEqual([]);
+    expect(carGapCentres(3)).toHaveLength(1);
+  });
+  it('the hellstrip starter opens with 3 step-outs, and its counts and cost drop to match', () => {
+    const ctx = contextFromPack(species, rules, styles, objects, starters);
+    const s = starters.find((x) => x.id === 'salt-tolerant-hellstrip')!;
+    const withGaps = plantedStarter(s, ctx);
+    const without = plantedStarter(s, ctx, { carGaps: false });
+    const gaps = withGaps.objects.filter((o) => o.typeId === 'gravel-path');
+    expect(gaps.map((o) => o.label)).toEqual(['Step-out gap', 'Step-out gap', 'Step-out gap']);
+    const a = validate(withGaps, ctx).totals!;
+    const b = validate(without, ctx).totals!;
+    // three 2 ft gaps take about 3 x 2 ft of a 30 ft strip: roughly a fifth fewer plugs
+    expect(a.units.plug).toBeLessThan(b.units.plug);
+    expect(a.units.plug / b.units.plug).toBeGreaterThan(0.7);
+    expect(a.cost.low).toBeLessThan(b.cost.low);
+  });
+});
+
+describe('Cmd+K swap rows', () => {
+  it('name the plant they replace', () => {
+    expect(swapTitle(['Wild bergamot'], 'Butterfly milkweed')).toBe(
+      'Swap Wild bergamot → Butterfly milkweed',
+    );
+    expect(swapTitle(['Wild bergamot', 'Wild bergamot'], 'Fox sedge')).toBe(
+      'Swap Wild bergamot → Fox sedge',
+    );
+    expect(swapTitle(['Wild bergamot', 'Smooth aster'], 'Fox sedge')).toBe(
+      'Swap 2 plantings → Fox sedge',
+    );
+  });
+  it('bold the typed words: word starts first, merged, in order', () => {
+    const t = 'Swap Wild bergamot → Butterfly milkweed';
+    expect(matchRanges('swap butter', t)).toEqual([
+      [0, 4],
+      [21, 27],
+    ]);
+    // "milk" matches the start of "milkweed", not inside another word
+    expect(matchRanges('milk', t)).toEqual([[31, 35]]);
+    expect(matchRanges('', t)).toEqual([]);
+    expect(matchRanges('zzz', t)).toEqual([]);
   });
 });

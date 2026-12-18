@@ -388,7 +388,9 @@ for (const vp of [
       await clickItem(page, 'wild-bergamot-ribbon');
       await page.keyboard.press(`${MOD}+k`);
       await page.keyboard.type('swap to butterfly milk');
-      await expect(qa.getByRole('option').first()).toContainText('Swap to Butterfly milkweed');
+      await expect(qa.getByRole('option').first()).toContainText(
+        'Swap Wild bergamot → Butterfly milkweed',
+      );
       if (big) await shot(page, 'ux4-1440x900-cmd-k.png');
       await page.keyboard.press('Enter');
       const sp = async () =>
