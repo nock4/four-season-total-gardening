@@ -330,7 +330,8 @@ function naturalRows(q: string): { rows: Action[]; note: string } {
   const parsed = parseNatural(q);
   const s = getState();
   const p = s.session?.project;
-  if (!parsed || !p) return { rows: [], note: '' };
+  // "swap to X" on the selection already has its own rows ("Swap A → X")
+  if (!parsed || !p || (parsed.verb === 'swap' && !parsed.plant)) return { rows: [], note: '' };
   const pc = {
     species: allSpecies,
     selected: s.multi,
