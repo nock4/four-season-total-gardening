@@ -1,4 +1,5 @@
 /** App state: one small observable store. Project edits only go through `run()` (commands). */
+import type { SunStudyState } from './SunStudy';
 import { useLayoutEffect, useState } from 'preact/hooks';
 import type {
   Command,
@@ -187,6 +188,8 @@ export interface State {
   locked: string[];
   /** The bed a library plant is being dragged over (its fit shows in the library). */
   dropBed: string | null;
+  /** Sun and shade study (view only; never saved): month, time, heat map. Null = off. */
+  sunStudy: SunStudyState | null;
 }
 
 export type Season3d = 'spring' | 'summer' | 'fall' | 'winter';
@@ -256,6 +259,7 @@ const initial: State = {
   hidden: [],
   locked: [],
   dropBed: null,
+  sunStudy: null,
 };
 
 const layersKey = (id: string) => `fstg.layers.${id}`;
@@ -395,6 +399,7 @@ export function openProject(p: Project): void {
     fitTo: 'auto',
     ...loadLayers(p.id),
     dropBed: null,
+    sunStudy: null,
     // desktop: the Inspector opens on the Garden summary
     ...(isDesktop() ? { panel: 'details' as const } : {}),
   });

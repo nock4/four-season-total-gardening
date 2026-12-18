@@ -3,6 +3,7 @@
  * Every action the palette runs is an existing path (selectTool, usePlant, the selection
  * actions, run() with a typed command), so it undoes like the same action anywhere else.
  */
+import { toggleSunStudy } from './SunStudy';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { locate } from '../core/edit';
@@ -209,6 +210,13 @@ export function paletteActions(withLists: boolean): Action[] {
       keywords: ['measure', 'ruler', 'distance', 'length', 'area', 'mulch', 'gravel', 'volume'],
       run: () =>
         setState({ measure: true, view: 'plan', tool: 'select', draft: [], sheetOpen: false }),
+    },
+    {
+      id: 'sunstudy',
+      title: getState().sunStudy ? 'Close the sun and shade study' : 'Sun and shade study',
+      group: 'Tool',
+      keywords: ['sun', 'shade', 'shadow', 'study', 'light', 'hours', 'sunlight', 'trees'],
+      run: () => toggleSunStudy(),
     },
     {
       id: 'stakeout',

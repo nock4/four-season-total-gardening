@@ -209,7 +209,7 @@ export function carePlan(plants: Species[], opts: { roadSalt?: boolean } = {}): 
       kind: 'cutback',
       title: 'Tidy only: remove dead leaves',
       detail:
-        'Don’t cut these down: they are low, evergreen or about to bloom. Pull off brown leaves by hand.',
+        'Don’t cut these down: they are low, leafy or about to bloom. Pull off brown leaves by hand, and comb dead blades out of sedges with your fingers.',
       plants: names(cut.tidy),
     });
   if (ferns.length)

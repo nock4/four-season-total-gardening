@@ -13,6 +13,7 @@ import {
   plantLetter,
   stakeGrid,
   stakeLegend,
+  groundStyle,
   type LegendEntry,
   type LegendSymbol,
 } from '../core/stakegrid';
@@ -21,7 +22,7 @@ import './stakeout.css';
 
 const SYMBOL_TEXT: Record<LegendSymbol, string> = {
   drift: 'patch',
-  ground: 'ground layer (dashed)',
+  ground: 'ground layer',
   dots: 'dots',
   single: 'one dot each',
   woody: 'shrub or tree (ringed dot)',
@@ -36,22 +37,63 @@ function Chip({ t }: { t: LegendEntry }) {
   );
 }
 
-function SymbolMark({ s, colour, edge }: { s: LegendSymbol; colour: string; edge: string }) {
+/** Texture inside a ground-layer patch, drawn in a box (legend swatch or pattern tile). */
+function Texture({ kind, size, colour }: { kind: string; size: number; colour: string }) {
+  const w = size * 0.08;
+  if (kind === 'stipple')
+    return (
+      <>
+        <circle cx={size * 0.25} cy={size * 0.25} r={size * 0.15} fill={colour} />
+        <circle cx={size * 0.75} cy={size * 0.75} r={size * 0.15} fill={colour} />
+      </>
+    );
+  if (kind === 'hatch')
+    return <path d={`M0 ${size} L${size} 0`} stroke={colour} stroke-width={w} />;
+  if (kind === 'cross')
+    return (
+      <path d={`M0 ${size} L${size} 0 M0 0 L${size} ${size}`} stroke={colour} stroke-width={w} />
+    );
+  return null;
+}
+
+function SymbolMark({
+  s,
+  colour,
+  edge,
+  ground = 0,
+}: {
+  s: LegendSymbol;
+  colour: string;
+  edge: string;
+  ground?: number;
+}) {
+  const gs = groundStyle(ground);
+  const pid = `stg-leg-${ground}-${edge.replace(/[^a-z0-9]/gi, '')}`;
   return (
-    <svg class="st-sym" viewBox="0 0 20 14" width="20" height="14">
+    <svg class="st-sym" viewBox="0 0 20 14" width="26" height="18">
       {s === 'drift' && (
         <rect x="2" y="2" width="16" height="10" rx="2" fill={colour} stroke={edge} />
       )}
       {s === 'ground' && (
-        <rect
-          x="2"
-          y="2"
-          width="16"
-          height="10"
-          fill={colour}
-          stroke={edge}
-          stroke-dasharray="3 2"
-        />
+        <g transform="translate(-3 -2) scale(1.3)">
+          <defs>
+            <pattern id={pid} width="5" height="5" patternUnits="userSpaceOnUse">
+              <rect width="5" height="5" fill={colour} />
+              <Texture kind={gs.fill} size={5} colour={edge} />
+            </pattern>
+          </defs>
+          <rect
+            x="2"
+            y="2"
+            width="16"
+            height="10"
+            fill={`url(#${pid})`}
+            stroke={edge}
+            stroke-width="1.3"
+            stroke-dasharray={gs.dash.join(' ')}
+            data-ground={gs.fill}
+          />
+        </g>
       )}
       {s === 'dots' && (
         <>
@@ -105,6 +147,9 @@ export function StakeOutSheet() {
   const stepText = u === 'ft' ? '5 ft' : '1 m';
   const legend = g ? stakeLegend(g, key) : [];
   const colourOf = new Map(key.map((e) => [e.id, e]));
+  const groundOf = new Map(
+    legend.filter((t) => t.ground !== undefined).map((t) => [t.sid, t.ground!]),
+  );
   const m = g ? g.step * 0.9 : 1;
   const W = g ? g.cols * g.step : 1;
   const H = g ? g.rows * g.step : 1;
@@ -189,6 +234,26 @@ export function StakeOutSheet() {
               role="img"
               aria-label={`Grid of ${g.cols} by ${g.rows} squares`}
             >
+              <defs>
+                {legend
+                  .filter((t) => t.ground !== undefined)
+                  .map((t) => (
+                    <pattern
+                      key={t.sid}
+                      id={`stg-${t.ground}`}
+                      width={g.step * 0.3}
+                      height={g.step * 0.3}
+                      patternUnits="userSpaceOnUse"
+                    >
+                      <rect width={g.step * 0.3} height={g.step * 0.3} fill={t.colour} />
+                      <Texture
+                        kind={groundStyle(t.ground!).fill}
+                        size={g.step * 0.3}
+                        colour={t.edge}
+                      />
+                    </pattern>
+                  ))}
+              </defs>
               <polygon class="st-area" points={pts(g.outline)} stroke-width={g.step * 0.04} />
               {p.site.house && (
                 <>
@@ -213,9 +278,20 @@ export function StakeOutSheet() {
                     key={`${i}-${j}`}
                     class={`st-shape st-${s.layer}`}
                     points={pts(r)}
-                    fill={colourOf.get(s.sid)?.colour ?? '#9cb'}
+                    fill={
+                      s.layer === 'matrix' && groundOf.has(s.sid)
+                        ? `url(#stg-${groundOf.get(s.sid)})`
+                        : (colourOf.get(s.sid)?.colour ?? '#9cb')
+                    }
                     stroke={colourOf.get(s.sid)?.edge ?? '#456'}
                     stroke-width={g.step * 0.025}
+                    {...(s.layer === 'matrix' && groundOf.has(s.sid)
+                      ? {
+                          'stroke-dasharray': groundStyle(groundOf.get(s.sid)!)
+                            .dash.map((d) => d * g.step * 0.06)
+                            .join(' '),
+                        }
+                      : {})}
                   />
                 )),
               )}
@@ -324,7 +400,13 @@ export function StakeOutSheet() {
                   <Chip t={t} /> {t.name}
                   <span class="st-syms" aria-hidden="true">
                     {t.symbols.map((s) => (
-                      <SymbolMark key={s} s={s} colour={t.colour} edge={t.edge} />
+                      <SymbolMark
+                        key={s}
+                        s={s}
+                        colour={t.colour}
+                        edge={t.edge}
+                        {...(t.ground !== undefined ? { ground: t.ground } : {})}
+                      />
                     ))}
                   </span>
                   <span class="muted">

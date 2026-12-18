@@ -79,7 +79,21 @@ export interface LegendEntry {
   /** How it is drawn on the grid: filled patch, dashed ground layer, dots, one dot, ring. */
   symbols: LegendSymbol[];
   count: number;
+  /** Ground-layer plants only: which of GROUND_STYLES draws it, so each one looks different. */
+  ground?: number;
 }
+
+/**
+ * Ground-layer (matrix) plants share pale colours, so each gets its own outline dash and
+ * fill texture: hatch, stipple, cross-hatch, plain, then the dashes repeat with new fills.
+ */
+export const GROUND_STYLES: { dash: number[]; fill: 'plain' | 'stipple' | 'hatch' | 'cross' }[] = [
+  { dash: [3, 2], fill: 'hatch' },
+  { dash: [1, 1.5], fill: 'stipple' },
+  { dash: [6, 2, 1, 2], fill: 'cross' },
+  { dash: [4, 1], fill: 'plain' },
+];
+export const groundStyle = (i: number) => GROUND_STYLES[i % GROUND_STYLES.length]!;
 
 /** "a", "b", … "z", "aa": plant keys on the sheet, unlike the column letters and counts. */
 export function plantLetter(i: number): string {
@@ -118,7 +132,10 @@ export function stakeLegend(g: StakeGrid, key: KeyEntry[]): LegendEntry[] {
     }
     e.symbols = [...sy];
   }
-  return [...out.values()].sort((a, b) => a.n - b.n || a.name.localeCompare(b.name));
+  const sorted = [...out.values()].sort((a, b) => a.n - b.n || a.name.localeCompare(b.name));
+  let gi = 0;
+  for (const e of sorted) if (e.symbols.includes('ground')) e.ground = gi++;
+  return sorted;
 }
 
 /** Share `total` over weights, rounding so the parts add up exactly (largest remainder). */

@@ -33,8 +33,7 @@
   fill-opacity: 0.55;
 }
 .st-matrix {
-  fill-opacity: 0.25;
-  stroke-dasharray: 0.2 0.15;
+  fill-opacity: 0.45;
 }
 .st-grid {
   stroke: #56636f;
@@ -58,7 +57,8 @@
   font-weight: 700;
 }
 .st-count {
-  font-weight: 600;
+  font-weight: 700;
+  fill: #111;
   font-variant-numeric: tabular-nums;
 }
 .st-chip {
@@ -76,6 +76,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
+  color: #1d2219;
   padding: 0;
   list-style: none;
   font-size: 0.9rem;

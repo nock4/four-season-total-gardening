@@ -487,10 +487,26 @@ function NotChecked() {
   );
 }
 
+/** A trait the gardener didn't give for their own plant. */
+function NotGiven() {
+  return (
+    <span class="src nc" title="You didn't give this when you added the plant">
+      not given
+    </span>
+  );
+}
+
+/** True when a user plant's group was not filled in by the gardener. */
+const notGiven = (s: Species, group: keyof Species) =>
+  isUserSpecies(s) && (s[group] as { src?: string }).src === 'estimate';
+
 /** Source chip: only shown when it differs from the default plant list, or is an estimate. */
 function Src({ s, group, field }: { s: Species; group: keyof Species; field?: string }) {
   const est = isEstimate(s, group, field);
   const g = s[group] as { src?: string };
+  // Your own plant: a trait you didn't give is "not given", never our estimate.
+  if (isUserSpecies(s))
+    return est ? <NotGiven /> : g.src ? <span class="src">{sourceName(g.src)}</span> : null;
   if (est)
     return (
       <span class="src est" title="Our best estimate; not yet checked against a published source">
@@ -633,6 +649,10 @@ export function InfoCard() {
               >
                 Edit or delete
               </button>
+              <br />
+              <span class="small" data-testid="user-native">
+                <strong>Is it native here?</strong> Not checked — your entry.
+              </span>
             </p>
           ) : (
             <p>
@@ -673,7 +693,8 @@ export function InfoCard() {
         {fit && spot && (
           <section class={`fitbox fit-${fit.level}`}>
             <h3>
-              <FitBadge fit={fit} /> for {spot.name}
+              <FitBadge fit={fit} />
+              {isUserSpecies(s) && ' (from your entry)'} for {spot.name}
             </h3>
             <ul>
               {fit.reasons.map((r) => (
@@ -686,11 +707,11 @@ export function InfoCard() {
             </ul>
           </section>
         )}
-        {!isUserSpecies(s) && (
-          <p class="muted small src-note">
-            Source: our plant list unless a fact is marked otherwise or as an estimate.
-          </p>
-        )}
+        <p class="muted small src-note" data-testid="src-note">
+          {isUserSpecies(s)
+            ? 'Source: your entry; traits you didn’t give are shown as not given.'
+            : 'Source: our plant list unless a fact is marked otherwise or as an estimate.'}
+        </p>
         <dl class="traits">
           <dt>Form</dt>
           <dd>
@@ -707,7 +728,7 @@ export function InfoCard() {
             )}
           </dd>
           <dt>Lives</dt>
-          <dd data-testid="lifespan">{lifespanText(s)}</dd>
+          <dd data-testid="lifespan">{isUserSpecies(s) ? <NotGiven /> : lifespanText(s)}</dd>
           <dt>Size</dt>
           <dd data-testid="size-row">
             {fmt(s.size.height)} tall{tallerText(s, fmt)}, {fmt(s.size.spread)} wide; plant about{' '}
@@ -749,8 +770,16 @@ export function InfoCard() {
             {listJoin(s.water.levels.map((w) => (w === 'medium' ? 'average' : w)))} moisture{' '}
             <Src s={s} group="water" />
             <br />
-            Drought tolerance {s.water.drought} <Est s={s} path="water.drought" />, flood tolerance{' '}
-            {s.water.flood} <Est s={s} path="water.flood" />
+            {isUserSpecies(s) ? (
+              <>
+                Drought and flood tolerance <NotGiven />
+              </>
+            ) : (
+              <>
+                Drought tolerance {s.water.drought} <Est s={s} path="water.drought" />, flood
+                tolerance {s.water.flood} <Est s={s} path="water.flood" />
+              </>
+            )}
             {s.water.wetlandIndicator && (
               <>
                 <br />
@@ -764,11 +793,19 @@ export function InfoCard() {
             {s.soil.textures.map((t) => SOIL_LABEL[t].toLowerCase()).join(', ')};{' '}
             {listJoin(s.soil.drainage.map((d) => DRAIN[d] ?? d))} drained <Src s={s} group="soil" />
             <br />
-            pH {s.soil.ph ? `${s.soil.ph[0]} to ${s.soil.ph[1]}` : 'not checked yet'}{' '}
-            {s.soil.ph && <Est s={s} path="soil.ph" />}
-            {s.soil.affinity && ` (${AFFINITY[s.soil.affinity] ?? s.soil.affinity})`}; salt
-            tolerance {s.soil.salt === null ? 'not checked yet' : s.soil.salt}{' '}
-            {s.soil.salt !== null && <Est s={s} path="soil.salt" />}
+            {isUserSpecies(s) ? (
+              <>
+                pH and salt tolerance <NotGiven />
+              </>
+            ) : (
+              <>
+                pH {s.soil.ph ? `${s.soil.ph[0]} to ${s.soil.ph[1]}` : 'not checked yet'}{' '}
+                {s.soil.ph && <Est s={s} path="soil.ph" />}
+                {s.soil.affinity && ` (${AFFINITY[s.soil.affinity] ?? s.soil.affinity})`}; salt
+                tolerance {s.soil.salt === null ? 'not checked yet' : s.soil.salt}{' '}
+                {s.soil.salt !== null && <Est s={s} path="soil.salt" />}
+              </>
+            )}
           </dd>
           <dt>Bloom</dt>
           <dd>
@@ -779,33 +816,55 @@ export function InfoCard() {
           </dd>
           <dt>Winter</dt>
           <dd>
-            {s.appearance.winterInterest && !/^not checked/i.test(s.appearance.winterInterest)
-              ? s.appearance.winterInterest
-              : s.appearance.winterInterest
-                ? 'Not checked yet'
-                : 'No special winter interest noted'}
-            {s.appearance.fruit ? `; fruit: ${s.appearance.fruit.name}` : ''}{' '}
-            <Src s={s} group="appearance" />
+            {notGiven(s, 'appearance') && <NotGiven />}
+            {!notGiven(s, 'appearance') && (
+              <>
+                {s.appearance.winterInterest && !/^not checked/i.test(s.appearance.winterInterest)
+                  ? s.appearance.winterInterest
+                  : s.appearance.winterInterest
+                    ? 'Not checked yet'
+                    : 'No special winter interest noted'}
+                {s.appearance.fruit ? `; fruit: ${s.appearance.fruit.name}` : ''}{' '}
+                <Src s={s} group="appearance" />
+              </>
+            )}
           </dd>
           <dt>Wildlife</dt>
           <dd>
-            <span class="badges">
-              {wildlifeBadges(s).map((b) => (
-                <span key={b.key} class={`badge b-${b.key}`}>
-                  {b.label}
-                </span>
-              ))}
-              {!wildlifeBadges(s).length && 'No wildlife notes yet'}
-            </span>{' '}
-            <Src s={s} group="wildlife" />
+            {notGiven(s, 'wildlife') && <NotGiven />}
+            {!notGiven(s, 'wildlife') && (
+              <>
+                <span class="badges">
+                  {wildlifeBadges(s).map((b) => (
+                    <span key={b.key} class={`badge b-${b.key}`}>
+                      {b.label}
+                    </span>
+                  ))}
+                  {!wildlifeBadges(s).length && 'No wildlife notes yet'}
+                </span>{' '}
+                <Src s={s} group="wildlife" />
+              </>
+            )}
           </dd>
           <dt>Deer</dt>
           <dd>
-            Resistance {s.deer.resistance} <Src s={s} group="deer" />
+            {notGiven(s, 'deer') ? (
+              <NotGiven />
+            ) : (
+              <>
+                Resistance {s.deer.resistance} <Src s={s} group="deer" />
+              </>
+            )}
           </dd>
           <dt>Spread</dt>
           <dd data-testid="spread-row">
-            {spreadText(s)} <Src s={s} group="spreadHabit" />
+            {notGiven(s, 'spreadHabit') ? (
+              <NotGiven />
+            ) : (
+              <>
+                {spreadText(s)} <Src s={s} group="spreadHabit" />
+              </>
+            )}
           </dd>
           <dt>Edible</dt>
           <dd data-testid="edible-row">
@@ -853,11 +912,17 @@ export function InfoCard() {
           )}
           <dt>Cost</dt>
           <dd>
-            ${s.cost.low} to ${s.cost.high} per {s.cost.per} <Src s={s} group="cost" />
+            {notGiven(s, 'cost') ? (
+              <NotGiven />
+            ) : (
+              <>
+                ${s.cost.low} to ${s.cost.high} per {s.cost.per} <Src s={s} group="cost" />
+              </>
+            )}
           </dd>
         </dl>
         <section class="evidence">
-          <h3>Is it native here?</h3>
+          {!isUserSpecies(s) && <h3>Is it native here?</h3>}
           <ul>
             {s.nativity.evidence.map((e, i) => (
               <li key={i}>
