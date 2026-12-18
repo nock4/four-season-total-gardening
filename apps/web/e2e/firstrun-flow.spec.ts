@@ -161,9 +161,12 @@ test('Design my yard: address -> photo -> one bed -> 4 questions -> summary in <
   await expect(page.getByRole('heading', { name: 'Four Seasons Total Gardening' })).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Pick a ready-made plan/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open a file' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Explore the demo yard' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'How it works' })).toBeVisible();
+  // one row of small links; the rarer ways in sit behind "More options"
+  const links = page.getByRole('navigation', { name: 'Other ways to start' });
+  await expect(links).toHaveText(/Explore the demo yard.*How it works.*More options/);
+  await expect(page.getByRole('button', { name: 'Open a file' })).toHaveCount(0);
+  await expect(page.getByText('Free. No account, no ads.')).toBeVisible();
+  await expect(page.getByText(/TreeGen/)).toHaveCount(0); // credits live on the About page
   await expect(page.getByRole('heading', { name: 'Gardens on this device' })).toHaveCount(0);
   await shot(page, '01-start');
   await tap(page.getByRole('button', { name: /Design my yard/ }), 'design my yard');
@@ -175,7 +178,7 @@ test('Design my yard: address -> photo -> one bed -> 4 questions -> summary in <
   await expect(page.locator('[data-testid="fr-map"] image')).toHaveCount(1);
   await shot(page, '03-photo');
   await placeOnMap(tap, page);
-  await expect(page.getByText(/About 150 sq ft/)).toBeVisible();
+  await expect(page.getByTestId('fr-size')).toHaveText('10 × 15 ft · 150 sq ft');
   await shot(page, '04-photo-bed');
   await tap(page.getByTestId('fr-next'), 'next');
   await quiz(tap, page, true);
@@ -254,15 +257,23 @@ test('bed corners drag to resize; Back returns through the steps', async ({ page
   const cb = (await corner.boundingBox())!;
   expect(cb.width).toBeGreaterThanOrEqual(44); // phone-sized touch target
   const area = async () =>
-    Number((await page.getByText(/About \d+ sq ft/).innerText()).match(/\d+/)![0]);
+    Number((await page.getByTestId('fr-size').innerText()).match(/(\d+) sq ft/)![1]);
   expect(await area()).toBe(150);
   await page.mouse.move(cb.x + cb.width / 2, cb.y + cb.height / 2);
   await page.mouse.down();
   await page.mouse.move(cb.x + cb.width / 2 + 25, cb.y + cb.height / 2 + 6, { steps: 4 });
   await page.mouse.up();
   expect(await area()).toBeGreaterThan(150);
+  // a tap elsewhere re-places the bed; Undo move puts it back
+  const before = await page.getByTestId('fr-bed').boundingBox();
+  await map.click({ position: { x: box.width * 0.75, y: box.height * 0.1 } });
+  expect((await page.getByTestId('fr-bed').boundingBox())!.y).toBeLessThan(before!.y);
+  await page.getByTestId('fr-undo').click();
+  await expect(page.getByTestId('fr-undo')).toHaveCount(0);
+  expect((await page.getByTestId('fr-bed').boundingBox())!.y).toBeCloseTo(before!.y, 0);
   await page.getByTestId('fr-next').click();
   await page.getByRole('radio', { name: /Part sun/ }).click();
+  await expect(page.getByRole('heading', { name: 'What’s the soil like?' })).toBeVisible();
   await page.getByRole('button', { name: '← Back' }).click();
   await expect(page.getByRole('radio', { name: /Part sun/ })).toHaveAttribute(
     'aria-checked',
@@ -275,6 +286,8 @@ test('bed corners drag to resize; Back returns through the steps', async ({ page
 test('summary buttons, Save a copy, and a returning visitor sees their gardens first', async ({
   page,
 }) => {
+  // FR_METRICS runs also time 3D on a phone with a slowed CPU
+  const phone3d = !!process.env.FR_METRICS && test.info().project.name === 'phone';
   await mockNet(page, 'ok');
   await page.goto('/');
   await page.getByRole('button', { name: /Design my yard/ }).click();
@@ -312,8 +325,17 @@ test('summary buttons, Save a copy, and a returning visitor sees their gardens f
   // See it in 3D, via the menu's Plan summary
   await page.getByRole('button', { name: 'Project menu' }).click();
   await page.getByRole('menuitem', { name: 'Plan summary' }).click();
+  // how long 3D takes to be ready (phone: with the CPU slowed 4x, like a mid-range phone)
+  const cdp = phone3d ? await page.context().newCDPSession(page) : null;
+  await cdp?.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const t3 = Date.now();
   await page.getByRole('button', { name: 'See it in 3D' }).click();
   expect((await state(page)).view).toBe('3d');
+  await page.waitForFunction(() => (window as Any).__fstg3d?.ready?.(), null, {
+    timeout: 120_000,
+  });
+  metric(`3d-ready secs=${((Date.now() - t3) / 1000).toFixed(1)}${cdp ? ' cpu=4x' : ''}`);
+  await cdp?.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   // a returning visitor sees the list first, then the two ways in
   await page.goto('/');
   await page.reload();
@@ -336,22 +358,27 @@ test('Edit the plan: the calmer editor, its 3-step tour, and Show all tools', as
   const box = (await map.boundingBox())!;
   await map.click({ position: { x: box.width * 0.5, y: box.height * 0.15 } });
   await page.getByTestId('fr-next').click();
-  for (const n of [/Full sun/, /Ordinary/, /Neat and tidy/, /Some/])
+  for (const n of [/Full sun/, /Ordinary/, /No preference/, /Some/])
     await page.getByRole('radio', { name: n }).click();
+  // no preference: the best fit for a sunny spot (the meadow)
+  await expect(page.getByTestId('summary-line')).toContainText('pollinator meadow');
   await page.getByRole('button', { name: 'Edit the plan' }).click();
   await expect(page.getByTestId('save-status')).toHaveText(
     phone ? 'Saved on this phone' : 'Saved on this computer',
   );
   const tour = page.getByTestId('tour');
   await expect(tour).toContainText('1 of 3');
-  await expect(tour).toContainText('Tap a plant');
+  await expect(tour).toContainText(phone ? 'Tap a plant' : 'Click a plant');
   await settlePlan(page);
   await shot(page, '09-editor-tour');
   if (phone) {
     // no Site/Plant switch; four plain tools; checks read as tips
+    // step 1 points at one plant: its number pulses; Undo has a word on it
+    await expect(page.locator('.lblg.lbl-first .spot-ring')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Undo' })).toContainText('Undo');
     await expect(page.getByRole('radiogroup', { name: 'Mode' })).toBeHidden();
     await expect(page.locator('.toolbar .tool')).toHaveCount(4);
-    await expect(page.locator('.toolbar')).toContainText('Group of one plant');
+    await expect(page.locator('.toolbar')).toContainText('Plant patch');
     await expect(page.locator('.toolbar')).not.toContainText(/Matrix|Scatter|Ground cover/);
     await expect(page.getByRole('tab', { name: /Tips/ })).toBeVisible();
   } else {
@@ -371,7 +398,9 @@ test('Edit the plan: the calmer editor, its 3-step tour, and Show all tools', as
   ]);
   await page.mouse.click(at[0], at[1]);
   await expect(tour).toContainText('2 of 3');
-  await page.getByRole('button', { name: 'Skip tour' }).click();
+  await page.getByRole('button', { name: 'Skip this step' }).click();
+  await expect(tour).toContainText('3 of 3');
+  await page.getByRole('button', { name: 'End tour' }).click();
   await expect(tour).toHaveCount(0);
   // Show all tools brings the rest back (and stays off after a reload)
   await page.getByRole('button', { name: 'Project menu' }).click();

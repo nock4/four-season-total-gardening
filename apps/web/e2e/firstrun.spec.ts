@@ -59,6 +59,7 @@ test.describe('first visit', () => {
 
   test('Advanced setup still opens the measured questions', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: /More options/ }).click();
     await page.getByRole('button', { name: 'Advanced setup' }).click();
     await expect(page.getByLabel('Name')).toBeVisible();
   });
@@ -67,7 +68,7 @@ test.describe('first visit', () => {
 test('How to, About and credits, empty states', async ({ page }) => {
   const w = watch(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'About, credits and privacy' }).click();
+  await page.getByRole('button', { name: 'About and credits' }).click();
   const about = page.getByRole('dialog', { name: 'About' });
   await expect(about).toContainText('TreeGen');
   await expect(about).toContainText('SamG-Coder');
@@ -92,6 +93,7 @@ test('How to, About and credits, empty states', async ({ page }) => {
   await page.getByRole('button', { name: 'Got it' }).click();
 
   // a new, unnamed garden: title falls back to "My garden"; the plan and Totals say what next
+  await page.getByRole('button', { name: /More options/ }).click();
   await page.getByRole('button', { name: /Blank garden/ }).click();
   await page.getByRole('button', { name: 'Create garden' }).click();
   await expect(page.getByRole('heading', { name: 'My garden' })).toBeVisible();

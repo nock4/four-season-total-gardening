@@ -8,7 +8,15 @@ import type { Level } from '@fstg/engine';
 import { useState } from 'preact/hooks';
 import { photoCredits } from '@fstg/region-us-mi-se';
 import { photoCreditText, photoUrl } from '../core/card';
-import { WORK_LABEL, copyFileName, costRange, mainPlants, summaryLine } from '../core/firstrun';
+import {
+  WORK_HINT,
+  WORK_LABEL,
+  bedsLine,
+  copyFileName,
+  costRange,
+  showcasePlants,
+  summaryLine,
+} from '../core/firstrun';
 import { projectForExport } from '../core/aerial';
 import { exportProjectText } from '../core/projectFile';
 import { lightLevelOf } from '../core/plants';
@@ -49,14 +57,24 @@ export function saveCopy(p: Project): string {
 export function Summary() {
   const st = useStore();
   const [copied, setCopied] = useState<string | null>(null);
+  const [why, setWhy] = useState(false);
   const s = st.session!;
   const p = s.project;
   const t = s.report.totals;
   const count = t ? Object.values(t.quantities).reduce((a, b) => a + b, 0) : 0;
-  const top = t ? mainPlants(t.quantities, speciesById, 5) : [];
+  const top = t ? showcasePlants(t.quantities, speciesById, 5) : [];
+  const size = bedsLine(p.planting.beds);
   const sun = lightLevelOf(p.site.defaults.sunHours ?? 6);
   const line = summaryLine({ sun, styleId: p.styleId ?? '', bloom: t?.bloomMonths ?? [] });
   const kinds = t ? Object.values(t.quantities).filter((n) => n > 0).length : 0;
+  // the kinds not pictured, by name with their counts
+  const shown = new Set(top.map((x) => x.species.id));
+  const rest = t
+    ? Object.entries(t.quantities)
+        .filter(([id, n]) => n > 0 && !shown.has(id) && speciesById.has(id))
+        .sort((a, b) => b[1] - a[1])
+        .map(([id, n]) => `${speciesById.get(id)!.commonName} × ${n}`)
+    : [];
   const work = workFor(p, kinds);
   const go = (patch: Parameters<typeof setState>[0]) =>
     setState({ screen: 'editor', ...(patch as object) });
@@ -67,6 +85,11 @@ export function Summary() {
         <h1 class="fr-title" data-testid="summary-line">
           {line}
         </h1>
+        {size && (
+          <p class="sum-size" data-testid="summary-size">
+            {size}
+          </p>
+        )}
         <ul class="sum-plants" aria-label="Main plants">
           {top.map(({ species: sp, count: n }) => {
             const ph = photoCredits.photos[sp.id]?.[0];
@@ -92,7 +115,8 @@ export function Summary() {
           })}
           {kinds > top.length && (
             <li class="sum-more">
-              + {kinds - top.length} more {kinds - top.length === 1 ? 'kind' : 'kinds'}
+              + {rest.slice(0, 3).join(', ')}
+              {rest.length > 3 ? ` and ${rest.length - 3} more` : ''}
             </li>
           )}
         </ul>
@@ -108,28 +132,45 @@ export function Summary() {
           <div>
             <dt>Upkeep</dt>
             <dd data-testid="summary-work">{WORK_LABEL[work]}</dd>
+            <dd class="sum-sub">{WORK_HINT[work]}</dd>
           </div>
         </dl>
+        <p class="muted small sum-costnote">
+          Plants only. Low = small starter plants (plugs), high = bigger pots.
+        </p>
         <div class="sum-actions">
-          <button class="primary big" onClick={() => go({ view: 'plan' })}>
+          <button class="primary big" onClick={() => go({ view: 'plan', dialog: 'print' })}>
+            Shopping list
+          </button>
+          <button class="big" onClick={() => go({ view: 'plan' })}>
             Edit the plan
           </button>
           <button class="big" onClick={() => go({ view: '3d', tool: 'select', draft: [] })}>
             See it in 3D
           </button>
-          <button class="big" onClick={() => go({ view: 'plan', dialog: 'print' })}>
-            Shopping list
-          </button>
         </div>
         <section class="sum-save" aria-label="Saving">
-          <p>
-            <strong data-testid="summary-saved">Saved on this {deviceWord()}.</strong> Plans don’t
-            move between devices yet. To open it on another phone or computer, save a copy, send
-            yourself the file (email or AirDrop), and tap “Open a file” there.
+          <p class="sum-saveline">
+            <span data-testid="summary-saved">Saved on this {deviceWord()}</span>
+            <span aria-hidden="true">·</span>
+            <button class="link" onClick={() => setCopied(saveCopy(p))} data-testid="save-copy">
+              Save a copy
+            </button>
+            <button
+              class="info-btn"
+              aria-label="About saving"
+              aria-expanded={why}
+              onClick={() => setWhy(!why)}
+            >
+              i
+            </button>
           </p>
-          <button onClick={() => setCopied(saveCopy(p))} data-testid="save-copy">
-            Save a copy
-          </button>
+          {why && (
+            <p class="small" data-testid="save-why">
+              Plans stay on this {deviceWord()}. To open one on another phone or computer, save a
+              copy, send yourself the file (email or AirDrop), and tap “Open a file” there.
+            </p>
+          )}
           {copied && (
             <p class="small" role="status" data-testid="save-copy-done">
               ✓ Saved <strong>{copied}</strong> to your downloads (on iPhone: the Files app).

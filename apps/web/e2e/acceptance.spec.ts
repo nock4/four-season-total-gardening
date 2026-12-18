@@ -116,6 +116,7 @@ test('(a) no AI: wizard -> plan -> touch edit -> 3D walk -> print; touch and pas
   test.setTimeout(240_000);
   const w = watch(page);
   await page.goto('/');
+  await page.getByRole('button', { name: /More options/ }).click();
   await page.getByRole('button', { name: /Advanced setup/ }).click();
   await page.getByLabel('Name').fill('Front yard meadow');
   await page.getByRole('button', { name: 'Next', exact: true }).click();
@@ -194,6 +195,7 @@ test('(b) prompt only: new garden -> copy question -> paste reply -> preview -> 
   test.setTimeout(240_000);
   const w = watch(page);
   await page.goto('/');
+  await page.getByRole('button', { name: /More options/ }).click();
   await page.getByRole('button', { name: /Blank garden/ }).click();
   await page.getByLabel('Name').fill('Back garden');
   await page.getByRole('button', { name: 'Create garden' }).click();
