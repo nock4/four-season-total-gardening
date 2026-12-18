@@ -292,7 +292,7 @@ button.big {
   padding: 3px 7px;
   border-radius: 6px;
   background: var(--panel);
-  font-size: 0.72rem;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink);
   pointer-events: none;
@@ -574,7 +574,7 @@ button.big {
 .sum-credit {
   list-style: none;
   padding: 0;
-  font-size: 0.7rem;
+  font-size: 12px;
 }
 
 /* ---------- calm editor ---------- */
@@ -685,7 +685,7 @@ body.tour-undo .topbar button[aria-label='Undo'] {
   }
   .topbar .saved {
     display: block;
-    font-size: 0.7rem;
+    font-size: 12px;
     line-height: 1.2;
   }
 }

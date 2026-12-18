@@ -425,3 +425,99 @@
 .totals .qty .n {
   font-variant-numeric: tabular-nums;
 }
+
+.editor .topbar,
+.editor .toolbar,
+.side .tabs {
+  border-bottom: 3px double var(--ink);
+  background: var(--paper-2);
+}
+.editor:not(.desk) .side {
+  border-top: 4px double var(--ink);
+  border-radius: 0;
+  background: var(--paper-2);
+}
+.editor .tabs button,
+.editor .tools .tool {
+  border-radius: 0;
+  box-shadow: none;
+  border-inline-end: 1px solid var(--line);
+}
+.side .panel-body {
+  scrollbar-color: var(--sage-ink) var(--paper);
+}
+.editor:not(.desk) .panel-body > section {
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+}
+.editor .tools {
+  gap: 0;
+}
+.qa.packet,
+.modal-back .dialog,
+.menu[role='menu'] {
+  border: 4px double var(--ink);
+  border-radius: 3px;
+  background: var(--paper-2);
+}
+.qa.packet .packet-label {
+  margin: 8px 8px 0;
+}
+.qa.packet .qa-list li {
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.dialog > h2,
+.dialog > header {
+  border-bottom: 3px double var(--ink);
+  padding-bottom: 8px;
+}
+.print-sheet .sheet-head {
+  border-block: 4px double currentColor;
+  padding-block: 8px;
+}
+.print-sheet .sheet-head .packet-label {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin-bottom: 4px;
+}
+.print-sheet .sheet-head h1 {
+  font-family: var(--display);
+}
+.print-sheet .care-month {
+  border-top: 1px solid currentColor;
+  border-radius: 0;
+}
+.print-sheet .care-task {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 3px;
+}
+@media screen {
+  .print-sheet .sheet {
+    border: 4px double var(--ink);
+    background: var(--paper-2);
+  }
+  .print-sheet .sheet-head {
+    border-top: none;
+  }
+  .print-sheet .sheet-head .packet-label {
+    background: var(--pink-soft);
+    padding: 5px;
+  }
+}
+@media print {
+  .print-sheet .sheet,
+  .print-sheet .care-month,
+  .print-sheet .sheet-head {
+    background: white;
+    color: black;
+    box-shadow: none;
+  }
+  .print-sheet .sheet-head {
+    break-after: avoid;
+  }
+  .print-sheet .care-task {
+    break-inside: avoid;
+  }
+}

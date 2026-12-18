@@ -232,10 +232,10 @@
   line-height: 1.25;
 }
 .fl-size {
-  font-size: 0.74rem;
+  font-size: 12px;
 }
 .fit-list .fit {
-  font-size: 0.72rem;
+  font-size: 12px;
   padding: 1px 7px;
 }
 .zoom button .icon {
@@ -344,7 +344,7 @@
   rotate: 0deg;
   background: var(--accent);
   color: var(--ink);
-  font: 700 11px/1 var(--sans);
+  font: 700 12px/1 var(--sans);
   box-shadow: 0 1px 4px rgba(58, 53, 48, 0.35);
   pointer-events: auto;
   cursor: pointer;
@@ -590,7 +590,7 @@
   padding: 0 4px;
   border: 1px solid var(--line);
   border-radius: 4px;
-  font: 600 0.72rem var(--sans);
+  font: 600 12px var(--sans);
 }
 .qa-tip {
   margin-left: auto;
