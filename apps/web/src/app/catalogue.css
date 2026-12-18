@@ -272,10 +272,11 @@
   margin: 2px 0 6px;
 }
 .infocard .card-photo {
-  max-width: none;
+  max-width: min(100%, 34dvh);
 }
 .infocard .card-photo img {
-  height: clamp(145px, 23dvh, 260px);
+  height: auto;
+  aspect-ratio: 4/3;
   object-fit: cover;
   border-radius: 1px;
 }
@@ -573,4 +574,32 @@
   .print-sheet .print-bar {
     position: static;
   }
+}
+
+.desk .layers .lrow .ltool {
+  position: static;
+  margin: 0;
+}
+.desk .layers .lname-btn .lmeta {
+  margin-left: 0;
+  min-width: 26px;
+  width: 26px;
+}
+.desk .layers .lname-btn {
+  gap: 3px;
+  padding: 0;
+}
+.firstrun .packet:has(.fr-place) {
+  margin-block: 0;
+  padding-block: 6px;
+}
+.fr-place .fr-title {
+  margin: 4px 0;
+}
+.firstrun:has(.fr-place) {
+  overflow-anchor: none;
+}
+.editor:not(.desk) .panel-body > section {
+  padding: 0;
+  border: 0;
 }
