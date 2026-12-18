@@ -136,7 +136,8 @@ for (const vp of [
       }));
       const pins = await boxOf(page, '[data-testid="check-pin"]');
       expect(pins.length).toBeGreaterThan(0);
-      for (const p of pins) expect(hit(p, sel)).toBe(false);
+      // with clear space (16 px) from the handles
+      for (const p of pins) expect(hit(p, sel, 16)).toBe(false);
       // none stands for the selected drift
       const items = await page
         .getByTestId('check-pin')

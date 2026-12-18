@@ -1207,7 +1207,8 @@ export function PlanCanvas() {
     );
     let sel: PxBox | null = null;
     for (const id of st.multi) {
-      const b = selectionBounds(project, id);
+      // the box the handles are drawn on (outline + crown), as the selection overlay uses
+      const b = itemBox(project, id, LOOKUPS);
       if (!b) continue;
       const [x0, y0] = toPx([b.x, b.y]);
       const [x1, y1] = toPx([b.x + b.w, b.y + b.h]);
