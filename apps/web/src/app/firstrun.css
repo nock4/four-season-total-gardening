@@ -699,3 +699,6 @@ body.tour-undo .topbar button[aria-label='Undo'] {
   top: 8px;
   bottom: auto;
 }
+body.tour-spot .lblg.lbl-first .num-ring {
+  stroke-width: 3;
+}

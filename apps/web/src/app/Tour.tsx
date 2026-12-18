@@ -65,7 +65,7 @@ export function Tour() {
           ...STEPS[0],
           ...(isDesktop()
             ? { title: 'Click a plant', text: 'Click a plant in your bed to see what it is.' }
-            : { text: 'Tap the pulsing number to see what that plant is.' }),
+            : { text: 'Tap the ringed number to see which plant grows there.' }),
         }
       : STEPS[step]!;
   return (
