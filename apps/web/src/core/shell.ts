@@ -199,16 +199,19 @@ export interface PanelPrefs {
   minimap: boolean;
   /** Plant key numbers on the plan (desktop; off by default, names show on hover). */
   numbers: boolean;
+  /** Check pins on the plan (desktop; on by default). */
+  pins: boolean;
 }
 export const PANEL_LIMITS = { l: [180, 420], r: [300, 560] } as const;
 export const PANEL_DEFAULTS: PanelPrefs = {
-  lw: 232,
+  lw: 264,
   rw: 360,
   lOpen: true,
   rOpen: true,
   labels: false,
   minimap: false,
   numbers: false,
+  pins: true,
 };
 
 export function clampPanel(side: 'l' | 'r', w: number): number {
@@ -231,6 +234,7 @@ export function parsePanelPrefs(raw: string | null | undefined, winW = 1440): Pa
       labels: typeof o.labels === 'boolean' ? o.labels : base.labels,
       minimap: typeof o.minimap === 'boolean' ? o.minimap : base.minimap,
       numbers: typeof o.numbers === 'boolean' ? o.numbers : base.numbers,
+      pins: typeof o.pins === 'boolean' ? o.pins : base.pins,
     };
   } catch {
     return base;

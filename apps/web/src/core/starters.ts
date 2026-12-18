@@ -72,7 +72,7 @@ export interface StarterSize {
   depth?: number;
   /**
    * Curb strips: leave 2 ft step-out gaps (gravel or stepping stones) across the strip
-   * every 15-20 ft, so people can get out of parked cars without trampling plants.
+   * every 8-10 ft, so people can get out of parked cars without trampling plants.
    * Defaults to on.
    */
   carGaps?: boolean;
@@ -81,9 +81,9 @@ export interface StarterSize {
 /** Width of a step-out gap across a curb strip (2 ft). */
 export const CAR_GAP = 0.6096;
 
-/** Where the step-out gaps go along a strip w metres long: every 15-20 ft, evenly. */
+/** Where the step-out gaps go along a strip w metres long: every 8-10 ft (a car door), evenly. */
 export function carGapCentres(w: number): number[] {
-  const n = Math.max(0, Math.round(w / 5.5) - 1);
+  const n = Math.max(0, Math.round(w / 2.75) - 1);
   return Array.from({ length: n }, (_, i) => r3((w * (i + 1)) / (n + 1)));
 }
 

@@ -1,0 +1,554 @@
+/* UX-4: polish and power. Loads after app.css (main.tsx), so equal selectors win here.
+   Desktop only unless noted; phones keep their layout. */
+
+/* ---------- floating action bar: an opaque compact pill ---------- */
+.action-bar {
+  gap: 1px;
+  padding: 3px 4px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #d9d2c1;
+  box-shadow:
+    0 1px 2px rgba(35, 48, 31, 0.12),
+    0 6px 18px rgba(35, 48, 31, 0.18);
+  opacity: 1;
+}
+.action-bar > button {
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 7px;
+  border-radius: 999px;
+  color: var(--ink-2);
+}
+.action-bar > button:hover,
+.action-bar > button[aria-expanded='true'] {
+  background: #f1ece0;
+  color: var(--ink);
+}
+.action-bar .ab-swap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px 0 8px;
+  font-weight: 600;
+}
+.action-bar .ab-swap .icon {
+  margin: 0;
+}
+.action-bar .ab-sep {
+  margin: 6px 3px;
+}
+
+/* ---------- Layers ----------
+   Eye, lock and rename float over the row's right end on hover or keyboard focus (and
+   stay when on), so names keep the full width the rest of the time. */
+.lrow {
+  position: relative;
+}
+.ltool {
+  display: grid;
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  min-height: 22px;
+  margin-top: -11px;
+  opacity: 0;
+  background: #f3efe5;
+  transition: opacity 120ms ease-out;
+}
+.ltool:not(.lren):not(:last-child) {
+  right: 24px;
+}
+.ltool:last-child {
+  right: 2px;
+}
+.ltool.lren {
+  right: 46px;
+}
+.lrow:hover .ltool,
+.lrow:focus-within .ltool,
+.ltool:focus-visible,
+.ltool.on {
+  opacity: 1;
+}
+.lrow:hover .lmeta,
+.lrow:focus-within .lmeta,
+.lrow.is-hidden .lmeta,
+.lrow.is-locked .lmeta {
+  visibility: hidden;
+}
+.lrow.sel .ltool {
+  background: #dde7fb;
+}
+.desk .layers .lrow .lname {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.2;
+  padding: 3px 0;
+}
+.lmeta {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  min-width: 34px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.lmeta .icon {
+  flex: none;
+  color: var(--ink-2);
+}
+.lmeta .lmode-none {
+  display: inline-block;
+  width: 12px;
+}
+.lrow .lcount {
+  font-size: 0.75rem;
+}
+.lrow.is-hidden {
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 6px,
+    rgba(100, 107, 93, 0.06) 6px 12px
+  );
+}
+.lrow.is-hidden .lname-btn {
+  opacity: 0.5;
+}
+.lrow.is-hidden .lname {
+  text-decoration: line-through;
+  text-decoration-color: rgba(100, 107, 93, 0.5);
+}
+.lrow.is-locked .lname {
+  font-style: normal;
+  color: var(--muted);
+}
+.lrow.is-locked .lswatch {
+  opacity: 0.6;
+}
+.ltool.on {
+  color: var(--ink);
+}
+
+/* ---------- Inspector footer: always reachable, Delete set apart ---------- */
+.insp .insp-actions {
+  position: sticky;
+  /* the panel body has 24px bottom padding: stick to its real bottom edge */
+  bottom: -24px;
+  z-index: 2;
+  margin: 0 -2px;
+  padding: 8px 2px 12px;
+  background: var(--panel);
+  box-shadow: 0 -8px 12px -8px rgba(35, 48, 31, 0.12);
+}
+.insp .insp-actions .insp-del {
+  margin-left: auto;
+}
+.insp {
+  padding-bottom: 8px;
+}
+.insp .insp-name input {
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+/* ---------- zoom rail ---------- */
+.navctl .icon {
+  display: block;
+  margin: 0 auto;
+}
+
+/* ---------- bed fit list: chip and size per row ---------- */
+.fit-list li {
+  grid-template-columns: 36px minmax(0, 1fr) auto 30px;
+}
+.fl-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fl-text .fl-name {
+  padding: 0;
+  min-height: 0;
+  white-space: normal;
+  line-height: 1.25;
+}
+.fl-size {
+  font-size: 0.74rem;
+}
+.fit-list .fit {
+  font-size: 0.72rem;
+  padding: 1px 7px;
+}
+.zoom button .icon {
+  display: block;
+  margin: 0 auto;
+}
+
+/* ---------- library drag: lifted source row, footprint under the pointer ---------- */
+.lib-src {
+  opacity: 0.45;
+  box-shadow: inset 0 0 0 1px var(--line);
+  background: #f1ece0 !important;
+}
+.lib-foot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 59;
+  border-radius: 50%;
+  border: 1.5px dashed var(--moss);
+  background: color-mix(in srgb, var(--c) 35%, transparent);
+  pointer-events: none;
+  will-change: transform;
+}
+.lib-ghost {
+  font-weight: 600;
+}
+.layers .ltool:hover {
+  background: #e9e3d4;
+}
+
+/* ---------- plan labels: halo text instead of boxes (phones too) ---------- */
+.lbl.halo {
+  paint-order: stroke;
+  stroke: rgba(253, 250, 242, 0.94);
+  stroke-width: 3.2px;
+  stroke-linejoin: round;
+}
+.lbl.halo.lbl-zone {
+  font-style: italic;
+  font-weight: 600;
+  fill: #5d5132;
+}
+.lbl.halo.lbl-bed {
+  font-weight: 600;
+  fill: #5c4527;
+}
+.lbl.halo.lbl-tiny {
+  fill: #4a4e45;
+}
+/* a ground-layer number reads like the others (it was a dashed empty ring) */
+.lbl-num-ground .num-ring {
+  stroke-dasharray: none;
+  stroke-width: 1.4;
+}
+
+/* ---------- selection size readout on a plate ---------- */
+.sel-dims-plate {
+  fill: rgba(255, 255, 255, 0.95);
+  stroke: rgba(37, 99, 235, 0.35);
+}
+
+/* ---------- toasts: bottom left on desktop, away from the selection ---------- */
+.desk .toast,
+.desk .stage:has(.toolhint) .toast {
+  top: auto;
+  bottom: 80px; /* above the bottom toolbar */
+  left: 16px;
+  transform: none;
+  max-width: 380px;
+  padding: 8px 14px;
+  font-size: 0.88rem;
+}
+.desk .toast.toast-up {
+  bottom: auto;
+  top: 60px;
+}
+
+/* ---------- check pins on the plan ---------- */
+.check-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+}
+.check-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+  border: 1.5px solid #fff;
+  border-radius: 50% 50% 50% 2px;
+  rotate: 0deg;
+  background: #d18f12;
+  color: #fff;
+  font: 700 11px/1 var(--sans);
+  box-shadow: 0 1px 4px rgba(35, 48, 31, 0.35);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: scale 120ms ease-out;
+}
+.check-pin.error {
+  background: #b8382a;
+}
+.check-pin:hover,
+.check-pin:focus-visible {
+  scale: 1.15;
+}
+.check-pin.on {
+  outline: 2px solid var(--sel);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .check-pin {
+    transition: none;
+  }
+}
+
+/* ---------- quick actions (Cmd+K) and the shortcut sheet ---------- */
+.qa-back {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 12vh;
+  background: rgba(35, 40, 30, 0.28);
+  animation: qa-fade 120ms ease-out;
+}
+@keyframes qa-fade {
+  from {
+    opacity: 0;
+  }
+}
+.qa {
+  width: min(600px, 92vw);
+  background: #fff;
+  border-radius: 14px;
+  box-shadow:
+    0 2px 6px rgba(35, 48, 31, 0.12),
+    0 18px 48px rgba(35, 48, 31, 0.28);
+  overflow: hidden;
+  animation: qa-in 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes qa-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qa,
+  .qa-back {
+    animation: none;
+  }
+}
+.qa-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--divider);
+  color: var(--muted);
+}
+.qa-search input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  min-height: 30px;
+  font-size: 1rem;
+  background: none;
+}
+.qa-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 52vh;
+  overflow: auto;
+}
+.qa-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+.qa-list li[aria-selected='true'] {
+  background: #eef3e6;
+}
+.qa-title {
+  flex: 1;
+  min-width: 0;
+}
+.qa-group {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.qa-list kbd,
+.keys-sheet kbd {
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: #faf7f0;
+  font: 600 0.76rem var(--sans);
+  text-align: center;
+  color: var(--ink-2);
+}
+.qa-none {
+  color: var(--muted);
+  cursor: default;
+}
+.keys-sheet {
+  width: min(820px, 94vw);
+  max-height: 78vh;
+  overflow: auto;
+  padding: 18px 22px 22px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(35, 48, 31, 0.28);
+}
+.keys-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.keys-head h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+}
+.keys-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 6px 28px;
+}
+.keys-cols h3 {
+  margin: 14px 0 6px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.keys-cols dl {
+  margin: 0;
+}
+.keys-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid #f0ebdf;
+  font-size: 0.9rem;
+}
+.keys-row dt {
+  order: 2;
+}
+.keys-row dd {
+  margin: 0;
+}
+
+/* ---------- first-run hint on an empty plan (desktop) ---------- */
+.plan-empty.first-run {
+  padding-right: 36px;
+}
+.plan-empty .hint-x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-height: 26px;
+  width: 26px;
+  padding: 0;
+}
+
+/* ---------- colour roles: blue is the selection only, green is brand / primary ---------- */
+.resizer:hover::after,
+.resizer:focus-visible::after {
+  background: var(--moss);
+}
+.card-photo-btn:focus-visible {
+  outline-color: var(--moss);
+}
+.lib-ghost.ok {
+  border-color: var(--moss);
+  color: var(--moss-2);
+}
+.qa-key {
+  flex: none;
+  width: 52px;
+  text-align: right;
+}
+.qa-group {
+  flex: none;
+  width: 52px;
+  text-align: right;
+  color: #5d6458;
+}
+.qa-list li[aria-selected='true'] {
+  background: #e3ecd6;
+}
+.qa-foot {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: 0;
+  padding: 8px 14px;
+  border-top: 1px solid var(--divider);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.qa-foot kbd {
+  min-width: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: 600 0.72rem var(--sans);
+}
+.qa-tip {
+  margin-left: auto;
+}
+.check-pin {
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  font-size: 12px;
+}
+.qa-back {
+  background: rgba(35, 40, 30, 0.4);
+}
+.keys-cols {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.keys-row dt {
+  display: flex;
+  gap: 3px;
+  flex: none;
+}
+.keys-sheet kbd {
+  border-color: #cfc6b2;
+  background: #f6f1e5;
+  color: var(--ink);
+}
+.keys-cols h3 {
+  font-family: var(--sans);
+  color: var(--ink-2);
+}
+.qa .qa-search input {
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+/* pins step aside while something is dragged on the plan */
+.stage:has(svg.plan.dragging) .check-pins,
+body.lib-dragging .check-pins {
+  display: none;
+}

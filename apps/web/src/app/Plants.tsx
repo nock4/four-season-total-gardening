@@ -26,12 +26,13 @@ import {
   type PlantFilters,
   type SpotConditions,
 } from '../core/plants';
-import { fmtLen } from '../core/units';
+import { fmtFtIn } from '../core/units';
 import {
   AFFINITY,
   availabilityText,
   distributionText,
   firstUrl,
+  formText,
   lifespanText,
   partlyEstimated,
   shadeText,
@@ -78,14 +79,16 @@ export function useFitSpot(): { name: string; cond: SpotConditions } | null {
 
 const FIT_TEXT = { good: 'Good fit', ok: 'OK fit', poor: 'Poor fit' } as const;
 
-export function FitBadge({ fit }: { fit: Fit }) {
+const FIT_SHORT = { good: 'Good', ok: 'OK', poor: 'Poor' } as const;
+
+export function FitBadge({ fit, short = false }: { fit: Fit; short?: boolean }) {
   const why = [
     ...fit.reasons,
     ...(fit.unknown.length ? [`Not marked yet: ${fit.unknown.join(', ')}.`] : []),
   ].join(' ');
   return (
     <span class={`fit fit-${fit.level}`} title={why}>
-      {FIT_TEXT[fit.level]}
+      {(short ? FIT_SHORT : FIT_TEXT)[fit.level]}
     </span>
   );
 }
@@ -389,13 +392,13 @@ export function Palette() {
                         {LIGHT_LABEL[l]}
                       </span>
                     ))}
-                    <span class="chip-s">{fmtLen(s.size.height, st.units)}</span>
+                    <span class="chip-s">{fmtFtIn(s.size.height, st.units)}</span>
                     {!s.nativity.regionNative && <span class="tag warn">{s.nativity.label}</span>}
                   </span>
                 ) : (
                   <span class="pl-meta">
                     {s.light.levels.map((l) => LIGHT_LABEL[l]).join(' / ')} ·{' '}
-                    {fmtLen(s.size.height, st.units)} tall
+                    {fmtFtIn(s.size.height, st.units)} tall
                     {!s.nativity.regionNative && <span class="tag warn"> {s.nativity.label}</span>}
                   </span>
                 )}
@@ -502,20 +505,6 @@ const WETLAND: Record<string, string> = {
   FACW: 'facultative wetland (usually wet)',
   OBL: 'wetland (almost always wet)',
 };
-const KIND_PLAIN: Record<string, string> = {
-  flower: 'perennial',
-  forb: 'perennial',
-  grass: 'grass',
-  sedge: 'sedge',
-  rush: 'rush',
-  fern: 'fern',
-  shrub: 'shrub',
-  tree: 'tree',
-  bulb: 'bulb',
-  vine: 'vine',
-  groundcover: 'perennial',
-  berry: 'fruiting shrub',
-};
 const ROLE_PLAIN: Record<string, string> = { climber: 'climbs a fence or trellis' };
 const CAUTION_ICON: Record<string, string> = {
   toxicity: '⚠',
@@ -538,7 +527,7 @@ export function InfoCard() {
   if (!s) return null;
   const fit = spot ? plantFit(s, spot.cond) : null;
   const u = st.units;
-  const fmt = (m: number) => fmtLen(m, u);
+  const fmt = (m: number) => fmtFtIn(m, u);
   const close = () => {
     setAllNames(false);
     setState({ infoId: null });
@@ -639,8 +628,9 @@ export function InfoCard() {
         <dl class="traits">
           <dt>Form</dt>
           <dd>
-            {ROLE_PLAIN[s.form.role] ?? s.form.role} ({KIND_PLAIN[s.form.kind] ?? s.form.kind})
-            {s.form.evergreen ? ', evergreen' : ''} <Src s={s} group="form" />
+            {formText(s)}
+            {ROLE_PLAIN[s.form.role] ? `, ${ROLE_PLAIN[s.form.role]}` : ''}{' '}
+            <Src s={s} group="form" />
             {vineNote && (
               <>
                 <br />

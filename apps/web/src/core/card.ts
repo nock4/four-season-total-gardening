@@ -207,3 +207,53 @@ export function photoAltText(s: Pick<Species, 'commonName' | 'scientificName'>):
 export function photoUrl(file: string): string {
   return `./photos/${file}`;
 }
+
+/**
+ * The plant's form in plain words, from its kind, lifespan and habit fields ("Perennial
+ * wildflower", "Clump-forming grass", "Evergreen shrub"); never the design-role shorthand
+ * the generator uses ("pollinators", "fall blue").
+ */
+export function formText(s: Pick<Species, 'form'>): string {
+  const f = s.form;
+  const life =
+    f.lifespan === 'annual'
+      ? 'Annual'
+      : f.lifespan === 'biennial'
+        ? 'Biennial'
+        : f.lifespan === 'short-lived perennial'
+          ? 'Short-lived perennial'
+          : 'Perennial';
+  const ev = f.evergreen ? 'Evergreen ' : '';
+  const habit = (f.habit ?? '').toLowerCase();
+  switch (f.kind) {
+    case 'flower':
+      return `${life} wildflower`;
+    case 'groundcover':
+      return `${ev ? 'Evergreen' : life} groundcover`;
+    case 'grass':
+      return habit === 'fountain'
+        ? 'Arching clump grass'
+        : habit === 'upright'
+          ? 'Upright clump grass'
+          : 'Clump-forming grass';
+    case 'sedge':
+      return habit === 'carpet' ? 'Spreading sedge' : 'Sedge';
+    case 'fern':
+      return `${ev}${ev ? 'fern' : 'Fern'}`;
+    case 'bulb':
+      return 'Spring bulb';
+    case 'vine':
+      return `${ev}${ev ? 'climbing vine' : 'Climbing vine'}`;
+    case 'berry':
+      return 'Fruiting canes';
+    case 'shrub':
+      return `${ev}${ev ? 'shrub' : 'Shrub'}`;
+    case 'tree': {
+      const small = /small|multi-stem/.test(`${habit} ${f.role}`);
+      const base = small ? 'small tree' : 'tree';
+      return ev ? `Evergreen ${base}` : base.charAt(0).toUpperCase() + base.slice(1);
+    }
+    default:
+      return f.kind;
+  }
+}

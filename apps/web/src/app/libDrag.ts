@@ -58,12 +58,23 @@ export function dropAt(cx: number, cy: number, speciesId: string): boolean {
   return true;
 }
 
+/** A bed's shown name ("Front meadow", or "Bed 4" when it has none). */
+function bedName(id: string): string {
+  const beds = getState().session?.project.planting.beds ?? [];
+  const i = beds.findIndex((b) => b.id === id);
+  return beds[i]?.label?.trim() || `Bed ${i + 1}`;
+}
+
 let active: {
   sid: string;
   x0: number;
   y0: number;
   started: boolean;
   ghost: HTMLDivElement | null;
+  /** The plant's spread drawn to scale under the pointer while over the plan. */
+  foot: HTMLDivElement | null;
+  /** The library row being dragged (lifted and dimmed meanwhile). */
+  src: HTMLElement | null;
   target: DropTarget | null;
   preview: string | null;
 } | null = null;
@@ -83,6 +94,8 @@ function end(commit: boolean, cx = 0, cy = 0) {
   window.removeEventListener('keydown', onKey, true);
   clearPreview();
   a.ghost?.remove();
+  a.foot?.remove();
+  a.src?.classList.remove('lib-src');
   document.body.classList.remove('lib-dragging');
   active = null;
   if (getState().dropBed) setState({ dropBed: null });
@@ -122,19 +135,34 @@ function onMove(e: PointerEvent) {
     t.textContent = s?.commonName ?? a.sid;
     document.body.appendChild(g);
     a.ghost = g;
+    const f = document.createElement('div');
+    f.className = 'lib-foot';
+    f.setAttribute('data-testid', 'lib-foot');
+    f.style.setProperty('--c', s?.bloom.colour ?? '#6f8f4e');
+    document.body.appendChild(f);
+    a.foot = f;
+    a.src?.classList.add('lib-src');
   }
   e.preventDefault();
   const g = a.ghost!;
   g.style.transform = `translate3d(${e.clientX + 14}px, ${e.clientY + 12}px, 0)`;
   const t = dropTargetAt(e.clientX, e.clientY, a.sid);
   a.target = t;
+  // footprint: the plant's spread at the plan's scale, centred on the pointer
+  const k = (window as unknown as { __fstgPlan?: { view: () => { k: number } } }).__fstgPlan?.view()
+    .k;
+  const d = Math.max(12, (speciesById.get(a.sid)?.size.spread ?? 0.5) * (k ?? 0));
+  const f = a.foot!;
+  f.hidden = !t;
+  f.style.width = f.style.height = `${Math.round(d)}px`;
+  f.style.transform = `translate3d(${e.clientX - d / 2}px, ${e.clientY - d / 2}px, 0)`;
   const name = speciesById.get(a.sid)?.commonName ?? a.sid;
   const text = g.querySelector('.lg-text') as HTMLElement;
   g.classList.toggle('ok', !!t && t.kind !== 'none');
   if (!t) text.textContent = name;
   else if (t.kind === 'swap')
     text.textContent = `Swap ${speciesById.get(t.from)?.commonName ?? 'it'} → ${name}`;
-  else if (t.kind === 'place') text.textContent = `Place one ${name}`;
+  else if (t.kind === 'place') text.textContent = `Place one ${name} in ${bedName(t.bedId)}`;
   else text.textContent = `${name}: drop on a bed or drift`;
   // the swap preview: the patch under the pointer takes the new plant's colour
   const pid = t?.kind === 'swap' ? t.id : null;
@@ -169,6 +197,8 @@ export function startLibDrag(e: PointerEvent, speciesId: string): void {
     y0: e.clientY,
     started: false,
     ghost: null,
+    foot: null,
+    src: (e.currentTarget as HTMLElement | null) ?? null,
     target: null,
     preview: null,
   };

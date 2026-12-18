@@ -8,12 +8,14 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { plantKey } from '../core/key';
 import { clampPanel, TOOL_KEYS, isSiteTool, type PanelPrefs } from '../core/shell';
 import { locate } from '../core/edit';
-import { idsOfSpecies, layerTree, type LayerRow } from '../core/layers';
+import { idsOfSpecies, layerTree, MODE_NAME, type LayerRow } from '../core/layers';
+import { compute } from '@fstg/engine';
 import { toggleIn } from '../core/selection';
 import { selectSameSpecies, selectTool, toggleHidden, toggleLock, TOOL_INFO } from './actions';
 import { onPlanHover, planApi } from './planBus';
-import { Icon } from './icons';
+import { Icon, ToolIcon } from './icons';
 import {
+  ctx,
   getState,
   objectTypeById,
   run,
@@ -68,67 +70,7 @@ export const TOOL_ICON: Record<ToolId, string> = {
   object: '⊡',
 };
 
-/** One stroke icon set for the toolbar (20px, currentColor), so every tool reads equally. */
-const SVG_ICON: Record<string, preact.JSX.Element> = {
-  select: <path d="M5 3l10.5 6.2-4.6 1.3-2.2 4.6z" fill="currentColor" stroke-linejoin="round" />,
-  hand: (
-    <path d="M7 10.5V5a1.25 1.25 0 0 1 2.5 0v4.5M9.5 9V3.8a1.25 1.25 0 0 1 2.5 0V9M12 9V5a1.25 1.25 0 0 1 2.5 0v5M14.5 10V7.6a1.25 1.25 0 0 1 2.5 0v4c0 3.4-2.4 5.6-5.6 5.6-2.3 0-3.6-1-4.8-2.9l-2.4-3.6a1.25 1.25 0 0 1 2.1-1.4L7 12" />
-  ),
-  bed: (
-    <path d="M3.5 11.5c0-4.2 3.2-7.5 7.3-7.5 3.6 0 5.7 2.2 5.7 5.2 0 3.9-2.6 6.8-6.6 6.8-3.9 0-6.4-1.5-6.4-4.5z" />
-  ),
-  drift: (
-    <path d="M2.5 7.5c2.6-2.6 4.9 2.6 7.5 0s4.9 2.6 7.5 0M2.5 12.5c2.6-2.6 4.9 2.6 7.5 0s4.9 2.6 7.5 0" />
-  ),
-  matrix: (
-    <g fill="currentColor" stroke="none">
-      {[5, 10, 15].flatMap((x) =>
-        [5, 10, 15].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r={1.5} />),
-      )}
-    </g>
-  ),
-  scatter: (
-    <g fill="currentColor" stroke="none">
-      <circle cx="5" cy="6" r="1.6" />
-      <circle cx="13" cy="4.5" r="1.6" />
-      <circle cx="9.5" cy="10.5" r="1.6" />
-      <circle cx="15.5" cy="12" r="1.6" />
-      <circle cx="5.5" cy="15" r="1.6" />
-    </g>
-  ),
-  plant: (
-    <>
-      <circle cx="10" cy="10" r="6" />
-      <circle cx="10" cy="10" r="1.8" fill="currentColor" stroke="none" />
-    </>
-  ),
-  object: <path d="M3 8.5h14M4.5 5.5h11M5.5 8.5v6M14.5 8.5v6M3 12h14" />,
-  site: <path d="M3 10l7-6 7 6M5.2 8.4V16h9.6V8.4M8.5 16v-4h3v4" />,
-  ask: (
-    <path
-      d="M10 2.8l1.7 4.6 4.6 1.7-4.6 1.7L10 15.4l-1.7-4.6-4.6-1.7 4.6-1.7zM16 13.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"
-      stroke-linejoin="round"
-    />
-  ),
-};
-
-export function ToolIcon({ name }: { name: string }) {
-  return (
-    <svg
-      class="ticon"
-      width="20"
-      height="20"
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.7"
-      stroke-linecap="round"
-      aria-hidden="true"
-    >
-      {SVG_ICON[name]}
-    </svg>
-  );
-}
+export { ToolIcon } from './icons';
 
 /** Fly-out glyphs: monochrome, so no row looks heavier than the rest. */
 const MENU_ICON: Record<ToolId, string> = { ...TOOL_ICON, wire: '⌁', moisture: '≋' };
@@ -379,7 +321,23 @@ function LayerRowView({
             />
           )}
           <span class="lname">{row.name}</span>
-          {(row.meta || kids > 0) && <span class="lcount">{row.meta ?? kids}</span>}
+          {(row.count !== undefined || row.mode) && (
+            <span
+              class="lmeta"
+              title={
+                row.mode
+                  ? `${row.count ?? ''} ${row.count === 1 ? 'plant' : 'plants'}, ${MODE_NAME[row.mode]}`
+                  : `${row.count} planted here`
+              }
+            >
+              <span class="lcount">{row.count ?? ''}</span>
+              {row.mode ? (
+                <Icon name={row.mode} size={12} />
+              ) : (
+                <span class="lmode-none" aria-hidden="true" />
+              )}
+            </span>
+          )}
         </button>
       )}
       {row.kind === 'bed' && !editing && (
@@ -484,14 +442,14 @@ export function LayersPanel() {
   const project = st.aiPreview?.project ?? st.session!.project;
   const report = st.aiPreview?.report ?? st.session!.report;
   const key = useMemo(() => plantKey(project, report.totals, speciesById), [project, report]);
-  const tree = useMemo(
-    () =>
-      layerTree(project, {
-        species: (id) => speciesById.get(id)?.commonName ?? id,
-        objectType: (id) => objectTypeById.get(id)?.name ?? id,
-      }),
-    [project],
-  );
+  const tree = useMemo(() => {
+    const plugs = new Map(compute(project, ctx).matrix.map((m) => [m.id, m.count]));
+    return layerTree(project, {
+      species: (id) => speciesById.get(id)?.commonName ?? id,
+      objectType: (id) => objectTypeById.get(id)?.name ?? id,
+      matrixCount: (id) => plugs.get(id),
+    });
+  }, [project]);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const toggle = (id: string) =>
     setOpen((o) => {

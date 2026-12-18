@@ -218,8 +218,17 @@ function scorePair(
   // style membership
   const ms = mix.get(s.id) ?? [];
   const shared = (mix.get(c.id) ?? []).find((x) => ms.some((y) => y.name === x.name));
-  if (shared)
-    parts.push({ score: 1.5, text: `both in the ${shortName(shared.name)} mix`, kind: 'mix' });
+  if (shared) {
+    // varied wording, so a list never repeats the same stock phrase row after row
+    const n = shortName(shared.name);
+    const say = [
+      `paired in ${n} plantings`,
+      `a ${n} partner`,
+      `planted together in the ${n} style`,
+    ];
+    const h = [...c.id].reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    parts.push({ score: 1.5, text: say[h % say.length]!, kind: 'mix' });
+  }
   // colour: a different flower colour that blooms alongside or next
   if (S.length && C.length && lc !== 'matrix') {
     const a = colourWord(c.bloom.colour);
@@ -317,7 +326,7 @@ export function companionsFor(
   // reasons distinct per row: each row says its best point plus a second, different one
   const used = new Set<string>();
   return out.map(({ parts, ...c }) => {
-    // lead with a planting reason; "both in the ... mix" only as a last resort
+    // lead with a planting reason; the shared-style note only as a last resort
     const ps = [...(parts ?? [])].sort(
       (a, b) => Number(a.kind === 'mix') - Number(b.kind === 'mix') || b.score - a.score,
     );
