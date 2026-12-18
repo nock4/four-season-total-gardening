@@ -26,10 +26,14 @@ export interface CheckPin {
  * item's bounds in plan metres, or null when it isn't on the plan (then it gets no pin).
  * `spread` is how far apart (metres) two pins must be; closer ones are fanned out.
  */
+/** At most this many pins (errors first): a plan with hundreds of problems shows the worst. */
+export const MAX_PINS = 40;
+
 export function checkPins(
   issues: readonly PinIssue[],
   boundsOf: (id: string) => { x: number; y: number; w: number; h: number } | null,
   spread = 0.6,
+  max = MAX_PINS,
 ): CheckPin[] {
   const by = new Map<string, PinIssue[]>();
   for (const i of issues) {
@@ -49,9 +53,20 @@ export function checkPins(
       messages: [...new Set(list.map((x) => x.message))],
     });
   }
+  // errors first, then the items with the most problems; keep the first `max`
+  const kept = pins
+    .map((p, i) => ({ p, i }))
+    .sort(
+      (a, b) =>
+        Number(b.p.severity === 'error') - Number(a.p.severity === 'error') ||
+        b.p.messages.length - a.p.messages.length ||
+        a.i - b.i,
+    )
+    .slice(0, max)
+    .map((x) => x.p);
   // fan out pins that would sit on each other (step left along the top edge)
   const placed: CheckPin[] = [];
-  for (const p of pins) {
+  for (const p of kept) {
     let at = p.at;
     for (
       let n = 0;

@@ -466,7 +466,8 @@ for (const vp of [
       const bb = (await bar.boundingBox())!;
       const sel = await page.evaluate(() => (window as Any).__fstgPlan.selectionBox());
       expect(boxesOverlap(bb, sel)).toBe(false);
-      await expect(bar).toContainText('Butterfly milkweed');
+      // UX-4: the bar is a compact icon pill; it names the selection for screen readers
+      await expect(bar).toHaveAttribute('aria-label', /Butterfly milkweed/);
       const n = (await project(page)).planting.drifts.length;
       await bar.getByRole('button', { name: 'Duplicate' }).click();
       expect((await project(page)).planting.drifts.length).toBe(n + 1);

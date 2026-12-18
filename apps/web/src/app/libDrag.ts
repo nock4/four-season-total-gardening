@@ -151,7 +151,7 @@ function onMove(e: PointerEvent) {
   // footprint: the plant's spread at the plan's scale, centred on the pointer
   const k = (window as unknown as { __fstgPlan?: { view: () => { k: number } } }).__fstgPlan?.view()
     .k;
-  const d = Math.max(8, (speciesById.get(a.sid)?.size.spread ?? 0.5) * (k ?? 0));
+  const d = Math.max(12, (speciesById.get(a.sid)?.size.spread ?? 0.5) * (k ?? 0));
   const f = a.foot!;
   f.hidden = !t;
   f.style.width = f.style.height = `${Math.round(d)}px`;

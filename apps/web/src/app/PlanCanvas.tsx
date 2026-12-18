@@ -1193,14 +1193,16 @@ export function PlanCanvas() {
   const showPins = desk && !st.aiPreview && st.shell.pins;
   const pins = useMemo(
     () =>
-      showPins
+      // none on the selection (its handles are there) and none when zoomed far out
+      showPins && k >= 9
         ? checkPins(
             report.issues,
-            (id) => (st.hidden.includes(id) ? null : selectionBounds(project, id)),
-            22 / Math.max(k, 1),
+            (id) =>
+              st.hidden.includes(id) || st.multi.includes(id) ? null : selectionBounds(project, id),
+            26 / Math.max(k, 1),
           )
         : [],
-    [showPins, report, project, st.hidden, k],
+    [showPins, report, project, st.hidden, st.multi, k],
   );
   const placed = useMemo(() => {
     const L: LabelSpec[] = [];

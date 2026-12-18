@@ -111,9 +111,9 @@ export function layoutLabels(
       const cy = s.at[1] + dy;
       return [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
     };
-    const free = (b: Box) =>
+    const free = (b: Box, loose = false) =>
       within(b, opts.viewport) &&
-      (!opts.bounds || within(b, opts.bounds)) &&
+      (loose || !opts.bounds || within(b, opts.bounds)) &&
       !taken.some((t, i) => overlaps(b, t, i < nObs ? 1 : -LABEL_GAP)) &&
       (s.onWalls || !(opts.walls ?? []).some((t) => overlaps(b, t)));
     let pick: [number, number] | null = null;
@@ -147,9 +147,12 @@ export function layoutLabels(
     }
     let fellBack = false;
     if (!pick && (!s.strict || s.leaderFallback)) {
-      const near = s.leader === false && !s.leaderFallback ? cands.slice(0, 3) : cands.slice(1);
+      const near = s.leader === false && !s.leaderFallback ? cands.slice(0, 3) : cands;
       pick = near.find(([dx, dy]) => free(boxAt(dx, dy))) ?? null;
-      fellBack = !!pick && !!s.strict;
+      // a fallback may leave the lot (zoomed out, a name can sit just outside it)
+      if (!pick && s.leaderFallback)
+        pick = near.find(([dx, dy]) => free(boxAt(dx, dy), true)) ?? null;
+      fellBack = !!pick && !!s.strict && Math.hypot(pick[0], pick[1]) > 0;
     }
     if (!pick) continue;
     const b = boxAt(pick[0], pick[1]);

@@ -12,7 +12,7 @@ import { formText } from '../src/core/card';
 import { layerTree, uniqueNames } from '../src/core/layers';
 import { barPlace } from '../src/app/ActionBar';
 import { matchItems, scoreItem } from '../src/core/palette';
-import { checkPins } from '../src/core/pins';
+import { checkPins, MAX_PINS } from '../src/core/pins';
 import { declutterLabels, LABEL_GAP, layoutLabels, type LabelSpec } from '../src/core/labels';
 
 const ctx = contextFromPack(species, rules, styles, objects, starters);
@@ -165,9 +165,10 @@ describe('plan label layout', () => {
       },
     );
     expect(strict).toHaveLength(0);
+    // something already sits on the anchor (a pin), so the badge has to step aside
     const out = layoutLabels(
       [spec({ key: 'n', cls: 'lbl-num', text: '12', inside, strict: true, leaderFallback: true })],
-      { viewport: vp },
+      { viewport: vp, obstacles: [[192, 192, 208, 208]] },
     );
     expect(out).toHaveLength(1);
     expect(out[0]!.leaderFrom).toEqual([200, 200]);
@@ -274,5 +275,19 @@ describe('quick actions: loose matches stay out', () => {
   it('scattered letters across a long title do not match', () => {
     const items = [{ id: 'mm', title: 'Show minimap', group: 'View' }];
     expect(matchItems('swap', items)).toEqual([]);
+  });
+});
+
+describe('check pins: a busy plan shows the worst few', () => {
+  it('caps the pins, errors first', () => {
+    const issues = Array.from({ length: 300 }, (_, i) => ({
+      code: 'W',
+      severity: (i === 250 ? 'error' : 'warning') as 'error' | 'warning',
+      message: `m${i}`,
+      itemId: `p${i}`,
+    }));
+    const pins = checkPins(issues, (id) => ({ x: Number(id.slice(1)), y: 0, w: 0.2, h: 0.2 }));
+    expect(pins).toHaveLength(MAX_PINS);
+    expect(pins[0]!.itemId).toBe('p250');
   });
 });

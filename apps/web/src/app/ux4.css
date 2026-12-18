@@ -547,3 +547,8 @@
   box-shadow: none;
   padding: 0;
 }
+/* pins step aside while something is dragged on the plan */
+.stage:has(svg.plan.dragging) .check-pins,
+body.lib-dragging .check-pins {
+  display: none;
+}
