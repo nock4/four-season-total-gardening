@@ -242,7 +242,7 @@ test.describe('aerial photo', () => {
     await page.mouse.click(c[0], c[1]);
     await expect(page.getByTestId('calibrate-line')).toHaveCount(1);
     await page.getByTestId('calibrate-length').fill('50');
-    await shot(page, 'n2-1440x900-calibrate.png');
+    await shot(page, 'n3-1440x900-calibrate.png');
     await page.getByRole('button', { name: 'Rescale photo' }).click();
     const after = await backdrop(page);
     expect(after.mPerPx / before.mPerPx).toBeCloseTo(15.24 / 10, 2);
@@ -330,7 +330,7 @@ test.describe('aerial photo', () => {
     const net = await mockNet(page, await mockPicture(page));
     await newFromAddress(page);
     await searchAndLoad(page);
-    await shot(page, 'n2-phone-390x844-aerial-step.png');
+    await shot(page, 'n3-phone-390x844-aerial-step.png');
     const box = await page.getByTestId('aerial-dialog').boundingBox();
     expect(box!.width).toBeLessThanOrEqual(390);
     await page.getByRole('button', { name: 'Close', exact: true }).click();
@@ -398,6 +398,7 @@ test.describe('aerial photo registration (N3)', () => {
       .locator('[data-testid="backdrop"] image')
       .evaluate((el) => el.getBoundingClientRect().toJSON());
     const marker = [r.left + (300 / 400) * r.width, r.top + (100 / 400) * r.height];
+    await shot(page, 'n3-1440x900-aerial-marker.png');
     const at = await page.evaluate(([x, y]) => {
       const v = (window as Any).__fstgPlan.view();
       const s = document.querySelector('svg.plan')!.getBoundingClientRect();

@@ -20,6 +20,12 @@ const LANDMARKS = {
 const LANDMARK = LANDMARKS[process.argv[3] || 'capitol'];
 // optional: a JSON file of plan commands to run after the photo loads (e.g. a traced lot)
 const TRACE = process.argv[4];
+// optional (scale proof): LOT_FT=420 lot size, COORDS="42.73366,-84.55553" to load by
+// coordinates (no lookup), MEASURE="dx1,dy1,dx2,dy2" metres from the photo centre to
+// drag the measure tool along (e.g. the Capitol's north and south ends)
+const LOT_FT = process.env.LOT_FT || '150';
+const COORDS = process.env.COORDS;
+const MEASURE = process.env.MEASURE?.split(',').map(Number);
 
 const server = spawn('pnpm', ['exec', 'vite', 'preview', '--port', String(PORT), '--strictPort'], {
   stdio: 'ignore',
@@ -64,14 +70,20 @@ try {
         ? 'Turner-Dodge House grounds (public landmark)'
         : 'Capitol grounds (live smoke)',
     );
-  await page.getByLabel(/Lot width/).fill('150');
-  await page.getByLabel(/Lot depth/).fill('150');
+  await page.getByLabel(/Lot width/).fill(LOT_FT);
+  await page.getByLabel(/Lot depth/).fill(LOT_FT);
   await page.getByRole('button', { name: 'Start from your address' }).click();
   if (calls.length) throw new Error(`requests before Search: ${calls.join(', ')}`);
-  await page.getByTestId('aerial-address').fill(LANDMARK);
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await page.getByTestId('aerial-use').first().click({ timeout: 30_000 });
-  await page.locator('[data-testid="backdrop"] image').waitFor({ timeout: 60_000 });
+  if (COORDS) {
+    await page.locator('.aerial-more summary').click();
+    await page.getByTestId('aerial-coords').fill(COORDS);
+    await page.getByRole('button', { name: 'Load', exact: true }).click();
+  } else {
+    await page.getByTestId('aerial-address').fill(LANDMARK);
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await page.getByTestId('aerial-use').first().click({ timeout: 30_000 });
+  }
+  await page.locator('[data-testid="backdrop"] image').waitFor({ timeout: 240_000 });
   const b = await page.evaluate(() => window.__fstgApp.getState().session.project.site.backdrop);
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   if (TRACE) {
@@ -82,6 +94,28 @@ try {
       .click()
       .catch(() => {});
   }
+  let measured = null;
+  if (MEASURE) {
+    await page
+      .getByRole('button', { name: 'Fit the lot in view' })
+      .click()
+      .catch(() => {});
+    await page.waitForTimeout(600);
+    const ends = await page.evaluate(
+      ([o, m]) => [
+        window.__fstgPlan.toPage([o[0] + m[0], o[1] + m[1]]),
+        window.__fstgPlan.toPage([o[0] + m[2], o[1] + m[3]]),
+      ],
+      [b.offset, MEASURE],
+    );
+    await page.getByRole('button', { name: 'Project menu' }).click();
+    await page.getByRole('menuitem', { name: /Measure distance/ }).click();
+    await page.mouse.move(ends[0][0], ends[0][1]);
+    await page.mouse.down();
+    await page.mouse.move(ends[1][0], ends[1][1], { steps: 8 });
+    await page.mouse.up();
+    measured = await page.getByTestId('measure-result').textContent();
+  }
   await page.waitForTimeout(800);
   await page.screenshot({ path: out, animations: 'disabled' });
   console.log(
@@ -91,6 +125,7 @@ try {
       px: `${b.widthPx}x${b.heightPx}`,
       ftPerPx: +(b.mPerPx / 0.3048).toFixed(3),
       widthFt: +((b.widthPx * b.mPerPx) / 0.3048).toFixed(1),
+      measured,
       requests: [...new Set(calls)],
       shot: out,
     }),

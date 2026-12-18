@@ -220,3 +220,20 @@ test.describe('N3 stake-out sheet', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test('desktop: the empty-garden hint sits clear above the tool bar at 1440x900', async ({
+  page,
+}) => {
+  test.skip(isPhone(), 'desktop layout');
+  await page.goto('/');
+  await page.getByRole('button', { name: /Start a new garden/ }).click();
+  await page.getByLabel('Name').fill('Hint check');
+  await page.getByRole('button', { name: 'Create garden' }).click();
+  const hint = page.getByTestId('plan-empty');
+  await expect(hint).toBeVisible();
+  const h = (await hint.boundingBox())!;
+  const bar = (await page.locator('.desk-tools').boundingBox())!;
+  expect(h.y + h.height).toBeLessThanOrEqual(bar.y);
+  expect(h.y + h.height).toBeLessThanOrEqual(900);
+  await shot(page, 'n3-1440x900-empty-hint.png');
+});

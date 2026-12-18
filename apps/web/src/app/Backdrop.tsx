@@ -59,8 +59,8 @@ export async function lookUp(query: string): Promise<Place[]> {
 /** NAIP renders new areas slowly and sometimes times out: give up and fall back after this. */
 const IMAGE_TIMEOUT_MS = 45_000;
 /** The whole square gets a shorter wait: if it's slow, smaller pieces usually come faster. */
-const WHOLE_TIMEOUT_MS = 20_000;
-const PIECE_TIMEOUT_MS = 30_000;
+const WHOLE_TIMEOUT_MS = 30_000;
+const PIECE_TIMEOUT_MS = 40_000;
 
 async function fetchImage(url: string, ms = IMAGE_TIMEOUT_MS): Promise<Blob> {
   const ctl = new AbortController();
@@ -609,7 +609,7 @@ export function BackdropTools(props: {
 /** A white length pill on the plan (sized in screen pixels at zoom `k`). */
 export function MeasurePill(props: { at: Vec2; k: number; text: string; testid?: string }) {
   const px = (n: number) => n / props.k;
-  const w = px(props.text.length * 7 + 16);
+  const w = px(props.text.length * 7.6 + 24);
   const h = px(22);
   return (
     <g class="m-pill" data-testid={props.testid} pointer-events="none">

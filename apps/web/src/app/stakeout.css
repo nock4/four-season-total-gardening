@@ -59,8 +59,15 @@
 }
 .st-count {
   font-weight: 600;
-  paint-order: stroke;
-  stroke: #fffdf8;
+  font-variant-numeric: tabular-nums;
+}
+.st-chip {
+  fill: #fff;
+  stroke: #3a4234;
+}
+.care-sheet .sheet-head,
+.stake-sheet .sheet-head {
+  display: block;
 }
 .st-star {
   fill: #b2361b;
@@ -93,4 +100,13 @@
   .stake-cells {
     font-size: 9pt;
   }
+}
+.st-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  vertical-align: -2px;
 }

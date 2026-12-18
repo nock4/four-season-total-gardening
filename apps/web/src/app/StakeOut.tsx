@@ -44,12 +44,12 @@ export function StakeOutSheet() {
   const scopeName = scope === 'lot' ? 'Whole lot' : bedName(scope);
   const close = () => setState({ dialog: null });
   const stepText = u === 'ft' ? '5 ft' : '1 m';
-  const totals = new Map<number, { name: string; n: number; sid: string; count: number }>();
+  const totals = new Map<string, { name: string; n: number; sid: string; count: number }>();
   for (const c of g?.cells ?? [])
     for (const x of c.counts) {
-      const t = totals.get(x.n) ?? { name: x.name, n: x.n, sid: x.sid, count: 0 };
+      const t = totals.get(x.sid) ?? { name: x.name, n: x.n, sid: x.sid, count: 0 };
       t.count += x.count;
-      totals.set(x.n, t);
+      totals.set(x.sid, t);
     }
   const colourOf = new Map(key.map((e) => [e.id, e]));
   const m = g ? g.step * 0.9 : 1;
@@ -221,16 +221,27 @@ export function StakeOutSheet() {
                 />
               ))}
               {g.cells.map((c) => (
-                <text
-                  key={c.label}
-                  class="st-count"
-                  x={g.x0 + (c.col + 0.5) * g.step}
-                  y={g.y0 + (c.row + 0.64) * g.step}
-                  font-size={g.step * 0.38}
-                  stroke-width={g.step * 0.1}
-                >
-                  {c.counts.reduce((s, x) => s + x.count, 0)}
-                </text>
+                // a white chip in the square's lower right: clear of the dots, and not
+                // mistaken for a row number or a plant key number
+                <g key={c.label} class="st-cnt">
+                  <rect
+                    class="st-chip"
+                    x={g.x0 + (c.col + 0.5) * g.step}
+                    y={g.y0 + (c.row + 0.6) * g.step}
+                    width={g.step * 0.46}
+                    height={g.step * 0.34}
+                    rx={g.step * 0.08}
+                    stroke-width={g.step * 0.015}
+                  />
+                  <text
+                    class="st-count"
+                    x={g.x0 + (c.col + 0.73) * g.step}
+                    y={g.y0 + (c.row + 0.87) * g.step}
+                    font-size={g.step * 0.27}
+                  >
+                    {c.counts.reduce((s, x) => s + x.count, 0)}
+                  </text>
+                </g>
               ))}
               <text
                 class="st-star"
@@ -248,7 +259,12 @@ export function StakeOutSheet() {
               {[...totals.values()]
                 .sort((a, b) => a.n - b.n)
                 .map((t) => (
-                  <li key={t.n}>
+                  <li key={t.sid}>
+                    <span
+                      class="st-swatch"
+                      aria-hidden="true"
+                      style={{ background: colourOf.get(t.sid)?.colour ?? '#ccc' }}
+                    />
                     <span class="keyno">{t.n}</span> {t.name}
                     {colourOf.get(t.sid)?.layer === 'matrix' ? ' (ground layer, dashed)' : ''}{' '}
                     <span class="muted">× {t.count}</span>

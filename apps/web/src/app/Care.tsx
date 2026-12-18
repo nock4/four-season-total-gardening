@@ -115,10 +115,11 @@ export function CareSheet() {
         SEASONS.map((s) => (
           <section class="sheet care-season" key={s.id} data-testid={`care-${s.id}`}>
             <header class="sheet-head">
-              <h1>
-                {s.name} care <span class="muted">· {p.name.trim() || 'My garden'}</span>
-              </h1>
-              <p>Southeast Michigan timing · {plan.plantCount} different plants</p>
+              <h1>{s.name} care</h1>
+              <p>
+                {p.name.trim() || 'My garden'} · southeast Michigan timing · {plan.plantCount}{' '}
+                different plants
+              </p>
             </header>
             {s.months.map((mn) => {
               const m = plan.months[mn - 1]!;
