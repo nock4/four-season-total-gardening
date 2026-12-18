@@ -599,7 +599,7 @@
   font-size: 12px;
 }
 .qa-back {
-  background: rgba(58, 53, 48, 0.38);
+  background: rgba(58, 53, 48, 0.42);
 }
 .keys-cols {
   grid-template-columns: repeat(3, minmax(0, 1fr));
