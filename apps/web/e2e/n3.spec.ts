@@ -237,3 +237,21 @@ test('desktop: the empty-garden hint sits clear above the tool bar at 1440x900',
   expect(h.y + h.height).toBeLessThanOrEqual(900);
   await shot(page, 'n3-1440x900-empty-hint.png');
 });
+
+test('desktop: a notice never sits on the empty-garden hint', async ({ page }) => {
+  test.skip(isPhone(), 'desktop layout');
+  await page.goto('/');
+  await page.getByRole('button', { name: /Start a new garden/ }).click();
+  await page.getByLabel('Name').fill('Toast check');
+  await page.getByRole('button', { name: 'Create garden' }).click();
+  const hint = page.getByTestId('plan-empty');
+  await expect(hint).toBeVisible();
+  await page.evaluate(() =>
+    (window as Any).__fstgApp.setState({ toast: { text: 'A notice', kind: 'info' } }),
+  );
+  const t = (await page.locator('.toast').boundingBox())!;
+  const h = (await hint.boundingBox())!;
+  const overlap =
+    t.x < h.x + h.width && t.x + t.width > h.x && t.y < h.y + h.height && t.y + t.height > h.y;
+  expect(overlap).toBe(false);
+});

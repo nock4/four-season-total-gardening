@@ -643,3 +643,8 @@ body.lib-dragging .check-pins {
 .editor.desk:has(.desk-tools.with-labels) .plan-empty {
   bottom: 104px;
 }
+/* while the empty-garden hint is up, a passing notice goes to the top so they don't overlap */
+.desk .stage:has(.plan-empty) .toast {
+  bottom: auto;
+  top: 60px;
+}
