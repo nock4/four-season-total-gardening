@@ -155,7 +155,7 @@ describe('quiz -> plan', () => {
   });
   it('every style choice has a photo', () => {
     for (const s of STYLE_CHOICES)
-      expect(photoCredits.photos[s.photo]?.length, s.photo).toBeGreaterThan(0);
+      expect(photoCredits.photos[s.photo]?.[s.photoIndex ?? 0], s.photo).toBeTruthy();
   });
 });
 

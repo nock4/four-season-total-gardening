@@ -209,40 +209,44 @@ export const STYLE_CHOICES: {
   label: string;
   blurb: string;
   photo: string;
+  /** Which of the plant's photos (0 = first). */
+  photoIndex?: number;
   noun: string;
 }[] = [
   {
     id: 'oudolf-meadow',
     label: 'Meadow',
-    blurb: 'Loose drifts of flowers and grasses',
+    blurb: 'Tall flowers and grasses, a little wild',
     photo: 'wild-bergamot',
     noun: 'pollinator meadow bed',
   },
   {
     id: 'tidy-neighbour',
     label: 'Neat and tidy',
-    blurb: 'Clean edges and low plants in front',
-    photo: 'blackeyed-susan',
+    blurb: 'Low, tidy clumps with clean edges',
+    photo: 'prairie-dropseed',
+    photoIndex: 1,
     noun: 'tidy flower bed',
   },
   {
     id: 'woodland-edge',
     label: 'Woodland',
-    blurb: 'Ferns, sedges and shade flowers',
-    photo: 'wild-geranium',
+    blurb: 'Ferns and flowers for shade',
+    photo: 'christmas-fern',
     noun: 'woodland bed',
   },
   {
     id: 'edible-bird',
     label: 'Birds and berries',
-    blurb: 'Berries and seeds for birds (and you)',
-    photo: 'serviceberry',
+    blurb: 'Berries and seeds for birds',
+    photo: 'american-highbush-cranberry',
+    photoIndex: 1,
     noun: 'bird and berry bed',
   },
   {
     id: 'rain-wet-prairie',
     label: 'Rain garden',
-    blurb: 'Soaks up water from a downspout',
+    blurb: 'Soaks up rain from a downspout',
     photo: 'blue-flag-iris',
     noun: 'rain garden',
   },

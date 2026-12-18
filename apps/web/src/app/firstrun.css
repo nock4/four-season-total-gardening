@@ -173,6 +173,13 @@ button.big {
 .fr-street {
   fill: #b9b4a8;
 }
+.fr-label {
+  font: 600 1.6px var(--sans);
+  fill: #fff;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
 .fr-map {
   border-radius: var(--radius);
   overflow: hidden;
@@ -311,7 +318,7 @@ button.big {
 }
 .sum-stats {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr) minmax(0, 0.8fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) minmax(0, 1fr);
   gap: 8px;
   margin: 6px 0 18px;
 }
@@ -435,6 +442,19 @@ body.tour-undo .topbar button[aria-label='Undo'] {
     display: block;
     font-size: 0.7rem;
     line-height: 1.2;
+  }
+}
+/* phone: clear of the zoom buttons on the right */
+@media (max-width: 820px) {
+  .tour {
+    left: 10px;
+    right: 62px;
+    width: auto;
+    transform: none;
+    @starting-style {
+      opacity: 0;
+      transform: translateY(6px);
+    }
   }
 }
 /* desktop: above the bottom toolbar */

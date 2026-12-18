@@ -239,7 +239,7 @@ export function FirstRun() {
                 Use my location
               </button>
               <button class="link" onClick={toDrawings} data-testid="fr-to-drawings">
-                Use a lot drawing instead
+                Pick a lot size instead
               </button>
             </div>
             {busy && (
@@ -263,7 +263,7 @@ export function FirstRun() {
             <h1 class="fr-title">Finding your yard…</h1>
             <div class="fr-spinner" aria-hidden="true" />
             <p role="status">{busy || 'Loading the aerial photo…'}</p>
-            <button onClick={toDrawings}>Use a lot drawing instead</button>
+            <button onClick={toDrawings}>Pick a lot size instead</button>
           </section>
         )}
 
@@ -457,7 +457,8 @@ function StyleQuiz(props: {
       <h1 class="fr-title">Which look do you like?</h1>
       <div class="fr-styles" role="radiogroup" aria-label="Style">
         {order.map((s) => {
-          const ph = photoCredits.photos[s.photo]?.[0];
+          const all = photoCredits.photos[s.photo] ?? [];
+          const ph = all[s.photoIndex ?? 0] ?? all[0];
           return (
             <button
               key={s.id}
@@ -523,9 +524,12 @@ function PlaceMap(props: {
     ro.observe(el);
     return () => ro.disconnect();
   }, [lot.w]);
+  // drawings show the street below the lot
+  const street = photo ? 0 : 3;
+  const vbH = lot.d + street;
   const toPlan = (e: PointerEvent): Vec2 => {
     const r = svg.current!.getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * lot.w, ((e.clientY - r.top) / r.height) * lot.d];
+    return [((e.clientX - r.left) / r.width) * lot.w, ((e.clientY - r.top) / r.height) * vbH];
   };
   const down = (e: PointerEvent, kind: 'move' | Corner | 'tap') => {
     e.stopPropagation();
@@ -563,7 +567,7 @@ function PlaceMap(props: {
     <div class={`fr-map${photo ? ' photo' : ' drawing'}`}>
       <svg
         ref={svg}
-        viewBox={`0 0 ${lot.w} ${lot.d}`}
+        viewBox={`0 0 ${lot.w} ${vbH}`}
         class="fr-svg"
         data-testid="fr-map"
         role="img"
@@ -586,8 +590,17 @@ function PlaceMap(props: {
           <>
             <rect x={0} y={0} width={lot.w} height={lot.d} class="fr-lawn" />
             {h && (
-              <rect x={h.x0} y={h.y0} width={h.x1 - h.x0} height={h.y1 - h.y0} class="fr-house" />
+              <>
+                <rect x={h.x0} y={h.y0} width={h.x1 - h.x0} height={h.y1 - h.y0} class="fr-house" />
+                <text x={(h.x0 + h.x1) / 2} y={(h.y0 + h.y1) / 2} class="fr-label">
+                  House
+                </text>
+              </>
             )}
+            <rect x={0} y={lot.d} width={lot.w} height={street} class="fr-street" />
+            <text x={lot.w / 2} y={lot.d + street / 2} class="fr-label">
+              Street
+            </text>
           </>
         )}
         {bed && (

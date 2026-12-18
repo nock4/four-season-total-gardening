@@ -5,6 +5,7 @@
  */
 import type { Project } from '@fstg/schemas';
 import type { Level } from '@fstg/engine';
+import { useState } from 'preact/hooks';
 import { photoCredits } from '@fstg/region-us-mi-se';
 import { photoCreditText, photoUrl } from '../core/card';
 import { WORK_LABEL, copyFileName, costRange, mainPlants, summaryLine } from '../core/firstrun';
@@ -38,13 +39,16 @@ export function workFor(p: Project, kinds: number): Level {
 export const deviceWord = () => (isDesktop() ? 'computer' : 'phone');
 
 /** Download the garden as a file (no photo or location in it). */
-export function saveCopy(p: Project): void {
-  downloadText(copyFileName(p.name), exportProjectText(projectForExport(p)));
-  toast('Copy saved. Open it here, or on another device, with “Open a file”.');
+export function saveCopy(p: Project): string {
+  const name = copyFileName(p.name);
+  downloadText(name, exportProjectText(projectForExport(p)));
+  toast(`Saved ${name} to your downloads. Open it on another device with “Open a file”.`);
+  return name;
 }
 
 export function Summary() {
   const st = useStore();
+  const [copied, setCopied] = useState<string | null>(null);
   const s = st.session!;
   const p = s.project;
   const t = s.report.totals;
@@ -102,7 +106,7 @@ export function Summary() {
             <dd data-testid="summary-cost">{t ? costRange(t.cost.low, t.cost.high) : '–'}</dd>
           </div>
           <div>
-            <dt>Work</dt>
+            <dt>Upkeep</dt>
             <dd data-testid="summary-work">{WORK_LABEL[work]}</dd>
           </div>
         </dl>
@@ -119,12 +123,18 @@ export function Summary() {
         </div>
         <section class="sum-save" aria-label="Saving">
           <p>
-            <strong data-testid="summary-saved">Saved on this {deviceWord()}.</strong> To open it on
-            another device, save a copy and open that file there.
+            <strong data-testid="summary-saved">Saved on this {deviceWord()}.</strong> Plans don’t
+            move between devices yet. To open it on another phone or computer, save a copy, send
+            yourself the file (email or AirDrop), and tap “Open a file” there.
           </p>
-          <button onClick={() => saveCopy(p)} data-testid="save-copy">
+          <button onClick={() => setCopied(saveCopy(p))} data-testid="save-copy">
             Save a copy
           </button>
+          {copied && (
+            <p class="small" role="status" data-testid="save-copy-done">
+              ✓ Saved <strong>{copied}</strong> to your downloads (on iPhone: the Files app).
+            </p>
+          )}
         </section>
         <ul class="muted small sum-credit" aria-label="Photo credits">
           {top.map(({ species: sp }) => {

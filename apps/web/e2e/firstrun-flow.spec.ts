@@ -20,14 +20,14 @@ async function shot(page: Page, name: string) {
   // settled: the images on screen decoded (bounded, a lazy one may never start)
   await page.evaluate(() =>
     Promise.race([
-      new Promise((ok) => setTimeout(ok, 4000)),
+      new Promise((ok) => setTimeout(ok, 8000)),
       Promise.all(
         [...document.images]
           .filter((i) => {
             const r = i.getBoundingClientRect();
             return r.height > 0 && r.top < innerHeight && r.bottom > 0;
           })
-          .map((i) => (i.complete ? null : new Promise((ok) => (i.onload = i.onerror = ok)))),
+          .map((i) => i.decode().catch(() => null)),
       ),
     ]),
   );
@@ -245,7 +245,7 @@ test('bed corners drag to resize; Back returns through the steps', async ({ page
   await mockNet(page, 'ok');
   await page.goto('/');
   await page.getByRole('button', { name: /Design my yard/ }).click();
-  await page.getByRole('button', { name: 'Use a lot drawing instead' }).click();
+  await page.getByRole('button', { name: 'Pick a lot size instead' }).click();
   await page.getByTestId('fr-lot-large').click();
   const map = page.getByTestId('fr-map');
   const box = (await map.boundingBox())!;
@@ -278,7 +278,7 @@ test('summary buttons, Save a copy, and a returning visitor sees their gardens f
   await mockNet(page, 'ok');
   await page.goto('/');
   await page.getByRole('button', { name: /Design my yard/ }).click();
-  await page.getByRole('button', { name: 'Use a lot drawing instead' }).click();
+  await page.getByRole('button', { name: 'Pick a lot size instead' }).click();
   await page.getByTestId('fr-lot-small').click();
   const map = page.getByTestId('fr-map');
   const box = (await map.boundingBox())!;
@@ -298,6 +298,8 @@ test('summary buttons, Save a copy, and a returning visitor sees their gardens f
   expect(file.suggestedFilename()).toMatch(/^my-garden-\d{4}-\d\d-\d\d\.fstg\.json$/);
   const json = JSON.parse(readFileSync((await file.path())!, 'utf8'));
   expect(json.planting.beds).toHaveLength(1);
+  await expect(page.getByTestId('save-copy-done')).toContainText(file.suggestedFilename());
+  await page.getByTestId('save-copy-done').scrollIntoViewIfNeeded();
   await shot(page, '08-save-copy');
   // Shopping list -> the plant list sheet; back -> the plan
   await page.getByRole('button', { name: 'Shopping list' }).click();
@@ -328,7 +330,7 @@ test('Edit the plan: the calmer editor, its 3-step tour, and Show all tools', as
   await mockNet(page, 'ok');
   await page.goto('/');
   await page.getByRole('button', { name: /Design my yard/ }).click();
-  await page.getByRole('button', { name: 'Use a lot drawing instead' }).click();
+  await page.getByRole('button', { name: 'Pick a lot size instead' }).click();
   await page.getByTestId('fr-lot-medium').click();
   const map = page.getByTestId('fr-map');
   const box = (await map.boundingBox())!;

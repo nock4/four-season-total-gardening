@@ -8,7 +8,7 @@ import { TOUR_KEY } from '../core/firstrun';
 import { setState, useStore } from './store';
 
 const STEPS = [
-  { title: 'Tap a plant', text: 'Tap any colored patch in your bed to see what it is.' },
+  { title: 'Tap a plant', text: 'Tap a plant in your bed to see what it is.' },
   { title: 'Drag it', text: 'Press on a plant group and drag it to move it.' },
   { title: 'Undo', text: 'Changed your mind? Tap ↶ at the top to take it back.' },
 ] as const;
