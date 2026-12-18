@@ -44,13 +44,13 @@ tints, not for controls.
 - **Xanh Mono** (`--display`, also `--serif`): headings, titles, and plant names.
   It has only Regular and Italic, so never set it bold. `html` has `font-synthesis: style`, so
   the browser never fakes a bold. Build hierarchy with size. Don't use it below about 14 px; small
-  labels, chips, plan labels and section captions use Hanken. Bed names use 600 with a Kinari halo; summary and panel stats use tabular 700.
-- **Hanken Grotesk** (`--sans`): body and UI, weights 400, 500 and 700 from one variable file.
+  labels, chips, plan labels and section captions use Schibsted. Bed names use 600 with a Kinari halo; summary and panel stats use tabular 700.
+- **Schibsted Grotesk** (`--sans`): body and UI, variable weights 400–900 and regular italic for scientific names.
 - Numbers in tables and totals use `font-variant-numeric: tabular-nums` (Xanh Mono figures are
   monospaced already).
-- Fonts are self-hosted in `apps/web/src/fonts/` (Latin and Latin Extended woff2, 84.9 KB in
+- Fonts are self-hosted in `apps/web/src/fonts/` (Latin and Latin Extended woff2, 135.9 KB in
   total) and precached by the service worker. There are no font CDN calls. Licences:
-  `OFL-XanhMono.txt` and `OFL-HankenGrotesk.txt` (SIL OFL 1.1). Credit is in About and
+  `OFL-XanhMono.txt` and `OFL-SchibstedGrotesk.txt` (SIL OFL 1.1). Credit is in About and
   THIRD_PARTY.md.
 
 ## Lines, shapes and motion

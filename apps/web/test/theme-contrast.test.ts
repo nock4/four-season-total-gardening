@@ -19,6 +19,16 @@ describe('Showa pastel theme', () => {
     const html = readFileSync(join(web, 'index.html'), 'utf8');
     expect(css + html).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
     expect(css).toMatch(/font-family: 'Xanh Mono'/);
-    expect(css).toMatch(/font-family: 'Hanken Grotesk'/);
+    expect(css).toMatch(/font-family: 'Schibsted Grotesk'/);
+    const files = [...css.matchAll(/url\('\.\/([^']+\.woff2)'\)/g)].map((match) => match[1]!);
+    for (const subset of ['latin', 'latin-ext']) {
+      expect(files).toContain(`schibsted-grotesk-${subset}.woff2`);
+      expect(files).toContain(`schibsted-grotesk-${subset}-italic.woff2`);
+    }
+    const bytes = files.reduce(
+      (sum, file) => sum + readFileSync(join(web, 'src/fonts', file)).length,
+      0,
+    );
+    expect(bytes).toBeLessThanOrEqual(150_000);
   });
 });

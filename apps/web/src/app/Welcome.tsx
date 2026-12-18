@@ -239,13 +239,14 @@ export function AboutSheet() {
         </a>{' '}
         by Yellow Type Foundry; text in{' '}
         <a
-          href="https://github.com/marcologous/hanken-grotesk"
+          href="https://github.com/schibsted/schibsted-grotesk"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Hanken Grotesk
+          Schibsted Grotesk
         </a>{' '}
-        by Alfredo Marco Pradil. Both SIL Open Font License 1.1, served from this app.
+        by the Schibsted-Grotesk Project Authors. Both SIL Open Font License 1.1, served from this
+        app.
       </p>
       <h3>Plant data sources</h3>
       <ul class="small about-sources">
