@@ -174,12 +174,16 @@ for (const vp of [
       await bedRow.getByRole('button', { name: 'Expand Front meadow' }).click();
       const child = page.locator('.lrow.d1').first();
       await expect(child).toBeVisible();
-      // not hovered: the tools are invisible on every row that isn't on
+      // not hovered or focused: the tools are invisible on every row that isn't on
       await page.mouse.move(vp.width / 2, vp.height / 2);
-      const op = await bedRow
-        .locator('.ltool')
-        .evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
-      expect(op.every((o) => o === '0')).toBe(true);
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
+      await expect
+        .poll(() =>
+          bedRow
+            .locator('.ltool')
+            .evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity).join(',')),
+        )
+        .toMatch(/^0(,0)*$/);
       // counts share one right edge: bed row, plant row and the plant key
       const right = async (sel: string) => (await boxOf(page, sel))[0]!.r;
       const legend = await right('.layer-plants .layer-row .lcount');

@@ -80,7 +80,7 @@
   right: calc(var(--lmeta-w) + 50px);
 }
 .lrow:hover .ltool,
-.lrow:has(:focus-visible) .ltool,
+.lrow:focus-within .ltool,
 .ltool:focus-visible,
 .ltool.on {
   opacity: 1;
