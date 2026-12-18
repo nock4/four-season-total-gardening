@@ -274,7 +274,8 @@ export function SunStudyPanel() {
   const place = useGardenPlace(p);
   const rows = useStudyRows(p, casters, place, !!s);
   const [playing, setPlaying] = useState(false);
-  const [small, setSmall] = useState(false);
+  // phones start compact (month, time and the sun) so the plan and its shadows stay in view
+  const [small, setSmall] = useState(() => (globalThis.innerWidth ?? 1440) < 700);
   const raf = useRef(0);
   const rs = s ? sunriseSunset(place, s.month) : null;
   const lo = rs ? Math.ceil(rs.rise / 15) * 15 : 0;

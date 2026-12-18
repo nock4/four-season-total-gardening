@@ -162,8 +162,13 @@ test.describe('N5 sun and shade study', () => {
     await expect(page.getByTestId('sun-layer')).toBeAttached();
     await panel.getByTestId('sun-time').fill('900');
     await expect(panel).toContainText('3:00 pm');
-    await expect(panel.getByTestId('sun-bed').first()).toContainText('hours of direct sun (June)');
+    // compact at first, so the house and its shadow stay in view
+    const pb = (await panel.boundingBox())!;
+    expect(pb.y + pb.height).toBeLessThan(844 * 0.5);
     await shot(page, 'n5-phone-390x844-sun-study.png');
+    await panel.getByRole('button', { name: 'Show the beds' }).click();
+    await expect(panel.getByTestId('sun-bed').first()).toContainText('hours of direct sun (June)');
+    await shot(page, 'n5-phone-390x844-sun-study-beds.png');
     await panel.getByRole('button', { name: 'Close the sun study' }).click();
     await expect(panel).toBeHidden();
     expect(errors).toEqual([]);
