@@ -78,7 +78,7 @@ export function sheetTitle(name: string, styleName?: string): string {
 const LAYER: Record<ListRow['layer'], string> = {
   matrix: 'ground layer',
   drift: 'drifts',
-  scatter: 'dotted through',
+  scatter: 'sprinkled through',
   single: 'single',
   woody: 'shrub / tree',
 };
@@ -142,7 +142,7 @@ export function PrintSheet() {
                 : e.layer === 'scatter'
                   ? e.bulb
                     ? ` (${e.count} groups of 3: ${e.buy} plants)`
-                    : ' (dotted)'
+                    : ' (sprinkled)'
                   : ''}
             </li>
           ))}

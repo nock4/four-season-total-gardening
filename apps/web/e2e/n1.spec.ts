@@ -265,7 +265,7 @@ for (const vp of [
 test('4: curb strip starter opens with 3 step-outs every 9 ft', async ({ page }) => {
   test.skip(isPhone(), 'desktop only');
   await page.goto('/');
-  await page.getByRole('button', { name: /Start from a plan/ }).click();
+  await page.getByRole('button', { name: /Pick a ready-made plan/ }).click();
   await page.locator('[data-starter="salt-tolerant-hellstrip"]').click();
   await page.getByRole('button', { name: 'Open this plan' }).click();
   await expect(page.locator('svg.plan')).toBeVisible();

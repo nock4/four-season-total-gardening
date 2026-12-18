@@ -3,10 +3,8 @@ import { toggleSunStudy } from './SunStudy';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Vec2 } from '@fstg/schemas';
 import { canRedo, canUndo } from '../core/session';
-import { exportProjectText, fileNameFor } from '../core/projectFile';
 import { bounds } from '../core/geo';
 import { loadBackdropImage, pruneBackdropImages } from '../core/storage';
-import { projectForExport } from '../core/aerial';
 import { AerialDialog, migrateUnderlay } from './Backdrop';
 import { parseLen, toDisplay } from '../core/units';
 import { LIGHT_DEFAULT_HOURS, LIGHT_LABEL } from '../core/plants';
@@ -54,6 +52,8 @@ import { ExportDialog } from './Export';
 import { View3D } from './View3D';
 import { AboutSheet, HelpSheet } from './Welcome';
 import { isDesktop, useDesktop } from './desktop';
+import { deviceWord, saveCopy } from './Summary';
+import { Tour } from './Tour';
 import { DeskToolbar, LayersPanel, Resizer, setShell, showInspector, TOOL_ICON } from './Shell';
 import { Icon } from './icons';
 import { getSelectionAnchor } from './anchor';
@@ -75,6 +75,8 @@ const SITE_TOOLS: ToolId[] = [
   'moisture',
 ];
 const PLANT_TOOLS_UI: ToolId[] = ['select', 'bed', 'drift', 'matrix', 'scatter', 'plant', 'object'];
+/** The calmer editor's tools (phone): the rest come back with "Show all tools". */
+const BEGINNER_TOOLS: ToolId[] = ['select', 'plant', 'drift', 'bed'];
 
 export function Editor() {
   const st = useStore();
@@ -218,21 +220,7 @@ export function Editor() {
     };
   }, [bdKey]);
 
-  const exportFile = () => {
-    const blob = new Blob([exportProjectText(projectForExport(s.project))], {
-      type: 'application/json',
-    });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = fileNameFor(s.project);
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    setMenu(false);
-  };
-
-  const tools = st.mode === 'site' ? SITE_TOOLS : PLANT_TOOLS_UI;
+  const tools = st.beginner ? BEGINNER_TOOLS : st.mode === 'site' ? SITE_TOOLS : PLANT_TOOLS_UI;
   if (st.dialog === 'print') return <PrintSheet />;
   if (st.dialog === 'care') return <CareSheet />;
   if (st.dialog === 'stakeout') return <StakeOutSheet />;
@@ -269,7 +257,7 @@ export function Editor() {
           <h1>{s.project.name.trim() || 'My garden'}</h1>
           <span class={`saved ${st.saved}`} aria-live="polite" data-testid="save-status">
             {st.saved === 'saved'
-              ? 'Saved on this device'
+              ? `Saved on this ${deviceWord()}`
               : st.saved === 'saving'
                 ? 'Saving…'
                 : "Couldn't save"}
@@ -322,16 +310,16 @@ export function Editor() {
           </div>
           {desk && (
             <button
-              class={`checks-badge${countIssues(st) ? ' has' : ''}`}
+              class={`checks-badge${countIssues(st) ? ' has' : ''}${st.beginner ? ' tips' : ''}`}
               aria-pressed={st.panel === 'checks' && st.shell.rOpen}
               onClick={() =>
                 st.panel === 'checks' && st.shell.rOpen
                   ? setState({ panel: 'plants' })
                   : showInspector('checks')
               }
-              title="Things to check in this plan"
+              title={st.beginner ? 'Tips for this plan' : 'Things to check in this plan'}
             >
-              Checks
+              {st.beginner ? 'Tips' : 'Checks'}
               {countIssues(st) > 0 && (
                 <span class="count" aria-label={`, ${countIssues(st)} things to check`}>
                   {countIssues(st)}
@@ -361,6 +349,35 @@ export function Editor() {
             </button>
             {menu && (
               <div class="menu" role="menu">
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setMenu(false);
+                    setState({ screen: 'summary' });
+                  }}
+                >
+                  Plan summary
+                </button>
+                <button
+                  role="menuitem"
+                  data-testid="menu-save-copy"
+                  onClick={() => {
+                    setMenu(false);
+                    saveCopy(s.project);
+                  }}
+                >
+                  Save a copy
+                </button>
+                <button
+                  role="menuitemcheckbox"
+                  aria-checked={!st.beginner}
+                  onClick={() => {
+                    setMenu(false);
+                    setState({ beginner: !st.beginner });
+                  }}
+                >
+                  {st.beginner ? '' : '✓ '}Show all tools
+                </button>
                 <button
                   role="menuitem"
                   class="narrow-only"
@@ -493,9 +510,6 @@ export function Editor() {
                     Keyboard shortcuts <kbd>?</kbd>
                   </button>
                 )}
-                <button role="menuitem" onClick={exportFile}>
-                  Save a copy to a file
-                </button>
                 <button
                   role="menuitem"
                   onClick={() => {
@@ -542,23 +556,33 @@ export function Editor() {
       </header>
 
       {!desk && (
-        <nav class="toolbar" aria-label="Tools" hidden={st.view === '3d'}>
-          <div class="seg modes" role="radiogroup" aria-label="Mode">
-            <button
-              role="radio"
-              aria-checked={st.mode === 'site'}
-              onClick={() => setState({ mode: 'site', tool: 'select', draft: [], selected: null })}
-            >
-              Site
-            </button>
-            <button
-              role="radio"
-              aria-checked={st.mode === 'plant'}
-              onClick={() => setState({ mode: 'plant', tool: 'select', draft: [], selected: null })}
-            >
-              Plant
-            </button>
-          </div>
+        <nav
+          class={`toolbar${st.beginner ? ' calm' : ''}`}
+          aria-label="Tools"
+          hidden={st.view === '3d'}
+        >
+          {!st.beginner && (
+            <div class="seg modes" role="radiogroup" aria-label="Mode">
+              <button
+                role="radio"
+                aria-checked={st.mode === 'site'}
+                onClick={() =>
+                  setState({ mode: 'site', tool: 'select', draft: [], selected: null })
+                }
+              >
+                Site
+              </button>
+              <button
+                role="radio"
+                aria-checked={st.mode === 'plant'}
+                onClick={() =>
+                  setState({ mode: 'plant', tool: 'select', draft: [], selected: null })
+                }
+              >
+                Plant
+              </button>
+            </div>
+          )}
           <div class="tools" role="toolbar">
             {tools.map((t) => (
               <button
@@ -632,6 +656,7 @@ export function Editor() {
           </button>
         )}
         {st.view === 'plan' && <EmptyHint />}
+        {st.view === 'plan' && <Tour />}
         {plant && !desk && st.mode === 'plant' && st.view === 'plan' && (
           <button
             class="plant-chip"
@@ -679,9 +704,12 @@ export function Editor() {
               aria-selected={st.panel === k || (desk && k === 'details' && st.panel === 'totals')}
               onClick={() => setState({ panel: k, sheetOpen: true })}
             >
-              {label}
+              {k === 'checks' && st.beginner ? 'Tips' : label}
               {k === 'checks' && countIssues(st) > 0 && (
-                <span class="count" aria-label={`, ${countIssues(st)} things to check`}>
+                <span
+                  class={`count${st.beginner ? ' tips' : ''}`}
+                  aria-label={`, ${countIssues(st)} things to check`}
+                >
                   {countIssues(st)}
                 </span>
               )}
@@ -689,7 +717,9 @@ export function Editor() {
           ))}
         </div>
         <div class="panel-body" role="tabpanel">
-          {desk && st.panel === 'checks' && <h2 class="pane-title">Checks</h2>}
+          {desk && st.panel === 'checks' && (
+            <h2 class="pane-title">{st.beginner ? 'Tips' : 'Checks'}</h2>
+          )}
           {st.panel === 'plants' && <Palette />}
           {desk && (st.panel === 'details' || st.panel === 'totals') && <Inspector />}
           {!desk && st.panel === 'details' && <Details />}

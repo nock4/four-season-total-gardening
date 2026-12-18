@@ -157,7 +157,7 @@ describe('plural copy', () => {
     expect(toolHint('plant', 'Wild bergamot')).toBe(
       'Tap to place one Wild bergamot. Shrubs and trees show their mature size.',
     );
-    expect(toolHint('drift', 'Fox sedge')).toMatch(/^Outline a drift of Fox sedge\./);
+    expect(toolHint('drift', 'Fox sedge')).toMatch(/^Outline a group of Fox sedge\./);
     expect(toolHint('plant', null)).toMatch(/^Tap to place one plant\./);
   });
 });

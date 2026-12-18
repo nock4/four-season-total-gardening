@@ -90,7 +90,7 @@ export function StarterScreen() {
         </header>
         {!chosen ? (
           <section aria-labelledby="starters-h">
-            <h2 id="starters-h">Start from a plan</h2>
+            <h2 id="starters-h">Pick a ready-made plan</h2>
             <p class="muted small">
               Six ready-made Michigan native plans for common spots. Tap one to see what's in it and
               set your own bed size; the plan fits itself to the size you give it.

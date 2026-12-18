@@ -226,7 +226,7 @@ test('desktop: the empty-garden hint sits clear above the tool bar at 1440x900',
 }) => {
   test.skip(isPhone(), 'desktop layout');
   await page.goto('/');
-  await page.getByRole('button', { name: /Start a new garden/ }).click();
+  await page.getByRole('button', { name: /Blank garden/ }).click();
   await page.getByLabel('Name').fill('Hint check');
   await page.getByRole('button', { name: 'Create garden' }).click();
   const hint = page.getByTestId('plan-empty');
@@ -241,7 +241,7 @@ test('desktop: the empty-garden hint sits clear above the tool bar at 1440x900',
 test('desktop: a notice never sits on the empty-garden hint', async ({ page }) => {
   test.skip(isPhone(), 'desktop layout');
   await page.goto('/');
-  await page.getByRole('button', { name: /Start a new garden/ }).click();
+  await page.getByRole('button', { name: /Blank garden/ }).click();
   await page.getByLabel('Name').fill('Toast check');
   await page.getByRole('button', { name: 'Create garden' }).click();
   const hint = page.getByTestId('plan-empty');

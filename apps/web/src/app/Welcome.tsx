@@ -1,32 +1,17 @@
 /**
- * First-run welcome, the short "How to" sheet and the About / credits sheet.
+ * The short "How to" sheet and the About / credits sheet.
  * Plain words for a first-time gardener on a phone; no network, no tracking.
  */
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { photoCredits } from '@fstg/region-us-mi-se';
-import { openDemo } from './files';
 import { photoCreditText } from '../core/card';
 import { speciesById } from './store';
 import { setState } from './store';
 
+/** Set by older builds' welcome sheet; nothing reads it now (kept so old test setups stay harmless). */
 export const WELCOME_KEY = 'fstg.welcomed';
 export const REPO_URL = 'https://github.com/nock4/four-seasons-total-gardening';
-
-export function welcomeSeen(): boolean {
-  try {
-    return globalThis.localStorage?.getItem(WELCOME_KEY) === '1';
-  } catch {
-    return true;
-  }
-}
-export function markWelcomed(): void {
-  try {
-    localStorage.setItem(WELCOME_KEY, '1');
-  } catch {
-    /* private mode: show it again next time, that's fine */
-  }
-}
 
 /** A bottom sheet on phones, a centred card on desktop. Escape or the ✕ closes it. */
 function Sheet(props: {
@@ -67,69 +52,6 @@ function Sheet(props: {
         {props.children}
       </div>
     </div>
-  );
-}
-
-/** Shown once, on the first visit. */
-export function WelcomeSheet({ onClose }: { onClose: () => void }) {
-  const done = () => {
-    markWelcomed();
-    onClose();
-  };
-  return (
-    <Sheet id="welcome" title="Welcome" onClose={done}>
-      <p class="lede-s">
-        Plan a garden for your own yard with plants that are <strong>native to Michigan</strong>:
-        draw the lot, mark sun and soil, and the app suggests plants that suit each spot, with
-        counts and a cost range.
-      </p>
-      <ul class="welcome-points">
-        <li>
-          <span aria-hidden="true">✓</span> Free, no account. Works in your browser, even without
-          signal once it has loaded.
-        </li>
-        <li>
-          <span aria-hidden="true">✓</span> Your plans stay on this device unless you save a file.
-          No ads, no tracking.
-        </li>
-        <li>
-          <span aria-hidden="true">✓</span> AI is optional. You can ask ChatGPT, Claude or Gemini
-          for ideas by copy and paste, or never use it.
-        </li>
-      </ul>
-      <div class="welcome-actions">
-        <button
-          class="primary"
-          onClick={() => {
-            done();
-            setState({ screen: 'wizard' });
-          }}
-        >
-          Start my yard
-        </button>
-        <button
-          onClick={() => {
-            done();
-            void openDemo();
-          }}
-        >
-          Try the demo yard
-        </button>
-      </div>
-      <p class="muted small">
-        Plant facts marked “estimate” are still being checked.{' '}
-        <button
-          class="link"
-          onClick={() => {
-            markWelcomed();
-            setState({ dialog: 'help' });
-            onClose();
-          }}
-        >
-          How it works
-        </button>
-      </p>
-    </Sheet>
   );
 }
 

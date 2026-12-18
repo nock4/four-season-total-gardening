@@ -261,7 +261,7 @@ test.describe('N4 your own plants', () => {
     await page.getByRole('button', { name: 'Project menu' }).click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('menuitem', { name: 'Save a copy to a file' }).click(),
+      page.getByRole('menuitem', { name: 'Save a copy', exact: true }).click(),
     ]);
     const file = await download.path();
     const exported = JSON.parse(readFileSync(file, 'utf8')) as Any;
