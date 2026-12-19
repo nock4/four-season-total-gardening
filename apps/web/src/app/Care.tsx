@@ -62,13 +62,21 @@ function Task({ t }: { t: CareTask }) {
 }
 
 /** The Garden view's Care section: this month and what's in bloom. */
-export function CareSection() {
+export function CareSection({ month }: { month: number }) {
   const plan = useCare();
   if (!plan.plantCount) return null;
-  const m = plan.months[thisMonth() - 1]!;
+  const m = plan.months[(month || thisMonth()) - 1]!;
+  const current = !month || month === thisMonth();
   return (
-    <section class="care-now" aria-label="Care this month" data-testid="care-section">
-      <h3 class="insp-sub">Care in {m.name} (this month)</h3>
+    <section
+      class="care-now"
+      aria-label={current ? 'Care this month' : `Care in ${m.name}`}
+      data-testid="care-section"
+    >
+      <h3 class="insp-sub">
+        Care in {m.name}
+        {current ? ' (this month)' : ''}
+      </h3>
       <ul class="care-list">
         {m.tasks.slice(0, 4).map((t, i) => (
           <li key={i}>

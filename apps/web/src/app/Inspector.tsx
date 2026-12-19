@@ -73,13 +73,13 @@ export function Thumb({ s, size = 40 }: { s: Species; size?: number }) {
   );
 }
 
-export function Inspector() {
+export function Inspector({ month }: { month: number }) {
   const st = useStore();
   const p = st.session!.project;
   const v = inspectorView(p, st.multi);
   switch (v.kind) {
     case 'garden':
-      return <GardenView />;
+      return <GardenView month={month} />;
     case 'plant':
       return <PlantInspector id={v.id} sid={v.speciesId} layer={v.layer} />;
     case 'bed':
@@ -97,7 +97,7 @@ export function Inspector() {
   }
 }
 
-function GardenView() {
+function GardenView({ month }: { month: number }) {
   const st = useStore();
   const issues = st.session!.report.issues.filter((i) => i.severity !== 'info').length;
   return (
@@ -114,8 +114,8 @@ function GardenView() {
         {issues ? `${issues} thing${issues === 1 ? '' : 's'} to check` : 'No problems found'}
         <span aria-hidden="true"> ›</span>
       </button>
-      <Totals showList={false} />
-      <CareSection />
+      <Totals month={month} showList={false} />
+      <CareSection month={month} />
     </section>
   );
 }

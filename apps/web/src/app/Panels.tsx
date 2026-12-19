@@ -510,7 +510,7 @@ function LotSummary() {
   );
 }
 
-export function Totals({ showList = true }: { showList?: boolean }) {
+export function Totals({ showList = true, month }: { showList?: boolean; month: number }) {
   const st = useStore();
   const r = st.session!.report;
   const t = r.totals;
@@ -579,7 +579,7 @@ export function Totals({ showList = true }: { showList?: boolean }) {
             aria-label={`Kinds of plants in bloom each month: ${t.bloomMonths.map((n, i) => `${MONTHS[i]} ${n}`).join(', ')}`}
           >
             {t.bloomMonths.map((n, i) => (
-              <div key={i} class="bb">
+              <div key={i} class="bb" aria-current={month === i + 1 ? 'true' : undefined}>
                 <span style={{ height: `${(n / maxBloom) * 100}%` }} class={n ? '' : 'none'} />
                 <em>{MONTHS[i]![0]}</em>
               </div>

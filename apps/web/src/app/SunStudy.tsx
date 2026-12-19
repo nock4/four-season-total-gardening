@@ -80,7 +80,7 @@ let placeCache: { key: string; place: GardenPlace } | null = null;
  * The garden's place: the aerial photo's spot when this device has one (it stays on the
  * device and is never written into the project), else the south-east Michigan default.
  */
-function useGardenPlace(p: Project): GardenPlace {
+export function useGardenPlace(p: Project): GardenPlace {
   const bd = p.site.backdrop;
   const key = bd?.kind === 'aerial' ? bd.imageKey : '';
   const [place, setPlace] = useState<GardenPlace>(

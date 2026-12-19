@@ -1857,6 +1857,23 @@ export function PlanCanvas({ month }: { month: number }) {
                     fill={`url(#floret-${keyOf.get(d.speciesId)?.n})`}
                     pointer-events="none"
                   />
+                  {season(d.speciesId) === 'bloom' && !showNums && (
+                    <g
+                      transform={`translate(${pointOnSurface(shapeOf(d.polygon)).join(' ')})`}
+                      pointer-events="none"
+                      aria-hidden="true"
+                    >
+                      <circle
+                        r={px(10)}
+                        fill="var(--field)"
+                        stroke={kc(d.speciesId)}
+                        stroke-width={px(4)}
+                      />
+                      <text text-anchor="middle" y={px(4)} font-size={px(12)} fill="var(--ink)">
+                        {keyOf.get(d.speciesId)?.n}
+                      </text>
+                    </g>
+                  )}
                 </g>
               );
             })}

@@ -1,0 +1,98 @@
+.buy {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.buy :is(h2, h3) {
+  margin: 16px 0 4px;
+  scroll-margin-top: 18px;
+  font-size: 23px;
+  line-height: 1.2;
+}
+.buy p {
+  margin: 6px 0 12px;
+}
+.buy label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+.buy select {
+  min-width: 0;
+  width: auto;
+  flex: 1;
+  max-width: 260px;
+  font-size: 16px;
+  min-height: 44px;
+}
+.buy ul {
+  list-style: none;
+  margin: 14px 0;
+  padding: 0;
+}
+.buy li {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  break-inside: avoid;
+}
+.buy a,
+.buy-link {
+  font-weight: 650;
+  color: var(--moss);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.buy li > a {
+  font-size: 17px;
+}
+.buy-meta {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 3px 0;
+}
+.buy-proof {
+  font-size: 14px;
+  margin-top: 8px;
+}
+.buy-proof a {
+  display: inline-block;
+  background: var(--sage-soft);
+  padding: 3px 8px;
+  margin-right: 4px;
+  border-radius: 4px;
+}
+.buy-domain {
+  display: none;
+}
+.print-sheet .buy :is(h2, h3) {
+  scroll-margin-top: 190px;
+}
+@media screen and (min-width: 760px) {
+  .print-sheet .buy ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 32px;
+  }
+}
+@media print {
+  .buy ul {
+    columns: 2;
+  }
+  .buy li {
+    padding: 5pt 0;
+  }
+  .buy-domain {
+    display: block;
+  }
+  .buy,
+  .buy li > a,
+  .buy-meta {
+    font-size: 9pt;
+  }
+  .buy a span {
+    display: none;
+  }
+}
