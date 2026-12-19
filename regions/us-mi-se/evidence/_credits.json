@@ -12,7 +12,7 @@
       "url": "https://github.com/nock4/four-seasons-total-gardening/tree/main/regions/us-mi-se/dossiers",
       "releases": ["dossiers.json 7e4bf81fbd40"],
       "accessed": ["2026-12-16"],
-      "claims": 109,
+      "claims": 166,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     },
     {
@@ -22,9 +22,14 @@
       "license": "CC-BY-4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
       "url": "https://api.gbif.org/v1/occurrence/search",
-      "releases": ["GBIF API 2026-12-16", "GBIF API records 2026-12-16"],
-      "accessed": ["2026-12-16"],
-      "claims": 20,
+      "releases": [
+        "GBIF API 2026-12-16",
+        "GBIF API 2026-12-19",
+        "GBIF API records 2026-12-16",
+        "GBIF API records 2026-12-19"
+      ],
+      "accessed": ["2026-12-16", "2026-12-19"],
+      "claims": 32,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     },
     {
@@ -34,9 +39,14 @@
       "license": "CC-BY-4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
       "url": "https://api.gbif.org/v1/occurrence/search",
-      "releases": ["GBIF API 2026-12-16", "GBIF API records 2026-12-16"],
-      "accessed": ["2026-12-16"],
-      "claims": 8,
+      "releases": [
+        "GBIF API 2026-12-16",
+        "GBIF API 2026-12-19",
+        "GBIF API records 2026-12-16",
+        "GBIF API records 2026-12-19"
+      ],
+      "accessed": ["2026-12-16", "2026-12-19"],
+      "claims": 16,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     },
     {
@@ -46,9 +56,14 @@
       "license": "CC0-1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
       "url": "https://api.gbif.org/v1/occurrence/search",
-      "releases": ["GBIF API 2026-12-16", "GBIF API records 2026-12-16"],
-      "accessed": ["2026-12-16"],
-      "claims": 16,
+      "releases": [
+        "GBIF API 2026-12-16",
+        "GBIF API 2026-12-19",
+        "GBIF API records 2026-12-16",
+        "GBIF API records 2026-12-19"
+      ],
+      "accessed": ["2026-12-16", "2026-12-19"],
+      "claims": 28,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     },
     {
@@ -60,7 +75,7 @@
       "url": "https://explorer.natureserve.org/api/data/speciesSearch",
       "releases": ["Explorer API"],
       "accessed": ["2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19"],
-      "claims": 32,
+      "claims": 38,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     },
     {
@@ -72,7 +87,7 @@
       "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
       "releases": ["2022 (v3.6 national workbook)"],
       "accessed": ["2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19"],
-      "claims": 50,
+      "claims": 56,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     },
     {
@@ -89,7 +104,7 @@
         "PLANTS API 2026-12-19"
       ],
       "accessed": ["2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19"],
-      "claims": 179,
+      "claims": 207,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     },
     {
@@ -100,8 +115,8 @@
       "licenseUrl": "https://www.usda.gov/policies-and-links",
       "url": "https://research.fs.usda.gov/treesearch/1547",
       "releases": ["AH-654 (1990)"],
-      "accessed": ["2026-12-16"],
-      "claims": 2,
+      "accessed": ["2026-12-16", "2026-12-19"],
+      "claims": 3,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     },
     {
@@ -112,8 +127,8 @@
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
       "url": "https://sftp.kew.org/pub/data-repositories/WCVP/wcvp.zip",
       "releases": ["Thu, 04 Jun 2026 14:30:32 GMT"],
-      "accessed": ["2026-12-16"],
-      "claims": 10,
+      "accessed": ["2026-12-16", "2026-12-19"],
+      "claims": 16,
       "changes": "Values read verbatim from the cited cell or field, then normalised as stated in each claim (lower-casing, feet to metres, Yes/No to class lists). No values were averaged or merged."
     }
   ]
