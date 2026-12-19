@@ -623,11 +623,11 @@ export function Editor() {
       {desk && st.shell.lOpen && <LayersPanel />}
 
       <div class="plan-frame">
-        {st.view === 'plan' && (
+        {st.view === 'plan' && !st.sunStudy && (
           <SeasonBar project={st.aiPreview?.project ?? s.project} month={month} choose={choose} />
         )}
         <main class="stage">
-          {st.view === '3d' ? <View3D /> : <PlanCanvas month={month} />}
+          {st.view === '3d' ? <View3D /> : <PlanCanvas month={st.sunStudy ? 0 : month} />}
           {/* inside the stage, so on a phone it sits at the foot of the plan, above the panel;
             a plain notice never covers an open plant card */}
           {st.toast && !(st.toast.kind === 'info' && st.infoId) && (

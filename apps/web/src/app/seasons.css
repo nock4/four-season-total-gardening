@@ -123,6 +123,10 @@
   fill-opacity: 0.1;
   stroke: var(--line-strong);
 }
+/* The bed owns the perimeter. A stroke here steals clicks from its edge. */
+.plan [data-season] path.matrix-ground {
+  stroke: none;
+}
 .plan [data-season]:not([data-season='bloom']) .drift + path,
 .plan [data-season='unknown'] .matrix-ground ~ path,
 .plan [data-season='resting'] .matrix-ground ~ path {
