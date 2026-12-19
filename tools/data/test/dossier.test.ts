@@ -138,6 +138,32 @@ describe('dossier normalisers', () => {
 });
 
 describe('dossier file and errata', () => {
+  it('keeps oak and black cherry warnings in the weekly import', () => {
+    for (const name of [
+      'Quercus alba',
+      'Quercus rubra',
+      'Quercus macrocarpa',
+      'Quercus bicolor',
+      'Quercus velutina',
+      'Quercus muehlenbergii',
+      'Quercus ellipsoidalis',
+      'Quercus palustris',
+      'Prunus serotina',
+    ]) {
+      const result = dossierClaims({
+        set,
+        name,
+        speciesId: 'x',
+        conceptId: 'c',
+        kind: 'tree',
+        ledger,
+      });
+      expect(result?.values.toxic?.value, name).toBe(true);
+    }
+    expect(set.byName.get('Prunus serotina')?.toxicity?.value).toMatch(
+      /keep away from livestock\/pets.*wilted leaves.*cyanide/i,
+    );
+  });
   it('has 84 entries, no private data, and the birch/sedge swap is corrected on read', () => {
     const text = readFileSync(join(REPO, 'regions/us-mi-se/dossiers/dossiers.json'), 'utf8');
     expect(set.byName.size).toBeGreaterThanOrEqual(84);
