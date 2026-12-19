@@ -113,7 +113,13 @@ const within = (a: Box, b: Box) => a[0] >= b[0] && a[1] >= b[1] && a[2] <= b[2] 
 
 export function layoutLabels(
   specs: readonly LabelSpec[],
-  opts: { viewport: Box; bounds?: Box; obstacles?: readonly Box[]; walls?: readonly Box[] },
+  opts: {
+    viewport: Box;
+    bounds?: Box;
+    obstacles?: readonly Box[];
+    walls?: readonly Box[];
+    drifts?: readonly Box[];
+  },
 ): PlacedLabel[] {
   const placed: PlacedLabel[] = [];
   const taken: Box[] = [...(opts.obstacles ?? [])];
@@ -127,13 +133,14 @@ export function layoutLabels(
     }
     // the full text, then each shorter form, inside the item; only then outside
     const inside = [s0.text, ...alts].some((text) => place({ ...s0, text }, true));
-    if (!inside && s0.leaderFallback) place(s0, false);
+    if (!inside && s0.leaderFallback && !place(s0, false)) place({ ...s0, text: alts[0]! }, false);
   }
   return placed;
 
   /** Place one label; `insideOnly` skips the outside fallback. True when it was placed. */
   function place(s: LabelSpec, insideOnly: boolean): boolean {
     const num = s.cls.includes('lbl-num');
+    const annotation = /lbl-(bed|zone|woody)/.test(s.cls);
     const h = Math.ceil(s.fs * (num ? 1.7 : 1.35));
     const w = num
       ? Math.max(h, textWidth(s.text, s.fs, s.cls) - 2)
@@ -160,7 +167,8 @@ export function layoutLabels(
     const free = (b: Box, loose = false) =>
       within(b, opts.viewport) &&
       (loose || !opts.bounds || within(b, opts.bounds)) &&
-      !taken.some((t, i) => overlaps(b, t, i < nObs ? 1 : -LABEL_GAP)) &&
+      !taken.some((t, i) => overlaps(b, t, i < nObs ? 1 : num ? -6 : -LABEL_GAP)) &&
+      (!annotation || !opts.drifts?.some((t) => overlaps(b, t, -3))) &&
       (s.onWalls || !(opts.walls ?? []).some((t) => overlaps(b, t)));
     let pick: [number, number] | null = null;
     // first try spots inside the item's own outline, then anywhere near (with a leader)
@@ -193,6 +201,13 @@ export function layoutLabels(
     }
     let fellBack = false;
     if (!pick && !insideOnly && (!s.strict || s.leaderFallback)) {
+      if (annotation) {
+        for (const radius of [24, 40, 60, 80, 100, 120, 140])
+          for (let i = 0; i < 12; i++) {
+            const angle = (i * Math.PI) / 6;
+            cands.push([radius * Math.cos(angle), radius * Math.sin(angle)]);
+          }
+      }
       const near = s.leader === false && !s.leaderFallback ? cands.slice(0, 3) : cands;
       pick = near.find(([dx, dy]) => free(boxAt(dx, dy))) ?? null;
       // a fallback may leave the lot (zoomed out, a name can sit just outside it)

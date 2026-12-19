@@ -5,6 +5,22 @@
 import type { Vec2 } from '@fstg/schemas';
 import { hashString, createRng } from '@fstg/engine';
 
+// Round the paint only. Limit the inset on short edges and at high zoom.
+export function driftPath(pts: readonly Vec2[], radius: number): string {
+  if (pts.length < 3) return polyPath(pts);
+  return (
+    pts
+      .map(([x, y], i) => {
+        const toward = ([a, b]: Vec2) => {
+          const t = Math.min(0.43, radius / (Math.hypot(a - x, b - y) || 1));
+          return `${f(x + (a - x) * t)} ${f(y + (b - y) * t)}`;
+        };
+        return `${i ? 'L' : 'M'}${toward(pts[(i + pts.length - 1) % pts.length]!)}Q${f(x)} ${f(y)} ${toward(pts[(i + 1) % pts.length]!)}`;
+      })
+      .join('') + 'Z'
+  );
+}
+
 const f = (n: number) => (Math.round(n * 1000) / 1000).toString();
 
 /** Straight polygon path. */

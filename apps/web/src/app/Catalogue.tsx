@@ -80,20 +80,22 @@ export function Meadow() {
           </g>
           <g id="umbel">
             <path
-              d="M-24 0L0 20L23 0M-12 0L0 20V0M0 20L11 0"
+              d="M-24 0Q-16 6 0 22Q11 7 24 0M-15 0L0 22V0M0 22L15 0M-7 0L0 22L7 0"
               stroke="var(--sage-ink)"
               fill="none"
             />
-            {[0, 1, 2].map((row) =>
-              Array.from({ length: 6 - row }, (_, i) => (
-                <g transform={`translate(${(i - (5 - row) / 2) * 9} ${row * 6 - 8 + (i % 2)})`}>
+            {[0, 1].map((row) =>
+              Array.from({ length: 6 + row }, (_, i) => (
+                <g
+                  transform={`translate(${(i - (5 + row) / 2) * 8} ${row * 6 - 6 + (i % 2)}) rotate(${i * 23})`}
+                >
                   <path
-                    d="M-6 4L-4 -2L-5 -6L-1 -4L1 -7L3 -4L6 -5L4 0L6 5L1 3L-1 6L-2 3Z"
+                    d="M0 -5L1.5 -1.7L5 -1.5L2 .8L3 4L0 2L-3 4L-2 .8L-5 -1.5L-1.5 -1.7Z"
                     fill={row === 1 ? '#fb8420' : '#eb600d'}
                     stroke="#b94810"
                     stroke-width=".7"
                   />
-                  <path d="M-3 -3L0 -1L3 -4L2 1H-2Z" fill="#ffcf54" />
+                  <circle r="1.6" fill="#ffcf54" />
                 </g>
               )),
             )}
@@ -118,31 +120,42 @@ export function Meadow() {
             stroke-width="3"
             d="M83 185L72 87M77 134Q51 139 34 111Q65 112 77 134Q85 109 115 108Q106 134 77 134M80 160Q57 160 43 141Q70 139 80 160Q94 136 118 136Q103 160 80 160"
           />
-          <path d="M74 87L85 185" stroke="#749079" stroke-width="2" />
-          <g transform="translate(72 78)">
-            <path fill="var(--sage-ink)" d="M-31 10L-13 12Q0 -18 14 12L31 7L2 25Z" />
-            <ellipse rx="24" ry="18" fill="#984f78" />
-            {[0, 1, 2].map((row) =>
-              Array.from({ length: 19 - row * 3 }, (_, i) => (
-                <path
-                  transform={`translate(0 ${row * 6}) rotate(${(i / (18 - row * 3) - 0.5) * 219}) scale(1 ${1.14 - row * 0.24 - (i % 3) * 0.07})`}
-                  d="M0 -2Q-3 -15 -2 -24L-6 -31L-1 -28L0 -36L2 -27L6 -30L2 -23Q1 -10 0 -2"
-                  fill={i % 2 ? '#dfaed9' : '#f3c5d5'}
-                  stroke="#984f78"
-                  stroke-width=".85"
-                />
-              )),
+          <path d="M74 87L85 185" stroke="#749079" stroke-width="2.5" stroke-linecap="square" />
+          <g transform="translate(76 82) rotate(-6)">
+            <path
+              fill="var(--sage-ink)"
+              d="M0 17Q-16 19 -34 5L-13 8L-27 -6L20 -4L14 8L35 1Q23 16 0 17"
+            />
+            <ellipse rx="22" ry="13" fill="#754165" />
+            {[12, 14, 11].map((count, row) =>
+              Array.from({ length: count }, (_, i) => {
+                const t = (2 * i) / (count - 1) - 1;
+                const bend = t * (36 + 14 * row) + 8 * Math.sin(i * 5 + row);
+                return (
+                  <path
+                    transform={`translate(${t * 20} ${row * 6 - 5 + t * t * 5}) rotate(${bend}) scale(${t < 0 ? -1 : 1} ${1.1 - row * 0.18 + 0.16 * Math.sin(i * 4 + row)})`}
+                    d="M-2 1Q-4 -11 2 -21Q5 -26 4 -32Q9 -29 6 -22L12 -23Q10 -19 5 -19Q0 -10 2 1Z"
+                    fill={['#bd91cc', '#e3b7e7', '#d6a6df'][(i + row) % 3]}
+                    stroke="#814970"
+                    stroke-width=".85"
+                  />
+                );
+              }),
             )}
+            <path
+              fill="#749079"
+              stroke="var(--sage-ink)"
+              d="M0 17Q-12 21 -25 12L-7 14L-14 7L1 13L17 6L9 14L26 10Q15 19 0 17Z"
+            />
           </g>
           <path
-            d="M193 185L196 103M195 135L171 115M195 144L225 124M195 159Q225 129 244 141Q215 157 195 159L151 133Q172 133 195 159"
+            d="M193 185L205 132M198 159L148 139M195 159Q225 129 244 141Q215 157 195 159L151 133Q172 133 195 159"
             fill="var(--sage-ink)"
             stroke="var(--sage-ink)"
             stroke-width="3"
           />
-          <use href="#umbel" x="197" y="96" />
-          <use href="#umbel" transform="translate(157 113) scale(.82)" />
-          <use href="#umbel" transform="translate(218 118) scale(.9)" />
+          <use href="#umbel" x="205" y="110" />
+          <use href="#umbel" transform="translate(148 121) scale(.82)" />
           {[12, 35, 62, 101, 116, 138, 179, 216, 239, 266, 288, 312].map((x, i) => (
             <g
               transform={`translate(${x} 188) scale(.72 ${0.42 + (i % 4) * 0.14})`}

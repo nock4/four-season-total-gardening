@@ -142,6 +142,19 @@ describe('plan label layout', () => {
   });
   const gapBetween = (a: { x: number; y: number; w: number; h: number }, b: typeof a) =>
     Math.max(Math.abs(a.x - b.x) - (a.w + b.w) / 2, Math.abs(a.y - b.y) - (a.h + b.h) / 2);
+  it('offsets annotations from drifts but lets the planting number stay', () => {
+    const placed = layoutLabels(
+      ['lbl-bed', 'lbl-woody', 'lbl-zone', 'lbl-num'].map((cls) =>
+        spec({ key: cls, cls, text: cls === 'lbl-num' ? '5' : 'Name' }),
+      ),
+      { viewport: [0, 0, 400, 400], drifts: [[150, 180, 250, 220]] },
+    );
+    expect(placed).toHaveLength(4);
+    for (const label of placed.slice(0, 3)) {
+      expect(gapBetween(label, { x: 200, y: 200, w: 100, h: 40 })).toBeGreaterThanOrEqual(3);
+    }
+    expect(placed[3]).toMatchObject({ x: 200, y: 200 });
+  });
   it('keeps clear space between labels anchored at the same spot', () => {
     const out = layoutLabels(
       [

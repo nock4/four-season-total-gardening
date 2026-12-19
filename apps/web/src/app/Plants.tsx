@@ -701,7 +701,7 @@ export function InfoCard() {
             </dd>
           </div>
           <div class="wide">
-            <dt>Wildlife</dt>
+            <dt>Wildlife {!notGiven(s, 'wildlife') && <Src s={s} group="wildlife" />}</dt>
             <dd>
               {notGiven(s, 'wildlife') && <NotGiven />}
               {!notGiven(s, 'wildlife') && (
@@ -713,14 +713,13 @@ export function InfoCard() {
                       </span>
                     ))}
                     {!wildlifeBadges(s).length && 'No wildlife notes yet'}
-                    <Src s={s} group="wildlife" />
                   </span>
                 </>
               )}
             </dd>
           </div>
           <div class={s.toxic.toxic ? 'wide hazard' : 'wide'}>
-            <dt>Toxic</dt>
+            <dt class="safety-heading">Toxicity</dt>
             <dd data-testid="toxic-row">
               {s.toxic.toxic === null ? (
                 <strong>

@@ -93,10 +93,10 @@ export function baseColour(s: Species | undefined): string {
   return toHex(mix(b, l, L > 0.72 ? 0.55 : L > 0.6 ? 0.3 : 0));
 }
 
-/** Pale straw ground tint for a matrix grass or sedge (warm, so it never reads as lawn). */
+/** A wash of the plant's summer foliage under its plug marks. */
 export function groundColour(s: Species | undefined): string {
   const l = hex(s?.render.summerColour ?? '#a9b46e');
-  return toHex(mix(mix(l, [226, 206, 150], 0.6), [252, 247, 232], 0.45));
+  return toHex(mix(l, [252, 247, 232], 0.28));
 }
 
 /**
