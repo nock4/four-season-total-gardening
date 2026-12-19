@@ -158,6 +158,7 @@ export interface State {
     | 'newProject'
     | 'restyle'
     | 'print'
+    | 'poster'
     | 'export'
     | 'help'
     | 'about'

@@ -22,6 +22,7 @@ test('July shows wild bergamot and Off restores the plan', async ({ page }, info
     '2.5px',
   );
   await expect(legend).toContainText(/wild bergamot/i);
+  await expect(page.locator('[data-season="bloom"] .flower-head')).toHaveCount(7);
   await expect(
     page.locator('svg.plan [data-season="bloom"][aria-label*="bergamot" i]').first(),
   ).toBeVisible();

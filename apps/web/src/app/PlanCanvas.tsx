@@ -1894,7 +1894,22 @@ export function PlanCanvas({ month }: { month: number }) {
                   )}
                 >
                   {s.points.map((q, i) =>
-                    bulb ? (
+                    s.speciesId === 'rattlesnake-master' && season(s.speciesId) === 'bloom' ? (
+                      <g key={i} class="flower-head" transform={`translate(${q.join(' ')})`}>
+                        {[0, 60, 120].map((angle) => (
+                          <ellipse
+                            key={angle}
+                            transform={`rotate(${angle})`}
+                            rx={px(3)}
+                            ry={px(6)}
+                            fill={kc(s.speciesId)}
+                            stroke="#943763"
+                            stroke-width={px(1.4)}
+                          />
+                        ))}
+                        <circle r={px(3)} fill="#fffdf4" />
+                      </g>
+                    ) : bulb ? (
                       <g key={i} class="dot" fill={kc(s.speciesId)} stroke={ke(s.speciesId)}>
                         <circle cx={q[0]} cy={q[1] - r * 1.1} r={r} stroke-width={px(0.7)} />
                         <circle
