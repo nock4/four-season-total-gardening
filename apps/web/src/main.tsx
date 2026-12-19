@@ -28,6 +28,30 @@ const Wizard = deferred(() => import('./app/Wizard').then((m) => m.Wizard));
 function App() {
   const st = useStore();
   useEffect(() => {
+    const { connection } = navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    };
+    if (connection?.saveData || connection?.effectiveType?.endsWith('2g')) return;
+    if (st.screen === 'summary') {
+      // Fetch both layers together rather than waiting for the viewer to mount.
+      void Promise.all([import('./app/View3D'), import('./view3d/engine')]).catch(() => undefined);
+      return;
+    }
+    if (st.screen !== 'start') return;
+    // Editor statically imports AskAI. Keep both out of the first paint.
+    const warm = () => void Editor.preload().catch(() => undefined);
+    // Leave the first interaction clear even if the browser reports idle immediately.
+    let idle: number | undefined;
+    const timer = window.setTimeout(() => {
+      if (typeof requestIdleCallback === 'function') idle = requestIdleCallback(warm);
+      else warm();
+    }, 150);
+    return () => {
+      window.clearTimeout(timer);
+      if (idle !== undefined) cancelIdleCallback(idle);
+    };
+  }, [st.screen]);
+  useEffect(() => {
     const onHide = () => void flushSave();
     window.addEventListener('pagehide', onHide);
     document.addEventListener('visibilitychange', onHide);
