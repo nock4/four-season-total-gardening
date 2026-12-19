@@ -1,5 +1,20 @@
 # Phone performance and accessibility
 
+## O5: warm the next view
+
+Same O4 probe and network-idle boundaries. The demo and 3D met the 500 ms and 2 s targets after idle. Start was slower in this sample, missing the no-regression target.
+
+| Stage                     | O4 ms | O5 ms | O5 JS first requested through idle (gzip bytes) |
+| ------------------------- | ----: | ----: | ----------------------------------------------: |
+| Start interactive         |  1027 |  1165 |                                          295296 |
+| Design my yard to summary |  2352 |  2469 |                                          636750 |
+| Demo from start           |  1060 |   462 |                                               0 |
+| First 3D from summary     |  2486 |  1611 |                                               0 |
+
+The initial HTML still needs only main and Michigan (169,865 gzip bytes vs 169,480). After paint we allow 150 ms before scheduling the editor, including AskAI, at idle. The summary loads the viewer and engine together. The probe counts these requests against the preceding stage, but excludes its idle wait from click times. Tapping immediately can still cost a download. Save-Data, 2g and slow-2g skip both warm-ups where the browser exposes connection hints. This does not change offline installation. Lighthouse figures below are historical.
+
+## O4: split the editor
+
 Startup JavaScript fell from 291,129 to 169,480 gzip bytes. The first visit to the editor now costs extra requests for code. In the cold-cache test, opening the demo and switching to 3D both took longer. The first-run flow stayed about the same.
 
 | Stage                     | Before (ms) | After (ms) | JS / CSS / fonts / images before (gzip bytes) | After (gzip bytes)            |

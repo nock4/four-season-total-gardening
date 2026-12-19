@@ -60,14 +60,33 @@
   flex-basis: 100%;
   font-weight: 600;
 }
-.season-names i {
+.season-key i {
   display: inline-block;
-  width: 17px;
-  height: 17px;
+  width: 13px;
+  height: 13px;
   vertical-align: middle;
   border: 1px solid var(--muted);
   border-radius: 50%;
   margin-right: 4px;
+}
+.season-key .swatch-green {
+  background: var(--sage);
+}
+.season-key .swatch-unknown {
+  border-style: dashed;
+}
+.season-key .swatch-standing {
+  background: var(--line-strong);
+  border-radius: 2px;
+}
+.season-key .swatch-bloom {
+  background: var(--pink);
+}
+.season-key .swatch-bloom,
+.season-names i {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--ink);
 }
 .season-strip select {
   display: none;
@@ -126,6 +145,11 @@
 }
 .plan [data-season='bloom'] :is(.drift, .single, .matrix-ground, .dot, .crown) {
   fill-opacity: 1;
+}
+.plan [data-season='bloom'] :is(.drift, .single, .crown) {
+  stroke: var(--ink);
+  vector-effect: non-scaling-stroke;
+  stroke-width: 2.5px;
 }
 .plan [data-season='unknown'] :is(.drift, .single, .matrix-ground, .dot, .crown) {
   stroke-dasharray: 3px 3px;

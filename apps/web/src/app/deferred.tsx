@@ -5,7 +5,7 @@ import { useLayoutEffect, useState } from 'preact/hooks';
 // Inspector fields need the native commit boundary for single-step undo.
 export function deferred(load: () => Promise<FunctionComponent>, label = 'Loading garden…') {
   let loaded: FunctionComponent | undefined;
-  return function Deferred() {
+  function Deferred() {
     const [View, setView] = useState(() => loaded);
     const [failed, setFailed] = useState(false);
     useLayoutEffect(() => {
@@ -26,5 +26,10 @@ export function deferred(load: () => Promise<FunctionComponent>, label = 'Loadin
     }, [View]);
     if (failed) return <p role="alert">Couldn’t load this view. Reload the page to try again.</p>;
     return View ? <View /> : <p role="status">{label}</p>;
-  };
+  }
+  return Object.assign(Deferred, {
+    async preload() {
+      loaded ??= await load();
+    },
+  });
 }
