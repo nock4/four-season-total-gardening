@@ -7,16 +7,16 @@ import { copyText, downloadText } from './download';
 const choices = [
   {
     name: 'ChatGPT',
-    label: 'Custom GPT or Project instructions',
+    label: 'ChatGPT Project instructions',
     link: 'https://chatgpt.com/',
     action: 'Start a ChatGPT Project',
     extra: (
       <>
-        Projects work on the free plan. Creating a{' '}
+        Prefer a{' '}
         <a href="https://chatgpt.com/gpts/editor" target="_blank" rel="noopener noreferrer">
           custom GPT
-        </a>{' '}
-        needs a paid plan.
+        </a>
+        ? You’ll need a paid plan.
       </>
     ),
   },
@@ -64,21 +64,22 @@ export function Setup() {
           <a href={vendor.link} target="_blank" rel="noopener noreferrer">
             {vendor.action}
           </a>
-          . {vendor.extra}
+          {choice === 0 ? ' (free).' : '.'}
         </li>
         <li>
-          Copy the <strong>{vendor.label}</strong> below and paste them into Instructions.
+          Tap <b>Copy instructions</b>. Paste into {vendor.label}.
         </li>
         <li>
-          Download plants.json, add it under{' '}
-          {choice === 0 ? 'Project files or GPT Knowledge' : 'Knowledge'} and save.
+          Tap <b>Download plants.json</b>. Upload the plant list file to{' '}
+          {choice === 0 ? 'Project files' : 'Knowledge'} and save.
         </li>
         <li>
           Tick “My AI is already set up” below your request. Use the same{' '}
-          {vendor.name === 'Gemini' ? 'Gem' : choice === 0 ? 'Project or GPT' : 'Project'} each
-          time.
+          {choice === 2 ? 'Gem' : 'Project'} each time.
         </li>
       </ol>
+      {vendor.extra && <p>{vendor.extra}</p>}
+      <p>To save a text copy for later, tap Download instructions.</p>
       <div class="ai-row">
         <button
           onClick={async () =>

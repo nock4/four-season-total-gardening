@@ -6,6 +6,21 @@ suggest changes. The app makes no network calls for it: you copy a request, past
 your chat, and paste the reply back. Nothing changes until you press **Apply**, and one
 Undo takes it all back.
 
+## AI browser agents
+
+Open a garden. If your agent supports WebMCP it can discover the tools directly.
+For agents that run page JavaScript, inspect `window.fstgAgent.tools` for the same names,
+examples and input schemas. Try `await window.fstgAgent.callTool('get_plan_summary', {})`.
+This shares local dimensions and item ids, not saved names, address, geographic coordinates or photos.
+Only use agents you trust: a browser extension may also see what's on screen.
+
+- Read `get_checks`, `get_totals` or `get_bloom_calendar` with `{}`. Counts run January to December.
+- `list_plants` accepts optional light, moisture, soil, height (maximum metres), bloomMonth (1–12) and text filters. Not checked does not mean safe.
+- Read `get_allowed_commands`, then call `propose_changes` with `{note, commands}` (1–60 edits, metres, x east and y south). Wait for the gardener to choose **Apply changes** or **Reject**. Never press either for them. Closing or replacing the preview rejects it.
+- `undo_last_ai_change` asks for confirmation only when the last step was an AI edit in the focused garden.
+
+The top bar shows activity for three minutes after a call. **Stop agent** dismisses its pending proposal and disables both interfaces for this tab session. It doesn't disable browser extensions.
+
 ## Step by step
 
 The panel shows the whole round trip on one screen: **1 Copy your request → 2 Paste it

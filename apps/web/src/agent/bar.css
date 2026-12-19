@@ -1,0 +1,44 @@
+.agent-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: var(--sage-soft);
+  color: var(--ink);
+  font-size: 14px;
+  border-bottom: 1px solid var(--ink);
+  height: 46px;
+}
+.agent-bar button {
+  min-height: 40px;
+  background: transparent;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#app:has(> .agent-bar) {
+  padding-top: 46px;
+}
+.agent-bar {
+  margin-top: -46px;
+}
+@media screen {
+  #app > .agent-bar ~ .editor.desk {
+    top: 46px;
+  }
+  .desk .ai-float {
+    bottom: 84px;
+  }
+  .ai-float .ai-preview {
+    max-height: min(50vh, 420px);
+    overflow: auto;
+  }
+}
+@media print {
+  .agent-bar {
+    display: none;
+  }
+  #app:has(> .agent-bar) {
+    padding-top: 0;
+  }
+}

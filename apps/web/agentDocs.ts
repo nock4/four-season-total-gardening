@@ -46,6 +46,11 @@ export function agentDocs(): Plugin {
       });
     },
     generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'agents/index.html',
+        source: `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Garden tools for browser agents</title><main><h1>Garden tools for browser agents</h1><p>Open a garden in <a href="/">the planner</a>. Use WebMCP or inspect window.fstgAgent.tools in that tab.</p><p>Example: <code>await window.fstgAgent.callTool('get_plan_summary', {})</code></p><p>Read get_allowed_commands before propose_changes. Let the gardener choose Apply or Reject. Never click for them.</p><a href="/llms-full.txt">Tool guide</a> · <a href="/agents/commands.md">Allowed edits</a></main></html>`,
+      });
       const files: Record<string, string> = {
         'AGENTS.md': read('AGENTS.md'),
         'agents/commands.md': commands(),

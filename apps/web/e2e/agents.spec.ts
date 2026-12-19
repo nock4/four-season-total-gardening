@@ -41,7 +41,7 @@ test('save instructions once, then copy and apply a short request', async ({
   for (const [i, label] of [
     'Claude Project instructions',
     'Gem instructions',
-    'Custom GPT or Project instructions',
+    'ChatGPT Project instructions',
   ].entries()) {
     await select.selectOption(String((i + 1) % 3));
     await expect(setup).toContainText(label);
@@ -56,7 +56,7 @@ test('save instructions once, then copy and apply a short request', async ({
   };
   await setup.evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await shot('setup');
-  await setup.getByText('Copy instructions').click();
+  await setup.getByRole('button', { name: 'Copy instructions', exact: true }).click();
   await expect(setup.getByRole('status')).toHaveText('Instructions copied');
   const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
   const instructions = await clipboard();
@@ -64,7 +64,8 @@ test('save instructions once, then copy and apply a short request', async ({
   for (const file of ['plants.json', 'instructions.txt']) {
     const download = page.waitForEvent('download');
     await setup
-      .getByText(file === 'plants.json' ? 'Download plants.json' : 'Download instructions', {
+      .getByRole('button', {
+        name: file === 'plants.json' ? 'Download plants.json' : 'Download instructions',
         exact: true,
       })
       .click();

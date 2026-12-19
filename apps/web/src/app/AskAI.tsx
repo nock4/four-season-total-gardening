@@ -133,8 +133,7 @@ export function AskAI() {
     <section class="ask-ai" aria-label="Ask an AI">
       <h2>Ask an AI</h2>
       <p class="muted small">
-        Optional. Free ChatGPT, Claude or Gemini all work. This app sends nothing anywhere; you see
-        every change before it happens.
+        Using an AI browser agent? It can read this plan and suggest changes; you approve each one.
       </p>
       <ol class="ai-guide" aria-label="How it works">
         <li>
@@ -547,7 +546,7 @@ export function PreviewSummary({ compact = false }: { compact?: boolean }) {
           disabled={nothing}
           onClick={() => {
             const cur = getState().aiPreview;
-            if (!cur) return;
+            if (!cur || cur !== p) return;
             if (run(cur.commands, `AI: ${cur.note || 'changes'}`.slice(0, 80)))
               toast('Applied. Undo puts it back in one step.');
           }}
