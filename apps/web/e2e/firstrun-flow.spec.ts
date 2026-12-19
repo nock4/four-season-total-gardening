@@ -190,6 +190,7 @@ test('Design my yard: address -> photo -> one bed -> 4 questions -> summary in <
   );
   expect(await page.locator('.sum-plants li').count()).toBeGreaterThanOrEqual(3);
   await expect(page.getByTestId('summary-work')).toHaveText('Low');
+  await expect(page.getByTestId('summary')).toContainText('First summer: water weekly');
   await expect(page.getByTestId('summary-saved')).toContainText('Saved on this');
   for (const n of ['Edit the plan', 'See it in 3D', 'Shopping list'])
     await expect(page.getByRole('button', { name: n })).toBeVisible();

@@ -88,8 +88,9 @@ export function SeasonBar({
           <strong>{months[month - 1]}</strong>
           {(Object.keys(stateNames) as MonthState[]).map((state) => {
             const n = group(state).length;
-            return state === 'standing' && !n ? null : (
+            return (
               <span key={state}>
+                <i aria-hidden="true" class={`swatch-${state}`} />
                 {stateNames[state]} ({n})
               </span>
             );

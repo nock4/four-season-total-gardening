@@ -4,6 +4,8 @@ Checked December 18, 2026. The [directory and source ledger](../../regions/us-mi
 
 We used grower and organizer pages, district order forms and the [Wild Ones River City August directory](https://rivercitygrandrapids.wildones.org/wp-content/uploads/sites/21/2026/08/2026-MI-NATIVE-PLANT-SOURCES_revised-8-13-26.pdf) for towns and past sale dates. The city is a base or sale town, not necessarily a walk-in location. Check dates each year. A sale in 2026 does not guarantee the same schedule next year. Mail order includes sellers that also offer pickup. Wholesale growers appear only if the public can buy.
 
+On December 19, 2026 we checked the [Wild Ones River City chapter homepage](https://rivercitygrandrapids.wildones.org/) and linked there instead of the 2024 fundraiser page. The June dates are historical, not an announcement of the next sale.
+
 ## Catalog evidence
 
 Six public retail lists yielded 373 seller–species pairs for 85 distinct pack species. The `catalog.url` beside each ID list is the evidence, dated separately. Sources: New Leaf Natives and Wildtype 2027 retail PDFs, Hidden Savanna and Michigan Wildflower Farm 2026 price or seed PDFs, Bendy Stem Farm’s shop and Black Cap Farm’s species list. A seed listing counts as seed, not a live plant. These are examples, not an exhaustive inventory.

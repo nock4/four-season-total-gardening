@@ -24,6 +24,19 @@ export function WhereToBuy({ plant }: { plant?: { id: string; commonName: string
   const [choice, setChoice] = useState<string>();
   const first = choice ?? gardenRegion(place) ?? '';
   const list = sellers(first as Region, plant?.id);
+  const dates = new Set(
+    list.flatMap((s) =>
+      plant && s.catalog && listsPlant(s, plant.id)
+        ? [
+            new Date(s.catalog.checked + 'T12:00:00Z').toLocaleDateString('en-US', {
+              month: 'short',
+              year: 'numeric',
+              timeZone: 'UTC',
+            }),
+          ]
+        : [],
+    ),
+  );
   const Heading = plant ? 'h3' : 'h2';
   return (
     <section class="buy" aria-labelledby="buy-title">
@@ -32,7 +45,7 @@ export function WhereToBuy({ plant }: { plant?: { id: string; commonName: string
       </Heading>
       <p>We don't sell plants and aren't paid by these nurseries. Check stock before you go.</p>
       <label class="no-print">
-        Region first{' '}
+        Show sellers near{' '}
         <select value={first} onChange={(e) => setChoice(e.currentTarget.value)}>
           <option value="">All Michigan</option>
           {Object.entries(regions).map(([id, name]) => (
@@ -42,8 +55,10 @@ export function WhereToBuy({ plant }: { plant?: { id: string; commonName: string
           ))}
         </select>
       </label>
-      {plant && !list.some((s) => listsPlant(s, plant.id)) && (
-        <p>We haven’t verified a listing for this plant. Ask these sellers.</p>
+      {dates.size > 0 ? (
+        <p>Seen on their online list, checked {[...dates].join(', ')}. Call ahead.</p>
+      ) : (
+        plant && <p>We haven’t verified a listing for this plant. Ask these sellers.</p>
       )}
       <ul>
         {list.map((s) => {
@@ -61,16 +76,15 @@ export function WhereToBuy({ plant }: { plant?: { id: string; commonName: string
               </div>
               {match && (
                 <div class="buy-proof">
-                  <a href={match.url} target="_blank" rel="noopener noreferrer">
-                    Lists this plant
-                  </a>{' '}
-                  Seen on their online list, checked{' '}
-                  {new Date(match.checked + 'T12:00:00Z').toLocaleDateString('en-US', {
-                    month: 'short',
-                    year: 'numeric',
-                    timeZone: 'UTC',
-                  })}
-                  . Call ahead.
+                  <span>On their plant list</span>{' '}
+                  <a
+                    href={match.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Catalog for ${s.name}`}
+                  >
+                    Catalog ↗
+                  </a>
                 </div>
               )}
               <span class="buy-domain">{new URL(s.url).hostname}</span>

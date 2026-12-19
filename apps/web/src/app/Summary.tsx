@@ -136,6 +136,9 @@ export function Summary() {
             <dt>Upkeep</dt>
             <dd data-testid="summary-work">{WORK_LABEL[work]}</dd>
             <dd class="sum-sub">{WORK_HINT[work]}</dd>
+            {count > 0 && (
+              <dd class="sum-sub">First summer: water weekly if rain falls short of 1 inch.</dd>
+            )}
           </div>
         </dl>
 

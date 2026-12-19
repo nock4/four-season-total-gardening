@@ -19,10 +19,16 @@ test('plant card links dated catalog evidence and the printable list has a state
   await jump.click();
   const directory = page.getByRole('region', { name: /Where to buy/ });
   await expect(directory.getByRole('heading')).toBeInViewport();
-  const badge = directory.getByRole('link', { name: 'Lists this plant' }).first();
+  await expect(directory.getByText('On their plant list').first()).toHaveCSS(
+    'text-decoration-line',
+    'none',
+  );
+  const badge = directory.getByRole('link', { name: /^Catalog for/ }).first();
   await expect(badge).toHaveAttribute('rel', 'noopener noreferrer');
   await expect(badge).toHaveAttribute('target', '_blank');
-  await expect(directory).toContainText('Call ahead.');
+  await expect(
+    directory.getByText('Seen on their online list, checked Dec 2026. Call ahead.'),
+  ).toHaveCount(1);
   const shot = async (name: string) => {
     if (process.env.O3_SHOTS)
       await page.screenshot({
@@ -32,7 +38,7 @@ test('plant card links dated catalog evidence and the printable list has a state
       });
   };
   await shot('card');
-  await page.getByLabel('Region first').selectOption('UP');
+  await page.getByLabel('Show sellers near').selectOption('UP');
   await expect(directory.getByRole('listitem').first()).toContainText('Upper Peninsula');
   await page.getByRole('button', { name: 'Close plant info' }).click();
   await page.getByRole('button', { name: 'Project menu' }).click();
