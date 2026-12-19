@@ -179,7 +179,7 @@ button.big {
 }
 @media (prefers-reduced-motion: reduce) {
   .fr-spinner {
-    animation-duration: 2s;
+    animation: none;
   }
 }
 .fr-note {
@@ -248,6 +248,16 @@ button.big {
 }
 .fr-map.drawing {
   max-width: min(100%, 34svh);
+}
+.fr-keyboard {
+  position: absolute;
+  z-index: 1;
+  bottom: 4px;
+  left: 4px;
+}
+.fr-keyboard:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
 }
 .fr-svg {
   display: block;

@@ -37,7 +37,7 @@ export function CardPhoto({ s, eager = false }: { s: Species; eager?: boolean })
           class="card-photo-btn"
           onClick={() => setI(n + 1)}
           title="Tap for the next photo"
-          aria-label={`${photoAltText(s)}: photo ${n + 1} of ${photos.length}, tap for the next one`}
+          aria-label={`${n + 1}/${photos.length} ${photoAltText(s)}: show next photo`}
         >
           {img}
           <span class="card-photo-count" aria-hidden="true">

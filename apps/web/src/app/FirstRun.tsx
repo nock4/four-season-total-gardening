@@ -285,11 +285,11 @@ export function FirstRun() {
                 {err}
               </p>
             )}
-            <div class="fr-lots" role="list">
+            <div class="fr-lots">
               {(Object.keys(LOT_DRAWINGS) as LotSize[]).map((k) => (
                 <button
                   key={k}
-                  role="listitem"
+
                   class="fr-lot"
                   data-testid={`fr-lot-${k}`}
                   onClick={() => {
@@ -699,6 +699,26 @@ function PlaceMap(props: {
     : '';
   return (
     <div class={`fr-map${photo ? ' photo' : ' drawing'}`}>
+      <button
+        type="button"
+        class="fr-keyboard"
+        data-testid="fr-keyboard"
+        onClick={() => {
+          const b = placeBed([lot.w / 2, lot.d * 0.15], lot, lot.house);
+          if (bed) props.onReplace(b);
+          else props.onBed(b);
+        }}
+        onKeyDown={(e) => {
+          if (bed && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+            e.preventDefault();
+            const dx = e.key === 'ArrowLeft' ? -0.3 : e.key === 'ArrowRight' ? 0.3 : 0;
+            const dy = e.key === 'ArrowUp' ? -0.3 : e.key === 'ArrowDown' ? 0.3 : 0;
+            props.onReplace(moveBed(bed, [dx, dy], lot));
+          }
+        }}
+      >
+        {bed ? 'Reset bed. Use arrow keys to move it.' : 'Place a bed'}
+      </button>
       <svg
         ref={svg}
         viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}

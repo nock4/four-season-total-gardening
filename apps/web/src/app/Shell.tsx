@@ -134,7 +134,9 @@ export function DeskToolbar() {
       key={t}
       class="tbtn"
       aria-pressed={st.tool === t && !st.measure}
-      aria-label={deskLabel(t)}
+      aria-label={
+        t === 'hand' ? 'Pan (Hand)' : t === 'matrix' ? 'Grid (Ground cover)' : deskLabel(t)
+      }
       aria-keyshortcuts={TOOL_KEYS[t]}
       data-tool={t}
       data-tip={deskLabel(t)}

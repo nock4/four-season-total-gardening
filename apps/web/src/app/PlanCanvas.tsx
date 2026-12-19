@@ -1664,6 +1664,7 @@ export function PlanCanvas({ month }: { month: number }) {
           {deskSelect && (
             <path
               class="lot-hit"
+              role="img"
               d={polyPath(site.lot)}
               stroke-width={px(10)}
               data-id="lot"
