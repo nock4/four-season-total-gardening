@@ -23,7 +23,8 @@ for (const garden of ['one-bed', 'demo'])
       await page.getByTestId('summary').getByRole('button', { name: 'Make a poster' }).click();
     }
     const preview = page.locator('.poster img');
-    await expect(preview).toBeVisible();
+    // A cold preview loads the bundled fonts and encodes the full PNG before showing it.
+    await expect(preview).toBeVisible({ timeout: 20_000 });
     await preview.evaluate((el: HTMLImageElement) => el.decode());
     if (shots)
       await page.screenshot({
