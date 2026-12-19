@@ -16,6 +16,29 @@ it('draws numbered beds and counts each plant as in the summary', () => {
   expect(Object.fromEntries(model.plants.map((s) => [s.id, s.count]))).toEqual(totals.quantities);
   expect(posterSvg(model, 'Low')).toContain('>03</text>');
 });
+it('prints hazards on their rows and explains unchecked toxicity once', () => {
+  const model = posterModel(p, totals, pack);
+  const svg = posterSvg(model, 'Low');
+  expect(svg).not.toContain(' ?');
+  expect(
+    svg.match(
+      /Toxicity not checked yet for most plants; see the app before planting near pets or children\./g,
+    ),
+  ).toHaveLength(1);
+  expect(svg).toContain('Blue flag iris ! caution');
+  expect(svg.match(/! caution/g)).toHaveLength(model.plants.filter((s) => s.hazard).length);
+  expect(svg).toContain('part‑sun');
+  expect(svg).toMatch(/>\d+ ft<\/text>/);
+  expect(svg).toContain('clip-path="url(#beds)"');
+});
+it('uses the pack months exactly and outlines white petals instead of using green map ink', () => {
+  const model = posterModel(p, totals, pack);
+  for (const row of model.plants) expect(row.months).toEqual(pack.get(row.id)!.bloom.months);
+  const master = model.plants.find((row) => row.id === 'rattlesnake-master')!;
+  const svg = posterSvg({ ...model, plants: [master] }, 'Low');
+  expect(svg.match(/fill="#ffffff" stroke=/g)).toHaveLength(master.months.length);
+  expect(svg).toContain('2 months of bloom');
+});
 it('never renders the backdrop, location, address or user labels', () => {
   const privatePlan = structuredClone(p);
   privatePlan.name = privatePlan.planting.beds[0]!.label = '123 Invented Street';

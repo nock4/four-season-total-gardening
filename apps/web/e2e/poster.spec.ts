@@ -8,6 +8,15 @@ for (const garden of ['one-bed', 'demo'])
     await page.goto('/');
     if (garden === 'demo') {
       await page.getByRole('button', { name: 'Explore the demo yard' }).click();
+      if (shots) {
+        await page.locator('.matrix-plugs, path[fill="url(#tufts)"]').first().waitFor();
+        await page.evaluate(() => document.fonts.ready);
+        await page.screenshot({
+          path: `${shots}/${info.project.name}-editor.png`,
+          animations: 'disabled',
+          scale: 'css',
+        });
+      }
       await page.getByRole('button', { name: 'Project menu' }).click();
       await page.getByRole('menuitem', { name: 'Make a poster' }).click();
     } else {
@@ -32,6 +41,26 @@ for (const garden of ['one-bed', 'demo'])
         animations: 'disabled',
         scale: 'css',
       });
+    if (phone) {
+      const box = (await preview.boundingBox())!;
+      await preview.tap({
+        position: { x: box.width * (garden === 'demo' ? 0.76 : 0.24), y: box.height * 0.68 },
+      });
+      await expect(page.getByRole('button', { name: 'Fit poster' })).toBeVisible();
+      expect((await preview.boundingBox())!.width).toBeGreaterThan(box.width * 2);
+      await expect
+        .poll(() => page.locator('.poster-window').evaluate((el) => el.scrollTop))
+        .toBeGreaterThan(0);
+      if (shots)
+        await page.screenshot({
+          path: `${shots}/zoom-${garden}.png`,
+          animations: 'disabled',
+          scale: 'css',
+        });
+      await page.touchscreen.tap(190, 400);
+      await expect(page.getByRole('button', { name: 'Enlarge poster' })).toBeVisible();
+      expect((await preview.boundingBox())!.width).toBeCloseTo(box.width);
+    }
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Save image' }).click();
     const file = await download;

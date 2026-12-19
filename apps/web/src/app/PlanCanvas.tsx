@@ -278,7 +278,7 @@ export function PlanCanvas({ month }: { month: number }) {
       if (!m.density || m.count > budget || m.count === 0) continue;
       const pts = matrixPlugs(m.shape, 1 / Math.sqrt(m.density));
       budget -= pts.length;
-      const r = 0.36 / Math.sqrt(m.density);
+      const r = 0.41 / Math.sqrt(m.density);
       out.set(
         m.id,
         pts
@@ -1625,18 +1625,17 @@ export function PlanCanvas({ month }: { month: number }) {
                 <circle cx="5" cy="5" r="1.2" fill={e.edge} />
               </pattern>
             ))}
-          <pattern id="tufts" width={px(10)} height={px(10)} patternUnits="userSpaceOnUse">
+          <pattern
+            id="tufts"
+            width={px(16)}
+            height={px(16)}
+            patternUnits="userSpaceOnUse"
+            viewBox="0 0 16 16"
+          >
             <path
-              d={`M${px(2)} ${px(8)}l${px(1)} ${-px(4)}M${px(3)} ${px(8)}l${px(0.2)} ${-px(5)}M${px(4)} ${px(8)}l${-px(0.6)} ${-px(4)}`}
-              stroke="#5b6e50"
-              stroke-width={px(0.7)}
-              fill="none"
-              stroke-linecap="round"
-            />
-            <path
-              d={`M${px(7)} ${px(4)}l${px(0.8)} ${-px(3)}M${px(8)} ${px(4)}l${-px(0.5)} ${-px(3.4)}`}
-              stroke="#5b6e50"
-              stroke-width={px(0.7)}
+              d="M1 10Q4 11 4 15V8M4 15Q4 11 7 9M9 2Q12 4 12 7V1M12 7Q12 4 15 3"
+              stroke="#42583b"
+              stroke-width="1.3"
               fill="none"
               stroke-linecap="round"
             />
@@ -1810,7 +1809,7 @@ export function PlanCanvas({ month }: { month: number }) {
                   {...a11y(m.id, `${labelFor(m.speciesId)} matrix`, plantSel)}
                 >
                   <path d={polyPath(it.polygon)} fill={kc(m.speciesId)} class="matrix-ground" />
-                  {!plugTufts.has(m.id) && (
+                  {(!plugTufts.has(m.id) || k < 24) && (
                     <path
                       d={polyPath(it.polygon)}
                       fill="url(#tufts)"
@@ -1818,13 +1817,14 @@ export function PlanCanvas({ month }: { month: number }) {
                       pointer-events="none"
                     />
                   )}
-                  {plugTufts.get(m.id) && (
+                  {k >= 24 && plugTufts.get(m.id) && (
                     <path
                       d={plugTufts.get(m.id)}
                       fill="none"
                       stroke={ke(m.speciesId)}
-                      stroke-width={px(1.1)}
+                      stroke-width={px(1.55)}
                       stroke-linecap="round"
+                      stroke-linejoin="round"
                       class="matrix-plugs"
                       pointer-events="none"
                     />
