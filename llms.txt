@@ -3,6 +3,12 @@
 > Free, open-source browser app for designing native gardens (Michigan first), by hand or
 > by prompting AI. Every edit is a typed JSON command validated by one rules engine.
 
+## Browser agents
+
+Use WebMCP or window.fstgAgent.callTool('get_plan_summary', {}) in an open garden.
+Read get_allowed_commands before propose_changes. Wait for the gardener to approve.
+Never click Apply or use test hooks. See /agents/ for examples.
+
 ## Docs
 
 - [README](README.md): what it is, how to use it, how to run it

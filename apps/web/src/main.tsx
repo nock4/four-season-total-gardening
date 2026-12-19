@@ -25,7 +25,24 @@ const Editor = deferred(() => import('./app/Editor').then((m) => m.Editor));
 const StarterScreen = deferred(() => import('./app/Starters').then((m) => m.StarterScreen));
 const Wizard = deferred(() => import('./app/Wizard').then((m) => m.Wizard));
 
+import { installAgent, stopAgent } from './agent/browser';
+import './agent/bar.css';
+installAgent();
 function App() {
+  const st = useStore();
+  return (
+    <>
+      {st.agentConnected && (
+        <div class="agent-bar">
+          <span role="status">An AI agent is connected</span>
+          <button onClick={stopAgent}>Stop agent</button>
+        </div>
+      )}
+      <Screen />
+    </>
+  );
+}
+function Screen() {
   const st = useStore();
   useEffect(() => {
     const { connection } = navigator as Navigator & {

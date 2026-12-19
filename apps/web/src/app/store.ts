@@ -118,6 +118,7 @@ export interface AiPreview {
 }
 
 export interface State {
+  agentConnected?: boolean;
   screen: 'start' | 'editor' | 'wizard' | 'starters' | 'firstrun' | 'summary';
   session: Session | null;
   units: UnitSystem;
