@@ -52,7 +52,7 @@ import {
   type PlacedLabel,
 } from '../core/labels';
 import { HOUSE_ID, itemPoints, locate } from '../core/edit';
-import { blobPath, crownPath, polyPath, sketchPath } from '../core/sketch';
+import { blobPath, crownPath, driftPath, polyPath, sketchPath } from '../core/sketch';
 import { fmtFtIn, snapStep } from '../core/units';
 import { Icon } from './icons';
 import { CheckPins } from './Pins';
@@ -268,20 +268,20 @@ export function PlanCanvas() {
   const computed = useMemo(() => compute(project, ctx), [project]);
   // the matrix drawn as its plugs (a staggered grid at its spacing), so a planted strip
   // reads as plants, not just a texture; skipped for very big meadows
-  const plugDots = useMemo(() => {
+  const plugTufts = useMemo(() => {
     const out = new Map<string, string>();
     let budget = 2500;
     for (const m of computed.matrix) {
       if (!m.density || m.count > budget || m.count === 0) continue;
       const pts = matrixPlugs(m.shape, 1 / Math.sqrt(m.density));
       budget -= pts.length;
-      const r = 0.22 / Math.sqrt(m.density);
+      const r = 0.36 / Math.sqrt(m.density);
       out.set(
         m.id,
         pts
           .map(
             ([x, y]) =>
-              `M${(x - r).toFixed(3)} ${y.toFixed(3)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`,
+              `M${(x - r).toFixed(3)} ${y.toFixed(3)}q${r} 0 ${r} ${r}v${-2 * r}m0 ${2 * r}q0 ${-r} ${r} ${-1.4 * r}`,
           )
           .join(''),
       );
@@ -1313,6 +1313,7 @@ export function PlanCanvas() {
         at: shift(w.id, S([w.at[0], w.at[1]])),
         priority: 2,
         leader: true,
+        leaderFallback: true,
       });
     for (const t of site.existingTrees)
       L.push({
@@ -1424,7 +1425,8 @@ export function PlanCanvas() {
           at: shift(id, [bb[0] + 6, bb[1] + 10 + row * 15]),
           priority: 7,
           inside: bb,
-          leader: false,
+          leader: true,
+          leaderFallback: true,
           align: 'start',
         });
       };
@@ -1463,7 +1465,7 @@ export function PlanCanvas() {
     if (keyShown) obstacles.push([0, 0, keyOpen ? 262 : 120, keyOpen ? 48 + key.length * 19 : 42]); // plant key
     for (const pn of pins) {
       const q = S(pn.at);
-      obstacles.push([q[0] - 12, q[1] - 26, q[0] + 12, q[1] + 2]);
+      obstacles.push([q[0] - 16, q[1] - 30, q[0] + 16, q[1] + 7]);
     }
     // while something is selected, labels yield to the band between the action bar and
     // the selection (the bar sits ~20 px above the box and is up to ~320 px wide)
@@ -1481,6 +1483,7 @@ export function PlanCanvas() {
       viewport: [4, 4, size.w - 4, size.h - 4],
       bounds: [lot[0] - 2, lot[1] - 2, lot[2] + 2, lot[3] + 2],
       obstacles,
+      drifts: pl.drifts.map((d) => sbox(d.polygon)),
       // plant labels never sit on the house walls
       walls: site.house ? [sbox(site.house.footprint)] : [],
     });
@@ -1757,7 +1760,7 @@ export function PlanCanvas() {
           </g>
 
           {/* planting */}
-          <g class="planting" opacity={pick === 'site' ? 0.6 : 1} style={hit(plantSel)}>
+          <g class="planting" opacity={pick === 'site' ? 0.8 : 1} style={hit(plantSel)}>
             {pl.lawn.map((l) => (
               <g key={l.id} transform={off(l.id)} {...a11y(l.id, 'Lawn', plantSel)}>
                 <path class="lawn" d={polyPath(l.polygon)} />
@@ -1777,17 +1780,21 @@ export function PlanCanvas() {
                   {...a11y(m.id, `${labelFor(m.speciesId)} matrix`, plantSel)}
                 >
                   <path d={polyPath(it.polygon)} fill={kc(m.speciesId)} class="matrix-ground" />
-                  <path
-                    d={polyPath(it.polygon)}
-                    fill="url(#tufts)"
-                    opacity="0.45"
-                    pointer-events="none"
-                  />
-                  {plugDots.get(m.id) && (
+                  {!plugTufts.has(m.id) && (
                     <path
-                      d={plugDots.get(m.id)}
-                      fill={ke(m.speciesId)}
-                      opacity="0.55"
+                      d={polyPath(it.polygon)}
+                      fill="url(#tufts)"
+                      opacity="0.8"
+                      pointer-events="none"
+                    />
+                  )}
+                  {plugTufts.get(m.id) && (
+                    <path
+                      d={plugTufts.get(m.id)}
+                      fill="none"
+                      stroke={ke(m.speciesId)}
+                      stroke-width={px(1.1)}
+                      stroke-linecap="round"
                       class="matrix-plugs"
                       pointer-events="none"
                     />
@@ -1795,30 +1802,34 @@ export function PlanCanvas() {
                 </g>
               );
             })}
-            {pl.drifts.map((d) => (
-              <g
-                key={d.id}
-                transform={off(d.id)}
-                {...a11y(
-                  d.id,
-                  `${keyOf.get(d.speciesId)?.n ?? ''} ${labelFor(d.speciesId)} drift, ${d.count} plants`,
-                  plantSel,
-                )}
-              >
-                <path
-                  class="drift"
-                  d={polyPath(d.polygon)}
-                  fill={kc(d.speciesId)}
-                  stroke={ke(d.speciesId)}
-                  stroke-width={px(1.5)}
-                />
-                <path
-                  d={polyPath(d.polygon)}
-                  fill={`url(#floret-${keyOf.get(d.speciesId)?.n})`}
-                  pointer-events="none"
-                />
-              </g>
-            ))}
+            {pl.drifts.map((d) => {
+              const paint = driftPath(d.polygon, Math.min(0.85, px(16)));
+              return (
+                <g
+                  key={d.id}
+                  transform={off(d.id)}
+                  {...a11y(
+                    d.id,
+                    `${keyOf.get(d.speciesId)?.n ?? ''} ${labelFor(d.speciesId)} drift, ${d.count} plants`,
+                    plantSel,
+                  )}
+                >
+                  <path d={polyPath(d.polygon)} fill="transparent" />
+                  <path
+                    class="drift"
+                    d={paint}
+                    fill={kc(d.speciesId)}
+                    stroke={ke(d.speciesId)}
+                    stroke-width={px(1.5)}
+                  />
+                  <path
+                    d={paint}
+                    fill={`url(#floret-${keyOf.get(d.speciesId)?.n})`}
+                    pointer-events="none"
+                  />
+                </g>
+              );
+            })}
             {pl.scatter.map((s) => {
               const bulb = speciesById.get(s.speciesId)?.form.unit === 'bulb';
               const r = Math.max(0.07, px(2.3));
@@ -2036,9 +2047,9 @@ export function PlanCanvas() {
                     (l) => Math.abs(l.x - sx) > l.w + 10 || Math.abs(l.y - sy) > l.h + 10,
                   ) &&
                   placed.every(
-                    (l) => Math.abs(l.x - sx) > l.w / 2 + 11 || Math.abs(l.y - sy) > l.h / 2 + 11,
+                    (l) => Math.abs(l.x - sx) > l.w / 2 + 15 || Math.abs(l.y - sy) > l.h / 2 + 15,
                   ) &&
-                  miniTaken.every((m) => Math.abs(m[0] - sx) >= 20 || Math.abs(m[1] - sy) >= 20)
+                  miniTaken.every((m) => Math.hypot(m[0] - sx, m[1] - sy) >= 25)
                 );
               };
               let q = cands.find((c) => contains(sh, c) && free(c));

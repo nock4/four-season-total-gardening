@@ -314,6 +314,11 @@
   padding: 5px;
   border-top: 1px solid var(--line-strong);
 }
+.field-guide dt .src,
+.field-guide dt.safety-heading {
+  text-transform: none;
+  letter-spacing: normal;
+}
 .field-guide dt {
   font-size: 12px;
   font-weight: 700;
