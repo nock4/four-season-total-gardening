@@ -9,6 +9,7 @@ import { AerialDialog, migrateUnderlay } from './Backdrop';
 import { parseLen, toDisplay } from '../core/units';
 import { LIGHT_DEFAULT_HOURS, LIGHT_LABEL } from '../core/plants';
 import { PlanCanvas } from './PlanCanvas';
+import { SeasonBar } from './Seasons';
 import { InfoCard, Palette } from './Plants';
 import { Checks, Details, Totals } from './Panels';
 import { Inspector } from './Inspector';
@@ -84,6 +85,7 @@ export function Editor() {
   const fileRef = useRef<HTMLInputElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState(false);
+  const [month, choose] = useState(() => new Date().getMonth() + 1);
 
   // keyboard shortcuts (a layout effect, so they work from the first frame after a reload)
   useLayoutEffect(() => {
@@ -620,69 +622,74 @@ export function Editor() {
       )}
       {desk && st.shell.lOpen && <LayersPanel />}
 
-      <main class="stage">
-        {st.view === '3d' ? <View3D /> : <PlanCanvas />}
-        {/* inside the stage, so on a phone it sits at the foot of the plan, above the panel;
+      <div class="plan-frame">
+        {st.view === 'plan' && (
+          <SeasonBar project={st.aiPreview?.project ?? s.project} month={month} choose={choose} />
+        )}
+        <main class="stage">
+          {st.view === '3d' ? <View3D /> : <PlanCanvas month={month} />}
+          {/* inside the stage, so on a phone it sits at the foot of the plan, above the panel;
             a plain notice never covers an open plant card */}
-        {st.toast && !(st.toast.kind === 'info' && st.infoId) && (
-          <div
-            class={`toast ${st.toast.kind}${desk && toastUp() ? ' toast-up' : ''}`}
-            role={st.toast.kind === 'error' ? 'alert' : 'status'}
-          >
-            {st.toast.text}
-          </div>
-        )}
-        {st.view === 'plan' && <ToolBar />}
-        {desk && st.view === 'plan' && <DeskToolbar />}
-        {!desk && (
-          <div class="zoom" hidden={st.view === '3d'}>
-            <button
-              onClick={() => setState({ fitRev: st.fitRev + 1, fitTo: 'lot' })}
-              aria-label="Fit the lot in view"
-              title="Fit lot"
+          {st.toast && !(st.toast.kind === 'info' && st.infoId) && (
+            <div
+              class={`toast ${st.toast.kind}${desk && toastUp() ? ' toast-up' : ''}`}
+              role={st.toast.kind === 'error' ? 'alert' : 'status'}
             >
-              <Icon name="fit" />
+              {st.toast.text}
+            </div>
+          )}
+          {st.view === 'plan' && <ToolBar />}
+          {desk && st.view === 'plan' && <DeskToolbar />}
+          {!desk && (
+            <div class="zoom" hidden={st.view === '3d'}>
+              <button
+                onClick={() => setState({ fitRev: st.fitRev + 1, fitTo: 'lot' })}
+                aria-label="Fit the lot in view"
+                title="Fit lot"
+              >
+                <Icon name="fit" />
+              </button>
+              <button
+                aria-pressed={st.snap}
+                onClick={() => setState({ snap: !st.snap })}
+                title="Snap to grid"
+                aria-label="Snap to grid"
+              >
+                <Icon name="grid" />
+              </button>
+              <button
+                aria-pressed={st.showZones}
+                onClick={() => setState({ showZones: !st.showZones })}
+                title="Show sun, soil and wet zones"
+                aria-label="Show zones"
+              >
+                <Icon name="zones" />
+              </button>
+            </div>
+          )}
+          {st.aiPreview && st.view === 'plan' && !(st.panel === 'ai' && st.sheetOpen) && (
+            <div class="ai-float">
+              <PreviewSummary compact />
+            </div>
+          )}
+          {st.aiPreview && st.view === 'plan' && st.panel === 'ai' && st.sheetOpen && (
+            <button class="ai-show-plan narrow-only" onClick={() => setState({ sheetOpen: false })}>
+              Show the changes on the plan
             </button>
+          )}
+          {st.view === 'plan' && <EmptyHint />}
+          {st.view === 'plan' && <Tour />}
+          {plant && !desk && st.mode === 'plant' && st.view === 'plan' && (
             <button
-              aria-pressed={st.snap}
-              onClick={() => setState({ snap: !st.snap })}
-              title="Snap to grid"
-              aria-label="Snap to grid"
+              class="plant-chip"
+              onClick={() => setState({ panel: 'plants', sheetOpen: true })}
+              aria-label={`Planting ${plant.commonName}. Change plant`}
             >
-              <Icon name="grid" />
+              <span class="swatch" style={{ background: plant.bloom.colour }} /> {plant.commonName}
             </button>
-            <button
-              aria-pressed={st.showZones}
-              onClick={() => setState({ showZones: !st.showZones })}
-              title="Show sun, soil and wet zones"
-              aria-label="Show zones"
-            >
-              <Icon name="zones" />
-            </button>
-          </div>
-        )}
-        {st.aiPreview && st.view === 'plan' && !(st.panel === 'ai' && st.sheetOpen) && (
-          <div class="ai-float">
-            <PreviewSummary compact />
-          </div>
-        )}
-        {st.aiPreview && st.view === 'plan' && st.panel === 'ai' && st.sheetOpen && (
-          <button class="ai-show-plan narrow-only" onClick={() => setState({ sheetOpen: false })}>
-            Show the changes on the plan
-          </button>
-        )}
-        {st.view === 'plan' && <EmptyHint />}
-        {st.view === 'plan' && <Tour />}
-        {plant && !desk && st.mode === 'plant' && st.view === 'plan' && (
-          <button
-            class="plant-chip"
-            onClick={() => setState({ panel: 'plants', sheetOpen: true })}
-            aria-label={`Planting ${plant.commonName}. Change plant`}
-          >
-            <span class="swatch" style={{ background: plant.bloom.colour }} /> {plant.commonName}
-          </button>
-        )}
-      </main>
+          )}
+        </main>
+      </div>
 
       <aside
         class="side"

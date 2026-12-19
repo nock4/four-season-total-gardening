@@ -24,6 +24,7 @@ import {
   orderHits,
   pickFrom,
   removeVertex,
+  carriedBy,
   repPoint,
   reshapeCommands,
   resizeFromCorner,
@@ -56,6 +57,8 @@ import { blobPath, crownPath, driftPath, polyPath, sketchPath } from '../core/sk
 import { fmtFtIn, snapStep } from '../core/units';
 import { Icon } from './icons';
 import { CheckPins } from './Pins';
+import { seasonalKey } from './Seasons';
+import { monthState } from '../core/seasons';
 import { checkPins, clusterPins, type PxBox, yieldToSelection } from '../core/pins';
 import { lightLevelOf, LIGHT_LABEL, SOIL_LABEL, WATER_LABEL } from '../core/plants';
 import { finishDraft, LINE_TOOLS, POLY_TOOLS, tapPoint, addPolygon } from './actions';
@@ -228,7 +231,7 @@ export function fitBounds(
   return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : lot;
 }
 
-export function PlanCanvas() {
+export function PlanCanvas({ month }: { month: number }) {
   const st = useStore();
   const desk = useDesktop();
   const deskRef = useRef(desk);
@@ -289,7 +292,11 @@ export function PlanCanvas() {
     return out;
   }, [computed]);
   const report = st.aiPreview?.report ?? st.session!.report;
-  const key = useMemo(() => plantKey(project, report.totals, speciesById), [project, report]);
+  const key = useMemo(
+    () => plantKey(project, report.totals, speciesById).map((e) => seasonalKey(e, month)),
+    [project, report, month],
+  );
+  const season = (id: string) => (month ? monthState(speciesById.get(id), month) : undefined);
   const keyOf = useMemo(() => new Map(key.map((e) => [e.id, e])), [key]);
   const kc = (sid: string) => keyOf.get(sid)?.colour ?? driftColour(sid);
   const ke = (sid: string) => keyOf.get(sid)?.edge ?? '#555';
@@ -330,7 +337,7 @@ export function PlanCanvas() {
       ? { l: 32, r: 84, t: 120, b: 116 }
       : snug && phone
         ? { l: 16, r: 16, t: 64, b: 150 }
-        : { l: phone ? 16 : 28, r: 70, t: phone ? 172 : 116, b: 48 };
+        : { l: phone ? 16 : 28, r: 70, t: phone ? 144 : 116, b: phone ? 76 : 48 };
     // A stage squeezed by the phone sheet gives a useless zoomed-out fit (and with it a
     // huge snapping reach in plan units). Fit later, once the stage is big enough again.
     const v = fitView(
@@ -1202,15 +1209,28 @@ export function PlanCanvas() {
     ]),
   ];
   const showNums = !desk || st.shell.numbers;
-  // check pins (desktop): one per item with a problem; labels keep clear of them
+  // Anchor warnings to the bed, but keep the affected items for click selection.
   const showPins = desk && !st.aiPreview && st.shell.pins;
   const pins = useMemo(() => {
     // none on the selection, none over its handles, none when zoomed far out; zoomed
     // out a little, pins that crowd each other merge into one
     if (!showPins || k < FAR_K) return [];
     const toPx = (w: Vec2) => [view.tx + w[0] * k, view.ty + w[1] * k] as const;
+    const parent = new Map<string, string>();
+    for (const bed of project.planting.beds)
+      for (const id of carriedBy(project, bed.id)) parent.set(id, bed.id);
+    const members = new Map<string, Set<string>>();
+    const issues = report.issues.flatMap((issue) => {
+      const id = issue.itemId;
+      if (!id || issue.severity === 'info' || st.multi.includes(id) || hiddenSet.has(id)) return [];
+      const anchor = parent.get(id) ?? id;
+      const ids = members.get(anchor) ?? new Set<string>();
+      ids.add(id);
+      members.set(anchor, ids);
+      return [{ ...issue, itemId: anchor }];
+    });
     const all = checkPins(
-      report.issues,
+      issues,
       (id) =>
         st.hidden.includes(id) || st.multi.includes(id) ? null : selectionBounds(project, id),
       26 / Math.max(k, 1),
@@ -1226,8 +1246,11 @@ export function PlanCanvas() {
         ? [Math.min(sel[0], x0), Math.min(sel[1], y0), Math.max(sel[2], x1), Math.max(sel[3], y1)]
         : [x0, y0, x1, y1];
     }
-    return clusterPins(yieldToSelection(all, sel, toPx), k, toPx);
-  }, [showPins, report, project, st.hidden, st.multi, view]);
+    return clusterPins(yieldToSelection(all, sel, toPx), k, toPx).map((pin) => {
+      const itemIds = pin.itemIds.flatMap((id) => Array.from(members.get(id) ?? [id]));
+      return { ...pin, itemIds, itemId: itemIds[0]! };
+    });
+  }, [showPins, report, project, st.hidden, hiddenSet, st.multi, view]);
   const pavingLabels = site.hardscape.flatMap((h) => {
     if (h.kind !== 'drive' && h.kind !== 'walk') return [];
     const [x, y] = shift(h.id, S(pointOnSurface(shapeOf(h.polygon))));
@@ -1423,6 +1446,11 @@ export function PlanCanvas() {
           cls: 'lbl-zone',
           fs: 12,
           at: shift(id, [bb[0] + 6, bb[1] + 10 + row * 15]),
+          test: (x, y) =>
+            site.existingTrees.every((t) => {
+              const [cx, cy] = S(t.at);
+              return Math.abs(Math.hypot(x - cx, y - cy) - (k * t.crownDiameter) / 2) > 9;
+            }),
           priority: 7,
           inside: bb,
           leader: true,
@@ -1777,6 +1805,7 @@ export function PlanCanvas() {
                 <g
                   key={m.id}
                   transform={off(m.id)}
+                  data-season={season(m.speciesId)}
                   {...a11y(m.id, `${labelFor(m.speciesId)} matrix`, plantSel)}
                 >
                   <path d={polyPath(it.polygon)} fill={kc(m.speciesId)} class="matrix-ground" />
@@ -1808,6 +1837,7 @@ export function PlanCanvas() {
                 <g
                   key={d.id}
                   transform={off(d.id)}
+                  data-season={season(d.speciesId)}
                   {...a11y(
                     d.id,
                     `${keyOf.get(d.speciesId)?.n ?? ''} ${labelFor(d.speciesId)} drift, ${d.count} plants`,
@@ -1837,6 +1867,7 @@ export function PlanCanvas() {
                 <g
                   key={s.id}
                   transform={off(s.id)}
+                  data-season={season(s.speciesId)}
                   {...a11y(
                     s.id,
                     `${keyOf.get(s.speciesId)?.n ?? ''} ${labelFor(s.speciesId)}, ${s.points.length} ${bulb ? 'clusters of 3' : 'sprinkled through'}`,
@@ -1876,7 +1907,12 @@ export function PlanCanvas() {
               );
             })}
             {pl.plants.map((x) => (
-              <g key={x.id} transform={off(x.id)} {...a11y(x.id, labelFor(x.speciesId), plantSel)}>
+              <g
+                key={x.id}
+                data-season={season(x.speciesId)}
+                transform={off(x.id)}
+                {...a11y(x.id, labelFor(x.speciesId), plantSel)}
+              >
                 <circle
                   cx={x.at[0]}
                   cy={x.at[1]}
@@ -1918,13 +1954,14 @@ export function PlanCanvas() {
                   key={w.id}
                   transform={off(w.id)}
                   {...a11y(w.id, labelFor(w.speciesId), plantSel)}
+                  data-season={season(w.speciesId)}
                   style={hit(plantSel)}
                   opacity={pick === 'site' ? 0.6 : 1}
                 >
                   <path
                     class="crown"
                     d={crownPath(w.at, r, w.id)}
-                    fill={leafOf(w.speciesId)}
+                    fill={month ? kc(w.speciesId) : leafOf(w.speciesId)}
                     stroke-width={px(1.2)}
                   />
                   <circle cx={w.at[0]} cy={w.at[1]} r={px(2)} class="trunk" />

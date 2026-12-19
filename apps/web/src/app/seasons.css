@@ -1,0 +1,130 @@
+.plan-frame {
+  grid-area: stage;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
+}
+.plan-frame > .stage {
+  flex: 1;
+}
+.season-bar {
+  background: var(--paper-2);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  padding: 4px 8px;
+  font-size: 12px;
+  max-height: 32%;
+  overflow: auto;
+  flex: none;
+}
+.season-strip,
+.season-months,
+.season-key,
+.season-names {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.season-strip button,
+.season-strip select {
+  font-size: 13px;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+}
+.season-strip button[aria-pressed='true'] {
+  background: var(--sage-active);
+  color: var(--field);
+}
+.season-months button {
+  width: clamp(28px, 5cqw, 44px);
+}
+.season-key,
+.season-names {
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  line-height: 18px;
+}
+.season-key {
+  padding: 4px 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.season-names {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+.season-names i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  margin-right: 4px;
+}
+.season-strip select {
+  display: none;
+}
+@container (max-width:540px) {
+  .season-months,
+  .season-key strong {
+    display: none;
+  }
+  .season-strip select {
+    display: block;
+    width: auto;
+    font-size: 16px;
+    background: var(--field);
+    border: 1px solid var(--line);
+  }
+  .season-strip {
+    justify-content: space-between;
+  }
+  .season-strip button,
+  .season-strip select {
+    min-height: 44px;
+  }
+  .season-key {
+    column-gap: 8px;
+  }
+}
+.bloom-notes {
+  margin: 12px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.bloom-notes summary {
+  cursor: pointer;
+  color: var(--moss);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.plan [data-season] :is(.drift, .single, .matrix-ground, .dot, .crown) {
+  fill-opacity: 0.46;
+  stroke: var(--muted);
+}
+.plan [data-season='bloom'] :is(.drift, .single, .matrix-ground, .dot, .crown) {
+  fill-opacity: 1;
+}
+.plan [data-season='unknown'] :is(.drift, .single, .matrix-ground, .dot, .crown) {
+  stroke-dasharray: 3px 3px;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1px;
+  fill-opacity: 0.62;
+}
+.plan [data-season='resting'] :is(.drift, .single, .matrix-ground, .dot, .crown) {
+  fill-opacity: 0.1;
+  stroke: var(--line-strong);
+}
+.plan [data-season]:not([data-season='bloom']) .drift + path,
+.plan [data-season='unknown'] .matrix-ground ~ path,
+.plan [data-season='resting'] .matrix-ground ~ path {
+  display: none;
+}
