@@ -56,3 +56,20 @@ The engine validates each one and returns errors/warnings with plain-English mes
   else. WeedsJS is pinned but off by default (`WEEDS_DEFAULT` in `apps/web/src/app/store.ts`).
 - Walk starts at `spawnPoint()` in `apps/web/src/view3d/engine.ts`: facing the biggest bed,
   1 m clear of the house and lot edge.
+
+## Set up your AI once
+
+In Ask AI, expand **Set up your AI once**. Copy the instructions into a Claude Project,
+ChatGPT Project (free), custom GPT (paid plan) or Gemini Gem. Upload `plants.json` there.
+Tick **My AI is already set up** and paste each short request into that same assistant.
+It gets the revision, your words and a plan summary, not the manual or plant list.
+Leave private details out of your words. Review the preview before applying changes.
+
+## For AI agents: where the docs live
+
+Start at https://four-seasons-total-gardening.pages.dev/llms.txt. The production build serves
+`/llms-full.txt` (guide, command examples and units), `/agents/commands.md` (allowed edits),
+`/AGENTS.md` (repo notes), and `/schemas/command.schema.json`, `/schemas/project.schema.json`
+and `/schemas/species.schema.json`. Use `/data/us-mi-se/plants.json` and
+`/data/us-mi-se/objects.json` for public ids. Not checked does not mean safe.
+The full command schema includes edits that AI replies cannot use.

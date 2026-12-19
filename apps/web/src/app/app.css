@@ -3616,3 +3616,40 @@ table,
 .count {
   font-variant-numeric: tabular-nums;
 }
+
+.ai-setup {
+  border-block: 1px solid var(--line);
+  margin: 10px 0 14px;
+  line-height: 1.45;
+}
+.ai-setup summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 12px 0;
+}
+.ai-setup ol {
+  padding-left: 22px;
+  margin: 8px 0 12px;
+}
+.ai-setup li + li {
+  margin-top: 6px;
+}
+.ai-setup select,
+.ai-setup textarea {
+  width: 100%;
+  font: inherit;
+  box-sizing: border-box;
+}
+.ai-setup select {
+  min-height: 44px;
+}
+.ai-setup .ai-row {
+  margin-bottom: 12px;
+}
+.ai-short {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  cursor: pointer;
+}

@@ -1,3 +1,4 @@
+import { plantFile } from '../src/core/agentCatalog';
 import { describe, expect, it, vi } from 'vitest';
 import { contextFromPack } from '@fstg/engine';
 import { objects, rules, species, styles } from '@fstg/region-us-mi-se';
@@ -5,6 +6,8 @@ import type { Command, Project } from '@fstg/schemas';
 import demo from '../src/demo-yard.json';
 import { applyCommands, openSession } from '../src/core/session';
 import {
+  AI_COMMANDS,
+  setupInstructions,
   ASK_TEMPLATES,
   askWithKey,
   buildBrief,
@@ -252,4 +255,31 @@ describe('TreeGen Scene Designer export', () => {
     expect(JSON.stringify(scene)).not.toMatch(/cost|lot|house/i);
     expect(sceneFromProject(project, species)).toEqual({ scene, stats });
   });
+});
+
+it('keeps setup public and short requests limited to the current plan', () => {
+  const instructions = setupInstructions(data);
+  expect(instructions.length).toBeLessThan(8000);
+  expect(instructions).toContain(`"revision":"<from PROJECT>","note":`);
+  for (const type of AI_COMMANDS) expect(instructions).toContain(`"type":"${type}"`);
+  const garden = structuredClone(project);
+  garden.planting.beds[0]!.label = 'Private Person';
+  Object.assign(garden.site, {
+    address: '123 Example Street',
+    latitude: 42.123456,
+    aerial: 'private-photo',
+  });
+  const short = buildBrief('Add a bench', garden, session.report, data, true);
+  expect(short).toContain(`MY REQUEST: Add a bench\n\nPROJECT (revision ${revisionOf(garden)})`);
+  expect(short).toContain('Beds:');
+  expect(short).not.toMatch(/COMMAND SHAPES|SPECIES|RULES/);
+  const file = plantFile();
+  expect(JSON.parse(file).plants).toHaveLength(species.length);
+  for (const value of [
+    file,
+    instructions,
+    short,
+    buildBrief('Add a bench', garden, session.report, data),
+  ])
+    expect(value).not.toMatch(/Private Person|123 Example Street|42\.123456|private-photo/);
 });
