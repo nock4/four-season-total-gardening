@@ -695,7 +695,8 @@ export function InfoCard() {
           <div>
             <dt>Water</dt>
             <dd>
-              {listJoin(s.water.levels.map((w) => (w === 'medium' ? 'average' : w)))}{' '}
+              {listJoin(s.water.levels.map((w) => (w === 'medium' ? 'average' : w)))}
+              {'\u00a0'}
               <Src s={s} group="water" />
             </dd>
           </div>
@@ -712,8 +713,8 @@ export function InfoCard() {
                       </span>
                     ))}
                     {!wildlifeBadges(s).length && 'No wildlife notes yet'}
-                  </span>{' '}
-                  <Src s={s} group="wildlife" />
+                    <Src s={s} group="wildlife" />
+                  </span>
                 </>
               )}
             </dd>
@@ -721,9 +722,14 @@ export function InfoCard() {
           <div class={s.toxic.toxic ? 'wide hazard' : 'wide'}>
             <dt>Toxic</dt>
             <dd data-testid="toxic-row">
-              {toxicText(s.toxic.toxic)}
-              {safetyNote(s.toxic.note)}{' '}
-              {s.toxic.toxic === null ? <NotChecked /> : <Src s={s} group="toxic" />}
+              {s.toxic.toxic === null ? (
+                <strong>
+                  Toxicity not checked yet — check before planting near pets or children
+                </strong>
+              ) : (
+                toxicText(s.toxic.toxic)
+              )}
+              {safetyNote(s.toxic.note)} {s.toxic.toxic !== null && <Src s={s} group="toxic" />}
             </dd>
           </div>
         </dl>
@@ -766,7 +772,7 @@ export function InfoCard() {
         <p class="muted small src-note" data-testid="src-note">
           {isUserSpecies(s)
             ? 'Source: your entry; traits you didn’t give are shown as not given.'
-            : 'Source: our plant list unless a fact is marked otherwise or as an estimate.'}
+            : 'Source: our plant list. Estimates haven’t been verified.'}
         </p>
         <Label title="Growing notes" />
         <dl class="traits">
