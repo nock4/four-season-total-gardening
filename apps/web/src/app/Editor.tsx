@@ -48,7 +48,8 @@ import { PrintSheet } from './Print';
 import { CareSheet } from './Care';
 import { AddPlantForm } from './AddPlant';
 import { StakeOutSheet } from './StakeOut';
-import { lazy, Suspense } from 'preact/compat';
+import { deferred } from './deferred';
+import { AskAI, PreviewSummary } from './AskAI';
 import { ExportDialog } from './Export';
 
 import { AboutSheet, HelpSheet } from './Welcome';
@@ -79,9 +80,7 @@ const PLANT_TOOLS_UI: ToolId[] = ['select', 'bed', 'drift', 'matrix', 'scatter',
 /** The calmer editor's tools (phone): the rest come back with "Show all tools". */
 const BEGINNER_TOOLS: ToolId[] = ['select', 'plant', 'drift', 'bed'];
 
-const AskAI = lazy(() => import('./AskAI').then((m) => m.AskAI));
-const PreviewSummary = lazy(() => import('./AskAI').then((m) => m.PreviewSummary));
-const View3D = lazy(() => import('./View3D').then((m) => m.View3D));
+const View3D = deferred(() => import('./View3D').then((m) => m.View3D), 'Loading 3D…');
 
 export function Editor() {
   const st = useStore();
@@ -632,13 +631,7 @@ export function Editor() {
           <SeasonBar project={st.aiPreview?.project ?? s.project} month={month} choose={choose} />
         )}
         <main class="stage">
-          {st.view === '3d' ? (
-            <Suspense fallback={<p role="status">Loading 3D…</p>}>
-              <View3D />
-            </Suspense>
-          ) : (
-            <PlanCanvas month={st.sunStudy ? 0 : month} />
-          )}
+          {st.view === '3d' ? <View3D /> : <PlanCanvas month={st.sunStudy ? 0 : month} />}
           {/* inside the stage, so on a phone it sits at the foot of the plan, above the panel;
             a plain notice never covers an open plant card */}
           {st.toast && !(st.toast.kind === 'info' && st.infoId) && (

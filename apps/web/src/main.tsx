@@ -1,7 +1,7 @@
 import { render } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { Start } from './app/Start';
-import { lazy, Suspense } from 'preact/compat';
+import { deferred } from './app/deferred';
 import { openDemo, openSaved } from './app/files';
 import { flushSave, getState, openProject, run, setState, useStore } from './app/store';
 import { FirstRun } from './app/FirstRun';
@@ -21,9 +21,9 @@ import './app/app.css';
 import './app/ux4.css';
 import './app/catalogue.css';
 
-const Editor = lazy(() => import('./app/Editor').then((m) => m.Editor));
-const StarterScreen = lazy(() => import('./app/Starters').then((m) => m.StarterScreen));
-const Wizard = lazy(() => import('./app/Wizard').then((m) => m.Wizard));
+const Editor = deferred(() => import('./app/Editor').then((m) => m.Editor));
+const StarterScreen = deferred(() => import('./app/Starters').then((m) => m.StarterScreen));
+const Wizard = deferred(() => import('./app/Wizard').then((m) => m.Wizard));
 
 function App() {
   const st = useStore();
@@ -46,12 +46,7 @@ function App() {
 async function boot() {
   const m = location.hash.match(/^#\/p\/([a-z0-9][a-z0-9._-]{0,63})$/);
   if (m) await openSaved(m[1]!).catch(() => false);
-  render(
-    <Suspense fallback={<p role="status">Loading garden…</p>}>
-      <App />
-    </Suspense>,
-    document.getElementById('app')!,
-  );
+  render(<App />, document.getElementById('app')!);
   // #/demo opens the demo yard straight away (a link you can share); after the first paint,
   // so building it doesn't hold up the page
   if (!m && location.hash === '#/demo') setTimeout(() => void openDemo().catch(() => false), 0);

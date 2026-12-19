@@ -1,15 +1,15 @@
 # Phone performance and accessibility
 
-Startup JavaScript fell from 291,129 to 171,766 gzip bytes. The first visit to the editor now costs an extra request for code. In the cold-cache test, opening the demo and switching to 3D both took longer. The first-run flow stayed about the same.
+Startup JavaScript fell from 291,129 to 169,480 gzip bytes. The first visit to the editor now costs extra requests for code. In the cold-cache test, opening the demo and switching to 3D both took longer. The first-run flow stayed about the same.
 
 | Stage                     | Before (ms) | After (ms) | JS / CSS / fonts / images before (gzip bytes) | After (gzip bytes)            |
 | ------------------------- | ----------: | ---------: | --------------------------------------------- | ----------------------------- |
-| Start interactive         |        1079 |        968 | 291129 / 23594 / 58188 / 3389                 | 171766 / 23655 / 58188 / 3389 |
-| Design my yard to summary |        2281 |       2322 | 0 / 0 / 13099 / 598040                        | 0 / 0 / 13099 / 376185        |
-| Demo from start           |         390 |        985 | 0 / 0 / 25572 / 0                             | 115867 / 0 / 25572 / 62928    |
-| First 3D from summary     |        1900 |       2331 | 632520 / 0 / 25572 / 62928                    | 752617 / 0 / 25572 / 57439    |
+| Start interactive         |        1079 |       1027 | 291129 / 23594 / 58188 / 3389                 | 169480 / 23655 / 58188 / 3389 |
+| Design my yard to summary |        2281 |       2352 | 0 / 0 / 13099 / 598040                        | 0 / 0 / 13099 / 376185        |
+| Demo from start           |         390 |       1060 | 0 / 0 / 25572 / 0                             | 124121 / 0 / 25572 / 62928    |
+| First 3D from summary     |        1900 |       2486 | 632520 / 0 / 25572 / 62928                    | 760873 / 0 / 25572 / 57439    |
 
-Lighthouse 12.8.2 mobile on start: performance 88 → 95, LCP 3169 → 2702 ms, CLS 0 → 0, TBT 0 → 0. LCP still exceeds 2500 ms.
+Lighthouse 12.8.2 mobile on start: performance 88 → 96, LCP 3169 → 2552 ms, CLS 0 → 0, TBT 0 → 0. LCP still exceeds 2500 ms.
 
 ## Method
 
