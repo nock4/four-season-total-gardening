@@ -1,6 +1,18 @@
 import { expect, it } from 'vitest';
 import { species } from '@fstg/region-us-mi-se';
-import { gardenRegion, listsPlant, regions, sellers } from '../src/core/buy';
+import { gardenRegion, listsPlant, regions, reopens, sellers } from '../src/core/buy';
+
+it('only announces closed recurring seasons, including the last day in season', () => {
+  const day = (m: number, d: number) => new Date(2026, m - 1, d);
+  const range = 'Order February 1 to October 15. Pickup by appointment.';
+  expect(reopens(range, day(2, 1))).toBeUndefined();
+  expect(reopens(range, day(10, 15))).toBeUndefined();
+  expect(reopens(range, day(10, 16))).toBe('February');
+  expect(reopens('May to October.', day(1, 1))).toBe('May');
+  expect(reopens('May to October.', day(10, 31))).toBeUndefined();
+  for (const season of ['May to October 2026.', 'Open through October 31.', 'Spring sales.'])
+    expect(reopens(season, day(12, 1))).toBeUndefined();
+});
 
 it('bundles unique, sourced Michigan sellers and dated pack matches', () => {
   const all = sellers();

@@ -88,6 +88,7 @@ export function SeasonBar({
           <strong>{months[month - 1]}</strong>
           {(Object.keys(stateNames) as MonthState[]).map((state) => {
             const n = group(state).length;
+            if (!n) return null;
             return (
               <span key={state}>
                 <i aria-hidden="true" class={`swatch-${state}`} />
@@ -99,7 +100,10 @@ export function SeasonBar({
             <div class="season-names">
               {blooms.map((e) => (
                 <span key={e.id}>
-                  <i style={{ background: speciesById.get(e.id)?.bloom.colour }} />
+                  <i
+                    data-flower={e.id}
+                    style={{ background: speciesById.get(e.id)?.bloom.colour }}
+                  />
                   {e.n}. {e.name}
                 </span>
               ))}

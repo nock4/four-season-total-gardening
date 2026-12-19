@@ -1,3 +1,8 @@
+@media screen {
+  .buy {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+}
 .buy {
   color: var(--ink);
   font-size: 15px;
