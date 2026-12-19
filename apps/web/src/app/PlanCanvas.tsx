@@ -1153,8 +1153,8 @@ export function PlanCanvas() {
   });
   const k = view.k;
   const px = (n: number) => n / k; // screen px -> metres
-  // what a click can pick: on phones the Site/Plant mode, on desktop the tool decides
-  const pick = pickLayers(st.tool, st.mode, desk);
+  // Select can cross modes; drawing still respects the phone's current tool set.
+  const pick = pickLayers(st.tool, st.mode, desk || st.tool === 'select');
   const siteSel = pick !== 'plant' && st.tool === 'select';
   const plantSel = pick !== 'site' && st.tool === 'select';
   const sel = st.selected;
@@ -1228,10 +1228,30 @@ export function PlanCanvas() {
     }
     return clusterPins(yieldToSelection(all, sel, toPx), k, toPx);
   }, [showPins, report, project, st.hidden, st.multi, view]);
+  const pavingLabels = site.hardscape.flatMap((h) => {
+    if (h.kind !== 'drive' && h.kind !== 'walk') return [];
+    const [x, y] = shift(h.id, S(pointOnSurface(shapeOf(h.polygon))));
+    const [l, t, r, b] = sbox(h.polygon);
+    const half = h.kind === 'drive' ? 30 : 17;
+    if (Math.max(r - l, b - t) < 2 * half) return [];
+    const vertical = b - t > r - l;
+    return [
+      {
+        id: h.id,
+        text: h.kind === 'drive' ? 'Driveway' : 'Walk',
+        x,
+        y,
+        vertical,
+        w: vertical ? 9 : half,
+        h: vertical ? half : 9,
+      },
+    ];
+  });
   const placed = useMemo(() => {
     const L: LabelSpec[] = [];
     const W = (x: number, y: number): Vec2 => [(x - view.tx) / k, (y - view.ty) / k];
     const inShape = (sh: Shape) => (x: number, y: number) => contains(sh, W(x, y));
+
     if (site.house)
       L.push({
         key: 'house',
@@ -1433,6 +1453,7 @@ export function PlanCanvas() {
           [size.w - 62, size.h - 170, size.w, size.h], // zoom buttons
           [0, size.h - 46, 360, size.h], // map key
         ];
+    for (const { x, y, w, h } of pavingLabels) obstacles.push([x - w, y - h, x + w, y + h]);
     if (desk && st.shell.minimap) obstacles.push([size.w - 270, size.h - 170, size.w, size.h]);
     if (st.tool !== 'select' && st.tool !== 'hand') obstacles.push([0, 0, size.w, 118]); // tool hint
     for (const w of pl.woody) {
@@ -1541,7 +1562,7 @@ export function PlanCanvas() {
               y2={px(9)}
               stroke="#7f95a5"
               stroke-width={px(0.8)}
-              opacity="0.5"
+              opacity="0.22"
             />
           </pattern>
           <pattern id="stipple" width={px(6)} height={px(6)} patternUnits="userSpaceOnUse">
@@ -1555,15 +1576,24 @@ export function PlanCanvas() {
               stroke-width={px(0.8)}
             />
           </pattern>
-          <pattern
-            id="dhatch"
-            width={px(6)}
-            height={px(6)}
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(45)"
-          >
-            <line x1="0" y1="0" x2="0" y2={px(6)} stroke="#3a3530" stroke-width={px(0.7)} />
-          </pattern>
+          {key
+            .filter((e) => pl.drifts.some((d) => d.speciesId === e.id))
+            .map((e) => (
+              <pattern
+                key={e.n}
+                id={`floret-${e.n}`}
+                width={px(18)}
+                height={px(18)}
+                patternUnits="userSpaceOnUse"
+                viewBox="0 0 18 18"
+              >
+                <g fill={e.colour} stroke={e.edge} stroke-width=".6">
+                  <path d="M5 4C2 0 8 0 6 4C10 1 10 8 6 6C9 10 2 10 4 6C0 9 0 2 5 4Z" />
+                  <circle cx="14" cy="14" r="2.5" />
+                </g>
+                <circle cx="5" cy="5" r="1.2" fill={e.edge} />
+              </pattern>
+            ))}
           <pattern id="tufts" width={px(10)} height={px(10)} patternUnits="userSpaceOnUse">
             <path
               d={`M${px(2)} ${px(8)}l${px(1)} ${-px(4)}M${px(3)} ${px(8)}l${px(0.2)} ${-px(5)}M${px(4)} ${px(8)}l${-px(0.6)} ${-px(4)}`}
@@ -1784,8 +1814,7 @@ export function PlanCanvas() {
                 />
                 <path
                   d={polyPath(d.polygon)}
-                  fill="url(#dhatch)"
-                  opacity="0.35"
+                  fill={`url(#floret-${keyOf.get(d.speciesId)?.n})`}
                   pointer-events="none"
                 />
               </g>
@@ -1969,6 +1998,17 @@ export function PlanCanvas() {
           {st.sunStudy && <SunLayer lot={site.lot} />}
         </g>
         <g class="labels" pointer-events="none" aria-hidden="true">
+          {pavingLabels.map(({ id, x, y, vertical, text }) => (
+            <g
+              key={id}
+              class="lbl-site"
+              transform={`translate(${x} ${y}) rotate(${vertical ? -90 : 0})`}
+            >
+              <text y="4" font-size="12" class="lbl halo">
+                {text}
+              </text>
+            </g>
+          ))}
           {/* a drift with no room for a full-size number still gets its number, in a small
             badge drawn under the other labels, so every drift is marked the same way */}
           {project.planting.drifts
@@ -1992,19 +2032,48 @@ export function PlanCanvas() {
                 const sx = view.tx + q[0] * k;
                 const sy = view.ty + q[1] * k;
                 return (
+                  pavingLabels.every(
+                    (l) => Math.abs(l.x - sx) > l.w + 10 || Math.abs(l.y - sy) > l.h + 10,
+                  ) &&
                   placed.every(
-                    (l) => Math.abs(l.x - sx) > l.w / 2 + 7 || Math.abs(l.y - sy) > l.h / 2 + 7,
-                  ) && miniTaken.every((m) => Math.hypot(m[0] - sx, m[1] - sy) >= 14)
+                    (l) => Math.abs(l.x - sx) > l.w / 2 + 11 || Math.abs(l.y - sy) > l.h / 2 + 11,
+                  ) &&
+                  miniTaken.every((m) => Math.abs(m[0] - sx) >= 20 || Math.abs(m[1] - sy) >= 20)
                 );
               };
-              const q = cands.find((c) => contains(sh, c) && free(c)) ?? c0;
+              let q = cands.find((c) => contains(sh, c) && free(c));
+              const leader = !q;
+              // Search in screen pixels so crowded ribbons can share a small bed even at lot zoom.
+              for (let radius = 16; !q && radius <= 96; radius += 8) {
+                for (let i = 0; i < 16; i++) {
+                  const angle = (i * Math.PI) / 8;
+                  const pt: Vec2 = [
+                    c0[0] + (radius * Math.cos(angle)) / k,
+                    c0[1] + (radius * Math.sin(angle)) / k,
+                  ];
+                  if (free(pt)) {
+                    q = pt;
+                    break;
+                  }
+                }
+              }
+              if (!q) return null;
               const e = keyOf.get(d.speciesId);
               const x = view.tx + q[0] * k;
               const y = view.ty + q[1] * k;
               miniTaken.push([x, y]);
               return (
                 <g key={`dm-${d.id}`} class="drift-mini">
-                  <circle cx={x} cy={y} r={6.5} class="drift-dot" stroke={e?.edge ?? '#555'} />
+                  {leader && (
+                    <line
+                      x1={view.tx + c0[0] * k}
+                      y1={view.ty + c0[1] * k}
+                      x2={x}
+                      y2={y}
+                      stroke={e?.edge}
+                    />
+                  )}
+                  <circle cx={x} cy={y} r={9} class="drift-dot" stroke={e?.edge ?? '#555'} />
                   <text x={x} y={y + 2.9} font-size={12} class="lbl lbl-num" fill={e?.edge}>
                     {e?.n ?? ''}
                   </text>

@@ -218,7 +218,12 @@ test('demo yard: palette fit, info card, totals (screenshots)', async ({ page })
     await page.keyboard.press('Escape');
     await openPanel(page, /Garden/);
   }
-  await expect(page.getByText('Plant list')).toBeVisible();
+  await expect(
+    isPhone()
+      ? page.getByText('Plant list')
+      : page.getByRole('list', { name: 'Plants in this garden' }),
+  ).toBeVisible();
+  if (!isPhone()) await expect(page.locator('.insp .qty')).toHaveCount(0);
   await shot(page, '5-totals');
 
   // move + delete a site item through the command layer, then undo both

@@ -33,7 +33,12 @@ export function Meadow() {
       <svg viewBox="0 0 320 185">
         <defs>
           <path id="blade" d="M0 0 Q-22 -75 -54 -95 Q-16 -81 0 0" />
+          <path id="arch" d="M2 184V151a158 149 0 0 1 316 0v33z" />
+          <clipPath id="window">
+            <use href="#arch" />
+          </clipPath>
           <g id="grass">
+            <path d="M0 0Q-3 -82 -40 -115Q-6 -68 0 0Q5 -96 29 -110Q10 -107 0 0" fill="#467775" />
             <path
               d="M0 0Q2 -75 -22 -155m14 58 -23 -33m29 64 13 -43"
               fill="none"
@@ -41,11 +46,11 @@ export function Meadow() {
               stroke-width="2"
             />
             {['-22 -155', '-31 -130', '11 -109'].map((at) => (
-              <path
-                transform={`translate(${at})`}
-                fill="var(--paper-2)"
-                d="M0 7l-9 -18 7 5 -2 -13 6 16 3 -6z"
-              />
+              <g transform={`translate(${at}) rotate(-17)`} stroke="#faf8ed" fill="none">
+                {[-6, -3, 0, 3, 6].map((x) => (
+                  <path d={`M0 8Q${x} 1 ${x} ${Math.abs(x) - 18}M0 1l${x * 1.4} -9`} />
+                ))}
+              </g>
             ))}
           </g>
           <g id="cone">
@@ -74,54 +79,82 @@ export function Meadow() {
             ))}
           </g>
           <g id="umbel">
-            {[-22, -11, 0, 11, 22].map((x) => (
-              <g transform={`translate(${x} ${(x * x) / 55})`}>
-                <path d="M0 0l-7 -6 2 8 -4 4 8 1 6 4 -1 -6 6 -3 -6 -2 2 -7z" fill="var(--terra)" />
-                <circle r="4" fill="var(--accent)" />
-              </g>
-            ))}
+            <path
+              d="M-24 0L0 20L23 0M-12 0L0 20V0M0 20L11 0"
+              stroke="var(--sage-ink)"
+              fill="none"
+            />
+            {[0, 1, 2].map((row) =>
+              Array.from({ length: 6 - row }, (_, i) => (
+                <g transform={`translate(${(i - (5 - row) / 2) * 9} ${row * 6 - 8 + (i % 2)})`}>
+                  <path
+                    d="M-6 4L-4 -2L-5 -6L-1 -4L1 -7L3 -4L6 -5L4 0L6 5L1 3L-1 6L-2 3Z"
+                    fill={row === 1 ? '#fb8420' : '#eb600d'}
+                    stroke="#b94810"
+                    stroke-width=".7"
+                  />
+                  <path d="M-3 -3L0 -1L3 -4L2 1H-2Z" fill="#ffcf54" />
+                </g>
+              )),
+            )}
           </g>
         </defs>
-        <path fill="var(--blue)" d="M1 184V151a159 150 0 0 1 318 0v33z" />
-        <circle cx="198" cy="51" r="30" fill="var(--accent-soft)" />
-        <path fill="var(--sage)" d="M4 125 Q95 86 193 118L311 108L319 184H1Z" />
-        <use href="#grass" transform="translate(127 185) scale(.96)" />
-        <use href="#grass" transform="translate(215 185) rotate(19) scale(.87)" />
-        <use href="#cone" transform="translate(156 52) rotate(6)" />
-        <use href="#cone" transform="translate(265 106) rotate(-12) scale(.76)" />
-        <path
-          fill="var(--sage-ink)"
-          stroke="var(--sage-ink)"
-          stroke-width="3"
-          d="M83 185L72 87M77 134Q51 139 34 111Q65 112 77 134Q85 109 115 108Q106 134 77 134M80 160Q57 160 43 141Q70 139 80 160Q94 136 118 136Q103 160 80 160"
-        />
-        <g transform="translate(72 92)">
-          <path fill="var(--ink-2)" d="M-32 -4L-13 0Q0 -30 14 0L31 -6Q0 18 -32 -4" />
-          {[-80, -66, -53, -42, -33, -20, -8, 4, 16, 29, 42, 55, 68, 78].map((a) => (
-            <path
-              transform={`rotate(${a})`}
-              d="M0 -7L-5 -29l-4 -5 8 2 4 10 3 -7 -2 16z"
-              fill="var(--pink-soft)"
-              stroke="var(--terra)"
+        <g clip-path="url(#window)">
+          <use href="#arch" fill="var(--blue)" />
+          <circle cx="198" cy="51" r="30" fill="var(--accent-soft)" />
+          <path fill="var(--sage)" d="M4 125 Q95 86 193 118L311 108L319 184H1Z" />
+          {[32, 58, 122, 144, 226, 290, 314].map((x, i) => (
+            <use
+              href="#grass"
+              transform={`translate(${x} 185) scale(${i % 2 ? -1 : 1} ${i === 2 ? 0.98 : 0.65})`}
             />
           ))}
-        </g>
-        <path
-          d="M193 185L196 103M195 135L171 115M195 144L225 124M195 159Q225 129 244 141Q215 157 195 159L151 133Q172 133 195 159"
-          fill="var(--sage-ink)"
-          stroke="var(--sage-ink)"
-          stroke-width="3"
-        />
-        <use href="#umbel" x="197" y="99" />
-        <use href="#umbel" x="169" y="112" />
-        <use href="#umbel" x="224" y="118" />
-        {[35, 116, 138, 239, 288].map((x) => (
-          <g transform={`translate(${x} 188) scale(.72)`} fill="var(--sage-ink)">
-            <use href="#blade" />
-            <use href="#blade" transform="scale(-1 .8)" />
-            <use href="#blade" transform="rotate(22)" />
+          <use href="#grass" transform="translate(215 185) rotate(19) scale(.87)" />
+          <use href="#cone" transform="translate(156 52) rotate(6)" />
+          <use href="#cone" transform="translate(265 106) rotate(-12) scale(.76)" />
+          <path
+            fill="var(--sage-ink)"
+            stroke="var(--sage-ink)"
+            stroke-width="3"
+            d="M83 185L72 87M77 134Q51 139 34 111Q65 112 77 134Q85 109 115 108Q106 134 77 134M80 160Q57 160 43 141Q70 139 80 160Q94 136 118 136Q103 160 80 160"
+          />
+          <path d="M74 87L85 185" stroke="#749079" stroke-width="2" />
+          <g transform="translate(72 78)">
+            <path fill="var(--sage-ink)" d="M-31 10L-13 12Q0 -18 14 12L31 7L2 25Z" />
+            <ellipse rx="24" ry="18" fill="#984f78" />
+            {[0, 1, 2].map((row) =>
+              Array.from({ length: 19 - row * 3 }, (_, i) => (
+                <path
+                  transform={`translate(0 ${row * 6}) rotate(${(i / (18 - row * 3) - 0.5) * 219}) scale(1 ${1.14 - row * 0.24 - (i % 3) * 0.07})`}
+                  d="M0 -2Q-3 -15 -2 -24L-6 -31L-1 -28L0 -36L2 -27L6 -30L2 -23Q1 -10 0 -2"
+                  fill={i % 2 ? '#dfaed9' : '#f3c5d5'}
+                  stroke="#984f78"
+                  stroke-width=".85"
+                />
+              )),
+            )}
           </g>
-        ))}
+          <path
+            d="M193 185L196 103M195 135L171 115M195 144L225 124M195 159Q225 129 244 141Q215 157 195 159L151 133Q172 133 195 159"
+            fill="var(--sage-ink)"
+            stroke="var(--sage-ink)"
+            stroke-width="3"
+          />
+          <use href="#umbel" x="197" y="96" />
+          <use href="#umbel" transform="translate(157 113) scale(.82)" />
+          <use href="#umbel" transform="translate(218 118) scale(.9)" />
+          {[12, 35, 62, 101, 116, 138, 179, 216, 239, 266, 288, 312].map((x, i) => (
+            <g
+              transform={`translate(${x} 188) scale(.72 ${0.42 + (i % 4) * 0.14})`}
+              fill={i % 2 ? 'var(--sage-ink)' : '#467775'}
+            >
+              <use href="#blade" />
+              <use href="#blade" transform="scale(-1 .8)" />
+              <use href="#blade" transform="rotate(22)" />
+            </g>
+          ))}
+        </g>
+        <use href="#arch" fill="none" stroke="var(--sage-ink)" stroke-width="2.5" />
       </svg>
       <span>Free</span>
     </div>

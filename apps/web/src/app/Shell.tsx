@@ -145,7 +145,9 @@ export function DeskToolbar() {
       }}
     >
       <ToolIcon name={t} />
-      {labels && <span class="tl">{deskLabel(t)}</span>}
+      {labels && (
+        <span class="tl">{t === 'hand' ? 'Pan' : t === 'matrix' ? 'Grid' : deskLabel(t)}</span>
+      )}
     </button>
   );
 
@@ -403,6 +405,7 @@ function LayerRowView({
               )}
             </span>
           )}
+          {siteGlyph(row.kind)}
           <span class="lname">{row.name}</span>
           {/* every row keeps the count + mode column, so the tools beside it line up */}
           <span
@@ -456,6 +459,22 @@ function LayerRowView({
   );
 }
 
+function siteGlyph(kind: string) {
+  const outlines: Record<string, string> = {
+    house: 'M1 8L8 2L15 8M3 6V14H13V6M7 14V10H9V14',
+    opening: 'M3 14V2H13V14ZM9 8H11',
+    paving: 'M1 3H15V13H1ZM1 8H15M6 3V8M10 8V13',
+    tree: 'M8 15V8M8 12C-2 12 4 1 8 1S18 12 8 12Z',
+    wire: 'M2 15V2M14 15V2M2 4Q8 11 14 4',
+    zone: 'M2 4L9 1L14 5L13 13L4 14ZM4 11L11 4M8 12L13 7',
+    lawn: 'M2 5L7 14L8 2M9 14L14 6',
+  };
+  return outlines[kind] ? (
+    <svg width="16" height="16" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <path d={outlines[kind]} fill="none" stroke="currentColor" stroke-width="1.4" />
+    </svg>
+  ) : null;
+}
 function LayerSection(props: {
   number: number;
   title: string;

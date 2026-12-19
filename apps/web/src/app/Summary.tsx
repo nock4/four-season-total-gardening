@@ -104,7 +104,9 @@ export function Summary() {
                   <span class="sum-nophoto" aria-hidden="true" />
                 )}
                 <span class="sum-name">{sp.commonName}</span>
-                <span class="sum-n">× {n}</span>
+                <span class="sum-n">
+                  × <span>{n}</span>
+                </span>
               </li>
             );
           })}
@@ -117,6 +119,7 @@ export function Summary() {
           <div>
             <dt>Cost of plants</dt>
             <dd data-testid="summary-cost">{t ? costRange(t.cost.low, t.cost.high) : '–'}</dd>
+            <dd class="sum-sub">Small plugs to larger pots</dd>
           </div>
           <div>
             <dt>Upkeep</dt>
@@ -124,9 +127,7 @@ export function Summary() {
             <dd class="sum-sub">{WORK_HINT[work]}</dd>
           </div>
         </dl>
-        <p class="muted small sum-costnote">
-          Plants only. Low = small starter plants (plugs), high = bigger pots.
-        </p>
+
         <div class="sum-actions">
           <button class="primary big" onClick={() => go({ view: 'plan', dialog: 'print' })}>
             Shopping list

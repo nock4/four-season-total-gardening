@@ -203,7 +203,11 @@ test('site layer and planting tools all write through commands', async ({ page }
     await page.keyboard.press('Escape');
     await page.getByRole('tab', { name: /Garden/ }).click();
   }
-  await expect(page.getByText('Plant list')).toBeVisible();
+  await expect(
+    isPhone()
+      ? page.getByText('Plant list')
+      : page.getByRole('list', { name: 'Plants in this garden' }),
+  ).toBeVisible();
   expect(s.session.report.totals.quantities['blue-flag-iris']).toBeGreaterThan(0);
 
   // units toggle changes labels only
