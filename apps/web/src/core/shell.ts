@@ -204,11 +204,11 @@ export interface PanelPrefs {
 }
 export const PANEL_LIMITS = { l: [180, 420], r: [300, 560] } as const;
 export const PANEL_DEFAULTS: PanelPrefs = {
-  lw: 264,
+  lw: 284,
   rw: 360,
   lOpen: true,
   rOpen: true,
-  labels: false,
+  labels: true,
   minimap: false,
   numbers: false,
   pins: true,

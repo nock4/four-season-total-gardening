@@ -29,6 +29,7 @@ import type { PlanDiff } from '../core/ai';
 import type { UnitSystem } from '../core/units';
 import { parsePanelPrefs, type PanelPrefs } from '../core/shell';
 import { isDesktop } from './desktop';
+import { hitKind } from '../core/selection';
 import { isBeginner, setBeginner } from '../core/firstrun';
 
 export const ctx = contextFromPack(species, rules, styles, objects, starters);
@@ -290,6 +291,18 @@ export function setState(patch: Partial<State> | ((s: State) => Partial<State>))
   // keep the primary selection and the multi-selection in step
   if ('selected' in p && !('multi' in p)) p.multi = p.selected ? [p.selected] : [];
   else if ('multi' in p && !('selected' in p)) p.selected = p.multi!.at(-1) ?? null;
+  const project = (p.session ?? state.session)?.project;
+  if (
+    p.selected &&
+    project &&
+    !p.mode &&
+    !isDesktop() &&
+    (p.tool ?? state.tool) === 'select' &&
+    !state.beginner
+  ) {
+    const kind = hitKind(project, p.selected);
+    if (kind) p.mode = kind === 'site' || kind === 'zone' || kind === 'lot' ? 'site' : 'plant';
+  }
   state = { ...state, ...p };
   if ('session' in p) syncUserPlants(state.session?.project);
   // desktop: anything that asks for the panel (a tab, Use, Ask AI, a plant tool with no

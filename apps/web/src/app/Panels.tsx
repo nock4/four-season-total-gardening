@@ -510,7 +510,7 @@ function LotSummary() {
   );
 }
 
-export function Totals() {
+export function Totals({ showList = true }: { showList?: boolean }) {
   const st = useStore();
   const r = st.session!.report;
   const t = r.totals;
@@ -585,7 +585,7 @@ export function Totals() {
               </div>
             ))}
           </div>
-          {key.length > 0 && (
+          {showList && key.length > 0 && (
             <>
               <h3>
                 <Label title="Plant list" count={key.length} />

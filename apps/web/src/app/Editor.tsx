@@ -82,6 +82,7 @@ export function Editor() {
   const st = useStore();
   const s = st.session!;
   const fileRef = useRef<HTMLInputElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState(false);
 
   // keyboard shortcuts (a layout effect, so they work from the first frame after a reload)
@@ -583,7 +584,7 @@ export function Editor() {
               </button>
             </div>
           )}
-          <div class="tools" role="toolbar">
+          <div class="tools" role="toolbar" ref={strip} key={st.mode}>
             {tools.map((t) => (
               <button
                 key={t}
@@ -600,6 +601,21 @@ export function Editor() {
               </button>
             ))}
           </div>
+          {!st.beginner && (
+            <button
+              class="strip-more"
+              aria-label="More tools"
+              onClick={() => {
+                const el = strip.current!;
+                el.scrollLeft =
+                  el.scrollLeft + el.clientWidth >= el.scrollWidth - 1
+                    ? 0
+                    : el.scrollLeft + el.clientWidth;
+              }}
+            >
+              More ›
+            </button>
+          )}
         </nav>
       )}
       {desk && st.shell.lOpen && <LayersPanel />}

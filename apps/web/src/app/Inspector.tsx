@@ -113,7 +113,7 @@ function GardenView() {
         {issues ? `${issues} thing${issues === 1 ? '' : 's'} to check` : 'No problems found'}
         <span aria-hidden="true"> ›</span>
       </button>
-      <Totals />
+      <Totals showList={false} />
       <CareSection />
     </section>
   );

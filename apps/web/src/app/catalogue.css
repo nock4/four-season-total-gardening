@@ -551,7 +551,112 @@
   overflow-wrap: anywhere;
 }
 .insp .stat-grid {
-  grid-template-columns: 2fr 3fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.insp .stat-grid > div:nth-child(-n + 2) {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.insp .stat-grid > div:first-child .stat {
+  font: 36px/1 var(--display);
+}
+.insp .stat-grid > div:first-child .stat-l {
+  font: 24px/1 var(--display);
+  text-transform: none;
+  color: var(--ink);
+}
+.insp .stat-grid > div:nth-child(n + 3) .stat {
+  font-size: 16px;
+}
+.desk .layers .lrow.bed .lname {
+  font-size: 12px;
+}
+.desk .with-labels .desk-bar .tbtn {
+  flex-direction: column;
+  gap: 0;
+  min-width: 46px;
+  padding-inline: 4px;
+}
+.desk .desk-tools {
+  width: max-content;
+  max-width: 100%;
+}
+.desk .desk-bar {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.plan .drift {
+  fill-opacity: 0.52;
+}
+.plan .hard-walk {
+  fill: #e8dfcf;
+  stroke: var(--ink-2);
+}
+.plan .hard-drive {
+  fill: #c9c2b8;
+  stroke: var(--ink-2);
+}
+.plan .labels .halo {
+  paint-order: stroke;
+  stroke: var(--paper-2);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  fill: var(--ink);
+}
+.desk .check-pin:not(.error, .on) {
+  background: var(--paper-2);
+  color: var(--ink);
+  border: 2px solid var(--accent);
+  box-shadow: none;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  line-height: 1;
+}
+.desk .check-pin:not(.error, .on)::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.editor:not(.desk) .toolbar:not(.calm) {
+  mask-image: none;
+  padding: 5px;
+  gap: 5px;
+  overflow: hidden;
+  flex-direction: row;
+  align-items: center;
+}
+.editor:not(.desk) .toolbar:not(.calm) .tools {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  flex-direction: row;
+}
+.editor:not(.desk) .toolbar:not(.calm) .tool {
+  flex: 0 0 25%;
+  min-width: 0;
+  scroll-snap-align: start;
+  padding: 2px;
+  white-space: normal;
+  font-size: 12px;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+.strip-more {
+  flex: none;
+  padding: 2px;
+  font-size: 12px;
+  min-height: 46px;
+  border-radius: 0;
+}
+@media (max-width: 370px) {
+  .editor:not(.desk) .toolbar:not(.calm) .tool {
+    flex-basis: 33.3333%;
+  }
 }
 .insp .stat-cost {
   font-size: 16px;
