@@ -74,7 +74,12 @@ describe('priorities.yaml', () => {
     const p = loadPriorities();
     expect(p.nightly.tiers.map((t) => t.id)).toEqual(['low-salt-unknown', 'dry-shade-gaps']);
     expect(p.nightly.tiers[0]!.maxHeightInches).toBe(30);
-    expect(p.weekly.boosts.map((b) => b.id)).toEqual(['dry-shade', 'salt-curb']);
+    expect(p.weekly.boosts.map((b) => b.id)).toEqual([
+      'dry-shade',
+      'salt-curb',
+      'keystone-woody',
+      'sunflowers',
+    ]);
     expect(p.weekly.usdaLookups).toBeLessThanOrEqual(45);
   });
 

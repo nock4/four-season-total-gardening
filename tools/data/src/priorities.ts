@@ -41,6 +41,7 @@ export interface WeeklyBoost {
   why: string;
   score: number;
   roles?: string[];
+  genera?: string[];
   light?: string[];
   water?: string[];
   maxHeightInches?: number;
@@ -102,6 +103,7 @@ const KNOWN_BOOST_KEYS = new Set([
   'why',
   'score',
   'roles',
+  'genera',
   'light',
   'water',
   'maxHeightInches',
@@ -153,14 +155,17 @@ export function parsePriorities(src: string): Priorities {
       why: text(b, 'why', where),
       score: num(b, 'score', where, 1, 200) ?? 0,
       roles: list(b, 'roles', where, ROLES),
+      genera: list(b, 'genera', where),
       light: list(b, 'light', where, LIGHT),
       water: list(b, 'water', where, WATER),
       maxHeightInches: num(b, 'maxHeightInches', where, 1, 2000),
       salt: list(b, 'salt', where, SALT),
     };
     if (!boost.score) throw new Error(`priorities: ${where}.score is required`);
-    if (!boost.light && !boost.water && !boost.maxHeightInches && !boost.salt)
-      throw new Error(`priorities: ${where} needs at least one site condition`);
+    if (boost.genera?.some((g) => !/^[A-Z][a-z-]+$/.test(g)))
+      throw new Error(`priorities: ${where}.genera needs capitalized genus names`);
+    if (!boost.genera && !boost.light && !boost.water && !boost.maxHeightInches && !boost.salt)
+      throw new Error(`priorities: ${where} needs genera or at least one site condition`);
     return boost;
   });
   return {

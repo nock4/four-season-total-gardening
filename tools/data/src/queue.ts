@@ -223,6 +223,7 @@ export function gapBoost(
   role: GardenRole,
   t: GapTraits,
   boosts: WeeklyBoost[],
+  genus?: string,
 ): { score: number; ids: string[]; reasons: string[] } {
   let score = 0;
   const ids: string[] = [];
@@ -230,6 +231,7 @@ export function gapBoost(
   const has = (have: string[] | undefined, want: string[] | undefined) =>
     !want || (!!have && have.some((x) => want.includes(x)));
   for (const b of boosts) {
+    if (b.genera && (!genus || !b.genera.includes(genus))) continue;
     if (b.roles && !b.roles.includes(role)) continue;
     if (!has(t.light, b.light) || !has(t.water, b.water)) continue;
     if (b.maxHeightInches !== undefined)
@@ -238,7 +240,9 @@ export function gapBoost(
     score += b.score;
     ids.push(b.id);
     const src = [...new Set(Object.values(t.from))].join('+');
-    reasons.push(`fills a gap: ${b.id} (+${b.score}; ${src || 'no'} traits)`);
+    reasons.push(
+      `fills a gap: ${b.id} (+${b.score}; ${b.genera ? `WCVP ${genus}` : `${src || 'no'} traits`})`,
+    );
   }
   return { score, ids, reasons };
 }
@@ -247,7 +251,10 @@ export function gapBoost(
 function lookupRoles(boosts: WeeklyBoost[]): Set<GardenRole> {
   const all: GardenRole[] = ['shrub', 'sedge', 'grass', 'fern', 'forb'];
   const out = new Set<GardenRole>();
-  for (const b of boosts) for (const r of (b.roles as GardenRole[] | undefined) ?? all) out.add(r);
+  for (const b of boosts) {
+    if (!b.light && !b.water && !b.maxHeightInches && !b.salt) continue;
+    for (const r of (b.roles as GardenRole[] | undefined) ?? all) out.add(r);
+  }
   out.delete('other');
   return out;
 }
@@ -434,7 +441,7 @@ export async function buildCandidates(args: {
     for (const c of pool) {
       const d = args.dossiers?.byName.get(c.name);
       const t = mergeGapTraits(d ? dossierGapTraits(d) : null, usda.get(c.name));
-      const g = gapBoost(c.role, t, steer.boosts);
+      const g = gapBoost(c.role, t, steer.boosts, /^([A-Z][a-z-]+)\s+\S/.exec(c.name)?.[1]);
       if (!g.ids.length) continue;
       c.score += g.score;
       c.gaps = g.ids;

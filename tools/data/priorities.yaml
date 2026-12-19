@@ -37,9 +37,11 @@ nightly:
       unknownAny: [soil.ph, soil.salt, water.drought]
 
 weekly:
-  # Extra queue score for candidates that would fill a starter-plan gap. A boost applies
-  # only when every condition is met by a KNOWN trait (cited dossier field or USDA PLANTS
+  # Extra queue score for candidates that would fill a garden gap. A boost applies
+  # only when every condition is met by known data (accepted name, role, cited dossier field or USDA PLANTS
   # characteristic); unknown never matches. Conditions:
+  #   genera           exact accepted WCVP genus in this list (e.g. [Quercus, Salix]);
+  #                    sufficient alone, no USDA trait required. Unknown never matches.
   #   roles            candidate garden role is one of these
   #   light / water    as above (dossier light/moisture, or USDA shade/drought tolerance)
   #   maxHeightInches  mature height at or below this (dossier height, or USDA mature height)
@@ -56,6 +58,14 @@ weekly:
       score: 40
       maxHeightInches: 30
       salt: [medium, high]
+    - id: keystone-woody
+      why: Key Lepidoptera hosts (published genus-level finding, Narango, Tallamy & Shropshire 2020, Nature Communications 11:5751, Fig. 2b, https://doi.org/10.1038/s41467-020-19565-4, CC BY 4.0).
+      score: 60
+      genera: [Quercus, Salix, Prunus, Pinus, Populus, Betula, Vaccinium, Acer, Carya, Malus]
+    - id: sunflowers
+      why: Michigan native sunflowers are missing; goldenrods and asters are represented.
+      score: 30
+      genera: [Helianthus]
   # Voucher-check (GBIF facet) slots reserved each week for boosted candidates, so they
   # can be selected at all. The rest stay role-balanced.
   gapEnrichSlots: 10
