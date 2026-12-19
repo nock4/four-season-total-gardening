@@ -20,12 +20,39 @@
 .poster-actions button:first-child {
   margin-right: auto;
 }
-.poster img {
-  display: block;
+.poster-window {
   width: min(100%, max(300px, calc(80dvh - 140px)), 720px);
-  height: auto;
   box-shadow: var(--shadow);
   margin-block: auto;
+  flex: none;
+}
+.poster button.poster-zoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  transform: none;
+  cursor: zoom-in;
+  touch-action: auto;
+}
+.poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media screen {
+  .poster-window.enlarged {
+    width: min(100%, 960px);
+    height: max(220px, calc(100dvh - 180px));
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .poster .enlarged button.poster-zoom {
+    width: min(220%, 1080px);
+    max-width: none;
+    cursor: zoom-out;
+  }
 }
 @media print {
   @page garden {
@@ -37,6 +64,8 @@
     display: block;
     min-height: 0;
   }
+  .poster-window,
+  .poster button.poster-zoom,
   .poster img {
     width: 100%;
     max-height: 250mm;

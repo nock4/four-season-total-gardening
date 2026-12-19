@@ -9,6 +9,7 @@ export function Poster({ close }: { close: () => void }) {
   const { project, report } = useStore().session!;
   const [png, setPng] = useState<{ url: string; blob: Blob }>();
   const [failed, setFailed] = useState(false);
+  const [zoom, setZoom] = useState(false);
   useEffect(() => {
     let cancelled = false,
       url = '';
@@ -64,17 +65,44 @@ export function Poster({ close }: { close: () => void }) {
         </button>
       </div>
       {png ? (
-        <img
-          alt="Garden poster with numbered beds, plant counts and bloom calendar"
-          src={png.url}
-        />
+        <div class={`poster-window${zoom ? ' enlarged' : ''}`}>
+          <button
+            class="poster-zoom"
+            aria-label={zoom ? 'Fit poster' : 'Enlarge poster'}
+            onClick={(event) => {
+              const button = event.currentTarget;
+              const frame = button.parentElement!;
+              const rect = button.getBoundingClientRect();
+              // Frame the whole tapped column, including its counts.
+              const x =
+                !event.detail || rect.width >= 490
+                  ? 0.5
+                  : event.clientX < rect.left + rect.width / 2
+                    ? 0.26
+                    : 0.74;
+              const y = event.detail ? (event.clientY - rect.top) / rect.height : 0.5;
+              setZoom(!zoom);
+              requestAnimationFrame(() =>
+                frame.scrollTo(
+                  zoom ? 0 : x * button.clientWidth - frame.clientWidth / 2,
+                  zoom ? 0 : y * button.clientHeight - frame.clientHeight / 2,
+                ),
+              );
+            }}
+          >
+            <img
+              alt="Garden poster with numbered beds, plant counts and bloom calendar"
+              src={png.url}
+            />
+          </button>
+        </div>
       ) : (
         <p role="status">
           {failed ? 'Couldn’t draw this poster. Go back and try again.' : 'Drawing your plan…'}
         </p>
       )}
       <div class="no-print">
-        PNG · 1080 × 1350
+        {png && (zoom ? 'Tap to fit · ' : 'Tap to enlarge · ')}PNG · 1080 × 1350
         <br />
         Your address and aerial photo stay off the poster.
       </div>
