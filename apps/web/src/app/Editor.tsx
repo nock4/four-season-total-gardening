@@ -738,7 +738,7 @@ export function Editor() {
       {st.dialog === 'help' && <HelpSheet />}
       {st.dialog === 'about' && <AboutSheet />}
       {st.dialog === 'shortcuts' && <ShortcutSheet />}
-      {desk && <QuickActionsHost />}
+      <QuickActionsHost />
     </div>
   );
 }

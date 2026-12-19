@@ -1,3 +1,4 @@
+import { Label } from './Catalogue';
 /**
  * Care calendar: this month's jobs in the Inspector's Garden view, and a full-screen sheet
  * (one printed page per season) with an .ics file to add to your own calendar. Built on
@@ -117,9 +118,10 @@ export function CareSheet() {
           <p>No plants in this garden yet. Plant a bed and its care shows up here.</p>
         </section>
       ) : (
-        SEASONS.map((s) => (
+        SEASONS.map((s, i) => (
           <section class="sheet care-season" key={s.id} data-testid={`care-${s.id}`}>
             <header class="sheet-head">
+              <Label title="Care calendar" number={i + 1} />
               <h1>{s.name} care</h1>
               <p>
                 {p.name.trim() || 'My garden'} · southeast Michigan timing · {plan.plantCount}{' '}

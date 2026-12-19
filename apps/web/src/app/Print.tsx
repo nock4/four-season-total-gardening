@@ -1,3 +1,4 @@
+import { Label } from './Catalogue';
 /**
  * Printable plan sheet: a full-page plan drawing (5 ft stake-out grid, scale bar, numbered
  * key), the plant list with height, bloom, spacing and cost, a bloom chart, and the install
@@ -114,6 +115,7 @@ export function PrintSheet() {
       </div>
       <section class="sheet plan-page">
         <header class="sheet-head">
+          <Label title="Planting plate" />
           <h1>{sheetTitle(p.name, style?.name)}</h1>
           <p>
             {style ? `${style.name} · ` : ''}

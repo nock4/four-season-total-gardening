@@ -1,3 +1,4 @@
+import { Label, folio } from './Catalogue';
 /**
  * Desktop shell pieces: the slim bottom toolbar (Select and Hand first, a Site fly-out for
  * the site tools and condition painters), the armed-plant chip, the Layers panel and the
@@ -392,6 +393,16 @@ function LayerRowView({
               style={{ background: speciesById.get(row.speciesId)?.bloom.colour ?? '#999' }}
             />
           )}
+          {row.kind === 'bed' && (
+            <span aria-hidden="true" class="plate-key">
+              {folio(
+                1 +
+                  (st.aiPreview?.project ?? st.session!.project).planting.beds.findIndex(
+                    (b) => b.id === row.id,
+                  ),
+              )}
+            </span>
+          )}
           <span class="lname">{row.name}</span>
           {/* every row keeps the count + mode column, so the tools beside it line up */}
           <span
@@ -446,6 +457,7 @@ function LayerRowView({
 }
 
 function LayerSection(props: {
+  number: number;
   title: string;
   rows: LayerRow[];
   open: Set<string>;
@@ -459,7 +471,7 @@ function LayerSection(props: {
         <button class="ltwisty" aria-expanded={!shut} onClick={() => setShut(!shut)}>
           {shut ? '▸' : '▾'}
         </button>
-        {props.title} <span class="muted">({props.rows.length})</span>
+        <Label title={props.title} number={props.number} count={props.rows.length} />
       </h3>
       {!shut && (
         <ul class="ltree" role="tree" aria-label={props.title}>
@@ -562,7 +574,7 @@ export function LayersPanel() {
     };
   }, [key, tree, open]);
   return (
-    <aside class="layers" aria-label="Layers">
+    <aside class="layers packet" aria-label="Layers">
       <div class="pane-head">
         <h2>Layers</h2>
         <button
@@ -574,14 +586,34 @@ export function LayersPanel() {
           ⟨
         </button>
       </div>
-      {more && <div class="lfade" data-testid="layers-more" aria-hidden="true" />}
+      {more && (
+        <div class="lfade" data-testid="layers-more" aria-hidden="true">
+          Scroll for more ↓
+        </div>
+      )}
       <div class="pane-body" ref={bodyRef}>
-        <LayerSection title="Beds" rows={tree.beds} open={open} toggle={toggle} />
-        <LayerSection title="Planting outside beds" rows={tree.loose} open={open} toggle={toggle} />
-        <LayerSection title="Things" rows={tree.things} open={open} toggle={toggle} />
-        <LayerSection title="Site" rows={tree.site} open={open} toggle={toggle} />
+        <div class="plate-title">Planting plate</div>
+        {(
+          [
+            ['Beds', tree.beds],
+            ['Planting outside beds', tree.loose],
+            ['Things', tree.things],
+            ['Site', tree.site],
+          ] as const
+        )
+          .filter(([, rows]) => rows.length)
+          .map(([title, rows], i) => (
+            <LayerSection
+              key={title}
+              number={i + 1}
+              title={title}
+              rows={rows}
+              open={open}
+              toggle={toggle}
+            />
+          ))}
         <h3 class="pane-sub">
-          Plants in this garden <span class="muted">({key.length})</span>
+          <Label title="Plants in this garden" count={key.length} />
         </h3>
         {key.length ? (
           <ul class="layer-plants" aria-label="Plants in this garden">

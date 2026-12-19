@@ -1,3 +1,4 @@
+import { Label } from './Catalogue';
 /**
  * The plan at a glance, before the editor: one line about it, the main plants with photos,
  * plant count and cost, how much work it is, and where to go next. Also opened from the
@@ -66,22 +67,14 @@ export function Summary() {
   const sun = lightLevelOf(p.site.defaults.sunHours ?? 6);
   const line = summaryLine({ sun, styleId: p.styleId ?? '', bloom: t?.bloomMonths ?? [] });
   const kinds = t ? Object.values(t.quantities).filter((n) => n > 0).length : 0;
-  const top = t ? showcasePlants(t.quantities, speciesById, kinds === 6 ? 6 : 5) : [];
-  // the kinds not pictured, by name with their counts
-  const shown = new Set(top.map((x) => x.species.id));
-  const rest = t
-    ? Object.entries(t.quantities)
-        .filter(([id, n]) => n > 0 && !shown.has(id) && speciesById.has(id))
-        .sort((a, b) => b[1] - a[1])
-        .map(([id, n]) => `${speciesById.get(id)!.commonName} × ${n}`)
-    : [];
+  const top = t ? showcasePlants(t.quantities, speciesById, kinds) : [];
   const work = workFor(p, kinds);
   const go = (patch: Parameters<typeof setState>[0]) =>
     setState({ screen: 'editor', ...(patch as object) });
   return (
     <div class="start summary" data-testid="summary">
-      <div class="start-inner fr-inner">
-        <p class="fr-kicker">Your plan is ready</p>
+      <div class="start-inner fr-inner packet">
+        <Label title="Your plan is ready" />
         <h1 class="fr-title" data-testid="summary-line">
           {line}
         </h1>
@@ -90,11 +83,13 @@ export function Summary() {
             {size}
           </p>
         )}
-        <ul class="sum-plants" aria-label="Main plants">
+        <Label title="Plant list" count={top.length} />
+        {top.length > 6 && <div class="scroll-note">Scroll for all {top.length} plants ↕</div>}
+        <ul tabIndex={top.length > 6 ? 0 : undefined} class="sum-plants" aria-label="Main plants">
           {top.map(({ species: sp, count: n }) => {
             const ph = photoCredits.photos[sp.id]?.[0];
             return (
-              <li key={sp.id}>
+              <li class="ledger-row" key={sp.id}>
                 {ph ? (
                   <img
                     src={photoUrl(ph.file)}
@@ -113,12 +108,6 @@ export function Summary() {
               </li>
             );
           })}
-          {rest.length > 1 && (
-            <li class="sum-more">
-              + {rest.slice(0, 3).join(', ')}
-              {rest.length > 3 ? ` and ${rest.length - 3} more` : ''}
-            </li>
-          )}
         </ul>
         <dl class="sum-stats">
           <div>

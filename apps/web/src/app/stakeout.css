@@ -89,7 +89,7 @@
 .cell-count .keyno {
   min-width: 18px;
   height: 18px;
-  font-size: 0.7rem;
+  font-size: 12px;
 }
 @media print {
   .stake-svg {
@@ -120,7 +120,7 @@
   border-radius: 4px;
   border: 1px solid rgba(0, 0, 0, 0.35);
   font-weight: 700;
-  font-size: 0.75rem;
+  font-size: 12px;
   font-style: italic;
   color: #1c2219;
 }
