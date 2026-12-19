@@ -1,0 +1,99 @@
+{
+  "schema": "fstg.evidence",
+  "version": 1,
+  "speciesId": "golden-alexanders",
+  "scientificName": "Zizia aurea",
+  "conceptId": "wcvp:2468800",
+  "claims": [
+    {
+      "claimId": "45f06108193801dc",
+      "taxon": "Zizia aurea",
+      "conceptId": "wcvp:2468800",
+      "field": "conservation.miStateRank",
+      "source": "natureserve-explorer",
+      "sourceTitle": "NatureServe Explorer (open CC BY slice)",
+      "release": "Explorer API",
+      "url": "https://explorer.natureserve.org/Taxon/ELEMENT_GLOBAL.2.144433/Zizia_aurea",
+      "recordId": "elementGlobalId=144433;nation=US;subnation=MI",
+      "accessed": "2026-12-19",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://explorer.natureserve.org/AboutTheData/UseGuidelinesCitations",
+      "contentSha256": "c6e5ce9bfba171d950a7ed408cace948c08e94b4c2e707ecae25da2e07d143b2",
+      "quotedValue": { "miRank": "SNR", "globalRank": "G5" },
+      "normalizedValue": "SNR",
+      "unit": null,
+      "scope": "Michigan subnation rank; check assessment date before use",
+      "method": "deterministic read of the MI subnation rank",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "natureserve-json@1",
+        "extractorB": "natureserve-regex@1",
+        "agree": true,
+        "valueA": "SNR",
+        "valueB": "SNR"
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-19T07:05:13.270Z",
+        "decision": "approved",
+        "note": "applied to species.json conservation.miStateRank",
+        "auto": true
+      }
+    },
+    {
+      "claimId": "568a89392a9482d9",
+      "taxon": "Zizia aurea",
+      "conceptId": "wcvp:2468800",
+      "field": "water.wetlandIndicator",
+      "source": "usace-nwpl-2022",
+      "sourceTitle": "National Wetland Plant List 2022 (national workbook)",
+      "release": "2022 (v3.6 national workbook)",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "recordId": "sheet1:row=8110;Scientific Name=Zizia aurea;columns=MW,NCNE",
+      "accessed": "2026-12-19",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.law.cornell.edu/uscode/text/17/105",
+      "contentSha256": "8f68fc088889d4742b99d613fdd2b27e5e951fd6cc5b7dc593de53fd88e05ecf",
+      "quotedValue": { "MW": "FAC", "NCNE": "FAC" },
+      "normalizedValue": "FAC",
+      "unit": null,
+      "scope": "MW and NCNE national ratings before Great Lakes subregion check",
+      "method": "exact name and column; no conversion",
+      "packValue": "FAC",
+      "packProvenance": "fstg-kit",
+      "related": null,
+      "verifier": {
+        "extractorA": "nwpl-header@1",
+        "extractorB": "nwpl-scan@1",
+        "agree": true,
+        "valueA": { "MW": "FAC", "NCNE": "FAC" },
+        "valueB": { "MW": "FAC", "NCNE": "FAC" }
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-19T07:05:13.270Z",
+        "decision": "approved",
+        "note": "applied to species.json water.wetlandIndicator",
+        "auto": true
+      }
+    }
+  ],
+  "history": [
+    {
+      "runId": "2026-12-19-us-mi-se",
+      "at": "2026-12-19",
+      "added": ["568a89392a9482d9", "45f06108193801dc"],
+      "changed": []
+    }
+  ]
+}

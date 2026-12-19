@@ -26,7 +26,9 @@ import { REPO_ROOT, detroitDate, formatMd } from '../run';
 import { parseArgs, str } from './args';
 
 const WEB = join(REPO_ROOT, 'apps', 'web');
-const PER_SHEET = 5;
+// Cards are ~4200 px tall now; Chromium full-page screenshots repeat content past 16384 px,
+// so keep each sheet to 3 plants (~12.6k px).
+const PER_SHEET = 3;
 
 async function startVite() {
   const req = createRequire(join(WEB, 'package.json'));
@@ -160,8 +162,9 @@ async function main() {
       // Skip the first-run welcome dialog (apps/web Welcome.tsx WELCOME_KEY); it blocks the start buttons.
       await page.addInitScript(() => localStorage.setItem('fstg.welcomed', '1'));
       await page.goto(url);
+      // Select by accessible label, not class: the start screen moved the demo into a link row.
       await page
-        .locator('button.card-btn', { hasText: /demo yard/i })
+        .getByRole('button', { name: /demo yard/i })
         .first()
         .click(); // demo yard -> editor
       await page.waitForFunction(() => {
