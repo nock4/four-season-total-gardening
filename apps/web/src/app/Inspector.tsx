@@ -10,6 +10,7 @@ import type { PlacedObject, Species, Vec2 } from '@fstg/schemas';
 import { area, objectSize, pointOnSurface, shapeOf } from '@fstg/engine';
 import { locate } from '../core/edit';
 import { carriedBy } from '../core/selection';
+import { BloomNotes } from './Seasons';
 import { freeSpotInBed, inspectorView, type PlantLayer } from '../core/inspect';
 import { idsOfSpecies } from '../core/layers';
 import {
@@ -424,6 +425,7 @@ function BedInspector({ id }: { id: string }) {
           </dd>
         </dl>
       )}
+      <BloomNotes project={p} ids={inBed} polygon={poly} />
       <h3 class="insp-sub" data-testid="fit-head">
         Best fits for {bedName}{' '}
         <span class="muted">

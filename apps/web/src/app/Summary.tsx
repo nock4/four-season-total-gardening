@@ -1,4 +1,5 @@
 import { Label } from './Catalogue';
+import { BloomNotes } from './Seasons';
 /**
  * The plan at a glance, before the editor: one line about it, the main plants with photos,
  * plant count and cost, how much work it is, and where to go next. Also opened from the
@@ -83,6 +84,10 @@ export function Summary() {
             {size}
           </p>
         )}
+        <BloomNotes
+          project={p}
+          ids={Object.keys(t?.quantities ?? {}).filter((id) => t!.quantities[id]! > 0)}
+        />
         <Label title="Plant list" count={top.length} />
         {top.length > 6 && <div class="scroll-note">Scroll for all {top.length} plants ↕</div>}
         <ul tabIndex={top.length > 6 ? 0 : undefined} class="sum-plants" aria-label="Main plants">

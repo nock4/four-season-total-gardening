@@ -68,7 +68,7 @@ export function CareSection() {
   const m = plan.months[thisMonth() - 1]!;
   return (
     <section class="care-now" aria-label="Care this month" data-testid="care-section">
-      <h3 class="insp-sub">Care in {m.name}</h3>
+      <h3 class="insp-sub">Care in {m.name} (this month)</h3>
       <ul class="care-list">
         {m.tasks.slice(0, 4).map((t, i) => (
           <li key={i}>
