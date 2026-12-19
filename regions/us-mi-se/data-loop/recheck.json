@@ -178,6 +178,14 @@
       "why": "HELD, not applied: USDA salinity 'None' (low) would drop June grass from the salt-tolerant hellstrip starter (starters test fell to 2 plants); roadside prairie references treat it as tough. Second source wanted before applying.",
       "flaggedBy": "vivi-auto visual review 2026-12-18",
       "status": "open"
+    },
+    {
+      "speciesId": "american-hophornbeam",
+      "field": "soil.textureClasses",
+      "value": ["coarse", "medium", "fine"],
+      "why": "'fine' (clay) is doubtful for a dry, well-drained upland understory tree; USDA only so far.",
+      "flaggedBy": "vivi-auto visual review 2026-12-19",
+      "status": "open"
     }
   ]
 }

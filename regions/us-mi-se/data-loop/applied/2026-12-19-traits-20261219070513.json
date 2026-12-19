@@ -1,0 +1,273 @@
+{
+  "schema": "fstg.data-loop.apply-log",
+  "version": 1,
+  "file": "regions/us-mi-se/data-loop/proposals/2026-12-19.json",
+  "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+  "auto": true,
+  "at": "2026-12-19T07:05:13.270Z",
+  "counts": { "applied": 23, "alreadyApplied": 0, "skipped": 5 },
+  "outcomes": [
+    {
+      "kind": "trait",
+      "speciesId": "christmas-fern",
+      "field": "water.wetlandIndicator",
+      "claimId": "29903f79af7950ff",
+      "result": "skipped",
+      "reason": "held: regional-ratings-differ: MW UPL vs NCNE FACU; Michigan spans both regions; subregion check needed; different-category: wetland indicator FACU vs UPL"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "christmas-fern",
+      "field": "conservation.miStateRank",
+      "claimId": "f3791d4a91b82d64",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "golden-alexanders",
+      "field": "water.wetlandIndicator",
+      "claimId": "568a89392a9482d9",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FAC",
+      "after": "FAC"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "golden-alexanders",
+      "field": "conservation.miStateRank",
+      "claimId": "45f06108193801dc",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "pagoda-dogwood",
+      "field": "soil.ph",
+      "claimId": "a1ed00891348a48d",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [4.8, 7.3]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "pagoda-dogwood",
+      "field": "water.drought",
+      "claimId": "53760ec2d4d5057e",
+      "result": "skipped",
+      "reason": "held: different-category: drought tolerance medium vs Low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "pagoda-dogwood",
+      "field": "soil.salt",
+      "claimId": "23c837579761304b",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "pagoda-dogwood",
+      "field": "soil.textureClasses",
+      "claimId": "4e8afbf3345ffcf1",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["medium"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "pagoda-dogwood",
+      "field": "water.wetlandIndicator",
+      "claimId": "8ff18be1e560d8b7",
+      "result": "skipped",
+      "reason": "held: regional-ratings-differ: MW FAC vs NCNE FACU; Michigan spans both regions; subregion check needed; different-category: wetland indicator FACU vs FAC"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "zigzag-goldenrod",
+      "field": "soil.ph",
+      "claimId": "da201b7360c1d752",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [5.3, 7]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "zigzag-goldenrod",
+      "field": "water.drought",
+      "claimId": "b00813213dd3ec2f",
+      "result": "applied",
+      "reason": "water.drought",
+      "before": "medium",
+      "after": "medium"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "zigzag-goldenrod",
+      "field": "soil.salt",
+      "claimId": "f41031792a0c8ce0",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "zigzag-goldenrod",
+      "field": "soil.textureClasses",
+      "claimId": "a3c3af439d6ec52d",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["medium"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "zigzag-goldenrod",
+      "field": "water.wetlandIndicator",
+      "claimId": "3eaea816638b0d79",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACU",
+      "after": "FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-hophornbeam",
+      "field": "soil.ph",
+      "claimId": "7701181fc4408c3d",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [4.2, 7.6]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-hophornbeam",
+      "field": "water.drought",
+      "claimId": "63b6966323852a6a",
+      "result": "applied",
+      "reason": "water.drought",
+      "before": "medium",
+      "after": "medium"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-hophornbeam",
+      "field": "soil.salt",
+      "claimId": "943f16254e6f0455",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-hophornbeam",
+      "field": "soil.textureClasses",
+      "claimId": "f7fabcf9bc918305",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["coarse", "medium", "fine"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "american-hophornbeam",
+      "field": "water.wetlandIndicator",
+      "claimId": "aabdcf64aa7a8f09",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FACU",
+      "after": "FACU"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "spotted-joe-pye",
+      "field": "water.wetlandIndicator",
+      "claimId": "67b3fccd3c9c6f56",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "OBL",
+      "after": "OBL"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "spotted-joe-pye",
+      "field": "conservation.miStateRank",
+      "claimId": "769ed54076b4cf1f",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "great-blue-lobelia",
+      "field": "water.wetlandIndicator",
+      "claimId": "3eda12403987f197",
+      "result": "skipped",
+      "reason": "held: regional-ratings-differ: MW OBL vs NCNE FACW; Michigan spans both regions; subregion check needed; different-category: wetland indicator FACW vs OBL"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "great-blue-lobelia",
+      "field": "conservation.miStateRank",
+      "claimId": "9f39547305252b93",
+      "result": "applied",
+      "reason": "conservation.miStateRank",
+      "after": "SNR"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "marsh-blazing-star",
+      "field": "soil.ph",
+      "claimId": "0dab8085479d34de",
+      "result": "applied",
+      "reason": "soil.ph",
+      "before": null,
+      "after": [5.6, 7.5]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "marsh-blazing-star",
+      "field": "water.drought",
+      "claimId": "26b29781760bfc1c",
+      "result": "skipped",
+      "reason": "held: different-category: drought tolerance medium vs Low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "marsh-blazing-star",
+      "field": "soil.salt",
+      "claimId": "6727b777b1aca1cd",
+      "result": "applied",
+      "reason": "soil.salt",
+      "before": null,
+      "after": "low"
+    },
+    {
+      "kind": "trait",
+      "speciesId": "marsh-blazing-star",
+      "field": "soil.textureClasses",
+      "claimId": "e6859912371ff9c6",
+      "result": "applied",
+      "reason": "soil.textureClasses",
+      "after": ["medium", "fine"]
+    },
+    {
+      "kind": "trait",
+      "speciesId": "marsh-blazing-star",
+      "field": "water.wetlandIndicator",
+      "claimId": "00cd668e57ba2fdf",
+      "result": "applied",
+      "reason": "water.wetlandIndicator",
+      "before": "FAC",
+      "after": "FAC"
+    }
+  ]
+}

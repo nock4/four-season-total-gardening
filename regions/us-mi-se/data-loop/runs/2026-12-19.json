@@ -1,0 +1,139 @@
+{
+  "runId": "2026-12-19-us-mi-se",
+  "date": "2026-12-19",
+  "taxa": [
+    "wild-mint",
+    "christmas-fern",
+    "golden-alexanders",
+    "bristleleaf-sedge",
+    "pagoda-dogwood",
+    "zigzag-goldenrod",
+    "american-hophornbeam",
+    "spotted-joe-pye",
+    "great-blue-lobelia",
+    "marsh-blazing-star"
+  ],
+  "picks": [
+    {
+      "id": "wild-mint",
+      "tier": "low-salt-unknown",
+      "reason": "soil.salt unknown; 0 earlier run(s)"
+    },
+    {
+      "id": "christmas-fern",
+      "tier": "low-salt-unknown",
+      "reason": "soil.salt unknown; 0 earlier run(s)"
+    },
+    {
+      "id": "golden-alexanders",
+      "tier": "low-salt-unknown",
+      "reason": "soil.salt unknown; 0 earlier run(s)"
+    },
+    {
+      "id": "bristleleaf-sedge",
+      "tier": "low-salt-unknown",
+      "reason": "soil.salt unknown; 0 earlier run(s)"
+    },
+    {
+      "id": "pagoda-dogwood",
+      "tier": "dry-shade-gaps",
+      "reason": "soil.ph, soil.salt, water.drought unknown; 0 earlier run(s)"
+    },
+    {
+      "id": "zigzag-goldenrod",
+      "tier": "dry-shade-gaps",
+      "reason": "soil.ph, soil.salt, water.drought unknown; 0 earlier run(s)"
+    },
+    { "id": "american-hophornbeam", "tier": "default", "reason": "0 evidence claims" },
+    { "id": "spotted-joe-pye", "tier": "default", "reason": "0 evidence claims" },
+    { "id": "great-blue-lobelia", "tier": "default", "reason": "0 evidence claims" },
+    { "id": "marsh-blazing-star", "tier": "default", "reason": "0 evidence claims" }
+  ],
+  "joinCounts": { "exact": 10, "synonym": 0, "ambiguous": 0, "missing": 0 },
+  "joins": {
+    "wild-mint": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "missing",
+      "quarantine": [],
+      "acceptedName": "Mentha canadensis"
+    },
+    "christmas-fern": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Polystichum acrostichoides",
+      "usdaSymbol": "POAC4"
+    },
+    "golden-alexanders": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Zizia aurea",
+      "usdaSymbol": "ZIAU"
+    },
+    "bristleleaf-sedge": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Carex eburnea",
+      "usdaSymbol": "CAEB2"
+    },
+    "pagoda-dogwood": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Cornus alternifolia",
+      "usdaSymbol": "COAL2"
+    },
+    "zigzag-goldenrod": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Solidago flexicaulis",
+      "usdaSymbol": "SOFL2"
+    },
+    "american-hophornbeam": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Ostrya virginiana",
+      "usdaSymbol": "OSVI"
+    },
+    "spotted-joe-pye": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Eutrochium maculatum",
+      "usdaSymbol": "EUMA9"
+    },
+    "great-blue-lobelia": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Lobelia siphilitica",
+      "usdaSymbol": "LOSI"
+    },
+    "marsh-blazing-star": {
+      "status": "exact",
+      "wcvp": "exact",
+      "usda": "exact",
+      "quarantine": [],
+      "acceptedName": "Liatris spicata",
+      "usdaSymbol": "LISP"
+    }
+  },
+  "claimsAdded": 28,
+  "claimsChanged": 0,
+  "sourceFailures": [],
+  "requests": { "plantsservices.sc.egov.usda.gov": 12, "explorer.natureserve.org": 8 },
+  "note": "Counts only. No locations are logged."
+}

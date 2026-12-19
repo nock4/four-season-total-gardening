@@ -4730,9 +4730,17 @@
         "well",
         "moderate"
       ],
-      "ph": null,
-      "salt": null,
-      "src": "estimate"
+      "ph": [
+        4.2,
+        7.6
+      ],
+      "salt": "low",
+      "src": "estimate",
+      "textureClasses": [
+        "coarse",
+        "medium",
+        "fine"
+      ]
     },
     "bloom": {
       "months": [
@@ -4778,7 +4786,6 @@
       "src": "fstg-kit"
     },
     "estimated": [
-      "water.drought",
       "water.flood",
       "appearance.winterInterest",
       "seasons"
@@ -4801,7 +4808,45 @@
         "look": "bare"
       }
     ],
-    "review": "unreviewed"
+    "review": "unreviewed",
+    "traitReview": {
+      "soil.ph": {
+        "src": "usda-plants-characteristics",
+        "claimId": "7701181fc4408c3d",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      },
+      "water.drought": {
+        "src": "usda-plants-characteristics",
+        "claimId": "63b6966323852a6a",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      },
+      "soil.salt": {
+        "src": "usda-plants-characteristics",
+        "claimId": "943f16254e6f0455",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true,
+        "mapped": "source says \"None\"; pack scale low/medium/high has no none, so low"
+      },
+      "soil.textureClasses": {
+        "src": "usda-plants-characteristics",
+        "claimId": "f7fabcf9bc918305",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      },
+      "water.wetlandIndicator": {
+        "src": "usace-nwpl-2022",
+        "claimId": "aabdcf64aa7a8f09",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      }
+    }
   },
   {
     "schema": "fstg.species",
@@ -5266,7 +5311,27 @@
       }
     ],
     "review": "unreviewed",
-    "coefficientOfConservatism": 4
+    "coefficientOfConservatism": 4,
+    "traitReview": {
+      "water.wetlandIndicator": {
+        "src": "usace-nwpl-2022",
+        "claimId": "67b3fccd3c9c6f56",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      },
+      "conservation.miStateRank": {
+        "src": "natureserve-explorer",
+        "claimId": "769ed54076b4cf1f",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      }
+    },
+    "conservation": {
+      "src": "natureserve-explorer",
+      "miStateRank": "SNR"
+    }
   },
   {
     "schema": "fstg.species",
@@ -5741,7 +5806,20 @@
       }
     ],
     "review": "unreviewed",
-    "coefficientOfConservatism": 4
+    "coefficientOfConservatism": 4,
+    "conservation": {
+      "src": "natureserve-explorer",
+      "miStateRank": "SNR"
+    },
+    "traitReview": {
+      "conservation.miStateRank": {
+        "src": "natureserve-explorer",
+        "claimId": "9f39547305252b93",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      }
+    }
   },
   {
     "schema": "fstg.species",
@@ -5813,9 +5891,16 @@
         "moderate",
         "poor"
       ],
-      "ph": null,
-      "salt": null,
-      "src": "estimate"
+      "ph": [
+        5.6,
+        7.5
+      ],
+      "salt": "low",
+      "src": "estimate",
+      "textureClasses": [
+        "medium",
+        "fine"
+      ]
     },
     "bloom": {
       "months": [
@@ -5885,7 +5970,37 @@
       }
     ],
     "review": "unreviewed",
-    "coefficientOfConservatism": 8
+    "coefficientOfConservatism": 8,
+    "traitReview": {
+      "soil.ph": {
+        "src": "usda-plants-characteristics",
+        "claimId": "0dab8085479d34de",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      },
+      "soil.salt": {
+        "src": "usda-plants-characteristics",
+        "claimId": "6727b777b1aca1cd",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      },
+      "soil.textureClasses": {
+        "src": "usda-plants-characteristics",
+        "claimId": "e6859912371ff9c6",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      },
+      "water.wetlandIndicator": {
+        "src": "usace-nwpl-2022",
+        "claimId": "00cd668e57ba2fdf",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      }
+    }
   },
   {
     "schema": "fstg.species",
@@ -7626,9 +7741,15 @@
         "well",
         "moderate"
       ],
-      "ph": null,
-      "salt": null,
-      "src": "estimate"
+      "ph": [
+        4.8,
+        7.3
+      ],
+      "salt": "low",
+      "src": "estimate",
+      "textureClasses": [
+        "medium"
+      ]
     },
     "bloom": {
       "months": [
@@ -7702,7 +7823,31 @@
       }
     ],
     "review": "unreviewed",
-    "coefficientOfConservatism": 5
+    "coefficientOfConservatism": 5,
+    "traitReview": {
+      "soil.ph": {
+        "src": "usda-plants-characteristics",
+        "claimId": "a1ed00891348a48d",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      },
+      "soil.salt": {
+        "src": "usda-plants-characteristics",
+        "claimId": "23c837579761304b",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true,
+        "mapped": "source says \"None\"; pack scale low/medium/high has no none, so low"
+      },
+      "soil.textureClasses": {
+        "src": "usda-plants-characteristics",
+        "claimId": "4e8afbf3345ffcf1",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      }
+    }
   },
   {
     "schema": "fstg.species",
@@ -12401,7 +12546,20 @@
       }
     ],
     "review": "unreviewed",
-    "coefficientOfConservatism": 6
+    "coefficientOfConservatism": 6,
+    "conservation": {
+      "src": "natureserve-explorer",
+      "miStateRank": "SNR"
+    },
+    "traitReview": {
+      "conservation.miStateRank": {
+        "src": "natureserve-explorer",
+        "claimId": "f3791d4a91b82d64",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      }
+    }
   },
   {
     "schema": "fstg.species",
@@ -12471,9 +12629,15 @@
         "well",
         "moderate"
       ],
-      "ph": null,
-      "salt": null,
-      "src": "estimate"
+      "ph": [
+        5.3,
+        7
+      ],
+      "salt": "low",
+      "src": "estimate",
+      "textureClasses": [
+        "medium"
+      ]
     },
     "bloom": {
       "months": [
@@ -12520,7 +12684,6 @@
       "src": "fstg-kit"
     },
     "estimated": [
-      "water.drought",
       "water.flood",
       "appearance.winterInterest",
       "seasons"
@@ -12544,7 +12707,45 @@
       }
     ],
     "review": "unreviewed",
-    "coefficientOfConservatism": 6
+    "coefficientOfConservatism": 6,
+    "traitReview": {
+      "soil.ph": {
+        "src": "usda-plants-characteristics",
+        "claimId": "da201b7360c1d752",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      },
+      "water.drought": {
+        "src": "usda-plants-characteristics",
+        "claimId": "b00813213dd3ec2f",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      },
+      "soil.salt": {
+        "src": "usda-plants-characteristics",
+        "claimId": "f41031792a0c8ce0",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true,
+        "mapped": "source says \"None\"; pack scale low/medium/high has no none, so low"
+      },
+      "soil.textureClasses": {
+        "src": "usda-plants-characteristics",
+        "claimId": "a3c3af439d6ec52d",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      },
+      "water.wetlandIndicator": {
+        "src": "usace-nwpl-2022",
+        "claimId": "3eaea816638b0d79",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      }
+    }
   },
   {
     "schema": "fstg.species",
@@ -12686,7 +12887,27 @@
         "look": "dormant-standing"
       }
     ],
-    "review": "unreviewed"
+    "review": "unreviewed",
+    "traitReview": {
+      "water.wetlandIndicator": {
+        "src": "usace-nwpl-2022",
+        "claimId": "568a89392a9482d9",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      },
+      "conservation.miStateRank": {
+        "src": "natureserve-explorer",
+        "claimId": "45f06108193801dc",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T07:05:13.270Z",
+        "auto": true
+      }
+    },
+    "conservation": {
+      "src": "natureserve-explorer",
+      "miStateRank": "SNR"
+    }
   },
   {
     "schema": "fstg.species",
