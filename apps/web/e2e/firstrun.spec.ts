@@ -135,6 +135,9 @@ test('works offline once loaded: app, plant data and the demo yard', async ({ pa
   await page.getByRole('button', { name: /Explore the demo yard/ }).click();
   await expect(page.getByRole('heading', { name: 'Demo yard' })).toBeVisible();
   // the Michigan plant list (bundled region pack) is there
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Demo yard (invented)', exact: true }).click();
+  await expect(page.locator('svg.plan')).toBeVisible();
   await setMode(page, 'Plant', isPhone());
   await page.getByRole('tab', { name: /Plants/ }).click();
   await page.getByLabel('Search plants').fill('wild bergamot');

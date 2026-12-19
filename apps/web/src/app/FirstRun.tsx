@@ -38,7 +38,7 @@ import {
 } from '../core/firstrun';
 import { makeProjectId, newProject } from '../core/projectFile';
 import { saveBackdropImage } from '../core/storage';
-import { fetchAerial, lookUp, type AerialPicture } from './Backdrop';
+import type { AerialPicture } from './Backdrop';
 import { flushSave, openProject, run, setState } from './store';
 import { rememberWork } from './Summary';
 import './firstrun.css';
@@ -78,7 +78,9 @@ export function FirstRun() {
     setStep('loading');
     setErr('');
     setBusy('Loading the aerial photo…');
-    const got = await fetchAerial(at, AERIAL_SIDE_M, setBusy).catch(() => null);
+    const got = await import('./Backdrop')
+      .then(({ fetchAerial }) => fetchAerial(at, AERIAL_SIDE_M, setBusy))
+      .catch(() => null);
     if (me !== loadRun.current) return; // they moved on (picked a drawing)
     setBusy('');
     if (!got) {
@@ -99,6 +101,7 @@ export function FirstRun() {
     setErr('');
     setBusy('Finding your address…');
     try {
+      const { lookUp } = await import('./Backdrop');
       const r = await lookUp(q);
       setBusy('');
       if (!r.length) return setErr('No match. Add the town and state, or pick a lot drawing.');
@@ -282,11 +285,11 @@ export function FirstRun() {
                 {err}
               </p>
             )}
-            <div class="fr-lots" role="list">
+            <div class="fr-lots">
               {(Object.keys(LOT_DRAWINGS) as LotSize[]).map((k) => (
                 <button
                   key={k}
-                  role="listitem"
+
                   class="fr-lot"
                   data-testid={`fr-lot-${k}`}
                   onClick={() => {
@@ -526,7 +529,13 @@ function StyleQuiz(props: {
                   alt=""
                   width={ph.width}
                   height={ph.height}
-                  loading="eager"
+                  loading="lazy"
+                  sizes="auto, 45vw"
+                  srcset={
+                    ph.thumb
+                      ? `${photoUrl(ph.thumb)} 160w, ${photoUrl(ph.file)} ${ph.width}w`
+                      : undefined
+                  }
                   decoding="async"
                 />
               )}
@@ -690,6 +699,26 @@ function PlaceMap(props: {
     : '';
   return (
     <div class={`fr-map${photo ? ' photo' : ' drawing'}`}>
+      <button
+        type="button"
+        class="fr-keyboard"
+        data-testid="fr-keyboard"
+        onClick={() => {
+          const b = placeBed([lot.w / 2, lot.d * 0.15], lot, lot.house);
+          if (bed) props.onReplace(b);
+          else props.onBed(b);
+        }}
+        onKeyDown={(e) => {
+          if (bed && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+            e.preventDefault();
+            const dx = e.key === 'ArrowLeft' ? -0.3 : e.key === 'ArrowRight' ? 0.3 : 0;
+            const dy = e.key === 'ArrowUp' ? -0.3 : e.key === 'ArrowDown' ? 0.3 : 0;
+            props.onReplace(moveBed(bed, [dx, dy], lot));
+          }
+        }}
+      >
+        {bed ? 'Reset bed. Use arrow keys to move it.' : 'Place a bed'}
+      </button>
       <svg
         ref={svg}
         viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}

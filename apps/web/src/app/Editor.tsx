@@ -48,9 +48,10 @@ import { PrintSheet } from './Print';
 import { CareSheet } from './Care';
 import { AddPlantForm } from './AddPlant';
 import { StakeOutSheet } from './StakeOut';
+import { deferred } from './deferred';
 import { AskAI, PreviewSummary } from './AskAI';
 import { ExportDialog } from './Export';
-import { View3D } from './View3D';
+
 import { AboutSheet, HelpSheet } from './Welcome';
 import { isDesktop, useDesktop } from './desktop';
 import { deviceWord, saveCopy } from './Summary';
@@ -78,6 +79,8 @@ const SITE_TOOLS: ToolId[] = [
 const PLANT_TOOLS_UI: ToolId[] = ['select', 'bed', 'drift', 'matrix', 'scatter', 'plant', 'object'];
 /** The calmer editor's tools (phone): the rest come back with "Show all tools". */
 const BEGINNER_TOOLS: ToolId[] = ['select', 'plant', 'drift', 'bed'];
+
+const View3D = deferred(() => import('./View3D').then((m) => m.View3D), 'Loading 3D…');
 
 export function Editor() {
   const st = useStore();

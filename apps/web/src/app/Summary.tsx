@@ -101,7 +101,13 @@ export function Summary() {
                     alt={sp.commonName}
                     width={ph.width}
                     height={ph.height}
-                    loading="eager"
+                    loading="lazy"
+                    sizes="auto, 110px"
+                    srcset={
+                      ph.thumb
+                        ? `${photoUrl(ph.thumb)} 160w, ${photoUrl(ph.file)} ${ph.width}w`
+                        : undefined
+                    }
                     decoding="async"
                     title={photoCreditText(ph)}
                   />

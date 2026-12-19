@@ -1,17 +1,29 @@
 import { render } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { Start } from './app/Start';
-import { Editor } from './app/Editor';
-import { StarterScreen } from './app/Starters';
-import { Wizard } from './app/Wizard';
-import { FirstRun } from './app/FirstRun';
-import { Summary } from './app/Summary';
+import { deferred } from './app/deferred';
 import { openDemo, openSaved } from './app/files';
 import { flushSave, getState, openProject, run, setState, useStore } from './app/store';
+import { FirstRun } from './app/FirstRun';
+import { Summary } from './app/Summary';
+// Keep component styles before the theme overrides regardless of navigation order.
+import './app/sunstudy.css';
+import './app/backdrop.css';
+import './app/measure.css';
+import './app/buy.css';
+import './app/cardPhoto.css';
+import './app/ux3.css';
+import './app/care.css';
+import './app/addplant.css';
+import './app/stakeout.css';
 import './fonts/fonts.css';
 import './app/app.css';
 import './app/ux4.css';
 import './app/catalogue.css';
+
+const Editor = deferred(() => import('./app/Editor').then((m) => m.Editor));
+const StarterScreen = deferred(() => import('./app/Starters').then((m) => m.StarterScreen));
+const Wizard = deferred(() => import('./app/Wizard').then((m) => m.Wizard));
 
 function App() {
   const st = useStore();
