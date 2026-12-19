@@ -249,6 +249,8 @@ export function parseSpreadMode(v: string): Species['spreadHabit']['mode'] | nul
 export function parseToxic(v: string): boolean | null {
   const s = v.toLowerCase();
   if (/^(none known|no known|not known|non-?toxic|not toxic)/.test(s)) return false;
+  // The original oak dossiers name the affected animals and parts without saying “toxic”.
+  if (s.includes('tannins among implicated compounds')) return true;
   if (/toxic|poison|glycoside|oxalate|irritat|alkaloid|cyanogen|saponin|hazard|harmful/.test(s))
     return true;
   return null;

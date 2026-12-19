@@ -241,8 +241,10 @@ after `maxAttempts` runs it leaves the tiers for good: the sources we have simpl
 so re-asking them every night would waste the run. Raise `maxAttempts` when a new source lands.
 
 Weekly (`weekly.boosts`, new species). Each boost adds `score` to a candidate when every condition
-it names is met by a KNOWN trait: `roles`, `light`, `water`, `maxHeightInches`, `salt` (USDA PLANTS
-Salinity Tolerance). Traits come from the candidate's cited garden dossier first, then from a USDA
+it names is met: `genera`, `roles`, `light`, `water`, `maxHeightInches`, `salt` (USDA PLANTS
+Salinity Tolerance). `genera: [Quercus, Salix]` matches either exact genus from the accepted WCVP
+species name, never a synonym or unknown genus. It can stand alone without a USDA lookup. Only
+Michigan natives missing from the pack enter the pool. Site traits come from the candidate's cited garden dossier first, then from a USDA
 PLANTS lookup (`usdaLookups` per week, dossier candidates first; 2 requests each, cached 7 days).
 Unknown never matches. `gapEnrichSlots` reserves that many voucher checks for boosted candidates so
 they can be selected at all. The 1-in-3 UP/northern reserve is untouched. Boosted candidates with
@@ -264,7 +266,11 @@ pnpm data:nightly --select-only --taxa 10 --priorities /path/to/priorities.yaml
 Current steering (2026-12): the salt-tolerant hellstrip starter fits only 3 natives and no plant
 30 in or under has a sourced medium/high salt value, and the dry-shade starter fits only 4. So the
 nightly tiers are (1) natives 30 in or under with salt unknown, (2) shade + dry/mesic natives with
-pH, salt or drought unknown; the weekly boosts are `dry-shade` and `salt-curb` (+40 each). Which
+pH, salt or drought unknown; the starter boosts are `dry-shade` and `salt-curb` (+40 each).
+`keystone-woody` (+60) uses the ten high outliers in [Narango, Tallamy & Shropshire (2020),
+Fig. 2b](https://doi.org/10.1038/s41467-020-19565-4) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+This published genus-level finding guides order only, not species counts. Separately, `sunflowers`
+(+30) targets Helianthus, absent from the 96-species pack unlike Solidago and Symphyotrichum. Which
 sources can and can't supply salt tolerance is in `docs/data/SALT-SOURCES.md`.
 
 ## Extra runs on one date

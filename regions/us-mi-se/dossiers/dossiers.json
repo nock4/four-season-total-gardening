@@ -15710,5 +15710,2193 @@
         "note": "Rendering suggestion; colors may include variants."
       }
     }
+  },
+  {
+    "Quercus velutina": {
+      "light": {
+        "value": "Full sun to part shade",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quevel/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat and competition, not an hours threshold."
+      },
+      "bloomSouthernLowerMI": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quevel/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "bloomUP": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quevel/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "heightInLeaf": {
+        "value": "60–80 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quevel/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "heightInFlower": {
+        "value": "60–80 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quevel/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "spreadHabit": {
+        "value": "Irregular rounded crown; deep taproot and wide lateral roots",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quevel/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden width not settled."
+      },
+      "lifespan": {
+        "value": "Perennial",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quevel/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "moisture": {
+        "value": "dry to moist",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quevel/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat or water tolerance."
+      },
+      "soilTexturePH": {
+        "value": "Sand or clay on uplands; best with good drainage",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quevel/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Site guidance, not an optimum pH interval."
+      },
+      "salt": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quevel/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "deer": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quevel/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "wildlife": {
+        "value": "Squirrels and wild turkeys take acorns",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quevel/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "toxicity": {
+        "value": "Oak leaves and acorns can poison livestock, especially cattle and sheep. Tannins are suspected. Keep away from grazing animals.",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quevel/all.html",
+            "accessed": "2026-12-19"
+          },
+          {
+            "url": "https://ars.usda.gov/Services/docs.htm?docid=9957",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "USDA genus warning; not a species-specific dose or pet assessment."
+      },
+      "edibility": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quevel/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No verified preparation and identification guidance here; not a negative finding."
+      },
+      "cautions": {
+        "value": "Reserve deep open soil for a large canopy, not a strip beside pavement.",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quevel/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden precautions based on habit and site."
+      },
+      "look3D": {
+        "value": "Deciduous broadleaf tree; Irregular rounded crown; deep taproot and wide lateral roots",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quevel/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      }
+    }
+  },
+  {
+    "Quercus muehlenbergii": {
+      "light": {
+        "value": "Full sun to part shade",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quemue/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat and competition, not an hours threshold."
+      },
+      "bloomSouthernLowerMI": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quemue/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "bloomUP": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quemue/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "heightInLeaf": {
+        "value": "16–52 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quemue/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "heightInFlower": {
+        "value": "16–52 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quemue/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "spreadHabit": {
+        "value": "Spreading crown on rocky slopes",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quemue/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden width not settled."
+      },
+      "lifespan": {
+        "value": "Perennial",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quemue/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "moisture": {
+        "value": "dry to average",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quemue/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat or water tolerance."
+      },
+      "soilTexturePH": {
+        "value": "Calcicole; favors well-drained limestone sites but also occurs on acidic soil",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quemue/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Site guidance, not an optimum pH interval."
+      },
+      "salt": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quemue/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "deer": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quemue/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "wildlife": {
+        "value": "Acorns feed birds and mammals",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quemue/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "toxicity": {
+        "value": "Oak leaves and acorns can poison livestock, especially cattle and sheep. Tannins are suspected. Keep away from grazing animals.",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quemue/all.html",
+            "accessed": "2026-12-19"
+          },
+          {
+            "url": "https://ars.usda.gov/Services/docs.htm?docid=9957",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "USDA genus warning; not a species-specific dose or pet assessment."
+      },
+      "edibility": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quemue/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No verified preparation and identification guidance here; not a negative finding."
+      },
+      "cautions": {
+        "value": "Allow a wide crown even on rocky sites. Exceptional trees reach 90 ft; not a dwarf oak.",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quemue/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden precautions based on habit and site."
+      },
+      "look3D": {
+        "value": "Deciduous broadleaf tree; Spreading crown on rocky slopes",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quemue/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      }
+    }
+  },
+  {
+    "Quercus ellipsoidalis": {
+      "light": {
+        "value": "Full sun",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/queell/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat and competition, not an hours threshold."
+      },
+      "bloomSouthernLowerMI": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/queell/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "bloomUP": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/queell/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "heightInLeaf": {
+        "value": "up to 70 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/queell/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "heightInFlower": {
+        "value": "up to 70 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/queell/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "spreadHabit": {
+        "value": "Irregular crown with persistent low limbs",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/queell/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden width not settled."
+      },
+      "lifespan": {
+        "value": "Perennial",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/queell/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "moisture": {
+        "value": "dry",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/queell/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat or water tolerance."
+      },
+      "soilTexturePH": {
+        "value": "Acidic sand; tolerates poor sites",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/queell/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Site guidance, not an optimum pH interval."
+      },
+      "salt": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/queell/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "deer": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/queell/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "wildlife": {
+        "value": "Blue jays and gray squirrels take acorns",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/queell/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "toxicity": {
+        "value": "Oak leaves and acorns can poison livestock, especially cattle and sheep. Tannins are suspected. Keep away from grazing animals.",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/queell/all.html",
+            "accessed": "2026-12-19"
+          },
+          {
+            "url": "https://ars.usda.gov/Services/docs.htm?docid=9957",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "USDA genus warning; not a species-specific dose or pet assessment."
+      },
+      "edibility": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/queell/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No verified preparation and identification guidance here; not a negative finding."
+      },
+      "cautions": {
+        "value": "Give low branches room away from paths. A dry sand choice, not a wetland pin oak.",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/queell/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden precautions based on habit and site."
+      },
+      "look3D": {
+        "value": "Deciduous broadleaf tree; Irregular crown with persistent low limbs",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/queell/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      }
+    }
+  },
+  {
+    "Salix bebbiana": {
+      "light": {
+        "value": "Full sun",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/feis/species-reviews/salbeb",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat and competition, not an hours threshold."
+      },
+      "bloomSouthernLowerMI": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/feis/species-reviews/salbeb",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "bloomUP": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/feis/species-reviews/salbeb",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "heightInLeaf": {
+        "value": "10–25 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/feis/species-reviews/salbeb",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "heightInFlower": {
+        "value": "10–25 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/feis/species-reviews/salbeb",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "spreadHabit": {
+        "value": "Bushy multiple stems; spreads by root shoots",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/feis/species-reviews/salbeb",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden width not settled."
+      },
+      "lifespan": {
+        "value": "Perennial",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/feis/species-reviews/salbeb",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "moisture": {
+        "value": "moist",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/feis/species-reviews/salbeb",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat or water tolerance."
+      },
+      "soilTexturePH": {
+        "value": "Sand or gravel on damp ground",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/feis/species-reviews/salbeb",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Site guidance, not an optimum pH interval."
+      },
+      "salt": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/feis/species-reviews/salbeb",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "deer": {
+        "value": "Deer browse shoots",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/feis/species-reviews/salbeb",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "wildlife": {
+        "value": "Browse for deer and moose; shelter for birds",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/feis/species-reviews/salbeb",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "toxicity": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/feis/species-reviews/salbeb",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "edibility": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/feis/species-reviews/salbeb",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No verified preparation and identification guidance here; not a negative finding."
+      },
+      "cautions": {
+        "value": "Separate sexes. Leave a broad moist margin for dense shallow roots and new shoots.",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/feis/species-reviews/salbeb",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden precautions based on habit and site."
+      },
+      "look3D": {
+        "value": "Deciduous broadleaf shrub; Bushy multiple stems; spreads by root shoots",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/feis/species-reviews/salbeb",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      }
+    }
+  },
+  {
+    "Prunus serotina": {
+      "light": {
+        "value": "Full sun",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/pruser/all.html",
+            "accessed": "2026-12-19"
+          },
+          {
+            "url": "https://research.fs.usda.gov/silvics/black-cherry",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat and competition, not an hours threshold."
+      },
+      "bloomSouthernLowerMI": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/pruser/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "bloomUP": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/pruser/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "heightInLeaf": {
+        "value": "about 80 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/plant-profile/prse2/characteristics",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "heightInFlower": {
+        "value": "about 80 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/plant-profile/prse2/characteristics",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "spreadHabit": {
+        "value": "Broad uneven crown in the open; shallow spreading roots",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/pruser/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden width not settled."
+      },
+      "lifespan": {
+        "value": "Perennial",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/pruser/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "moisture": {
+        "value": "average to moist",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/pruser/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat or water tolerance."
+      },
+      "soilTexturePH": {
+        "value": "Acidic sandy or silty loam",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/silvics/black-cherry",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Site guidance, not an optimum pH interval."
+      },
+      "salt": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/pruser/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "deer": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/pruser/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "wildlife": {
+        "value": "Fruit feeds songbirds",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/pruser/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "toxicity": {
+        "value": "Keep away from livestock/pets. Wilted leaves release cyanide from cyanogenic glycosides and can kill livestock.",
+        "confidence": "high",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/pruser/all.html",
+            "accessed": "2026-12-19"
+          },
+          {
+            "url": "https://research.fs.usda.gov/silvics/black-cherry",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Pet exclusion is precautionary; sources document livestock poisoning."
+      },
+      "edibility": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/pruser/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No verified preparation and identification guidance here; not a negative finding."
+      },
+      "cautions": {
+        "value": "Keep away from livestock/pets. Remove fallen leafy branches from animal areas; allow generous unpaved root space.",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/pruser/all.html",
+            "accessed": "2026-12-19"
+          },
+          {
+            "url": "https://research.fs.usda.gov/silvics/black-cherry",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden precautions based on habit and site."
+      },
+      "look3D": {
+        "value": "Deciduous broadleaf tree; Broad uneven crown in the open; shallow spreading roots",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/pruser/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      }
+    }
+  },
+  {
+    "Populus tremuloides": {
+      "light": {
+        "value": "Full sun",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/poptre/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat and competition, not an hours threshold."
+      },
+      "bloomSouthernLowerMI": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/poptre/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "bloomUP": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/poptre/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "heightInLeaf": {
+        "value": "usually under 48 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/poptre/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "heightInFlower": {
+        "value": "usually under 48 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/poptre/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "spreadHabit": {
+        "value": "Spreading branches and shallow roots that send up suckers",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/poptre/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden width not settled."
+      },
+      "lifespan": {
+        "value": "Perennial",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/poptre/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "moisture": {
+        "value": "average to moist",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/poptre/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat or water tolerance."
+      },
+      "soilTexturePH": {
+        "value": "Well-drained loam preferred",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/poptre/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Site guidance, not an optimum pH interval."
+      },
+      "salt": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/poptre/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "deer": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/poptre/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "wildlife": {
+        "value": "Stands shelter birds and mammals",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/poptre/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "toxicity": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/poptre/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "edibility": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/poptre/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No verified preparation and identification guidance here; not a negative finding."
+      },
+      "cautions": {
+        "value": "Plan for a grove rather than one trunk. Avoid tight beds where shoots would be unwelcome.",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/poptre/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden precautions based on habit and site."
+      },
+      "look3D": {
+        "value": "Deciduous broadleaf tree; Spreading branches and shallow roots that send up suckers",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/poptre/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      }
+    }
+  },
+  {
+    "Populus grandidentata": {
+      "light": {
+        "value": "Full sun",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/popgra/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat and competition, not an hours threshold."
+      },
+      "bloomSouthernLowerMI": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/popgra/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "bloomUP": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/popgra/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "heightInLeaf": {
+        "value": "60–80 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/popgra/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "heightInFlower": {
+        "value": "60–80 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/popgra/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "spreadHabit": {
+        "value": "Straight trunk with rising branches; suckers from roots",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/popgra/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden width not settled."
+      },
+      "lifespan": {
+        "value": "Perennial",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/popgra/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "moisture": {
+        "value": "dry to average",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/popgra/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat or water tolerance."
+      },
+      "soilTexturePH": {
+        "value": "Sand or light sandy loam",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/popgra/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Site guidance, not an optimum pH interval."
+      },
+      "salt": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/popgra/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "deer": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/popgra/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "wildlife": {
+        "value": "Cover and food for ruffed grouse",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/popgra/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "toxicity": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/popgra/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "edibility": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/popgra/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No verified preparation and identification guidance here; not a negative finding."
+      },
+      "cautions": {
+        "value": "Separate sexes. Reserve a large woodland edge for the colony; stands may decline after 50–70 years.",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/popgra/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden precautions based on habit and site."
+      },
+      "look3D": {
+        "value": "Deciduous broadleaf tree; Straight trunk with rising branches; suckers from roots",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/popgra/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      }
+    }
+  },
+  {
+    "Carya ovata": {
+      "light": {
+        "value": "Full sun to part shade",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carova/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat and competition, not an hours threshold."
+      },
+      "bloomSouthernLowerMI": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carova/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "bloomUP": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carova/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "heightInLeaf": {
+        "value": "60–80 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carova/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "heightInFlower": {
+        "value": "60–80 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carova/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "spreadHabit": {
+        "value": "Tall tree with a deep taproot",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carova/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden width not settled."
+      },
+      "lifespan": {
+        "value": "Perennial",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carova/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "moisture": {
+        "value": "average",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carova/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat or water tolerance."
+      },
+      "soilTexturePH": {
+        "value": "Fertile upland ground; texture and pH unknown",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://research.fs.usda.gov/silvics/shagbark-hickory",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Site guidance, not an optimum pH interval."
+      },
+      "salt": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carova/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "deer": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carova/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "wildlife": {
+        "value": "Nuts feed birds and mammals; squirrels use den trees",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carova/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "toxicity": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carova/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "edibility": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carova/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No verified preparation and identification guidance here; not a negative finding."
+      },
+      "cautions": {
+        "value": "Choose a permanent deep rooting site with space for nut drop. Can exceed 130 ft.",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carova/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden precautions based on habit and site."
+      },
+      "look3D": {
+        "value": "Deciduous broadleaf tree; Tall tree with a deep taproot",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carova/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      }
+    }
+  },
+  {
+    "Carya cordiformis": {
+      "light": {
+        "value": "Full sun",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carcor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat and competition, not an hours threshold."
+      },
+      "bloomSouthernLowerMI": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carcor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "bloomUP": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carcor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "heightInLeaf": {
+        "value": "60–80 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carcor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "heightInFlower": {
+        "value": "60–80 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carcor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "spreadHabit": {
+        "value": "Rounded crown in woodland; deep lateral roots",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carcor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden width not settled."
+      },
+      "lifespan": {
+        "value": "Perennial",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carcor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "moisture": {
+        "value": "average to moist",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carcor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat or water tolerance."
+      },
+      "soilTexturePH": {
+        "value": "Rich loam or gravel",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carcor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Site guidance, not an optimum pH interval."
+      },
+      "salt": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carcor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "deer": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carcor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "wildlife": {
+        "value": "Cavities can shelter nesting birds",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carcor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "toxicity": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carcor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "edibility": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carcor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No verified preparation and identification guidance here; not a negative finding."
+      },
+      "cautions": {
+        "value": "Leave deep soil and open canopy space; not a narrow foundation planting.",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carcor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden precautions based on habit and site."
+      },
+      "look3D": {
+        "value": "Deciduous broadleaf tree; Rounded crown in woodland; deep lateral roots",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/carcor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      }
+    }
+  },
+  {
+    "Quercus palustris": {
+      "light": {
+        "value": "Full sun",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quepal/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat and competition, not an hours threshold."
+      },
+      "bloomSouthernLowerMI": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quepal/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "bloomUP": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quepal/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "heightInLeaf": {
+        "value": "60–80 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quepal/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "heightInFlower": {
+        "value": "60–80 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quepal/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "spreadHabit": {
+        "value": "Wide crown with rising upper limbs and low descending branches",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quepal/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden width not settled."
+      },
+      "lifespan": {
+        "value": "Perennial",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quepal/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "moisture": {
+        "value": "moist to seasonally wet",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quepal/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat or water tolerance."
+      },
+      "soilTexturePH": {
+        "value": "Clay flats; avoid alkaline soil",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quepal/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Site guidance, not an optimum pH interval."
+      },
+      "salt": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quepal/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "deer": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quepal/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "wildlife": {
+        "value": "Acorns feed turkeys and woodpeckers",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quepal/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "toxicity": {
+        "value": "Oak leaves and acorns can poison livestock, especially cattle and sheep. Tannins are suspected. Keep away from grazing animals.",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quepal/all.html",
+            "accessed": "2026-12-19"
+          },
+          {
+            "url": "https://ars.usda.gov/Services/docs.htm?docid=9957",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "USDA genus warning; not a species-specific dose or pet assessment."
+      },
+      "edibility": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quepal/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No verified preparation and identification guidance here; not a negative finding."
+      },
+      "cautions": {
+        "value": "Allow a broad canopy away from paths. Winter flooding is not the same as summer inundation. Alkaline soil can cause yellow leaves.",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quepal/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden precautions based on habit and site."
+      },
+      "look3D": {
+        "value": "Deciduous broadleaf tree; Wide crown with rising upper limbs and low descending branches",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/tree/quepal/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      }
+    }
+  },
+  {
+    "Vaccinium corymbosum": {
+      "light": {
+        "value": "Full sun",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/shrub/vaccor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat and competition, not an hours threshold."
+      },
+      "bloomSouthernLowerMI": {
+        "value": "May–June",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/shrub/vaccor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Michigan window; no peninsula split."
+      },
+      "bloomUP": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/shrub/vaccor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "heightInLeaf": {
+        "value": "6.5–10 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/shrub/vaccor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "heightInFlower": {
+        "value": "6.5–10 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/shrub/vaccor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "spreadHabit": {
+        "value": "Several stems from one crown; can sucker after disturbance",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/shrub/vaccor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden width not settled."
+      },
+      "lifespan": {
+        "value": "Perennial",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/shrub/vaccor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "moisture": {
+        "value": "moist",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/shrub/vaccor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat or water tolerance."
+      },
+      "soilTexturePH": {
+        "value": "Acid lover; sandy margins and aerated organic soils",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/shrub/vaccor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Site guidance, not an optimum pH interval."
+      },
+      "salt": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/shrub/vaccor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "deer": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/shrub/vaccor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "wildlife": {
+        "value": "Berries feed birds in summer",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/shrub/vaccor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "toxicity": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/shrub/vaccor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "edibility": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/shrub/vaccor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No verified preparation and identification guidance here; not a negative finding."
+      },
+      "cautions": {
+        "value": "Use a moist acidic bed with air around the roots, not standing water. Leave room for a tall shrub.",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/shrub/vaccor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden precautions based on habit and site."
+      },
+      "look3D": {
+        "value": "Deciduous broadleaf shrub; Several stems from one crown; can sucker after disturbance",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://www.fs.usda.gov/database/feis/plants/shrub/vaccor/all.html",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      }
+    }
+  },
+  {
+    "Betula pumila": {
+      "light": {
+        "value": "Full sun",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/java/charProfile?symbol=BEPU4",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat and competition, not an hours threshold."
+      },
+      "bloomSouthernLowerMI": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/java/charProfile?symbol=BEPU4",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "bloomUP": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/java/charProfile?symbol=BEPU4",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No separate local flowering window verified; not a negative finding."
+      },
+      "heightInLeaf": {
+        "value": "up to 20 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/java/charProfile?symbol=BEPU4",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "heightInFlower": {
+        "value": "up to 20 ft",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/java/charProfile?symbol=BEPU4",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Mature planning estimate, not a maximum or separate flower stalk measurement."
+      },
+      "spreadHabit": {
+        "value": "Multiple upright to angled stems",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/java/charProfile?symbol=BEPU4",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden width not settled."
+      },
+      "lifespan": {
+        "value": "Perennial",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/java/charProfile?symbol=BEPU4",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "moisture": {
+        "value": "wet",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/java/charProfile?symbol=BEPU4",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden estimate from habitat or water tolerance."
+      },
+      "soilTexturePH": {
+        "value": "Medium or fine texture; USDA pH 5.1–8.5",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/java/charProfile?symbol=BEPU4",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Site guidance, not an optimum pH interval."
+      },
+      "salt": {
+        "value": "None",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/java/charProfile?symbol=BEPU4",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "deer": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/java/charProfile?symbol=BEPU4",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "wildlife": {
+        "value": "Browse for animals",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/java/charProfile?symbol=BEPU4",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      },
+      "toxicity": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/java/charProfile?symbol=BEPU4",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Not established in this account; not a negative finding."
+      },
+      "edibility": {
+        "value": "unknown",
+        "confidence": "low",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/java/charProfile?symbol=BEPU4",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "No verified preparation and identification guidance here; not a negative finding."
+      },
+      "cautions": {
+        "value": "Use a wet shrub border with space for multiple stems. Poor drought tolerance; avoid road salt.",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/java/charProfile?symbol=BEPU4",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": "Garden precautions based on habit and site."
+      },
+      "look3D": {
+        "value": "Deciduous broadleaf shrub; Multiple upright to angled stems",
+        "confidence": "medium",
+        "citations": [
+          {
+            "url": "https://plants.usda.gov/java/charProfile?symbol=BEPU4",
+            "accessed": "2026-12-19"
+          }
+        ],
+        "note": ""
+      }
+    }
   }
 ]

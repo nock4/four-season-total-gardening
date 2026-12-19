@@ -123,6 +123,21 @@ describe('gap boosts (priorities.yaml weekly)', () => {
     expect(gapBoost('forb', low('high'), BOOSTS).ids).toEqual([]); // height unknown
   });
 
+  it('matches only an exact known accepted genus, without site data', () => {
+    const score = (genus?: string) => gapBoost('tree', { from: {} }, BOOSTS, genus);
+    expect(score('Quercus')).toMatchObject({ ids: ['keystone-woody'], score: 60 });
+    expect(score('Salix').ids).toEqual(['keystone-woody']);
+    expect(score('Ulmus').ids).toEqual([]);
+    expect(score().ids).toEqual([]);
+    expect(
+      usdaLookupOrder(
+        [cand('Salix discolor', 'shrub')],
+        BOOSTS.filter((b) => b.genera),
+        1,
+      ),
+    ).toEqual([]);
+  });
+
   it('unknown traits never earn a boost; both gaps stack', () => {
     expect(gapBoost('forb', { from: {} }, BOOSTS)).toEqual({ score: 0, ids: [], reasons: [] });
     const both = gapBoost('sedge', { ...shadeDry, salt: 'medium', heightM: 0.3 }, BOOSTS);
@@ -311,6 +326,9 @@ describe('buildCandidates with steering', () => {
     expect(file.gapDossiersWanted).toEqual([
       { name: 'Testa salina', gaps: ['salt-curb'], role: 'grass' },
     ]);
-    expect(file.steering).toMatchObject({ boosts: ['dry-shade', 'salt-curb'], boosted: 2 });
+    expect(file.steering).toMatchObject({
+      boosts: ['dry-shade', 'salt-curb', 'keystone-woody', 'sunflowers'],
+      boosted: 2,
+    });
   });
 });
