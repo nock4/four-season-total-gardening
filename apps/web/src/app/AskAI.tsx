@@ -28,6 +28,7 @@ import {
   toast,
   useStore,
 } from './store';
+import { Setup } from './Setup';
 import { copyText } from './download';
 import type { Project } from '@fstg/schemas';
 import { locate } from '../core/edit';
@@ -79,9 +80,10 @@ export function AskAI() {
   const [byo, setByo] = useState(loadByo);
   const [busy, setBusy] = useState(false);
   const briefRef = useRef<HTMLTextAreaElement>(null);
+  const [short, setShort] = useState(false);
   const brief = useMemo(
-    () => buildBrief(ask, s.project, s.report, AI_DATA),
-    [ask, s.project, s.report],
+    () => buildBrief(ask, s.project, s.report, AI_DATA, short),
+    [ask, s.project, s.report, short],
   );
   const preview = st.aiPreview;
 
@@ -146,6 +148,7 @@ export function AskAI() {
         </li>
       </ol>
 
+      <Setup />
       <label class="ai-field" for="ai-ask">
         <span>What would you like?</span>
       </label>
@@ -177,6 +180,17 @@ export function AskAI() {
         }}
       />
 
+      <label class="ai-short small">
+        <input
+          type="checkbox"
+          checked={short}
+          onChange={(e) => {
+            setShort(e.currentTarget.checked);
+            setCopied('no');
+          }}
+        />{' '}
+        My AI is already set up
+      </label>
       <div class="ai-step">
         <span class="ai-num" aria-hidden="true">
           1
@@ -201,7 +215,7 @@ export function AskAI() {
             <summary>See exactly what gets copied</summary>
             <textarea ref={briefRef} readOnly rows={8} value={brief} data-testid="ai-brief" />
             <p class="muted small">
-              Your request plus your beds, plants and sizes in metres. No address, name or photos.
+              Your words and plan sizes in metres. Leave names and addresses out of your request.
             </p>
           </details>
         </div>
@@ -213,7 +227,9 @@ export function AskAI() {
         </span>
         <div>
           <p class="small ai-step-t">
-            Paste it into a new chat and send it. Then come back here; your plan is saved.
+            {short
+              ? 'Paste the short request into the Project, GPT or Gem you set up.'
+              : 'Paste it into a new chat and send it. Then come back here; your plan is saved.'}
           </p>
           <div class="ai-open">
             {AI_LINKS.map(([name, href]) => (
@@ -339,7 +355,7 @@ export function AskAI() {
             else localStorage.removeItem(BYO_KEY);
             setBusy(true);
             try {
-              const text = await askWithKey(byo, brief);
+              const text = await askWithKey(byo, buildBrief(ask, s.project, s.report, AI_DATA));
               setReply(text);
               check(text);
             } catch (e) {

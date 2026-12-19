@@ -21,7 +21,7 @@ into ChatGPT, Claude or Gemini → 3 Paste the reply here**.
    - Check my plan (no changes)
 3. Press **Copy my request** (it shows **✓ Copied** right next to the button). Open **See
    exactly what gets copied** (closed by default) if you want to read it first: it describes your beds, plants, sizes (in metres) and the plants the app knows
-   about. It has no address, name or photos.
+   about. It leaves out saved personal details and photos. Check your own words before sharing.
 4. Tap **Open ChatGPT**, **Open Claude** or **Open Gemini** (plain links in a new tab; no
    sign-in or connection from this app). Start a new chat, paste the request and send it.
 5. Copy the whole answer. Chatty text around it is fine; the app finds the part it needs.
@@ -78,3 +78,20 @@ every chat AI.
 - `apps/web/src/core/names.ts`: the name resolver and local plant suggestions.
 - `apps/web/src/app/AskAI.tsx`: the panel and the preview card.
 - Fixture: `apps/web/e2e/fixtures/ai-reply-new-garden.txt`.
+
+## Set up your AI once
+
+In Ask AI, expand **Set up your AI once**. Copy the instructions into a Claude Project,
+ChatGPT Project (free), custom GPT (paid plan) or Gemini Gem. Upload `plants.json` there.
+Tick **My AI is already set up** and paste each short request into that same assistant.
+It gets the revision, your words and a plan summary, not the manual or plant list.
+Leave private details out of your words. Review the preview before applying changes.
+
+## For AI agents: where the docs live
+
+Start at https://four-seasons-total-gardening.pages.dev/llms.txt. The production build serves
+`/llms-full.txt` (guide, command examples and units), `/agents/commands.md` (allowed edits),
+`/AGENTS.md` (repo notes), and `/schemas/command.schema.json`, `/schemas/project.schema.json`
+and `/schemas/species.schema.json`. Use `/data/us-mi-se/plants.json` and
+`/data/us-mi-se/objects.json` for public ids. Not checked does not mean safe.
+The full command schema includes edits that AI replies cannot use.

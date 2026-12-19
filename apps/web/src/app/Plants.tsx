@@ -24,7 +24,7 @@ import {
   safetyNote,
   spotConditions,
   edibleText,
-  toxicText,
+  toxicityAnswer,
   wildlifeBadges,
   type Fit,
   type PlantFilters,
@@ -724,11 +724,9 @@ export function InfoCard() {
             <dt class="safety-heading">Toxicity</dt>
             <dd data-testid="toxic-row">
               {s.toxic.toxic === null ? (
-                <strong>
-                  Toxicity not checked yet — check before planting near pets or children
-                </strong>
+                <strong>{toxicityAnswer(null)}</strong>
               ) : (
-                toxicText(s.toxic.toxic)
+                toxicityAnswer(s.toxic.toxic)
               )}
               {safetyNote(s.toxic.note)} {s.toxic.toxic !== null && <Src s={s} group="toxic" />}
             </dd>

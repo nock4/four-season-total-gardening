@@ -244,3 +244,9 @@ export function isEstimate(s: Species, group: keyof Species, field?: string): bo
   if (field && s.estimated.includes(`${String(group)}.${field}`)) return true;
   return s.estimated.includes(String(group));
 }
+
+export function toxicityAnswer(t: boolean | null) {
+  return t === null
+    ? 'Toxicity not checked yet — check before planting near pets or children'
+    : toxicText(t);
+}
