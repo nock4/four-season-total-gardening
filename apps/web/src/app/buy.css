@@ -4,7 +4,7 @@
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
-.buy h2 {
+.buy :is(h2, h3) {
   margin: 16px 0 4px;
   scroll-margin-top: 18px;
   font-size: 23px;
@@ -67,7 +67,7 @@
 .buy-domain {
   display: none;
 }
-.print-sheet .buy h2 {
+.print-sheet .buy :is(h2, h3) {
   scroll-margin-top: 190px;
 }
 @media screen and (min-width: 760px) {

@@ -24,11 +24,12 @@ export function WhereToBuy({ plant }: { plant?: { id: string; commonName: string
   const [choice, setChoice] = useState<string>();
   const first = choice ?? gardenRegion(place) ?? '';
   const list = sellers(first as Region, plant?.id);
+  const Heading = plant ? 'h3' : 'h2';
   return (
     <section class="buy" aria-labelledby="buy-title">
-      <h2 id="buy-title" tabIndex={-1}>
+      <Heading id="buy-title" tabIndex={-1}>
         Where to buy{plant && ` ${plant.commonName.toLowerCase()}`}
-      </h2>
+      </Heading>
       <p>We don't sell plants and aren't paid by these nurseries. Check stock before you go.</p>
       <label class="no-print">
         Region first{' '}
