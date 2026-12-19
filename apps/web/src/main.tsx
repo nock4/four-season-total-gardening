@@ -1,17 +1,29 @@
 import { render } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { Start } from './app/Start';
-import { Editor } from './app/Editor';
-import { StarterScreen } from './app/Starters';
-import { Wizard } from './app/Wizard';
-import { FirstRun } from './app/FirstRun';
-import { Summary } from './app/Summary';
+import { lazy, Suspense } from 'preact/compat';
 import { openDemo, openSaved } from './app/files';
 import { flushSave, getState, openProject, run, setState, useStore } from './app/store';
+import { FirstRun } from './app/FirstRun';
+import { Summary } from './app/Summary';
+// Keep component styles before the theme overrides regardless of navigation order.
+import './app/sunstudy.css';
+import './app/backdrop.css';
+import './app/measure.css';
+import './app/buy.css';
+import './app/cardPhoto.css';
+import './app/ux3.css';
+import './app/care.css';
+import './app/addplant.css';
+import './app/stakeout.css';
 import './fonts/fonts.css';
 import './app/app.css';
 import './app/ux4.css';
 import './app/catalogue.css';
+
+const Editor = lazy(() => import('./app/Editor').then((m) => m.Editor));
+const StarterScreen = lazy(() => import('./app/Starters').then((m) => m.StarterScreen));
+const Wizard = lazy(() => import('./app/Wizard').then((m) => m.Wizard));
 
 function App() {
   const st = useStore();
@@ -34,7 +46,12 @@ function App() {
 async function boot() {
   const m = location.hash.match(/^#\/p\/([a-z0-9][a-z0-9._-]{0,63})$/);
   if (m) await openSaved(m[1]!).catch(() => false);
-  render(<App />, document.getElementById('app')!);
+  render(
+    <Suspense fallback={<p role="status">Loading garden…</p>}>
+      <App />
+    </Suspense>,
+    document.getElementById('app')!,
+  );
   // #/demo opens the demo yard straight away (a link you can share); after the first paint,
   // so building it doesn't hold up the page
   if (!m && location.hash === '#/demo') setTimeout(() => void openDemo().catch(() => false), 0);

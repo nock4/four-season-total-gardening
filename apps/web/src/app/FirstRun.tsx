@@ -38,7 +38,7 @@ import {
 } from '../core/firstrun';
 import { makeProjectId, newProject } from '../core/projectFile';
 import { saveBackdropImage } from '../core/storage';
-import { fetchAerial, lookUp, type AerialPicture } from './Backdrop';
+import type { AerialPicture } from './Backdrop';
 import { flushSave, openProject, run, setState } from './store';
 import { rememberWork } from './Summary';
 import './firstrun.css';
@@ -78,7 +78,9 @@ export function FirstRun() {
     setStep('loading');
     setErr('');
     setBusy('Loading the aerial photo…');
-    const got = await fetchAerial(at, AERIAL_SIDE_M, setBusy).catch(() => null);
+    const got = await import('./Backdrop')
+      .then(({ fetchAerial }) => fetchAerial(at, AERIAL_SIDE_M, setBusy))
+      .catch(() => null);
     if (me !== loadRun.current) return; // they moved on (picked a drawing)
     setBusy('');
     if (!got) {
@@ -99,6 +101,7 @@ export function FirstRun() {
     setErr('');
     setBusy('Finding your address…');
     try {
+      const { lookUp } = await import('./Backdrop');
       const r = await lookUp(q);
       setBusy('');
       if (!r.length) return setErr('No match. Add the town and state, or pick a lot drawing.');
@@ -526,7 +529,13 @@ function StyleQuiz(props: {
                   alt=""
                   width={ph.width}
                   height={ph.height}
-                  loading="eager"
+                  loading="lazy"
+                  sizes="auto, 45vw"
+                  srcset={
+                    ph.thumb
+                      ? `${photoUrl(ph.thumb)} 160w, ${photoUrl(ph.file)} ${ph.width}w`
+                      : undefined
+                  }
                   decoding="async"
                 />
               )}
