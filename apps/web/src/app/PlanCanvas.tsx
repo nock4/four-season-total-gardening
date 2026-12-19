@@ -1839,6 +1839,7 @@ export function PlanCanvas({ month }: { month: number }) {
                   key={d.id}
                   transform={off(d.id)}
                   data-season={season(d.speciesId)}
+                  data-flower={d.speciesId}
                   {...a11y(
                     d.id,
                     `${keyOf.get(d.speciesId)?.n ?? ''} ${labelFor(d.speciesId)} drift, ${d.count} plants`,
@@ -1893,7 +1894,22 @@ export function PlanCanvas({ month }: { month: number }) {
                   )}
                 >
                   {s.points.map((q, i) =>
-                    bulb ? (
+                    s.speciesId === 'rattlesnake-master' && season(s.speciesId) === 'bloom' ? (
+                      <g key={i} class="flower-head" transform={`translate(${q.join(' ')})`}>
+                        {[0, 60, 120].map((angle) => (
+                          <ellipse
+                            key={angle}
+                            transform={`rotate(${angle})`}
+                            rx={px(3)}
+                            ry={px(6)}
+                            fill={kc(s.speciesId)}
+                            stroke="#943763"
+                            stroke-width={px(1.4)}
+                          />
+                        ))}
+                        <circle r={px(3)} fill="#fffdf4" />
+                      </g>
+                    ) : bulb ? (
                       <g key={i} class="dot" fill={kc(s.speciesId)} stroke={ke(s.speciesId)}>
                         <circle cx={q[0]} cy={q[1] - r * 1.1} r={r} stroke-width={px(0.7)} />
                         <circle
@@ -2151,7 +2167,13 @@ export function PlanCanvas({ month }: { month: number }) {
             <ScreenLabel key={l.key} l={l} />
           ))}
         </g>
-        <MapKey k={k} units={st.units} y={desk ? 10 : size.h - 38} kinds={pavingKinds} />
+        <MapKey
+          k={k}
+          units={st.units}
+          y={desk ? 10 : size.h - 38}
+          maxWidth={size.w - 78}
+          kinds={pavingKinds}
+        />
         {keyShown && (
           <PlanKey
             entries={key}
@@ -2592,6 +2614,7 @@ const PAVING: Record<string, [string, string]> = {
 
 /** Scale bar plus a paving key, in one box at the bottom left (kept clear of the plan). */
 function MapKey({
+  maxWidth,
   k,
   units,
   y,
@@ -2601,19 +2624,22 @@ function MapKey({
   units: 'ft' | 'm';
   y: number;
   kinds: string[];
+  maxWidth: number;
 }) {
   const unitM = units === 'm' ? 1 : 0.3048;
   const nice = [1, 2, 5, 10, 20, 25, 50, 100, 200];
-  const target = 70 / (k * unitM);
-  const n = nice.find((x) => x >= target) ?? 200;
+  const target = (maxWidth < 420 ? 60 : 120) / (k * unitM);
+  const n = nice.filter((x) => x <= target).pop() ?? 1;
   const len = n * unitM * k;
   const scaleW = len + 46;
   let x = scaleW + 8;
-  const items = kinds.map((kd) => {
+  const items = kinds.flatMap((kd) => {
     const [name, cls] = PAVING[kd] ?? [kd, 'hard-other'];
+    const width = 32 + name.length * 6.6;
+    if (x + width > maxWidth) return [];
     const it = { x, name, cls };
-    x += 22 + name.length * 6.6 + 10;
-    return it;
+    x += width;
+    return [it];
   });
   return (
     <g class="mapkey" transform={`translate(10 ${y})`} aria-hidden="true" pointer-events="none">

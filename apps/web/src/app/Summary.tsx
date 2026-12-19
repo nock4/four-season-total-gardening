@@ -1,4 +1,5 @@
 import { Label } from './Catalogue';
+import { Poster } from './Poster';
 import { BloomNotes } from './Seasons';
 /**
  * The plan at a glance, before the editor: one line about it, the main plants with photos,
@@ -60,6 +61,8 @@ export function Summary() {
   const st = useStore();
   const [copied, setCopied] = useState<string | null>(null);
   const [why, setWhy] = useState(false);
+  const [poster, setPoster] = useState(false);
+  if (poster) return <Poster close={() => setPoster(false)} />;
   const s = st.session!;
   const p = s.project;
   const t = s.report.totals;
@@ -151,6 +154,9 @@ export function Summary() {
           </button>
           <button class="big" onClick={() => go({ view: '3d', tool: 'select', draft: [] })}>
             See it in 3D
+          </button>
+          <button class="big" disabled={!t} onClick={() => setPoster(true)}>
+            Make a poster
           </button>
         </div>
         <section class="sum-save" aria-label="Saving">

@@ -45,6 +45,7 @@ import {
 import { importFile } from './files';
 import { RestyleDialog } from './Wizard';
 import { PrintSheet } from './Print';
+import { Poster } from './Poster';
 import { CareSheet } from './Care';
 import { AddPlantForm } from './AddPlant';
 import { StakeOutSheet } from './StakeOut';
@@ -229,6 +230,7 @@ export function Editor() {
 
   const tools = st.beginner ? BEGINNER_TOOLS : st.mode === 'site' ? SITE_TOOLS : PLANT_TOOLS_UI;
   if (st.dialog === 'print') return <PrintSheet />;
+  if (st.dialog === 'poster') return <Poster close={() => setState({ dialog: null })} />;
   if (st.dialog === 'care') return <CareSheet />;
   if (st.dialog === 'stakeout') return <StakeOutSheet />;
   const plant = st.plantId ? speciesById.get(st.plantId) : null;
@@ -423,6 +425,16 @@ export function Editor() {
                   }}
                 >
                   Plan sheet, plant list and install sheet (print / PDF)
+                </button>
+                <button
+                  role="menuitem"
+                  disabled={!st.session?.report.totals}
+                  onClick={() => {
+                    setMenu(false);
+                    setState({ dialog: 'poster' });
+                  }}
+                >
+                  Make a poster
                 </button>
                 <button
                   role="menuitem"

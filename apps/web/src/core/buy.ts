@@ -1,4 +1,19 @@
 import directory from '@fstg/region-us-mi-se/buy/nurseries.json';
+import { months } from './seasons';
+
+// Only recurring ranges. A dated sale, a closing date alone or 'spring' isn't a schedule.
+export function reopens(season: string, today = new Date()) {
+  const range = /^(?:Order )?([A-Z][a-z]+)(?: (\d{1,2}))? to ([A-Z][a-z]+)(?: (\d{1,2}))?\./.exec(
+    season,
+  );
+  if (!range) return;
+  const start = months.indexOf(range[1]!);
+  const end = months.indexOf(range[3]!);
+  if (start < 0 || end < start) return;
+  const now = today.getMonth() * 100 + today.getDate();
+  if (now < start * 100 + Number(range[2] ?? 1) || now > end * 100 + Number(range[4] ?? 31))
+    return months[start];
+}
 
 export const regions = {
   SE: 'Southeast',

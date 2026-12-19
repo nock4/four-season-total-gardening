@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { gardenRegion, listsPlant, regions, sellers, type Region } from '../core/buy';
+import { gardenRegion, listsPlant, regions, reopens, sellers, type Region } from '../core/buy';
 import { useGardenPlace } from './SunStudy';
 import { useStore } from './store';
 import './buy.css';
@@ -63,6 +63,7 @@ export function WhereToBuy({ plant }: { plant?: { id: string; commonName: string
       <ul>
         {list.map((s) => {
           const match = plant && listsPlant(s, plant.id) && s.catalog;
+          const month = reopens(s.season);
           return (
             <li key={s.url}>
               <a target="_blank" rel="noopener noreferrer" href={s.url}>
@@ -74,6 +75,7 @@ export function WhereToBuy({ plant }: { plant?: { id: string; commonName: string
               <div>
                 {s.sells}. {s.season}
               </div>
+              {month && <strong>Closed for the season, reopens {month}.</strong>}
               {match && (
                 <div class="buy-proof">
                   <span>On their plant list</span>{' '}

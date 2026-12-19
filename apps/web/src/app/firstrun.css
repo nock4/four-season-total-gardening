@@ -523,7 +523,7 @@ button.big {
 }
 @media (min-width: 700px) {
   .sum-actions {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
   .sum-plants {
     grid-template-columns: repeat(5, minmax(0, 1fr));
