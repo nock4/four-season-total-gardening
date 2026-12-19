@@ -1,0 +1,81 @@
+{
+  "schema": "fstg.data-loop.apply-log",
+  "version": 1,
+  "file": "regions/us-mi-se/data-loop/proposals/2026-12-19-species.json",
+  "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+  "auto": true,
+  "at": "2026-12-19T09:11:01.417Z",
+  "counts": { "applied": 6, "alreadyApplied": 0, "skipped": 4 },
+  "outcomes": [
+    {
+      "kind": "species",
+      "speciesId": "juniperus-communis",
+      "field": "(new species)",
+      "result": "skipped",
+      "reason": "held: name quarantined: WCVP: name resolves to 2 accepted taxa (split/lumped concept); no usable USDA join (exact); synonym quarantined: Juniperus vulgaris (only a illegitimate name for this taxon); synonym quarantined: Juniperus communis subsp. eucommunis (only a invalid name for this taxon); synonym quarantined: Juniperus borealis (only a illegitimate name for this taxon); synonym quarantined: Juniperus communis var. vulgaris (only a invalid name for this taxon)"
+    },
+    {
+      "kind": "species",
+      "speciesId": "canada-wildrye",
+      "field": "(new species)",
+      "result": "applied",
+      "reason": "added with 11 sourced leaves"
+    },
+    {
+      "kind": "species",
+      "speciesId": "kinnikinnick",
+      "field": "(new species)",
+      "result": "applied",
+      "reason": "added with 12 sourced leaves"
+    },
+    {
+      "kind": "species",
+      "speciesId": "paper-birch",
+      "field": "(new species)",
+      "result": "applied",
+      "reason": "added with 12 sourced leaves"
+    },
+    {
+      "kind": "species",
+      "speciesId": "twoleaf-miterwort",
+      "field": "(new species)",
+      "result": "applied",
+      "reason": "added with 6 sourced leaves"
+    },
+    {
+      "kind": "species",
+      "speciesId": "marginal-woodfern",
+      "field": "(new species)",
+      "result": "applied",
+      "reason": "added with 6 sourced leaves"
+    },
+    {
+      "kind": "species",
+      "speciesId": "devils-darning-needles",
+      "field": "(new species)",
+      "result": "skipped",
+      "reason": "held: held: vivi-auto visual review 2026-12-19: known-toxic genus (Clematis, protoanemonin) shows 'Toxicity not checked yet'; bloom colour magenta (flowers are white). Re-add once toxicity is sourced.; synonym quarantined: Clematis fragrans (the same name points at 2 accepted taxa in WCVP (Salisb.: Synonym; Ten.: Synonym)); synonym quarantined: Clematis bracteata (the same name points at 2 accepted taxa in WCVP ((Roxb.) Kurz: Illegitimate; (Moench) DC.: Synonym)); synonym quarantined: Clematis virginiana var. genuina (only a invalid name for this taxon)"
+    },
+    {
+      "kind": "species",
+      "speciesId": "adiantum-pedatum",
+      "field": "(new species)",
+      "result": "skipped",
+      "reason": "held: name quarantined: WCVP: name resolves to 3 accepted taxa (split/lumped concept); no usable USDA join (exact); synonym quarantined: Adiantum boreale (only a invalid name for this taxon); synonym quarantined: Adiantum pedatum var. glaucinum (the same name points at 2 accepted taxa in WCVP (C.Chr.: Illegitimate; Christ: Synonym))"
+    },
+    {
+      "kind": "species",
+      "speciesId": "bluejacket",
+      "field": "(new species)",
+      "result": "skipped",
+      "reason": "held: held: vivi-auto visual review 2026-12-19: light 'shade' and water 'wet' wrong for a sun/dry prairie spiderwort (FACU, low flood tolerance), would be suggested for wet shade; 'Weedy' caution odd for an uncommon native. Re-add with sourced light/water.; USDA has no characteristics for this plant (traits stay estimates); synonym quarantined: Tradescantia ohiensis var. foliosa (only a invalid name for this taxon)"
+    },
+    {
+      "kind": "species",
+      "speciesId": "chokecherry",
+      "field": "(new species)",
+      "result": "applied",
+      "reason": "added with 9 sourced leaves"
+    }
+  ]
+}

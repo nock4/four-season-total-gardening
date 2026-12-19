@@ -1,0 +1,736 @@
+{
+  "schema": "fstg.evidence",
+  "version": 1,
+  "speciesId": "marginal-woodfern",
+  "scientificName": "Dryopteris marginalis",
+  "conceptId": "wcvp:2930092",
+  "claims": [
+    {
+      "claimId": "d033139d51765ad9",
+      "taxon": "Dryopteris marginalis",
+      "conceptId": "wcvp:2930092",
+      "field": "bloom.months",
+      "source": "fstg-garden-dossier-2026-12",
+      "sourceTitle": "FSTG garden dossiers, December 2026 (project-authored research with citations)",
+      "release": "dossiers.json 7e4bf81fbd40",
+      "url": "https://www.minnesotawildflowers.info/fern/marginal-shield-fern",
+      "recordId": "dossier=Dryopteris marginalis;field=bloomSouthernLowerMI",
+      "accessed": "2026-12-16",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "contentSha256": "7e4bf81fbd404aa3ad51f99a211a9e7ebb878a25f89ac4e57dd843c34204a439",
+      "quotedValue": { "value": "No flowers", "confidence": "medium", "note": "" },
+      "normalizedValue": [],
+      "unit": "month",
+      "scope": "Michigan garden use, from cited research written in our own words",
+      "method": "A: dossier normaliser (bloomSouthernLowerMI); B: independent reader",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "dossier-parse@1",
+        "extractorB": "dossier-reader-b@1",
+        "agree": true,
+        "valueA": [],
+        "valueB": []
+      },
+      "conflicts": [],
+      "holdReasons": ["medium confidence: shown as an estimate with its citations, not sourced"],
+      "state": "held",
+      "confidence": "medium",
+      "citations": [
+        {
+          "url": "https://www.minnesotawildflowers.info/fern/marginal-shield-fern",
+          "accessed": "2026-12-16"
+        }
+      ],
+      "review": null
+    },
+    {
+      "claimId": "e47efdc352d5fcf7",
+      "taxon": "Dryopteris marginalis",
+      "conceptId": "wcvp:2930092",
+      "field": "conservation.miStateRank",
+      "source": "natureserve-explorer",
+      "sourceTitle": "NatureServe Explorer (open CC BY slice)",
+      "release": "Explorer API",
+      "url": "https://explorer.natureserve.org/Taxon/ELEMENT_GLOBAL.2.148253/Dryopteris_marginalis",
+      "recordId": "elementGlobalId=148253;nation=US;subnation=MI",
+      "accessed": "2026-12-19",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://explorer.natureserve.org/AboutTheData/UseGuidelinesCitations",
+      "contentSha256": "0f9ceb3bc82dea0d60c73bfcf925cd5131d8c3121e1ae22e419850eb6dc24e59",
+      "quotedValue": { "miRank": "SNR", "globalRank": "G5" },
+      "normalizedValue": "SNR",
+      "unit": null,
+      "scope": "Michigan subnation rank; check assessment date before use",
+      "method": "deterministic read of the MI subnation rank",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "natureserve-json@1",
+        "extractorB": "natureserve-regex@1",
+        "agree": true,
+        "valueA": "SNR",
+        "valueB": "SNR"
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-19T09:11:01.417Z",
+        "decision": "approved",
+        "note": "new species added to species.json",
+        "auto": true
+      }
+    },
+    {
+      "claimId": "d160310b88371e2e",
+      "taxon": "Dryopteris marginalis",
+      "conceptId": "wcvp:2930092",
+      "field": "distribution.countyVoucherCount",
+      "source": "gbif-cmu-herbarium",
+      "sourceTitle": "Central Michigan University Herbarium (via GBIF)",
+      "release": "GBIF API records 2026-12-19",
+      "url": "https://api.gbif.org/v1/occurrence/search?stateProvince=Michigan&taxonKey=5275091&taxonKey=8147921&taxonKey=7636382&taxonKey=7984275&taxonKey=7346056&taxonKey=7319135&datasetKey=1984c441-b52a-4ced-ba2f-9a2c4fa1898b&datasetKey=d415c253-4d61-4459-9d25-4015b9084fb0&datasetKey=72c4d3c6-5b8d-49f5-bfbe-febd53849588&datasetKey=861e6afe-f762-11e1-a439-00145eb45e9a&license=CC0_1_0&license=CC_BY_4_0&basisOfRecord=PRESERVED_SPECIMEN&limit=300&offset=0",
+      "recordId": "gbifTaxonKey=5275091|8147921|7636382|7984275|7346056|7319135;datasetKey=1984c441-b52a-4ced-ba2f-9a2c4fa1898b;records=county-field",
+      "accessed": "2026-12-19",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "contentSha256": "7c815b716c0b26dd710445e78355e85db83fc91117f3e12bea311eafd2ae767f",
+      "quotedValue": { "recordsRead": 32, "recordsTotal": 32, "counties": 4 },
+      "normalizedValue": { "Antrim": 1, "Charlevoix": 19, "Isabella": 5, "Mackinac": 2 },
+      "unit": "specimen records per county (county field)",
+      "scope": "Michigan preserved specimens: the verbatim stateProvince + county fields only (coordinates and all other fields stripped before storage); documented-in counts, never absence",
+      "method": "A: county text tidied and matched to the 83 county names; B: letters-only match",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "gbif-county-field@1",
+        "extractorB": "gbif-county-letters@1",
+        "agree": true,
+        "valueA": { "Antrim": 1, "Charlevoix": 19, "Isabella": 5, "Mackinac": 2 },
+        "valueB": { "Antrim": 1, "Charlevoix": 19, "Isabella": 5, "Mackinac": 2 }
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-19T09:11:01.417Z",
+        "decision": "approved",
+        "note": "new species added to species.json",
+        "auto": true
+      }
+    },
+    {
+      "claimId": "e237bd60c15c3e1a",
+      "taxon": "Dryopteris marginalis",
+      "conceptId": "wcvp:2930092",
+      "field": "distribution.countyVoucherCount",
+      "source": "gbif-cmu-herbarium",
+      "sourceTitle": "Central Michigan University Herbarium (via GBIF)",
+      "release": "GBIF API 2026-12-19",
+      "url": "https://api.gbif.org/v1/occurrence/search?stateProvince=Michigan&taxonKey=5275091&taxonKey=8147921&taxonKey=7636382&taxonKey=7984275&taxonKey=7346056&taxonKey=7319135&datasetKey=1984c441-b52a-4ced-ba2f-9a2c4fa1898b&license=CC0_1_0&license=CC_BY_4_0&basisOfRecord=PRESERVED_SPECIMEN&limit=0",
+      "recordId": "gbifTaxonKey=5275091|8147921|7636382|7984275|7346056|7319135;datasetKey=1984c441-b52a-4ced-ba2f-9a2c4fa1898b;facet=gadmLevel2Gid",
+      "accessed": "2026-12-19",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "contentSha256": "493b40faf325d6ad2dd2998fb53d249bcad173579259c8481891b8445253a215",
+      "quotedValue": { "total": 27, "counties": 0 },
+      "normalizedValue": {},
+      "unit": "voucher records per county",
+      "scope": "Michigan preserved specimens under the accepted name and its unique WCVP synonyms, with a county facet (georeferenced only); documented-in counts, never coordinates or absence",
+      "method": "A: JSON facet parse; B: raw regex over the response; GADM ids mapped to county names",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "gbif-facet-json@1",
+        "extractorB": "gbif-facet-regex@1",
+        "agree": true,
+        "valueA": {},
+        "valueB": {}
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-19T09:11:01.417Z",
+        "decision": "approved",
+        "note": "new species added to species.json",
+        "auto": true
+      }
+    },
+    {
+      "claimId": "202a35579abc8a9d",
+      "taxon": "Dryopteris marginalis",
+      "conceptId": "wcvp:2930092",
+      "field": "distribution.countyVoucherCount",
+      "source": "gbif-nybg-herbarium",
+      "sourceTitle": "NYBG William & Lynda Steere Herbarium (via GBIF)",
+      "release": "GBIF API records 2026-12-19",
+      "url": "https://api.gbif.org/v1/occurrence/search?stateProvince=Michigan&taxonKey=5275091&taxonKey=8147921&taxonKey=7636382&taxonKey=7984275&taxonKey=7346056&taxonKey=7319135&datasetKey=1984c441-b52a-4ced-ba2f-9a2c4fa1898b&datasetKey=d415c253-4d61-4459-9d25-4015b9084fb0&datasetKey=72c4d3c6-5b8d-49f5-bfbe-febd53849588&datasetKey=861e6afe-f762-11e1-a439-00145eb45e9a&license=CC0_1_0&license=CC_BY_4_0&basisOfRecord=PRESERVED_SPECIMEN&limit=300&offset=0",
+      "recordId": "gbifTaxonKey=5275091|8147921|7636382|7984275|7346056|7319135;datasetKey=d415c253-4d61-4459-9d25-4015b9084fb0;records=county-field",
+      "accessed": "2026-12-19",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "contentSha256": "7c815b716c0b26dd710445e78355e85db83fc91117f3e12bea311eafd2ae767f",
+      "quotedValue": { "recordsRead": 32, "recordsTotal": 32, "counties": 5 },
+      "normalizedValue": { "Alger": 1, "Antrim": 1, "Isabella": 1, "Marquette": 1, "Mason": 1 },
+      "unit": "specimen records per county (county field)",
+      "scope": "Michigan preserved specimens: the verbatim stateProvince + county fields only (coordinates and all other fields stripped before storage); documented-in counts, never absence",
+      "method": "A: county text tidied and matched to the 83 county names; B: letters-only match",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "gbif-county-field@1",
+        "extractorB": "gbif-county-letters@1",
+        "agree": true,
+        "valueA": { "Alger": 1, "Antrim": 1, "Isabella": 1, "Marquette": 1, "Mason": 1 },
+        "valueB": { "Alger": 1, "Antrim": 1, "Isabella": 1, "Marquette": 1, "Mason": 1 }
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-19T09:11:01.417Z",
+        "decision": "approved",
+        "note": "new species added to species.json",
+        "auto": true
+      }
+    },
+    {
+      "claimId": "5b563acc7ea0cb5c",
+      "taxon": "Dryopteris marginalis",
+      "conceptId": "wcvp:2930092",
+      "field": "distribution.countyVoucherCount",
+      "source": "gbif-nybg-herbarium",
+      "sourceTitle": "NYBG William & Lynda Steere Herbarium (via GBIF)",
+      "release": "GBIF API 2026-12-19",
+      "url": "https://api.gbif.org/v1/occurrence/search?stateProvince=Michigan&taxonKey=5275091&taxonKey=8147921&taxonKey=7636382&taxonKey=7984275&taxonKey=7346056&taxonKey=7319135&datasetKey=d415c253-4d61-4459-9d25-4015b9084fb0&license=CC0_1_0&license=CC_BY_4_0&basisOfRecord=PRESERVED_SPECIMEN&limit=0",
+      "recordId": "gbifTaxonKey=5275091|8147921|7636382|7984275|7346056|7319135;datasetKey=d415c253-4d61-4459-9d25-4015b9084fb0;facet=gadmLevel2Gid",
+      "accessed": "2026-12-19",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "contentSha256": "7557fee0c9de854672b213f41378174d5b7ac952d2adf9a1d94d8bf77e312eb1",
+      "quotedValue": { "total": 5, "counties": 3 },
+      "normalizedValue": { "Alger": 1, "Antrim": 1, "Isabella": 1 },
+      "unit": "voucher records per county",
+      "scope": "Michigan preserved specimens under the accepted name and its unique WCVP synonyms, with a county facet (georeferenced only); documented-in counts, never coordinates or absence",
+      "method": "A: JSON facet parse; B: raw regex over the response; GADM ids mapped to county names",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "gbif-facet-json@1",
+        "extractorB": "gbif-facet-regex@1",
+        "agree": true,
+        "valueA": { "Alger": 1, "Antrim": 1, "Isabella": 1 },
+        "valueB": { "Alger": 1, "Antrim": 1, "Isabella": 1 }
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-19T09:11:01.417Z",
+        "decision": "approved",
+        "note": "new species added to species.json",
+        "auto": true
+      }
+    },
+    {
+      "claimId": "c96df5579109f1d4",
+      "taxon": "Dryopteris marginalis",
+      "conceptId": "wcvp:2930092",
+      "field": "distribution.tdwgL3",
+      "source": "wcvp",
+      "sourceTitle": "World Checklist of Vascular Plants (WCVP)",
+      "release": "Thu, 04 Jun 2026 14:30:32 GMT",
+      "url": "https://sftp.kew.org/pub/data-repositories/WCVP/wcvp.zip",
+      "recordId": "plant_name_id=2930092;area_code_l3=MIC",
+      "accessed": "2026-12-19",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "contentSha256": "d32ea2b3a85e489b14e83bcc9eae7274532e1d113753f7be290d4b2dfde573fa",
+      "quotedValue": { "area_code_l3": "MIC", "status": "native" },
+      "normalizedValue": "native",
+      "unit": null,
+      "scope": "Michigan (TDWG level-3 area MIC) native status in WCVP",
+      "method": "A: indexed distribution rows (introduced=0, not extinct/doubtful); B: raw scan of the distribution file",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "wcvp-index@1",
+        "extractorB": "wcvp-rawscan@1",
+        "agree": true,
+        "valueA": "native",
+        "valueB": "native"
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-19T09:11:01.417Z",
+        "decision": "approved",
+        "note": "nativity source-matched against the cached WCVP snapshot; new species added",
+        "auto": true
+      }
+    },
+    {
+      "claimId": "a1156e8fa8d5e28b",
+      "taxon": "Dryopteris marginalis",
+      "conceptId": "wcvp:2930092",
+      "field": "form.lifespan",
+      "source": "fstg-garden-dossier-2026-12",
+      "sourceTitle": "FSTG garden dossiers, December 2026 (project-authored research with citations)",
+      "release": "dossiers.json 7e4bf81fbd40",
+      "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+      "recordId": "dossier=Dryopteris marginalis;field=lifespan",
+      "accessed": "2026-12-16",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "contentSha256": "7e4bf81fbd404aa3ad51f99a211a9e7ebb878a25f89ac4e57dd843c34204a439",
+      "quotedValue": { "value": "Perennial", "confidence": "high", "note": "" },
+      "normalizedValue": "perennial",
+      "unit": null,
+      "scope": "Michigan garden use, from cited research written in our own words",
+      "method": "A: dossier normaliser (lifespan); B: independent reader",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "dossier-parse@1",
+        "extractorB": "dossier-reader-b@1",
+        "agree": true,
+        "valueA": "perennial",
+        "valueB": "perennial"
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": "high",
+      "citations": [
+        {
+          "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+          "accessed": "2026-12-16"
+        },
+        {
+          "url": "https://www.minnesotawildflowers.info/fern/marginal-shield-fern",
+          "accessed": "2026-12-16"
+        }
+      ],
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-19T09:11:01.417Z",
+        "decision": "approved",
+        "note": "new species added to species.json",
+        "auto": true
+      }
+    },
+    {
+      "claimId": "87f98b278280c048",
+      "taxon": "Dryopteris marginalis",
+      "conceptId": "wcvp:2930092",
+      "field": "light.levels",
+      "source": "fstg-garden-dossier-2026-12",
+      "sourceTitle": "FSTG garden dossiers, December 2026 (project-authored research with citations)",
+      "release": "dossiers.json 7e4bf81fbd40",
+      "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+      "recordId": "dossier=Dryopteris marginalis;field=light",
+      "accessed": "2026-12-16",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "contentSha256": "7e4bf81fbd404aa3ad51f99a211a9e7ebb878a25f89ac4e57dd843c34204a439",
+      "quotedValue": { "value": "part shade / shade", "confidence": "high", "note": "" },
+      "normalizedValue": ["part", "shade"],
+      "unit": null,
+      "scope": "Michigan garden use, from cited research written in our own words",
+      "method": "A: dossier normaliser (light); B: independent reader",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "dossier-parse@1",
+        "extractorB": "dossier-reader-b@1",
+        "agree": true,
+        "valueA": ["part", "shade"],
+        "valueB": ["part", "shade"]
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": "high",
+      "citations": [
+        {
+          "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+          "accessed": "2026-12-16"
+        },
+        {
+          "url": "https://www.minnesotawildflowers.info/fern/marginal-shield-fern",
+          "accessed": "2026-12-16"
+        }
+      ],
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-19T09:11:01.417Z",
+        "decision": "approved",
+        "note": "new species added to species.json",
+        "auto": true
+      }
+    },
+    {
+      "claimId": "55395be76a48d1eb",
+      "taxon": "Dryopteris marginalis",
+      "conceptId": "wcvp:2930092",
+      "field": "render.form",
+      "source": "fstg-garden-dossier-2026-12",
+      "sourceTitle": "FSTG garden dossiers, December 2026 (project-authored research with citations)",
+      "release": "dossiers.json 7e4bf81fbd40",
+      "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+      "recordId": "dossier=Dryopteris marginalis;field=look3D",
+      "accessed": "2026-12-16",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "contentSha256": "7e4bf81fbd404aa3ad51f99a211a9e7ebb878a25f89ac4e57dd843c34204a439",
+      "quotedValue": {
+        "value": "fern; arching, creeping; broadleaf evergreen",
+        "confidence": "medium",
+        "note": "Rendering suggestion; colors may include variants."
+      },
+      "normalizedValue": {
+        "conifer": false,
+        "text": "fern; arching, creeping; broadleaf evergreen"
+      },
+      "unit": null,
+      "scope": "Michigan garden use, from cited research written in our own words",
+      "method": "A: dossier normaliser (look3D); B: independent reader",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "dossier-parse@1",
+        "extractorB": "dossier-reader-b@1",
+        "agree": true,
+        "valueA": { "conifer": false, "text": "fern; arching, creeping; broadleaf evergreen" },
+        "valueB": { "conifer": false, "text": "fern; arching, creeping; broadleaf evergreen" }
+      },
+      "conflicts": [],
+      "holdReasons": ["medium confidence: shown as an estimate with its citations, not sourced"],
+      "state": "held",
+      "confidence": "medium",
+      "citations": [
+        {
+          "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+          "accessed": "2026-12-16"
+        }
+      ],
+      "review": null
+    },
+    {
+      "claimId": "f93d0ccdcde778ba",
+      "taxon": "Dryopteris marginalis",
+      "conceptId": "wcvp:2930092",
+      "field": "size.height",
+      "source": "fstg-garden-dossier-2026-12",
+      "sourceTitle": "FSTG garden dossiers, December 2026 (project-authored research with citations)",
+      "release": "dossiers.json 7e4bf81fbd40",
+      "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+      "recordId": "dossier=Dryopteris marginalis;field=heightInLeaf",
+      "accessed": "2026-12-16",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "contentSha256": "7e4bf81fbd404aa3ad51f99a211a9e7ebb878a25f89ac4e57dd843c34204a439",
+      "quotedValue": {
+        "value": "1 ft. 6 in.–3 ft.",
+        "confidence": "medium",
+        "note": "Overall stature; not a separate leaf measurement."
+      },
+      "normalizedValue": [0.305, 0.305],
+      "unit": "m",
+      "scope": "Michigan garden use, from cited research written in our own words",
+      "method": "A: dossier normaliser (heightInLeaf); B: independent reader",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "dossier-parse@1",
+        "extractorB": "dossier-reader-b@1",
+        "agree": false,
+        "valueA": [0.305, 0.305],
+        "valueB": [0.305, 1.829]
+      },
+      "conflicts": [],
+      "holdReasons": [
+        "blind second extractor disagrees",
+        "medium confidence: shown as an estimate with its citations, not sourced"
+      ],
+      "state": "held",
+      "confidence": "medium",
+      "citations": [
+        {
+          "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+          "accessed": "2026-12-16"
+        }
+      ],
+      "review": null
+    },
+    {
+      "claimId": "55ac8e79141adc86",
+      "taxon": "Dryopteris marginalis",
+      "conceptId": "wcvp:2930092",
+      "field": "soil.ph",
+      "source": "fstg-garden-dossier-2026-12",
+      "sourceTitle": "FSTG garden dossiers, December 2026 (project-authored research with citations)",
+      "release": "dossiers.json 7e4bf81fbd40",
+      "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+      "recordId": "dossier=Dryopteris marginalis;field=soilTexturePH",
+      "accessed": "2026-12-16",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "contentSha256": "7e4bf81fbd404aa3ad51f99a211a9e7ebb878a25f89ac4e57dd843c34204a439",
+      "quotedValue": {
+        "value": "clay, high organic matter, loam; acid preference",
+        "confidence": "medium",
+        "note": "Listed tolerances, not tested optima."
+      },
+      "normalizedValue": [5, 6.5],
+      "unit": "pH",
+      "scope": "Michigan garden use, from cited research written in our own words",
+      "method": "A: dossier normaliser (soilTexturePH); B: independent reader",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "dossier-parse@1",
+        "extractorB": "dossier-reader-b@1",
+        "agree": true,
+        "valueA": [5, 6.5],
+        "valueB": [5, 6.5]
+      },
+      "conflicts": [],
+      "holdReasons": ["medium confidence: shown as an estimate with its citations, not sourced"],
+      "state": "held",
+      "confidence": "medium",
+      "citations": [
+        {
+          "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+          "accessed": "2026-12-16"
+        }
+      ],
+      "review": null
+    },
+    {
+      "claimId": "30a0f87826c061c6",
+      "taxon": "Dryopteris marginalis",
+      "conceptId": "wcvp:2930092",
+      "field": "soil.textures",
+      "source": "fstg-garden-dossier-2026-12",
+      "sourceTitle": "FSTG garden dossiers, December 2026 (project-authored research with citations)",
+      "release": "dossiers.json 7e4bf81fbd40",
+      "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+      "recordId": "dossier=Dryopteris marginalis;field=soilTexturePH",
+      "accessed": "2026-12-16",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "contentSha256": "7e4bf81fbd404aa3ad51f99a211a9e7ebb878a25f89ac4e57dd843c34204a439",
+      "quotedValue": {
+        "value": "clay, high organic matter, loam; acid preference",
+        "confidence": "medium",
+        "note": "Listed tolerances, not tested optima."
+      },
+      "normalizedValue": { "textures": ["loam", "clay"], "partial": false },
+      "unit": null,
+      "scope": "Michigan garden use, from cited research written in our own words",
+      "method": "A: dossier normaliser (soilTexturePH); B: independent reader",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "dossier-parse@1",
+        "extractorB": "dossier-reader-b@1",
+        "agree": true,
+        "valueA": { "textures": ["loam", "clay"], "partial": false },
+        "valueB": { "textures": ["loam", "clay"], "partial": false }
+      },
+      "conflicts": [],
+      "holdReasons": ["medium confidence: shown as an estimate with its citations, not sourced"],
+      "state": "held",
+      "confidence": "medium",
+      "citations": [
+        {
+          "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+          "accessed": "2026-12-16"
+        }
+      ],
+      "review": null
+    },
+    {
+      "claimId": "34ecfe3933d1dac7",
+      "taxon": "Dryopteris marginalis",
+      "conceptId": "wcvp:2930092",
+      "field": "water.levels",
+      "source": "fstg-garden-dossier-2026-12",
+      "sourceTitle": "FSTG garden dossiers, December 2026 (project-authored research with citations)",
+      "release": "dossiers.json 7e4bf81fbd40",
+      "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+      "recordId": "dossier=Dryopteris marginalis;field=moisture",
+      "accessed": "2026-12-16",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "contentSha256": "7e4bf81fbd404aa3ad51f99a211a9e7ebb878a25f89ac4e57dd843c34204a439",
+      "quotedValue": { "value": "free draining, moist", "confidence": "medium", "note": "" },
+      "normalizedValue": ["medium"],
+      "unit": null,
+      "scope": "Michigan garden use, from cited research written in our own words",
+      "method": "A: dossier normaliser (moisture); B: independent reader",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "dossier-parse@1",
+        "extractorB": "dossier-reader-b@1",
+        "agree": true,
+        "valueA": ["medium"],
+        "valueB": ["medium"]
+      },
+      "conflicts": [],
+      "holdReasons": ["medium confidence: shown as an estimate with its citations, not sourced"],
+      "state": "held",
+      "confidence": "medium",
+      "citations": [
+        {
+          "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+          "accessed": "2026-12-16"
+        }
+      ],
+      "review": null
+    },
+    {
+      "claimId": "a348415ee16423af",
+      "taxon": "Dryopteris marginalis",
+      "conceptId": "wcvp:2930092",
+      "field": "water.wetlandIndicator",
+      "source": "usace-nwpl-2022",
+      "sourceTitle": "National Wetland Plant List 2022 (national workbook)",
+      "release": "2022 (v3.6 national workbook)",
+      "url": "https://wetland-plants.sec.usace.army.mil/static/reports/2022_NWPL_National.xlsx",
+      "recordId": "sheet1:row=2400;Scientific Name=Dryopteris marginalis;columns=MW,NCNE",
+      "accessed": "2026-12-19",
+      "license": "US-PD-federal",
+      "licenseUrl": "https://www.law.cornell.edu/uscode/text/17/105",
+      "contentSha256": "8f68fc088889d4742b99d613fdd2b27e5e951fd6cc5b7dc593de53fd88e05ecf",
+      "quotedValue": { "MW": "FACU", "NCNE": "FACU" },
+      "normalizedValue": "FACU",
+      "unit": null,
+      "scope": "MW and NCNE national ratings before Great Lakes subregion check",
+      "method": "exact name and column; no conversion",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "nwpl-header@1",
+        "extractorB": "nwpl-scan@1",
+        "agree": true,
+        "valueA": { "MW": "FACU", "NCNE": "FACU" },
+        "valueB": { "MW": "FACU", "NCNE": "FACU" }
+      },
+      "conflicts": [],
+      "holdReasons": [],
+      "state": "reviewed",
+      "confidence": null,
+      "review": {
+        "reviewer": "vivi-auto (Nick standing approval 2026-12-16)",
+        "at": "2026-12-19T09:11:01.417Z",
+        "decision": "approved",
+        "note": "new species added to species.json",
+        "auto": true
+      }
+    },
+    {
+      "claimId": "8122774855f4f600",
+      "taxon": "Dryopteris marginalis",
+      "conceptId": "wcvp:2930092",
+      "field": "wildlife.note",
+      "source": "fstg-garden-dossier-2026-12",
+      "sourceTitle": "FSTG garden dossiers, December 2026 (project-authored research with citations)",
+      "release": "dossiers.json 7e4bf81fbd40",
+      "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+      "recordId": "dossier=Dryopteris marginalis;field=wildlife",
+      "accessed": "2026-12-16",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "contentSha256": "7e4bf81fbd404aa3ad51f99a211a9e7ebb878a25f89ac4e57dd843c34204a439",
+      "quotedValue": {
+        "value": "Year-round cover",
+        "confidence": "medium",
+        "note": "Association, not confirmation of Michigan occurrence."
+      },
+      "normalizedValue": "Year-round cover",
+      "unit": null,
+      "scope": "Michigan garden use, from cited research written in our own words",
+      "method": "A: dossier normaliser (wildlife); B: independent reader",
+      "packValue": null,
+      "packProvenance": "unknown",
+      "related": null,
+      "verifier": {
+        "extractorA": "dossier-parse@1",
+        "extractorB": "dossier-reader-b@1",
+        "agree": true,
+        "valueA": "Year-round cover",
+        "valueB": "Year-round cover"
+      },
+      "conflicts": [],
+      "holdReasons": ["medium confidence: shown as an estimate with its citations, not sourced"],
+      "state": "held",
+      "confidence": "medium",
+      "citations": [
+        {
+          "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+          "accessed": "2026-12-16"
+        }
+      ],
+      "review": null
+    }
+  ],
+  "history": [
+    {
+      "runId": "apply-2026-12-19",
+      "at": "2026-12-19",
+      "added": [
+        "a348415ee16423af",
+        "e47efdc352d5fcf7",
+        "c96df5579109f1d4",
+        "87f98b278280c048",
+        "d033139d51765ad9",
+        "f93d0ccdcde778ba",
+        "34ecfe3933d1dac7",
+        "55ac8e79141adc86",
+        "30a0f87826c061c6",
+        "8122774855f4f600",
+        "a1156e8fa8d5e28b",
+        "55395be76a48d1eb",
+        "e237bd60c15c3e1a",
+        "5b563acc7ea0cb5c",
+        "d160310b88371e2e",
+        "202a35579abc8a9d"
+      ],
+      "changed": []
+    }
+  ]
+}

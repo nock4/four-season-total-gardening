@@ -17005,5 +17005,2272 @@
         "auto": true
       }
     }
+  },
+  {
+    "schema": "fstg.species",
+    "version": 1,
+    "id": "canada-wildrye",
+    "scientificName": "Elymus canadensis",
+    "commonName": "Canada wildrye",
+    "synonyms": [
+      "Elymus brachystachys",
+      "Elymus robustus",
+      "Elymus glaucifolius",
+      "Elymus glaucifolius var. crescendus",
+      "Elymus glaucifolius var. robustus",
+      "Clinelymus canadensis"
+    ],
+    "ids": {
+      "ipni": "urn:lsid:ipni.org:names:400194-1",
+      "powoUrl": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:400194-1",
+      "usda": "ELCA4"
+    },
+    "nativity": {
+      "status": "region-native",
+      "regionNative": true,
+      "label": "Michigan native",
+      "evidence": [
+        {
+          "source": "wcvp",
+          "claim": "WCVP lists this species as native to Michigan (TDWG area MIC), re-read by two readers.",
+          "ref": "plant_name_id 410973",
+          "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:400194-1",
+          "accessed": "2026-12-19"
+        },
+        {
+          "source": "gbif-vouchers",
+          "claim": "35 reusable Michigan herbarium vouchers; documented in 10 counties (county facet or the specimen's county field; counts only, not a range map).",
+          "url": "https://www.gbif.org/occurrence/search?state_province=Michigan&basis_of_record=PRESERVED_SPECIMEN",
+          "accessed": "2026-12-19"
+        }
+      ]
+    },
+    "form": {
+      "kind": "grass",
+      "role": "matrix",
+      "habit": "grass; arching, erect; green",
+      "lifespan": "perennial",
+      "unit": "plug",
+      "evergreen": false,
+      "src": "estimate"
+    },
+    "size": {
+      "height": 0.914,
+      "spread": 0.61,
+      "maxHeight": 0.914,
+      "heightYr3": 0.823,
+      "spreadYr3": 0.549,
+      "spacing": 0.366,
+      "src": "usda-plants-characteristics",
+      "yr3Src": "estimate",
+      "yr3Note": "herbaceous: close to mature by year 3"
+    },
+    "light": {
+      "levels": [
+        "full",
+        "part"
+      ],
+      "minSunHours": 4,
+      "src": "fstg-garden-dossier-2026-12"
+    },
+    "water": {
+      "levels": [
+        "dry",
+        "medium"
+      ],
+      "drought": "medium",
+      "flood": "low",
+      "wetlandIndicator": "FACU",
+      "src": "usda-plants-characteristics"
+    },
+    "soil": {
+      "textures": [
+        "sand",
+        "loam",
+        "clay"
+      ],
+      "drainage": [
+        "well",
+        "moderate"
+      ],
+      "ph": [
+        5,
+        7.5
+      ],
+      "salt": "medium",
+      "textureClasses": [
+        "coarse",
+        "medium",
+        "fine"
+      ],
+      "src": "usda-plants-characteristics"
+    },
+    "bloom": {
+      "months": [],
+      "colour": "#e5d995",
+      "src": "estimate"
+    },
+    "appearance": {
+      "winterColour": "#8a7a62",
+      "winterInterest": "Not checked yet.",
+      "src": "estimate"
+    },
+    "wildlife": {
+      "pollinators": "low",
+      "birds": "low",
+      "hostPlant": true,
+      "note": "Zabulon skipper larvae (research, medium confidence). Editorial tags: host.",
+      "src": "estimate"
+    },
+    "deer": {
+      "resistance": "high",
+      "src": "estimate"
+    },
+    "spreadHabit": {
+      "aggressiveness": "medium",
+      "mode": "self-seed",
+      "src": "estimate"
+    },
+    "edible": {
+      "edible": null,
+      "note": "Not checked yet.",
+      "src": "estimate"
+    },
+    "toxic": {
+      "toxic": null,
+      "note": "Not checked yet.",
+      "src": "estimate"
+    },
+    "cost": {
+      "low": 4,
+      "high": 8,
+      "currency": "USD",
+      "per": "plug",
+      "src": "estimate"
+    },
+    "estimated": [
+      "seasons",
+      "size.spacing",
+      "size.spread",
+      "soil.drainage",
+      "soil.ph",
+      "soil.textures",
+      "water.flood",
+      "water.levels"
+    ],
+    "render": {
+      "treegenPreset": "Prairie Dropseed",
+      "presetScientificName": "Sporobolus heterolepis",
+      "proxy": true,
+      "proxyNote": "proxy for Elymus canadensis: nearest existing grass preset by habit and height (from prairie-dropseed)",
+      "summerColour": "#e5d995"
+    },
+    "seasons": [],
+    "review": "unreviewed",
+    "conservation": {
+      "miStateRank": "SNR",
+      "src": "natureserve-explorer"
+    },
+    "distribution": {
+      "counties": [
+        "Baraga",
+        "Charlevoix",
+        "Chippewa",
+        "Delta",
+        "Emmet",
+        "Houghton",
+        "Mackinac",
+        "Marquette",
+        "Menominee",
+        "Ottawa"
+      ],
+      "peninsulas": {
+        "up": true,
+        "northernLP": true,
+        "southernLP": true
+      },
+      "src": "gbif-vouchers",
+      "note": "Documented in these counties by specimens in the herbaria we may reuse (CMU, NYBG, Prairie Fen, Harvard via GBIF): the county facet of georeferenced specimens plus the county written on each specimen label, under the accepted name and its synonyms. Not a range map: a county not listed is not proof of absence."
+    },
+    "availability": {
+      "nursery": "listed",
+      "note": "On a Michigan native nursery list: Wildtype Native Plant Nursery, 2026 retail price list (Mason, MI), checked 2026-12-16 (https://wildtypeplants.com/_files/ugd/8a6639_4f12a341ad2745d6b0a01c4ce8e63754.pdf). Yes/no only; check stock before buying."
+    },
+    "cautions": [
+      {
+        "kind": "other",
+        "text": "Exposure hazard; see toxicity. Michigan protection status unknown. Buy nursery-propagated.",
+        "src": "estimate"
+      }
+    ],
+    "fieldCitations": {
+      "size.spread": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "arching, erect; width 2 ft.–3 ft.",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/elymus-canadensis/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "light.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "high",
+        "text": "full sun / part shade",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/elymus-canadensis/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/grass-sedge-rush/canada-wild-rye",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "light.minSunHours": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "high",
+        "text": "full sun / part shade",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/elymus-canadensis/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/grass-sedge-rush/canada-wild-rye",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "water.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "free draining, moist, occasional flooding, sometimes dry",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/elymus-canadensis/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "soil.ph": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "clay, loam, sand; acid, neutral (Listed tolerances, not tested optima.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/elymus-canadensis/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "soil.textures": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "clay, loam, sand; acid, neutral (Listed tolerances, not tested optima.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/elymus-canadensis/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "cautions": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "Exposure hazard; see toxicity (Michigan protection status unknown. Buy nursery-propagated.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/elymus-canadensis/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "form.lifespan": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "high",
+        "text": "Perennial",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/elymus-canadensis/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/grass-sedge-rush/canada-wild-rye",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "wildlife.note": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "Zabulon skipper larvae (Association, not confirmation of Michigan occurrence.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/elymus-canadensis/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
+    },
+    "traitReview": {
+      "size.height": {
+        "src": "usda-plants-characteristics",
+        "claimId": "6a6c0cd819399f1d",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "USDA wild mature height used as garden height"
+      },
+      "size.maxHeight": {
+        "src": "usda-plants-characteristics",
+        "claimId": "6a6c0cd819399f1d",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "USDA wild mature height"
+      },
+      "light.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "claimId": "f46c9de6cd1abe29",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "light.minSunHours": {
+        "src": "fstg-garden-dossier-2026-12",
+        "claimId": "f46c9de6cd1abe29",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "derived from the dossier light range"
+      },
+      "water.wetlandIndicator": {
+        "src": "usace-nwpl-2022",
+        "claimId": "74084fa3d0d432eb",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "water.drought": {
+        "src": "usda-plants-characteristics",
+        "claimId": "c1e5d6840949ede7",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "soil.salt": {
+        "src": "usda-plants-characteristics",
+        "claimId": "2d50865cef5f2d4e",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "soil.textureClasses": {
+        "src": "usda-plants-characteristics",
+        "claimId": "2afc4d554b2549ac",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "conservation.miStateRank": {
+        "src": "natureserve-explorer",
+        "claimId": "2d1b3d7d049158cf",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "distribution.counties": {
+        "src": "gbif-cmu-herbarium",
+        "claimId": "ffdcd294adcf3150",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "union of 4 cleared voucher claims: gbif-cmu-herbarium, gbif-nybg-herbarium"
+      },
+      "form.lifespan": {
+        "src": "fstg-garden-dossier-2026-12",
+        "claimId": "431d551cef6a1d47",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      }
+    }
+  },
+  {
+    "schema": "fstg.species",
+    "version": 1,
+    "id": "kinnikinnick",
+    "scientificName": "Arctostaphylos uva-ursi",
+    "commonName": "Kinnikinnick",
+    "synonyms": [
+      "Arctostaphylos uva-ursi var. coactilis",
+      "Daphnidostaphylis fendleriana",
+      "Mairrania uva-ursi",
+      "Mairania uva-ursi",
+      "Uva-ursi buxifolia",
+      "Arctostaphylos uva-ursi var. crassifolius"
+    ],
+    "ids": {
+      "ipni": "urn:lsid:ipni.org:names:1024084-2",
+      "powoUrl": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:1024084-2",
+      "usda": "ARUV"
+    },
+    "nativity": {
+      "status": "region-native",
+      "regionNative": true,
+      "label": "Michigan native",
+      "evidence": [
+        {
+          "source": "wcvp",
+          "claim": "WCVP lists this species as native to Michigan (TDWG area MIC), re-read by two readers.",
+          "ref": "plant_name_id 2647407",
+          "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:1024084-2",
+          "accessed": "2026-12-19"
+        },
+        {
+          "source": "gbif-vouchers",
+          "claim": "83 reusable Michigan herbarium vouchers; documented in 19 counties (county facet or the specimen's county field; counts only, not a range map).",
+          "url": "https://www.gbif.org/occurrence/search?state_province=Michigan&basis_of_record=PRESERVED_SPECIMEN",
+          "accessed": "2026-12-19"
+        }
+      ]
+    },
+    "form": {
+      "kind": "shrub",
+      "role": "shrub",
+      "habit": "broadleaf shrub; creeping, dense, prostrate, spreading; broadleaf evergreen; pink, white",
+      "lifespan": "woody",
+      "unit": "shrub",
+      "evergreen": false,
+      "src": "estimate"
+    },
+    "size": {
+      "height": 0.152,
+      "spread": 0.914,
+      "maxHeight": 0.152,
+      "heightYr3": 0.152,
+      "spreadYr3": 0.914,
+      "spacing": 0.914,
+      "src": "usda-plants-characteristics",
+      "yr3Src": "estimate",
+      "yr3Note": "slow grower: planted at about 0.5 m, plus ~0.15 m a year (estimate)"
+    },
+    "light": {
+      "levels": [
+        "full",
+        "part"
+      ],
+      "minSunHours": 4,
+      "shadeTolerance": "medium",
+      "src": "fstg-garden-dossier-2026-12"
+    },
+    "water": {
+      "levels": [
+        "dry",
+        "wet"
+      ],
+      "drought": "high",
+      "flood": "low",
+      "wetlandIndicator": "UPL",
+      "src": "usda-plants-characteristics"
+    },
+    "soil": {
+      "textures": [
+        "sand"
+      ],
+      "drainage": [
+        "well"
+      ],
+      "ph": [
+        5,
+        7.5
+      ],
+      "salt": "medium",
+      "textureClasses": [
+        "coarse",
+        "medium"
+      ],
+      "src": "usda-plants-characteristics"
+    },
+    "bloom": {
+      "months": [
+        5
+      ],
+      "colour": "#ece4cc",
+      "src": "estimate"
+    },
+    "appearance": {
+      "winterColour": "#8a7a62",
+      "winterInterest": "Not checked yet.",
+      "src": "estimate"
+    },
+    "wildlife": {
+      "pollinators": "high",
+      "birds": "high",
+      "hostPlant": false,
+      "note": "Birds eat fruit (research, medium confidence). Editorial tags: nectar, bird-fruit.",
+      "src": "estimate"
+    },
+    "deer": {
+      "resistance": "medium",
+      "src": "estimate"
+    },
+    "spreadHabit": {
+      "aggressiveness": "low",
+      "mode": "stolon",
+      "src": "estimate"
+    },
+    "edible": {
+      "edible": null,
+      "note": "Not checked yet. Research (medium confidence, not enough to say yes): Berry use; preparation unknown (Reported use only; no safety clearance.). Do not forage or eat wild plants without expert identification.",
+      "src": "estimate"
+    },
+    "toxic": {
+      "toxic": null,
+      "note": "Not checked yet.",
+      "src": "estimate"
+    },
+    "cost": {
+      "low": 25,
+      "high": 45,
+      "currency": "USD",
+      "per": "shrub",
+      "src": "estimate"
+    },
+    "estimated": [
+      "seasons",
+      "size.spacing",
+      "size.spread",
+      "soil.drainage",
+      "soil.ph",
+      "soil.textures",
+      "water.flood",
+      "water.levels"
+    ],
+    "render": {
+      "treegenPreset": "New Jersey Tea",
+      "presetScientificName": "Ceanothus americanus",
+      "proxy": true,
+      "proxyNote": "proxy for Arctostaphylos uva-ursi: nearest existing broadleaf preset by habit and height (from lowbush-blueberry)",
+      "summerColour": "#ece4cc"
+    },
+    "seasons": [],
+    "review": "unreviewed",
+    "conservation": {
+      "miStateRank": "SNR",
+      "src": "natureserve-explorer"
+    },
+    "distribution": {
+      "counties": [
+        "Allegan",
+        "Alpena",
+        "Antrim",
+        "Charlevoix",
+        "Cheboygan",
+        "Chippewa",
+        "Clare",
+        "Crawford",
+        "Iosco",
+        "Keweenaw",
+        "Leelanau",
+        "Mackinac",
+        "Marquette",
+        "Mason",
+        "Muskegon",
+        "Oceana",
+        "Ontonagon",
+        "Presque Isle",
+        "St. Clair"
+      ],
+      "peninsulas": {
+        "up": true,
+        "northernLP": true,
+        "southernLP": true
+      },
+      "src": "gbif-vouchers",
+      "note": "Documented in these counties by specimens in the herbaria we may reuse (CMU, NYBG, Prairie Fen, Harvard via GBIF): the county facet of georeferenced specimens plus the county written on each specimen label, under the accepted name and its synonyms. Not a range map: a county not listed is not proof of absence."
+    },
+    "availability": {
+      "nursery": "listed",
+      "note": "On a Michigan native nursery list: Wildtype Native Plant Nursery, 2026 retail price list (Mason, MI), checked 2026-12-16 (https://wildtypeplants.com/_files/ugd/8a6639_4f12a341ad2745d6b0a01c4ce8e63754.pdf). Yes/no only; check stock before buying."
+    },
+    "fieldCitations": {
+      "size.spread": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "creeping, dense, prostrate, spreading; width 3 ft.–6 ft.",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/arctostaphylos-uva-ursi/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "light.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "high",
+        "text": "part shade / full sun",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/arctostaphylos-uva-ursi/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/shrub/bearberry",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "light.minSunHours": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "high",
+        "text": "part shade / full sun",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/arctostaphylos-uva-ursi/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/shrub/bearberry",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "water.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "free draining, sometimes dry, sometimes wet",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/arctostaphylos-uva-ursi/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "soil.ph": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "sand, shallow rocky; acid, neutral (Listed tolerances, not tested optima.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/arctostaphylos-uva-ursi/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "soil.textures": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "sand, shallow rocky; acid, neutral (Listed tolerances, not tested optima.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/arctostaphylos-uva-ursi/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "edible.edible": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "Berry use; preparation unknown (Reported use only; no safety clearance.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/arctostaphylos-uva-ursi/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "form.lifespan": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "high",
+        "text": "Perennial",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/arctostaphylos-uva-ursi/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/shrub/bearberry",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "wildlife.note": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "Birds eat fruit (Association, not confirmation of Michigan occurrence.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/arctostaphylos-uva-ursi/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
+    },
+    "traitReview": {
+      "size.height": {
+        "src": "usda-plants-characteristics",
+        "claimId": "f4b365960a836b05",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "USDA wild mature height used as garden height"
+      },
+      "size.maxHeight": {
+        "src": "usda-plants-characteristics",
+        "claimId": "f4b365960a836b05",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "USDA wild mature height"
+      },
+      "light.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "claimId": "6f498cd5408d2ba8",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "light.minSunHours": {
+        "src": "fstg-garden-dossier-2026-12",
+        "claimId": "6f498cd5408d2ba8",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "derived from the dossier light range"
+      },
+      "light.shadeTolerance": {
+        "src": "usda-plants-characteristics",
+        "claimId": "402de70a8156aa16",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "water.wetlandIndicator": {
+        "src": "usace-nwpl-2022",
+        "claimId": "0dfcb72955f3651d",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "water.drought": {
+        "src": "usda-plants-characteristics",
+        "claimId": "425a04eb37373fe1",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "soil.salt": {
+        "src": "usda-plants-characteristics",
+        "claimId": "9b74efb2495423c3",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "soil.textureClasses": {
+        "src": "usda-plants-characteristics",
+        "claimId": "30dd50ad5bac51af",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "conservation.miStateRank": {
+        "src": "natureserve-explorer",
+        "claimId": "780bc3031d990765",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "distribution.counties": {
+        "src": "gbif-cmu-herbarium",
+        "claimId": "251d41c1fa6c3ad9",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "union of 6 cleared voucher claims: gbif-cmu-herbarium, gbif-nybg-herbarium, gbif-harvard-herbaria"
+      },
+      "form.lifespan": {
+        "src": "fstg-garden-dossier-2026-12",
+        "claimId": "3454b65e625e85a0",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      }
+    }
+  },
+  {
+    "schema": "fstg.species",
+    "version": 1,
+    "id": "paper-birch",
+    "scientificName": "Betula papyrifera",
+    "commonName": "Paper birch",
+    "synonyms": [
+      "Betula kenaica",
+      "Betula papyracea var. communis",
+      "Betula lanceolata",
+      "Betula papyracea var. lyalliana",
+      "Betula papyrifera var. kenaica",
+      "Betula papyrifera subsp. kenaica"
+    ],
+    "ids": {
+      "ipni": "urn:lsid:ipni.org:names:32197-2",
+      "powoUrl": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:32197-2",
+      "usda": "BEPA"
+    },
+    "nativity": {
+      "status": "region-native",
+      "regionNative": true,
+      "label": "Michigan native",
+      "evidence": [
+        {
+          "source": "wcvp",
+          "claim": "WCVP lists this species as native to Michigan (TDWG area MIC), re-read by two readers.",
+          "ref": "plant_name_id 21557",
+          "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:32197-2",
+          "accessed": "2026-12-19"
+        },
+        {
+          "source": "gbif-vouchers",
+          "claim": "256 reusable Michigan herbarium vouchers; documented in 18 counties (county facet or the specimen's county field; counts only, not a range map).",
+          "url": "https://www.gbif.org/occurrence/search?state_province=Michigan&basis_of_record=PRESERVED_SPECIMEN",
+          "accessed": "2026-12-19"
+        }
+      ]
+    },
+    "form": {
+      "kind": "tree",
+      "role": "tree",
+      "habit": "broadleaf tree; multi-stemmed, multi-trunked, oval, pyramidal, rounded; deciduous; brown/copper, green",
+      "lifespan": "woody",
+      "unit": "tree",
+      "evergreen": false,
+      "src": "estimate"
+    },
+    "size": {
+      "height": 21.336,
+      "spread": 12.802,
+      "maxHeight": 21.336,
+      "heightYr3": 3.6,
+      "spreadYr3": 2.16,
+      "spacing": 7.681,
+      "src": "usda-plants-characteristics",
+      "yr3Src": "estimate",
+      "yr3Note": "fast grower: planted at about 1.5 m, plus ~0.7 m a year (estimate)"
+    },
+    "light": {
+      "levels": [
+        "full",
+        "part"
+      ],
+      "minSunHours": 4,
+      "shadeTolerance": "low",
+      "src": "fstg-garden-dossier-2026-12"
+    },
+    "water": {
+      "levels": [
+        "medium"
+      ],
+      "drought": "low",
+      "flood": "low",
+      "wetlandIndicator": "FACU",
+      "src": "usda-plants-characteristics"
+    },
+    "soil": {
+      "textures": [
+        "sand",
+        "loam",
+        "clay"
+      ],
+      "drainage": [
+        "well",
+        "moderate"
+      ],
+      "ph": [
+        5,
+        7.5
+      ],
+      "salt": "medium",
+      "textureClasses": [
+        "coarse",
+        "medium",
+        "fine"
+      ],
+      "src": "usda-plants-characteristics"
+    },
+    "bloom": {
+      "months": [],
+      "colour": "#526e50",
+      "src": "estimate"
+    },
+    "appearance": {
+      "winterColour": "#8a7a62",
+      "winterInterest": "Not checked yet.",
+      "src": "estimate"
+    },
+    "wildlife": {
+      "pollinators": "low",
+      "birds": "high",
+      "hostPlant": true,
+      "note": "Luna moth larvae (research, medium confidence). Editorial tags: host, bird-food.",
+      "src": "estimate"
+    },
+    "deer": {
+      "resistance": "medium",
+      "src": "estimate"
+    },
+    "spreadHabit": {
+      "aggressiveness": "low",
+      "mode": "clump",
+      "src": "estimate"
+    },
+    "edible": {
+      "edible": null,
+      "note": "Not checked yet.",
+      "src": "estimate"
+    },
+    "toxic": {
+      "toxic": null,
+      "note": "Not checked yet.",
+      "src": "estimate"
+    },
+    "cost": {
+      "low": 60,
+      "high": 150,
+      "currency": "USD",
+      "per": "tree",
+      "src": "estimate"
+    },
+    "estimated": [
+      "seasons",
+      "size.spacing",
+      "size.spread",
+      "soil.drainage",
+      "soil.ph",
+      "soil.textures",
+      "water.flood",
+      "water.levels"
+    ],
+    "render": {
+      "treegenPreset": "Red Maple",
+      "presetScientificName": "Acer rubrum",
+      "proxy": true,
+      "proxyNote": "proxy for Betula papyrifera: nearest existing broadleaf preset by habit and height (from red-maple)",
+      "summerColour": "#526e50"
+    },
+    "seasons": [],
+    "review": "unreviewed",
+    "conservation": {
+      "miStateRank": "SNR",
+      "src": "natureserve-explorer"
+    },
+    "distribution": {
+      "counties": [
+        "Baraga",
+        "Berrien",
+        "Calhoun",
+        "Charlevoix",
+        "Cheboygan",
+        "Chippewa",
+        "Clare",
+        "Emmet",
+        "Gratiot",
+        "Houghton",
+        "Huron",
+        "Isabella",
+        "Keweenaw",
+        "Mackinac",
+        "Mason",
+        "Midland",
+        "Montcalm",
+        "Ottawa"
+      ],
+      "peninsulas": {
+        "up": true,
+        "northernLP": true,
+        "southernLP": true
+      },
+      "src": "gbif-vouchers",
+      "note": "Documented in these counties by specimens in the herbaria we may reuse (CMU, NYBG, Prairie Fen, Harvard via GBIF): the county facet of georeferenced specimens plus the county written on each specimen label, under the accepted name and its synonyms. Not a range map: a county not listed is not proof of absence."
+    },
+    "availability": {
+      "nursery": "listed",
+      "note": "On a Michigan native nursery list: Wildtype Native Plant Nursery, 2026 retail price list (Mason, MI), checked 2026-12-16 (https://wildtypeplants.com/_files/ugd/8a6639_4f12a341ad2745d6b0a01c4ce8e63754.pdf). Yes/no only; check stock before buying."
+    },
+    "fieldCitations": {
+      "light.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "high",
+        "text": "full sun / part shade",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/betula-papyrifera/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/tree/paper-birch",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "light.minSunHours": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "high",
+        "text": "full sun / part shade",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/betula-papyrifera/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/tree/paper-birch",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "water.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "free draining, moist",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/betula-papyrifera/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "soil.ph": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "clay, loam, sand, shallow rocky; acid, neutral (Listed tolerances, not tested optima.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/betula-papyrifera/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "soil.textures": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "clay, loam, sand, shallow rocky; acid, neutral (Listed tolerances, not tested optima.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/betula-papyrifera/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "form.lifespan": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "high",
+        "text": "Perennial",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/betula-papyrifera/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/tree/paper-birch",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "wildlife.note": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "Luna moth larvae (Association, not confirmation of Michigan occurrence.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/betula-papyrifera/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
+    },
+    "traitReview": {
+      "size.height": {
+        "src": "usda-plants-characteristics",
+        "claimId": "17c41af7e77d9fb5",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "USDA wild mature height used as garden height"
+      },
+      "size.maxHeight": {
+        "src": "usda-plants-characteristics",
+        "claimId": "17c41af7e77d9fb5",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "USDA wild mature height"
+      },
+      "light.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "claimId": "f01a646cc6e4b429",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "light.minSunHours": {
+        "src": "fstg-garden-dossier-2026-12",
+        "claimId": "f01a646cc6e4b429",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "derived from the dossier light range"
+      },
+      "light.shadeTolerance": {
+        "src": "usfs-silvics",
+        "claimId": "c341db661b93c71c",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "water.wetlandIndicator": {
+        "src": "usace-nwpl-2022",
+        "claimId": "641e99a983b1a0a3",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "water.drought": {
+        "src": "usda-plants-characteristics",
+        "claimId": "2610b7d8efff3c3b",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "soil.salt": {
+        "src": "usda-plants-characteristics",
+        "claimId": "13644f3ea378aff4",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "soil.textureClasses": {
+        "src": "usda-plants-characteristics",
+        "claimId": "cc3bf38c0e65a022",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "conservation.miStateRank": {
+        "src": "natureserve-explorer",
+        "claimId": "e5f161807fd34538",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "distribution.counties": {
+        "src": "gbif-cmu-herbarium",
+        "claimId": "4f7e3e9862c0747c",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "union of 6 cleared voucher claims: gbif-cmu-herbarium, gbif-nybg-herbarium, gbif-harvard-herbaria"
+      },
+      "form.lifespan": {
+        "src": "fstg-garden-dossier-2026-12",
+        "claimId": "e28b211298b8d541",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      }
+    }
+  },
+  {
+    "schema": "fstg.species",
+    "version": 1,
+    "id": "twoleaf-miterwort",
+    "scientificName": "Mitella diphylla",
+    "commonName": "Twoleaf miterwort",
+    "synonyms": [
+      "Mitella diphylla f. oppositifolia",
+      "Mitella diphylla f. efoliata",
+      "Mitella diphylla var. monophylla",
+      "Mitella oppositifolia",
+      "Mitella diphylla f. triphylla"
+    ],
+    "ids": {
+      "ipni": "urn:lsid:ipni.org:names:791948-1",
+      "powoUrl": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:791948-1",
+      "usda": "MIDI3"
+    },
+    "nativity": {
+      "status": "region-native",
+      "regionNative": true,
+      "label": "Michigan native",
+      "evidence": [
+        {
+          "source": "wcvp",
+          "claim": "WCVP lists this species as native to Michigan (TDWG area MIC), re-read by two readers.",
+          "ref": "plant_name_id 2507087",
+          "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:791948-1",
+          "accessed": "2026-12-19"
+        },
+        {
+          "source": "gbif-vouchers",
+          "claim": "55 reusable Michigan herbarium vouchers; documented in 9 counties (county facet or the specimen's county field; counts only, not a range map).",
+          "url": "https://www.gbif.org/occurrence/search?state_province=Michigan&basis_of_record=PRESERVED_SPECIMEN",
+          "accessed": "2026-12-19"
+        }
+      ]
+    },
+    "form": {
+      "kind": "flower",
+      "role": "drift",
+      "habit": "broadleaf herb; clumping, erect, spreading; broadleaf evergreen; white",
+      "lifespan": "perennial",
+      "unit": "plug",
+      "evergreen": false,
+      "src": "estimate"
+    },
+    "size": {
+      "height": 0.8,
+      "spread": 0.152,
+      "maxHeight": 0.8,
+      "heightYr3": 0.72,
+      "spreadYr3": 0.137,
+      "spacing": 0.3,
+      "src": "estimate",
+      "yr3Src": "estimate",
+      "yr3Note": "herbaceous: close to mature by year 3"
+    },
+    "light": {
+      "levels": [
+        "part",
+        "shade"
+      ],
+      "minSunHours": 2,
+      "src": "fstg-garden-dossier-2026-12"
+    },
+    "water": {
+      "levels": [
+        "medium",
+        "wet"
+      ],
+      "drought": "medium",
+      "flood": "low",
+      "wetlandIndicator": "FACU",
+      "src": "usace-nwpl-2022"
+    },
+    "soil": {
+      "textures": [
+        "loam",
+        "clay"
+      ],
+      "drainage": [
+        "well",
+        "moderate"
+      ],
+      "ph": [
+        5,
+        6.5
+      ],
+      "salt": null,
+      "src": "estimate"
+    },
+    "bloom": {
+      "months": [
+        4,
+        5
+      ],
+      "colour": "#d5c9ea",
+      "src": "estimate"
+    },
+    "appearance": {
+      "winterColour": "#8a7a62",
+      "winterInterest": "Not checked yet.",
+      "src": "estimate"
+    },
+    "wildlife": {
+      "pollinators": "high",
+      "birds": "low",
+      "hostPlant": false,
+      "note": "Hoverflies and small bees (research, medium confidence). Editorial tags: nectar.",
+      "src": "estimate"
+    },
+    "deer": {
+      "resistance": "medium",
+      "src": "estimate"
+    },
+    "spreadHabit": {
+      "aggressiveness": "low",
+      "mode": "clump",
+      "src": "estimate"
+    },
+    "edible": {
+      "edible": null,
+      "note": "Not checked yet.",
+      "src": "estimate"
+    },
+    "toxic": {
+      "toxic": null,
+      "note": "Not checked yet.",
+      "src": "estimate"
+    },
+    "cost": {
+      "low": 4,
+      "high": 8,
+      "currency": "USD",
+      "per": "plug",
+      "src": "estimate"
+    },
+    "estimated": [
+      "seasons",
+      "water.drought",
+      "water.flood",
+      "water.levels"
+    ],
+    "render": {
+      "treegenPreset": "Big-leaved Aster",
+      "presetScientificName": "Eurybia macrophylla",
+      "proxy": true,
+      "proxyNote": "proxy for Mitella diphylla: nearest existing flower preset by habit and height (from big-leaved-aster)",
+      "summerColour": "#d5c9ea"
+    },
+    "seasons": [],
+    "review": "unreviewed",
+    "conservation": {
+      "miStateRank": "SNR",
+      "src": "natureserve-explorer"
+    },
+    "distribution": {
+      "counties": [
+        "Berrien",
+        "Clare",
+        "Ionia",
+        "Isabella",
+        "Kalamazoo",
+        "Kalkaska",
+        "Leelanau",
+        "Mackinac",
+        "Wayne"
+      ],
+      "peninsulas": {
+        "up": true,
+        "northernLP": true,
+        "southernLP": true
+      },
+      "src": "gbif-vouchers",
+      "note": "Documented in these counties by specimens in the herbaria we may reuse (CMU, NYBG, Prairie Fen, Harvard via GBIF): the county facet of georeferenced specimens plus the county written on each specimen label, under the accepted name and its synonyms. Not a range map: a county not listed is not proof of absence."
+    },
+    "availability": {
+      "nursery": "listed",
+      "note": "On a Michigan native nursery list: Wildtype Native Plant Nursery, 2026 retail price list (Mason, MI), checked 2026-12-16 (https://wildtypeplants.com/_files/ugd/8a6639_4f12a341ad2745d6b0a01c4ce8e63754.pdf). Yes/no only; check stock before buying."
+    },
+    "fieldCitations": {
+      "size.spread": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "clumping, erect, spreading; width 6 in.–9 in.",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/mitella-diphylla/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "light.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "high",
+        "text": "shade / part shade",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/mitella-diphylla/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/flower/two-leaf-miterwort",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "light.minSunHours": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "high",
+        "text": "shade / part shade",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/mitella-diphylla/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/flower/two-leaf-miterwort",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "water.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "free draining, moist, sometimes wet",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/mitella-diphylla/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "soil.ph": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "clay, high organic matter, loam; acid preference (Listed tolerances, not tested optima.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/mitella-diphylla/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "soil.textures": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "clay, high organic matter, loam; acid preference (Listed tolerances, not tested optima.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/mitella-diphylla/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "form.lifespan": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "high",
+        "text": "Perennial",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/mitella-diphylla/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/flower/two-leaf-miterwort",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "spreadHabit.mode": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "clumping, erect, spreading; width 6 in.–9 in.",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/mitella-diphylla/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "wildlife.note": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "Hoverflies and small bees (Association, not confirmation of Michigan occurrence.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/mitella-diphylla/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
+    },
+    "traitReview": {
+      "light.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "claimId": "8106ba56b2133c70",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "light.minSunHours": {
+        "src": "fstg-garden-dossier-2026-12",
+        "claimId": "8106ba56b2133c70",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "derived from the dossier light range"
+      },
+      "water.wetlandIndicator": {
+        "src": "usace-nwpl-2022",
+        "claimId": "cc206b4cb3a6047c",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "conservation.miStateRank": {
+        "src": "natureserve-explorer",
+        "claimId": "6570f3ed70617590",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "distribution.counties": {
+        "src": "gbif-cmu-herbarium",
+        "claimId": "7fbb49304397fcf9",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "union of 6 cleared voucher claims: gbif-cmu-herbarium, gbif-nybg-herbarium, gbif-harvard-herbaria"
+      },
+      "form.lifespan": {
+        "src": "fstg-garden-dossier-2026-12",
+        "claimId": "e3ebfd97cad21e67",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      }
+    }
+  },
+  {
+    "schema": "fstg.species",
+    "version": 1,
+    "id": "marginal-woodfern",
+    "scientificName": "Dryopteris marginalis",
+    "commonName": "Marginal woodfern",
+    "synonyms": [
+      "Aspidium filix-mas var. marginale",
+      "Aspidium marginale f. davenportii",
+      "Aspidium marginale var. elegans",
+      "Aspidium marginale",
+      "Nephrodium marginale",
+      "Dryopteris marginalis f. churchiae"
+    ],
+    "ids": {
+      "ipni": "urn:lsid:ipni.org:names:30064660-2",
+      "powoUrl": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30064660-2",
+      "usda": "DRMA4"
+    },
+    "nativity": {
+      "status": "region-native",
+      "regionNative": true,
+      "label": "Michigan native",
+      "evidence": [
+        {
+          "source": "wcvp",
+          "claim": "WCVP lists this species as native to Michigan (TDWG area MIC), re-read by two readers.",
+          "ref": "plant_name_id 2930092",
+          "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30064660-2",
+          "accessed": "2026-12-19"
+        },
+        {
+          "source": "gbif-vouchers",
+          "claim": "64 reusable Michigan herbarium vouchers; documented in 7 counties (county facet or the specimen's county field; counts only, not a range map).",
+          "url": "https://www.gbif.org/occurrence/search?state_province=Michigan&basis_of_record=PRESERVED_SPECIMEN",
+          "accessed": "2026-12-19"
+        }
+      ]
+    },
+    "form": {
+      "kind": "fern",
+      "role": "drift",
+      "habit": "fern; arching, creeping; broadleaf evergreen",
+      "lifespan": "perennial",
+      "unit": "plug",
+      "evergreen": false,
+      "src": "estimate"
+    },
+    "size": {
+      "height": 0.6,
+      "spread": 0.61,
+      "maxHeight": 0.6,
+      "heightYr3": 0.54,
+      "spreadYr3": 0.549,
+      "spacing": 0.61,
+      "src": "estimate",
+      "yr3Src": "estimate",
+      "yr3Note": "herbaceous: close to mature by year 3"
+    },
+    "light": {
+      "levels": [
+        "part",
+        "shade"
+      ],
+      "minSunHours": 2,
+      "src": "fstg-garden-dossier-2026-12"
+    },
+    "water": {
+      "levels": [
+        "medium"
+      ],
+      "drought": "medium",
+      "flood": "low",
+      "wetlandIndicator": "FACU",
+      "src": "usace-nwpl-2022"
+    },
+    "soil": {
+      "textures": [
+        "loam",
+        "clay"
+      ],
+      "drainage": [
+        "well",
+        "moderate"
+      ],
+      "ph": [
+        5,
+        6.5
+      ],
+      "salt": null,
+      "src": "estimate"
+    },
+    "bloom": {
+      "months": [],
+      "colour": "#3f6b45",
+      "src": "estimate"
+    },
+    "appearance": {
+      "winterColour": "#8a7a62",
+      "winterInterest": "Not checked yet.",
+      "src": "estimate"
+    },
+    "wildlife": {
+      "pollinators": "low",
+      "birds": "low",
+      "hostPlant": false,
+      "note": "Year-round cover (research, medium confidence).",
+      "src": "estimate"
+    },
+    "deer": {
+      "resistance": "high",
+      "src": "estimate"
+    },
+    "spreadHabit": {
+      "aggressiveness": "low",
+      "mode": "clump",
+      "src": "estimate"
+    },
+    "edible": {
+      "edible": null,
+      "note": "Not checked yet.",
+      "src": "estimate"
+    },
+    "toxic": {
+      "toxic": null,
+      "note": "Not checked yet.",
+      "src": "estimate"
+    },
+    "cost": {
+      "low": 4,
+      "high": 8,
+      "currency": "USD",
+      "per": "plug",
+      "src": "estimate"
+    },
+    "estimated": [
+      "seasons",
+      "water.drought",
+      "water.flood",
+      "water.levels"
+    ],
+    "render": {
+      "treegenPreset": "Christmas Fern",
+      "presetScientificName": "Polystichum acrostichoides",
+      "proxy": true,
+      "proxyNote": "proxy for Dryopteris marginalis: nearest existing fern preset by habit and height (from christmas-fern)",
+      "summerColour": "#3f6b45"
+    },
+    "seasons": [],
+    "review": "unreviewed",
+    "conservation": {
+      "miStateRank": "SNR",
+      "src": "natureserve-explorer"
+    },
+    "distribution": {
+      "counties": [
+        "Alger",
+        "Antrim",
+        "Charlevoix",
+        "Isabella",
+        "Mackinac",
+        "Marquette",
+        "Mason"
+      ],
+      "peninsulas": {
+        "up": true,
+        "northernLP": true,
+        "southernLP": true
+      },
+      "src": "gbif-vouchers",
+      "note": "Documented in these counties by specimens in the herbaria we may reuse (CMU, NYBG, Prairie Fen, Harvard via GBIF): the county facet of georeferenced specimens plus the county written on each specimen label, under the accepted name and its synonyms. Not a range map: a county not listed is not proof of absence."
+    },
+    "availability": {
+      "nursery": "listed",
+      "note": "On a Michigan native nursery list: Wildtype Native Plant Nursery, 2026 retail price list (Mason, MI), checked 2026-12-16 (https://wildtypeplants.com/_files/ugd/8a6639_4f12a341ad2745d6b0a01c4ce8e63754.pdf). Yes/no only; check stock before buying."
+    },
+    "fieldCitations": {
+      "size.spread": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "arching, creeping; width 2 ft.–3 ft.",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "light.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "high",
+        "text": "part shade / shade",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/fern/marginal-shield-fern",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "light.minSunHours": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "high",
+        "text": "part shade / shade",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/fern/marginal-shield-fern",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "water.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "free draining, moist",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "soil.ph": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "clay, high organic matter, loam; acid preference (Listed tolerances, not tested optima.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "soil.textures": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "clay, high organic matter, loam; acid preference (Listed tolerances, not tested optima.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "bloom.months": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "No flowers",
+        "citations": [
+          {
+            "url": "https://www.minnesotawildflowers.info/fern/marginal-shield-fern",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "form.lifespan": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "high",
+        "text": "Perennial",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/fern/marginal-shield-fern",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "wildlife.note": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "Year-round cover (Association, not confirmation of Michigan occurrence.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/dryopteris-marginalis/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
+    },
+    "traitReview": {
+      "light.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "claimId": "87f98b278280c048",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "light.minSunHours": {
+        "src": "fstg-garden-dossier-2026-12",
+        "claimId": "87f98b278280c048",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "derived from the dossier light range"
+      },
+      "water.wetlandIndicator": {
+        "src": "usace-nwpl-2022",
+        "claimId": "a348415ee16423af",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "conservation.miStateRank": {
+        "src": "natureserve-explorer",
+        "claimId": "e47efdc352d5fcf7",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "distribution.counties": {
+        "src": "gbif-cmu-herbarium",
+        "claimId": "e237bd60c15c3e1a",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "union of 4 cleared voucher claims: gbif-cmu-herbarium, gbif-nybg-herbarium"
+      },
+      "form.lifespan": {
+        "src": "fstg-garden-dossier-2026-12",
+        "claimId": "a1156e8fa8d5e28b",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      }
+    }
+  },
+  {
+    "schema": "fstg.species",
+    "version": 1,
+    "id": "chokecherry",
+    "scientificName": "Prunus virginiana",
+    "commonName": "Chokecherry",
+    "synonyms": [
+      "Padus virginiana",
+      "Cerasus virginiana"
+    ],
+    "ids": {
+      "ipni": "urn:lsid:ipni.org:names:30003056-2",
+      "powoUrl": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30003056-2",
+      "usda": "PRVI"
+    },
+    "nativity": {
+      "status": "region-native",
+      "regionNative": true,
+      "label": "Michigan native",
+      "evidence": [
+        {
+          "source": "wcvp",
+          "claim": "WCVP lists this species as native to Michigan (TDWG area MIC), re-read by two readers.",
+          "ref": "plant_name_id 2962364",
+          "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30003056-2",
+          "accessed": "2026-12-19"
+        },
+        {
+          "source": "gbif-vouchers",
+          "claim": "139 reusable Michigan herbarium vouchers; documented in 21 counties (county facet or the specimen's county field; counts only, not a range map).",
+          "url": "https://www.gbif.org/occurrence/search?state_province=Michigan&basis_of_record=PRESERVED_SPECIMEN",
+          "accessed": "2026-12-19"
+        }
+      ]
+    },
+    "form": {
+      "kind": "tree",
+      "role": "tree",
+      "habit": "broadleaf tree; dense, irregular, oval, rounded; deciduous; white",
+      "lifespan": "woody",
+      "unit": "tree",
+      "evergreen": false,
+      "src": "estimate"
+    },
+    "size": {
+      "height": 7.62,
+      "spread": 4.572,
+      "maxHeight": 7.62,
+      "heightYr3": 3.6,
+      "spreadYr3": 2.16,
+      "spacing": 3,
+      "src": "usda-plants-characteristics",
+      "yr3Src": "estimate",
+      "yr3Note": "fast grower: planted at about 1.5 m, plus ~0.7 m a year (estimate)"
+    },
+    "light": {
+      "levels": [
+        "full",
+        "part"
+      ],
+      "minSunHours": 4,
+      "src": "estimate"
+    },
+    "water": {
+      "levels": [
+        "dry",
+        "medium"
+      ],
+      "drought": "medium",
+      "flood": "low",
+      "wetlandIndicator": "FACU",
+      "src": "usda-plants-characteristics"
+    },
+    "soil": {
+      "textures": [
+        "loam",
+        "clay"
+      ],
+      "drainage": [
+        "well",
+        "moderate"
+      ],
+      "ph": [
+        6.5,
+        7.5
+      ],
+      "salt": "medium",
+      "textureClasses": [
+        "coarse",
+        "medium",
+        "fine"
+      ],
+      "src": "usda-plants-characteristics"
+    },
+    "bloom": {
+      "months": [
+        5
+      ],
+      "colour": "#cf6fa8",
+      "src": "estimate"
+    },
+    "appearance": {
+      "winterColour": "#8a7a62",
+      "winterInterest": "Not checked yet.",
+      "src": "estimate"
+    },
+    "wildlife": {
+      "pollinators": "high",
+      "birds": "high",
+      "hostPlant": true,
+      "note": "Tiger swallowtail larvae (research, medium confidence). Editorial tags: host, bird-fruit, nectar.",
+      "src": "estimate"
+    },
+    "deer": {
+      "resistance": "medium",
+      "src": "estimate"
+    },
+    "spreadHabit": {
+      "aggressiveness": "low",
+      "mode": "suckers",
+      "src": "estimate"
+    },
+    "edible": {
+      "edible": null,
+      "note": "Not checked yet. Poisonous parts are recorded under Toxic. Do not forage or eat wild plants without expert identification.",
+      "src": "estimate"
+    },
+    "toxic": {
+      "toxic": true,
+      "note": "Cats, Dogs, Horses; leaves, seeds, stems; cyanogenic glycosides (Hazard screen; all unlisted groups, mechanisms or tissues unknown. Specialist hold.) (medium-confidence research; treat as poisonous)",
+      "src": "estimate"
+    },
+    "cost": {
+      "low": 60,
+      "high": 150,
+      "currency": "USD",
+      "per": "tree",
+      "src": "estimate"
+    },
+    "estimated": [
+      "seasons",
+      "size.spacing",
+      "size.spread",
+      "soil.drainage",
+      "soil.ph",
+      "soil.textures",
+      "water.flood",
+      "water.levels"
+    ],
+    "render": {
+      "treegenPreset": "Eastern Redbud",
+      "presetScientificName": "Cercis canadensis",
+      "proxy": true,
+      "proxyNote": "proxy for Prunus virginiana: nearest existing broadleaf preset by habit and height (from eastern-redbud)",
+      "summerColour": "#cf6fa8"
+    },
+    "seasons": [],
+    "review": "unreviewed",
+    "conservation": {
+      "miStateRank": "SNR",
+      "src": "natureserve-explorer"
+    },
+    "distribution": {
+      "counties": [
+        "Allegan",
+        "Baraga",
+        "Berrien",
+        "Charlevoix",
+        "Cheboygan",
+        "Chippewa",
+        "Genesee",
+        "Gratiot",
+        "Ingham",
+        "Iosco",
+        "Isabella",
+        "Keweenaw",
+        "Lenawee",
+        "Luce",
+        "Mackinac",
+        "Marquette",
+        "Mason",
+        "Montcalm",
+        "Muskegon",
+        "Otsego",
+        "Wayne"
+      ],
+      "peninsulas": {
+        "up": true,
+        "northernLP": true,
+        "southernLP": true
+      },
+      "src": "gbif-vouchers",
+      "note": "Documented in these counties by specimens in the herbaria we may reuse (CMU, NYBG, Prairie Fen, Harvard via GBIF): the county facet of georeferenced specimens plus the county written on each specimen label, under the accepted name and its synonyms. Not a range map: a county not listed is not proof of absence."
+    },
+    "availability": {
+      "nursery": "listed",
+      "note": "On a Michigan native nursery list: Wildtype Native Plant Nursery, 2026 retail price list (Mason, MI), checked 2026-12-16 (https://wildtypeplants.com/_files/ugd/8a6639_4f12a341ad2745d6b0a01c4ce8e63754.pdf). Yes/no only; check stock before buying."
+    },
+    "cautions": [
+      {
+        "kind": "toxicity",
+        "text": "Cats, Dogs, Horses; leaves, seeds, stems; cyanogenic glycosides (Hazard screen; all unlisted groups, mechanisms or tissues unknown. Specialist hold.)",
+        "src": "estimate"
+      },
+      {
+        "kind": "other",
+        "text": "Exposure hazard; see toxicity. Michigan protection status unknown. Buy nursery-propagated.",
+        "src": "estimate"
+      }
+    ],
+    "fieldCitations": {
+      "light.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "full sun / part shade (MN habitat: part shade, shade, full sun. Garden guidance prioritized where different.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/prunus-virginiana/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/tree/chokecherry",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "light.minSunHours": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "full sun / part shade (MN habitat: part shade, shade, full sun. Garden guidance prioritized where different.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/prunus-virginiana/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/tree/chokecherry",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "water.levels": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "free draining, moist, sometimes dry",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/prunus-virginiana/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "soil.ph": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "clay, high organic matter, loam; neutral (Listed tolerances, not tested optima.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/prunus-virginiana/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "soil.textures": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "clay, high organic matter, loam; neutral (Listed tolerances, not tested optima.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/prunus-virginiana/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "toxic.toxic": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "Cats, Dogs, Horses; leaves, seeds, stems; cyanogenic glycosides (Hazard screen; all unlisted groups, mechanisms or tissues unknown. Specialist hold.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/prunus-virginiana/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "edible.edible": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "Astringent flesh only; seed hazard (Reported use only; no safety clearance.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/prunus-virginiana/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "cautions": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "Exposure hazard; see toxicity (Michigan protection status unknown. Buy nursery-propagated.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/prunus-virginiana/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "form.lifespan": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "high",
+        "text": "Perennial",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/prunus-virginiana/",
+            "accessed": "2026-12-16"
+          },
+          {
+            "url": "https://www.minnesotawildflowers.info/tree/chokecherry",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "spreadHabit.mode": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "Suckering",
+        "citations": [
+          {
+            "url": "https://www.minnesotawildflowers.info/tree/chokecherry",
+            "accessed": "2026-12-16"
+          }
+        ]
+      },
+      "wildlife.note": {
+        "src": "fstg-garden-dossier-2026-12",
+        "confidence": "medium",
+        "text": "Tiger swallowtail larvae (Association, not confirmation of Michigan occurrence.)",
+        "citations": [
+          {
+            "url": "https://plants.ces.ncsu.edu/plants/prunus-virginiana/",
+            "accessed": "2026-12-16"
+          }
+        ]
+      }
+    },
+    "traitReview": {
+      "size.height": {
+        "src": "usda-plants-characteristics",
+        "claimId": "ec165309723dfd19",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "USDA wild mature height used as garden height"
+      },
+      "size.maxHeight": {
+        "src": "usda-plants-characteristics",
+        "claimId": "ec165309723dfd19",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "USDA wild mature height"
+      },
+      "water.wetlandIndicator": {
+        "src": "usace-nwpl-2022",
+        "claimId": "e22b3c4029f1943b",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "water.drought": {
+        "src": "usda-plants-characteristics",
+        "claimId": "c4545a8f8b99e169",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "soil.salt": {
+        "src": "usda-plants-characteristics",
+        "claimId": "59bb4bc3a4694137",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "soil.textureClasses": {
+        "src": "usda-plants-characteristics",
+        "claimId": "9da688e46ad3f468",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "conservation.miStateRank": {
+        "src": "natureserve-explorer",
+        "claimId": "38857894a0506c65",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      },
+      "distribution.counties": {
+        "src": "gbif-cmu-herbarium",
+        "claimId": "58b2fd11a8985b80",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true,
+        "mapped": "union of 6 cleared voucher claims: gbif-cmu-herbarium, gbif-nybg-herbarium, gbif-harvard-herbaria"
+      },
+      "form.lifespan": {
+        "src": "fstg-garden-dossier-2026-12",
+        "claimId": "cc82800fa3388598",
+        "reviewedBy": "vivi-auto (Nick standing approval 2026-12-16)",
+        "reviewedAt": "2026-12-19T09:11:01.417Z",
+        "auto": true
+      }
+    }
   }
 ]

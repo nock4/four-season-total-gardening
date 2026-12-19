@@ -186,6 +186,118 @@
       "why": "'fine' (clay) is doubtful for a dry, well-drained upland understory tree; USDA only so far.",
       "flaggedBy": "vivi-auto visual review 2026-12-19",
       "status": "open"
+    },
+    {
+      "speciesId": "devils-darning-needles",
+      "field": "(new species, held)",
+      "value": null,
+      "why": "Not applied: Clematis is a known toxic genus (protoanemonin) but the card said 'Toxicity not checked yet'; bloom colour magenta should be white. Source toxicity, then re-add.",
+      "flaggedBy": "vivi-auto visual review 2026-12-19 (weekly species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "bluejacket",
+      "field": "(new species, held)",
+      "value": null,
+      "why": "Not applied: light included 'shade' and water included 'wet' for a sun/dry prairie spiderwort (FACU); 'Weedy' caution odd; UP record may be adventive. Source light/water, then re-add.",
+      "flaggedBy": "vivi-auto visual review 2026-12-19 (weekly species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "kinnikinnick",
+      "field": "water.levels",
+      "value": ["dry", "wet"],
+      "why": "'wet' contradicts UPL and low flood tolerance; dry sandy-site plant, should be dry (maybe medium). Dossier value won over NWPL.",
+      "flaggedBy": "vivi-auto visual review 2026-12-19 (weekly species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "kinnikinnick",
+      "field": "treegen proxy",
+      "value": "lowbush-blueberry",
+      "why": "Proxy is deciduous/upright; kinnikinnick is an evergreen trailing mat.",
+      "flaggedBy": "vivi-auto visual review 2026-12-19 (weekly species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "canada-wildrye",
+      "field": "cautions",
+      "value": "Exposure hazard; see toxicity",
+      "why": "Caution says exposure hazard while toxic is null 'not checked'; real issue is ergot on seed heads and stiff awns. Make consistent.",
+      "flaggedBy": "vivi-auto visual review 2026-12-19 (weekly species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "paper-birch",
+      "field": "form",
+      "value": "Small tree",
+      "why": "Estimate 'Small tree' contradicts sourced 70 ft height; medium-large tree.",
+      "flaggedBy": "vivi-auto visual review 2026-12-19 (weekly species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "paper-birch",
+      "field": "soil.salt",
+      "value": "medium",
+      "why": "Paper birch is widely reported as road-salt sensitive; USDA only so far. Clay texture also doubtful.",
+      "flaggedBy": "vivi-auto visual review 2026-12-19 (weekly species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "twoleaf-miterwort",
+      "field": "size.height",
+      "value": 0.8,
+      "why": "Habit-default estimate ~2x too tall; flowering stems ~0.25-0.45 m.",
+      "flaggedBy": "vivi-auto visual review 2026-12-19 (weekly species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "twoleaf-miterwort",
+      "field": "bloom.colour",
+      "value": "#d5c9ea",
+      "why": "Estimate shows lavender; flowers are white.",
+      "flaggedBy": "vivi-auto visual review 2026-12-19 (weekly species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "twoleaf-miterwort",
+      "field": "soil.ph",
+      "value": [5, 6.5],
+      "why": "Likely too acid; favours rich, often calcareous soils (~6-7.5).",
+      "flaggedBy": "vivi-auto visual review 2026-12-19 (weekly species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "marginal-woodfern",
+      "field": "toxic",
+      "value": null,
+      "why": "Dryopteris rhizomes contain phloroglucinols (filicin); source a toxicity value (null is safe meanwhile).",
+      "flaggedBy": "vivi-auto visual review 2026-12-19 (weekly species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "chokecherry",
+      "field": "bloom.colour",
+      "value": "#cf6fa8",
+      "why": "Estimate shows pink (redbud proxy); flowers are white racemes.",
+      "flaggedBy": "vivi-auto visual review 2026-12-19 (weekly species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "chokecherry",
+      "field": "soil.textures",
+      "value": ["loam", "clay"],
+      "why": "Sand missing (common on sandy soils/dunes); pH 6.5-7.5 too narrow vs USDA 5.2-8.4. Dossier won.",
+      "flaggedBy": "vivi-auto visual review 2026-12-19 (weekly species)",
+      "status": "open"
+    },
+    {
+      "speciesId": "chokecherry",
+      "field": "form",
+      "value": "Tree",
+      "why": "Usually a multi-stem shrub/small tree forming thickets.",
+      "flaggedBy": "vivi-auto visual review 2026-12-19 (weekly species)",
+      "status": "open"
     }
   ]
 }
