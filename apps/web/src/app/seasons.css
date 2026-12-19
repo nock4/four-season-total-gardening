@@ -62,8 +62,9 @@
 }
 .season-names i {
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
   border: 1px solid var(--muted);
   border-radius: 50%;
   margin-right: 4px;
@@ -109,6 +110,19 @@
 .plan [data-season] :is(.drift, .single, .matrix-ground, .dot, .crown) {
   fill-opacity: 0.46;
   stroke: var(--muted);
+}
+.bb[aria-current] {
+  outline: 2px solid var(--moss);
+  background: var(--sage-soft);
+}
+.bb[aria-current] em {
+  font-weight: 700;
+  color: var(--ink);
+}
+.plan [data-season='green'] :is(.drift, .single, .matrix-ground, .dot, .crown) {
+  fill: var(--sage);
+  stroke: var(--sage-ink);
+  fill-opacity: 0.68;
 }
 .plan [data-season='bloom'] :is(.drift, .single, .matrix-ground, .dot, .crown) {
   fill-opacity: 1;

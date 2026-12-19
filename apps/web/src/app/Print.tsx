@@ -1,4 +1,5 @@
 import { Label } from './Catalogue';
+import { BuyLink, WhereToBuy } from './Buy';
 /**
  * Printable plan sheet: a full-page plan drawing (5 ft stake-out grid, scale bar, numbered
  * key), the plant list with height, bloom, spacing and cost, a bloom chart, and the install
@@ -109,6 +110,7 @@ export function PrintSheet() {
           Print or save as PDF
         </button>
         <button onClick={() => setState({ dialog: 'stakeout' })}>Stake-out grid…</button>
+        <BuyLink />
         <p class="muted small">
           In the print window, choose “Save as PDF” as the printer to keep a copy.
         </p>
@@ -181,6 +183,9 @@ export function PrintSheet() {
             <li>Sizes or bloom times marked “est.” are estimates still being checked.</li>
           )}
         </ul>
+      </section>
+      <section class="sheet">
+        <WhereToBuy />
       </section>
       {plan && (
         <section class="sheet" data-testid="print-starter">

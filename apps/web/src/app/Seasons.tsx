@@ -99,7 +99,7 @@ export function SeasonBar({
               {blooms.map((e) => (
                 <span key={e.id}>
                   <i style={{ background: speciesById.get(e.id)?.bloom.colour }} />
-                  {e.name}
+                  {e.n}. {e.name}
                 </span>
               ))}
             </div>

@@ -13,6 +13,16 @@ test('July shows wild bergamot and Off restores the plan', async ({ page }, info
   await expect(
     page.locator('svg.plan [data-season="bloom"][aria-label*="bergamot" i]').first(),
   ).toBeVisible();
+  if (info.project.name === 'desktop') {
+    await expect(page.locator('.bb').nth(6)).toHaveAttribute('aria-current', 'true');
+    await expect(page.getByTestId('care-section')).toContainText('Care in July');
+  }
+  if (process.env.O3_SHOTS)
+    await page.screenshot({
+      path: `${process.env.O3_SHOTS}/${info.project.name}-july.png`,
+      animations: 'disabled',
+      scale: 'css',
+    });
   await season.getByRole('button', { name: 'Off', exact: true }).click();
   await expect(legend).toHaveCount(0);
   await expect(page.locator('svg.plan [data-season]')).toHaveCount(0);

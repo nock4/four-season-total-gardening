@@ -86,6 +86,7 @@ export function Editor() {
   const strip = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState(false);
   const [month, choose] = useState(() => new Date().getMonth() + 1);
+  const previewMonth = st.view === 'plan' && !st.sunStudy ? month : 0;
 
   // keyboard shortcuts (a layout effect, so they work from the first frame after a reload)
   useLayoutEffect(() => {
@@ -744,9 +745,11 @@ export function Editor() {
             <h2 class="pane-title">{st.beginner ? 'Tips' : 'Checks'}</h2>
           )}
           {st.panel === 'plants' && <Palette />}
-          {desk && (st.panel === 'details' || st.panel === 'totals') && <Inspector />}
+          {desk && (st.panel === 'details' || st.panel === 'totals') && (
+            <Inspector month={previewMonth} />
+          )}
           {!desk && st.panel === 'details' && <Details />}
-          {!desk && st.panel === 'totals' && <Totals />}
+          {!desk && st.panel === 'totals' && <Totals month={previewMonth} />}
           {st.panel === 'checks' && <Checks />}
           {st.panel === 'ai' && <AskAI />}
         </div>

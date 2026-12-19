@@ -1,4 +1,5 @@
 import { Label } from './Catalogue';
+import { BuyLink, WhereToBuy } from './Buy';
 /** Plant palette (search + filters + fit badge) and the plant info card. */
 import { Fragment } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
@@ -664,6 +665,7 @@ export function InfoCard() {
               {s.review === 'unreviewed' && <span class="tag">Facts not yet reviewed</span>}
             </p>
           )}
+          <BuyLink />
         </header>
         {isUserSpecies(s) ? <UserPhoto id={s.id} /> : <CardPhoto key={s.id} s={s} />}
         {isUserSpecies(s) && (
@@ -1014,6 +1016,7 @@ export function InfoCard() {
           </p>
         </section>
         <GoesWellWith s={s} />
+        <WhereToBuy plant={s} />
         <footer>
           <button
             class="primary"
