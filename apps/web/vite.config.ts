@@ -1,3 +1,4 @@
+import { tsImport } from 'tsx/esm/api';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -48,6 +49,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  // A document navigation must never replace the offline app shell.
+  if (new URL(req.url).pathname.match(/\\.(txt|md|json)$/)) return;
   if (req.mode === 'navigate') {
     // the app is one page: online first (fresh index), the cached shell when offline
     e.respondWith(
@@ -123,18 +126,24 @@ function packPhotos(): Plugin {
   };
 }
 
-export default defineConfig({
-  base: './',
-  oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
-  plugins: [packPhotos(), offline()],
-  build: {
-    target: 'es2022',
-    chunkSizeWarningLimit: 2000,
-    rollupOptions: {
-      input: {
-        main: resolve(import.meta.dirname, 'index.html'),
-        demo3d: resolve(import.meta.dirname, 'demo-3d.html'),
+export default defineConfig(async () => {
+  const { agentDocs } = (await tsImport(
+    './agentDocs.ts',
+    import.meta.url,
+  )) as typeof import('./agentDocs');
+  return {
+    base: './',
+    oxc: { jsx: { runtime: 'automatic' as const, importSource: 'preact' } },
+    plugins: [packPhotos(), offline(), agentDocs()],
+    build: {
+      target: 'es2022',
+      chunkSizeWarningLimit: 2000,
+      rollupOptions: {
+        input: {
+          main: resolve(import.meta.dirname, 'index.html'),
+          demo3d: resolve(import.meta.dirname, 'demo-3d.html'),
+        },
       },
     },
-  },
+  };
 });
